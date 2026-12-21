@@ -105,8 +105,8 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const { roomId } = use(params);
 
   return (
-    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]">
-      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700">
+    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] group/room has-[[data-teahouse]]:bg-[#2a130a]">
+      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse]]/room:hidden">
         {/* Menu link — GameSession handles the confirm modal when playing */}
         <a href="/" className="text-slate-400 hover:text-white text-sm transition-colors">← Menu</a>
         <span className="text-white font-semibold tracking-wide">词语接龙</span>

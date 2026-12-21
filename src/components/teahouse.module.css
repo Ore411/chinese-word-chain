@@ -1,0 +1,212 @@
+/* Teahouse look for the online game table */
+
+.table {
+  --ivory: #f0e4cc;
+  --gold: #d9ab63;
+  --ink: #17120f;
+  --muted: #cdbfa8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 24px 18px 16px;
+  overflow: hidden;
+  color: var(--ivory);
+  font-family: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
+}
+
+/* Wood fills the whole screen, including around the centred table */
+.wood {
+  height: 100%;
+  background-color: #35180d;
+  background-image:
+    radial-gradient(circle at 88% 0%, rgba(255, 190, 120, 0.2), transparent 46%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.16' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.03 0 0 0 0 0.01 0 0 0 0 0 0 0 0 2.6 -0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.side { display: contents; }
+
+/* ── Header ─────────────────────────────────────────────── */
+.header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+.iconButton {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivory);
+}
+.titles { text-align: center; }
+.header .iconButton:last-child { border-radius: 50%; background: rgba(42, 19, 10, 0.72); }
+.title { font-size: 27px; font-weight: 700; letter-spacing: 0.22em; padding-left: 0.22em; line-height: 1.2; }
+.subtitle { font-size: 13px; color: var(--muted); }
+.teacup { position: absolute; top: -58px; right: -52px; width: 112px; height: 112px; pointer-events: none; }
+
+/* ── Scores ─────────────────────────────────────────────── */
+.scores {
+  display: grid;
+  flex: none;
+  grid-auto-columns: minmax(92px, 1fr);
+  grid-auto-flow: column;
+  overflow-x: auto;
+}
+.player { display: flex; flex-direction: column; align-items: center; padding: 2px 6px 0; min-width: 0; }
+.player + .player { border-left: 1px solid rgba(239, 227, 204, 0.16); }
+.playerName { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 15px; }
+.playerName span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #5f8a6b; }
+.score { font-size: 30px; line-height: 1.15; }
+.status { min-height: 14px; font-size: 11px; line-height: 14px; color: #e58b7a; letter-spacing: 1px; }
+.underline { width: 80%; height: 3px; border-radius: 2px; background: rgba(239, 227, 204, 0.12); }
+.active .underline { background: var(--gold); }
+.out { opacity: 0.35; }
+
+/* ── Timer ──────────────────────────────────────────────── */
+.timer { display: flex; flex: none; align-items: center; gap: 14px; }
+.track { flex: 1; height: 9px; border-radius: 5px; background: rgba(217, 171, 99, 0.22); overflow: hidden; }
+.fill { height: 100%; border-radius: 5px; background: #e6bc78; transition: width 1s linear; }
+.fillLow { background: #d9604a; }
+.seconds { font-size: 17px; color: #e6bc78; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ── Previous word ──────────────────────────────────────── */
+.previous { display: flex; flex: none; align-items: center; gap: 14px; min-height: 46px; font-size: 14px; color: var(--muted); }
+.smallTiles { display: flex; flex: none; gap: 4px; }
+.smallTile {
+  display: flex;
+  width: 32px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #f6ecd9, #e4d5ba);
+  box-shadow: inset 0 -3px 0 rgba(120, 90, 50, 0.3), 0 3px 6px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+.previousText { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ── Felt mat with the current word ─────────────────────── */
+.mat {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  border-radius: 26px;
+  background-color: #1d3025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.75 0 0 0 0 0.6 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.matInner { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 8px 16px; }
+.tiles {
+  --w: min(116px, calc((100cqw - 40px - (var(--n) - 1) * 12px) / var(--n)), 42cqh);
+  display: flex;
+  gap: 12px;
+}
+.tile {
+  display: flex;
+  width: var(--w);
+  height: calc(var(--w) * 1.36);
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: calc(var(--w) * 0.14);
+  background: linear-gradient(155deg, #f7efdf 0%, #ecdfc6 60%, #dfcfb0 100%) padding-box;
+  box-shadow:
+    inset 0 -7px 0 rgba(150, 118, 72, 0.3),
+    inset 0 2px 1px rgba(255, 255, 255, 0.8),
+    0 12px 18px rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+  font-size: calc(var(--w) * 0.66);
+  font-weight: 900;
+  line-height: 1;
+  animation: settle 0.45s ease-out;
+}
+.lastTile { border-color: #b98a43; }
+@keyframes settle { from { transform: translateY(-16px); opacity: 0; } }
+.gloss { margin-top: 26px; text-align: center; }
+.pinyin { font-size: 22px; color: var(--gold); }
+.meaning { font-size: 17px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* A low mat keeps only the tiles, or tiles with a small gloss */
+@container (max-height: 230px) {
+  .tiles { --w: min(116px, calc((100cqw - 40px - (var(--n) - 1) * 12px) / var(--n)), 40cqh); }
+  .gloss { margin-top: 12px; }
+  .pinyin { font-size: 15px; }
+  .meaning { font-size: 13px; -webkit-line-clamp: 1; }
+}
+@container (max-height: 120px) {
+  .tiles { --w: min(116px, calc((100cqw - 40px - (var(--n) - 1) * 12px) / var(--n)), 62cqh); }
+  .gloss { display: none; }
+}
+
+/* ── Continue from, input ───────────────────────────────── */
+.continue { display: flex; flex: none; align-items: center; justify-content: center; gap: 14px; font-size: 14px; color: var(--muted); }
+.continueChar { font-size: 32px; font-weight: 900; line-height: 1; color: var(--gold); }
+.rule { border-left: 1px solid rgba(217, 171, 99, 0.4); padding-left: 14px; }
+.entry { flex: none; }
+.entryRow { display: flex; gap: 14px; }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #f3e9d6, #e5d7be);
+  box-shadow: inset 0 -3px 0 rgba(150, 118, 72, 0.3), 0 4px 10px rgba(0, 0, 0, 0.4);
+  color: var(--ink);
+  font-size: 18px;
+}
+.input::placeholder { color: #6d5f4c; }
+.input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+.input:disabled { opacity: 0.6; }
+.play {
+  width: 92px;
+  height: 56px;
+  border: 2px solid #b98a43;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #35503d, #21362a);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: var(--ivory);
+  font-size: 22px;
+  font-weight: 900;
+}
+.play:disabled { opacity: 0.55; }
+.error { margin-top: 4px; font-size: 14px; color: #f0a08f; }
+
+/* ── Phone held sideways: two columns ───────────────────── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .table { flex-direction: row; max-width: none; gap: 16px; padding-block: 6px 8px; }
+  .side { display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column; gap: 8px; }
+  .title { font-size: 20px; }
+  .subtitle { font-size: 11px; }
+  .teacup { display: none; }
+  .score { font-size: 22px; }
+  .playerName { font-size: 13px; }
+  .input, .play { height: 46px; }
+  .continueChar { font-size: 24px; }
+}
+
+/* ── On-screen keyboard open: keep only what matters ────── */
+:global([data-typing]) .header,
+:global([data-typing]) .scores,
+:global([data-typing]) .previous { display: none; }
+:global([data-typing]) .table { gap: 8px; padding-block: 6px; }
+:global([data-typing]) .input,
+:global([data-typing]) .play { height: 46px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { animation: none; }
+  .fill { transition: none; }
+}

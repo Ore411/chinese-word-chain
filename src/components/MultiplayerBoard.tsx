@@ -1,13 +1,9 @@
 'use client';
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
-import type { RoomState, ChainEntry, PlayerInfo, ChainMode } from '@/hooks/useMultiplayerGame';
-import { getInitialFamilyDisplay, getCompatibleFinals } from '@/lib/pinyin';
+import type { RoomState, ChainMode } from '@/hooks/useMultiplayerGame';
 import VocabReview from '@/components/VocabReview';
-
-function shortMeaning(english: string, n = 2) {
-  return english.split(';').slice(0, n).join(';').trim();
-}
+import TeahouseTable from '@/components/TeahouseTable';
 
 // 10 distinct colours cycling for players
 const PLAYER_COLORS = [
@@ -24,39 +20,7 @@ const PLAYER_BG = [
 function playerColor(index: number) { return PLAYER_COLORS[index % PLAYER_COLORS.length]; }
 function playerBg(index: number) { return PLAYER_BG[index % PLAYER_BG.length]; }
 
-const CONNECTION_LABELS: Record<string, string> = {
-  exactChar: 'Exact character +10',
-  exactInitialExactFinal: 'Same sound +8',
-  familyInitialExactFinal: 'Same final, related initial +6',
-  exactInitialStrongFinal: 'Same initial, similar final +5',
-  familyInitialStrongFinal: 'Related sound +3',
-  weakMusicalFinal: 'Musical rhyme +2',
-};
-const CONNECTION_COLORS: Record<string, string> = {
-  exactChar: 'text-emerald-400', exactInitialExactFinal: 'text-sky-400',
-  familyInitialExactFinal: 'text-sky-300', exactInitialStrongFinal: 'text-violet-400',
-  familyInitialStrongFinal: 'text-violet-300', weakMusicalFinal: 'text-amber-400',
-};
-
 const MAX_TIMEOUTS = 3;
-
-const HSK_COLORS: Record<number, string> = {
-  1: 'bg-emerald-800 text-emerald-200',
-  2: 'bg-sky-800 text-sky-200',
-  3: 'bg-violet-800 text-violet-200',
-  4: 'bg-amber-800 text-amber-200',
-  5: 'bg-orange-800 text-orange-200',
-  6: 'bg-red-900 text-red-200',
-};
-
-function HskBadge({ level }: { level: number | null }) {
-  if (!level) return null;
-  return (
-    <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${HSK_COLORS[level] ?? 'bg-slate-700 text-slate-400'}`}>
-      HSK{level}
-    </span>
-  );
-}
 
 function Strikes({ count }: { count: number }) {
   return (
@@ -64,79 +28,6 @@ function Strikes({ count }: { count: number }) {
       {Array.from({ length: MAX_TIMEOUTS }).map((_, i) => (
         <span key={i} className={`text-xs ${i < count ? 'text-red-400' : 'text-slate-700'}`}>✕</span>
       ))}
-    </div>
-  );
-}
-
-function TimerBar({ timeRemaining, turnSeconds }: { timeRemaining: number; turnSeconds: number }) {
-  const pct = (timeRemaining / turnSeconds) * 100;
-  const half = turnSeconds / 2;
-  const color = timeRemaining > half ? 'bg-emerald-500' : timeRemaining > turnSeconds * 0.27 ? 'bg-amber-400' : 'bg-red-500';
-  return (
-    <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
-      <div className={`h-full rounded-full transition-all duration-1000 ease-linear ${color}`} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
-
-function SpeedMultiplierBadge({ timeRemaining, turnSeconds }: { timeRemaining: number; turnSeconds: number }) {
-  const gracePeriod = 5;
-  const mult = timeRemaining >= turnSeconds - gracePeriod
-    ? 2.0
-    : Math.round((0.1 + (timeRemaining / (turnSeconds - gracePeriod)) * 1.9) * 10) / 10;
-  const color = mult >= 1.8 ? 'text-emerald-300 bg-emerald-900/60' :
-                mult >= 1.4 ? 'text-amber-300 bg-amber-900/60' : 'text-slate-400 bg-slate-800';
-  return (
-    <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono ${color}`}>
-      {mult.toFixed(1)}×
-    </span>
-  );
-}
-
-function wordLengthBonus(n: number): number {
-  if (n === 3) return 2;
-  if (n === 4) return 4;
-  if (n >= 5) return 6;
-  return 0;
-}
-
-function ChainRow({ entry, players, isLast }: { entry: ChainEntry; players: PlayerInfo[]; isLast: boolean }) {
-  const player = players.find(p => p.index === entry.playerIndex);
-  const charCount = [...entry.word.simplified].length;
-  const lb = entry.word.isChengyu ? 0 : wordLengthBonus(charCount);
-  const mult = entry.speedMultiplier ?? 1;
-  const multColor = mult >= 1.8 ? 'text-emerald-400' : mult >= 1.0 ? 'text-amber-400' : 'text-red-400';
-  return (
-    <div className={`flex items-start gap-3 py-3 ${isLast ? 'opacity-100' : 'opacity-60'}`}>
-      <div className="flex flex-col items-end min-w-[2.5rem]">
-        {entry.playedBy === 'start'
-          ? <span className="text-slate-500 text-xs">Start</span>
-          : <span className={`text-xs font-medium ${playerColor(entry.playerIndex)}`}>{player?.name ?? '?'}</span>}
-        {entry.score > 0 && (
-          <span className="text-slate-400 text-xs">
-            +{entry.score}
-            <span className={`ml-0.5 ${multColor}`}>{mult.toFixed(1)}×</span>
-          </span>
-        )}
-      </div>
-      <div className="flex flex-col flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-white tracking-wider">{entry.word.simplified}</span>
-          <HskBadge level={entry.word.hskLevel} />
-        </div>
-        <span className="text-slate-400 text-xs">{entry.word.pinyin}</span>
-        <span className="text-slate-500 text-xs truncate max-w-xs">{shortMeaning(entry.word.english)}</span>
-        {entry.connectionType && CONNECTION_LABELS[entry.connectionType] && (
-          <span className={`text-xs mt-0.5 ${CONNECTION_COLORS[entry.connectionType] ?? ''}`}>
-            {CONNECTION_LABELS[entry.connectionType]}
-            {entry.word.isChengyu
-              ? ' · Chengyu +5'
-              : lb > 0
-                ? ` · ${charCount}字 +${lb}`
-                : null}
-          </span>
-        )}
-      </div>
     </div>
   );
 }
@@ -164,9 +55,7 @@ export default function MultiplayerBoard({
   const [selectedLives, setSelectedLives] = useState<number>(3);
   const [selectedChainMode, setSelectedChainMode] = useState<ChainMode>('learner');
   const inputRef = useRef<HTMLInputElement>(null);
-  const chainEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { chainEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [roomState.chain.length]);
   useEffect(() => { if (isMyTurn && roomState.status === 'playing') inputRef.current?.focus(); }, [isMyTurn, roomState.status]);
 
   function handleSubmit() {
@@ -178,9 +67,7 @@ export default function MultiplayerBoard({
     if (e.key === 'Enter') handleSubmit();
   }
 
-  const { players, chain, currentPlayerIndex, turnSeconds, timeRemaining, targetScore, livesMode, chainMode, status, gameOverReason, lastMoveError, hostId } = roomState;
-  const currentTurnPlayer = players.find(p => p.index === currentPlayerIndex);
-  const currentWord = chain[chain.length - 1];
+  const { players, chain, targetScore, livesMode, status, gameOverReason, hostId } = roomState;
 
   // ── Waiting / Lobby ───────────────────────────────────────────────────────
   if (status === 'waiting') {
@@ -413,192 +300,18 @@ export default function MultiplayerBoard({
 
   // ── Playing ───────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col short:flex-row h-full max-w-2xl short:max-w-none mx-auto w-full">
-      <div className="contents short:flex short:flex-col short:w-1/2 short:min-h-0">
-      {/* Scoreboard */}
-      <div className="flex-none px-4 pt-3 pb-3 short:pt-1 short:pb-1 border-b border-slate-700">
-        {/* Player score row */}
-        <div className="flex gap-2 mb-3 short:mb-1 overflow-x-auto p-px pb-1 typing:hidden">
-          {players.map(p => (
-            <div
-              key={p.id}
-              className={`flex-none text-center px-3 py-1.5 rounded-lg transition-opacity ${
-                p.eliminated ? 'opacity-25 line-through' :
-                p.index === currentPlayerIndex ? 'opacity-100 ring-1 ring-current' : 'opacity-50'
-              } ${playerColor(p.index)}`}
-            >
-              <div className="text-base font-bold leading-none">{p.score}</div>
-              <div className="text-xs opacity-80 mt-0.5 max-w-[4rem] truncate">{p.name}</div>
-              {p.index === myIndex && !p.eliminated && <div className="text-xs opacity-60">you</div>}
-              {!p.connected && !p.eliminated && <div className="text-xs text-slate-500">···</div>}
-              <div className="flex justify-center mt-0.5">
-                {livesMode ? (
-                  <span className="text-xs">{Array.from({ length: livesMode }).map((_, i) => i < p.lives ? '❤️' : '🖤').join('')}</span>
-                ) : (
-                  <Strikes count={p.timeouts} />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Target score progress (first-to-X mode) */}
-        {targetScore && (
-          <div className="mb-2">
-            <div className="flex justify-between text-xs text-slate-500 mb-1">
-              <span>First to {targetScore} pts</span>
-              <span>{Math.max(...players.map(p => p.score))} / {targetScore}</span>
-            </div>
-            <div className="flex gap-1">
-              {players.map(p => (
-                <div key={p.id} className="flex-1 bg-slate-700 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${playerColor(p.index).replace('text-', 'bg-')}`}
-                    style={{ width: `${Math.min(100, (p.score / targetScore) * 100)}%` }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Chain mode badge */}
-        <div className="flex justify-end mb-1 short:hidden typing:hidden">
-          <span className={`text-xs px-2 py-0.5 rounded font-mono ${chainMode === 'advanced' ? 'bg-amber-900/60 text-amber-300' : 'bg-slate-800 text-slate-500'}`}>
-            {chainMode === 'advanced' ? '⚡ Advanced' : '🎓 Learner'}
-          </span>
-        </div>
-
-        {/* Turn + multiplier */}
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-slate-300 text-sm font-medium">
-            {isMyTurn
-              ? 'Your turn'
-              : currentTurnPlayer?.eliminated
-                ? `${currentTurnPlayer.name} eliminated…`
-                : `${currentTurnPlayer?.name ?? '…'}'s turn`}
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500 text-xs">Speed bonus</span>
-            <SpeedMultiplierBadge timeRemaining={timeRemaining} turnSeconds={turnSeconds ?? 30} />
-          </div>
-        </div>
-
-        {/* Timer */}
-        <div className="flex items-center gap-2">
-          <TimerBar timeRemaining={timeRemaining} turnSeconds={turnSeconds ?? 30} />
-          <span className={`text-sm font-mono w-6 text-right ${timeRemaining <= 8 ? 'text-red-400' : 'text-slate-400'}`}>
-            {timeRemaining}
-          </span>
-        </div>
-      </div>
-
-      {/* Chain */}
-      <div className="flex-1 short:min-h-0 overflow-y-auto px-4 py-2 divide-y divide-slate-800">
-        {chain.map((entry, i) => (
-          <ChainRow key={i} entry={entry} players={players} isLast={i === chain.length - 1} />
-        ))}
-        <div ref={chainEndRef} />
-      </div>
-
-      </div>
-
-      <div className="contents short:flex short:flex-col short:w-1/2 short:min-h-0 short:overflow-y-auto short:border-l short:border-slate-700">
-      {/* Connect-from hint */}
-      {currentWord && (() => {
-        const { initial, final } = currentWord.word.lastSyllable;
-        const { family, members } = getInitialFamilyDisplay(initial);
-        const compatFinals = getCompatibleFinals(final);
-        return (
-          <div className="flex-none bg-slate-800 border-t-2 border-emerald-700">
-            {/* Word display */}
-            <div className="px-4 pt-4 pb-3 short:pt-2 short:pb-2">
-              {/* Chinese + English equally prominent */}
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl short:text-3xl typing:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
-                  {currentWord.word.simplified}
-                </span>
-                <span className="text-slate-400 text-xs font-mono leading-tight shrink-0">{currentWord.word.pinyin}</span>
-                <span className="text-white text-lg short:text-sm leading-snug font-semibold short:line-clamp-2">
-                  {shortMeaning(currentWord.word.english)}
-                </span>
-              </div>
-              {/* Chain target */}
-              <div className="flex items-center gap-2">
-                <span className="text-slate-500 text-xs">Continue with:</span>
-                <span className="text-2xl font-bold text-emerald-400">{currentWord.word.lastChar}</span>
-                <span className="text-slate-400 text-sm font-mono">{initial || '∅'}{final}</span>
-              </div>
-            </div>
-            {/* Hints row */}
-            <div className="px-4 pb-3 flex flex-wrap gap-x-4 gap-y-1.5 typing:hidden">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-slate-500 text-xs">Initials:</span>
-                {members.length > 0 ? (
-                  <>
-                    <span className="text-slate-500 text-xs">{family} —</span>
-                    {members.map(m => (
-                      <span key={m} className={`px-1.5 py-0.5 rounded text-xs font-mono ${m === initial ? 'bg-emerald-700 text-emerald-200' : 'bg-slate-700 text-slate-300'}`}>{m}</span>
-                    ))}
-                  </>
-                ) : <span className="text-slate-500 text-xs">vowel-start only</span>}
-              </div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-slate-500 text-xs">Finals:</span>
-                {compatFinals.map(cf => (
-                  <span key={cf.final} className={`px-1.5 py-0.5 rounded text-xs font-mono ${cf.type === 'exact' ? 'bg-emerald-700 text-emerald-200' : cf.type === 'strong' ? 'bg-sky-800 text-sky-200' : 'bg-amber-900 text-amber-200'}`}>
-                    {cf.final}{cf.type === 'strong' && ' ≈'}{cf.type === 'weak' && ' ~'}
-                  </span>
-                ))}
-              </div>
-
-              {/* Length bonus chips */}
-              <div className="w-full flex items-center gap-1.5 flex-wrap mt-0.5">
-                <span className="text-slate-500 text-xs">Length bonus:</span>
-                {[
-                  { chars: 3, bonus: 2, label: '3字' },
-                  { chars: 4, bonus: 4, label: '4字' },
-                  { chars: 5, bonus: 6, label: '5字+' },
-                ].map(({ chars, bonus, label }) => (
-                  <span
-                    key={chars}
-                    className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-slate-700 text-slate-400"
-                  >
-                    {label} <span className="text-slate-500">+{bonus}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Input */}
-      <div className="flex-none short:order-first px-4 py-4 short:py-2 border-t border-slate-700">
-        <div className="flex gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={handleKey}
-            placeholder={isMyTurn ? 'Type a Chinese word…' : `Waiting for ${currentTurnPlayer?.name ?? '…'}…`}
-            disabled={!isMyTurn}
-            className="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-lg placeholder-slate-600 focus:outline-none focus:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed"
-          />
-          <button
-            onClick={handleSubmit}
-            disabled={!isMyTurn || !input.trim()}
-            className="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-colors"
-          >
-            Play
-          </button>
-        </div>
-        {(lastMoveError || serverError) && (
-          <div className="text-red-400 text-sm mt-1">✗ {lastMoveError ?? serverError}</div>
-        )}
-      </div>
-      </div>
-    </div>
+    <TeahouseTable
+      roomState={roomState}
+      roomId={roomId}
+      myIndex={myIndex}
+      isMyTurn={isMyTurn}
+      serverError={serverError}
+      input={input}
+      inputRef={inputRef}
+      onInput={setInput}
+      onKey={handleKey}
+      onPlay={handleSubmit}
+      onLeave={onLeave}
+    />
   );
 }
