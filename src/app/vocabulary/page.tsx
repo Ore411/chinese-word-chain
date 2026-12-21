@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import MenuMusic from '@/components/MenuMusic';
 import { getSavedWords, deleteWord, getDueWords, type SavedWord } from '@/lib/vocabulary';
 
 function formatDate(iso: string): string {
@@ -33,10 +34,11 @@ export default function VocabularyPage() {
           ← Menu
         </Link>
         <span className="text-white font-semibold tracking-wide">My Vocabulary</span>
-        <div className="w-32 flex justify-end">
+        <div className="w-32 flex items-center justify-end gap-3">
           {words.length > 0 && (
             <span className="text-slate-500 text-xs">{words.length} word{words.length === 1 ? '' : 's'}</span>
           )}
+          <MenuMusic className="!h-10 !w-10" />
         </div>
       </header>
 

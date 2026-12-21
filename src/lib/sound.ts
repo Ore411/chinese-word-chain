@@ -100,3 +100,43 @@ export function playTileClick(): void {
     // audio is non-essential
   }
 }
+
+// ── Game start: a rising guzheng run ──────────────────────────────────────────
+
+let startContext: AudioContext | null = null;
+let startPluck: AudioBuffer | null = null;
+
+// pentatonic steps above the recorded pluck (about G4): D4 G4 A4 D5 E5 G5
+const RUN_RATES = [0.75, 1, 1.122, 1.5, 1.682, 2];
+const RUN_TIMES = [0, 0.07, 0.14, 0.215, 0.295, 0.385];
+
+/** An energising rising run of guzheng plucks, played when a training game starts. */
+export async function playGameStart(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if (localStorage.getItem('soundMuted') === '1') return;
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    startContext ??= new Ctx();
+    const ctx = startContext;
+    void ctx.resume();
+    startPluck ??= await ctx.decodeAudioData(await (await fetch('/sounds/correct-1.wav')).arrayBuffer());
+    const buffer = startPluck;
+
+    const master = ctx.createGain();
+    master.gain.value = 0.85;
+    master.connect(ctx.destination);
+    const now = ctx.currentTime + 0.02;
+    RUN_RATES.forEach((rate, i) => {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      const gain = ctx.createGain();
+      const last = i === RUN_RATES.length - 1;
+      gain.gain.value = last ? 1 : 0.45 + i * 0.1; // each note a little stronger
+      source.connect(gain).connect(master);
+      source.start(now + RUN_TIMES[i]);
+    });
+  } catch {
+    // audio is non-essential
+  }
+}
