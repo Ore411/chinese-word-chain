@@ -103,30 +103,63 @@ export function playTileClick(): void {
 
 // ── Game start: bianzhong bell ───────────────────────────────────────────────
 
-let startContext: AudioContext | null = null;
-let startBell: AudioBuffer | null = null;
-let startSource: AudioBufferSourceNode | null = null;
+const BELL_FILE = '/sounds/game-start.mp3';
+const BELL_GAIN = 0.7;
 
-/** A bianzhong (ancient chime bell) strike, played when a training game starts. */
-export async function playGameStart(): Promise<void> {
+let bellContext: AudioContext | null = null;
+let bellReady: Promise<{ buffer: AudioBuffer; offset: number }> | null = null;
+let bellSource: AudioBufferSourceNode | null = null;
+let bellPlayedFromMenu = false;
+
+function bellAudioContext(): AudioContext {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  bellContext ??= new Ctx();
+  return bellContext;
+}
+
+/** Loads the bell ahead of time and finds where the strike really begins (the file opens with silence). */
+export function prepareGameStart(): void {
+  if (typeof window === 'undefined' || bellReady) return;
+  bellReady = (async () => {
+    const ctx = bellAudioContext();
+    const buffer = await ctx.decodeAudioData(await (await fetch(BELL_FILE)).arrayBuffer());
+    const data = buffer.getChannelData(0);
+    let first = 0;
+    while (first < data.length && Math.abs(data[first]) < 0.01) first++;
+    return { buffer, offset: Math.max(0, first / buffer.sampleRate - 0.01) };
+  })();
+  bellReady.catch(() => { bellReady = null; });
+}
+
+async function strikeBell(): Promise<void> {
   if (typeof window === 'undefined') return;
   if (localStorage.getItem('soundMuted') === '1') return;
   try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    startContext ??= new Ctx();
-    const ctx = startContext;
+    const ctx = bellAudioContext();
     void ctx.resume();
-    startBell ??= await ctx.decodeAudioData(await (await fetch('/sounds/game-start.mp3')).arrayBuffer());
-
-    try { startSource?.stop(); } catch { /* already finished */ }
+    prepareGameStart();
+    const { buffer, offset } = await bellReady!;
+    try { bellSource?.stop(); } catch { /* already finished */ }
     const source = ctx.createBufferSource();
-    source.buffer = startBell;
+    source.buffer = buffer;
     const gain = ctx.createGain();
-    gain.gain.value = 0.7;
+    gain.gain.value = BELL_GAIN;
     source.connect(gain).connect(ctx.destination);
-    source.start();
-    startSource = source;
+    source.start(0, offset);
+    bellSource = source;
   } catch {
     // audio is non-essential
   }
+}
+
+/** Called on the tap on a start button in the menu, so the bell rings at that very moment. */
+export function playGameStart(): void {
+  bellPlayedFromMenu = true;
+  void strikeBell();
+}
+
+/** Called when a game actually begins: rings only if the menu tap did not already do it (Play Again). */
+export function playGameStartIfNew(): void {
+  if (bellPlayedFromMenu) { bellPlayedFromMenu = false; return; }
+  void strikeBell();
 }

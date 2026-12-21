@@ -6,7 +6,7 @@ import type { WordEntry, MoveResult, ConnectionType, ChainMode } from '@/lib/gam
 import { evaluateMove } from '@/lib/gameRules';
 export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
-import { playSound, playGameStart } from '@/lib/sound';
+import { playSound, playGameStartIfNew } from '@/lib/sound';
 
 export type GameMode = 'vs-computer' | 'solo' | 'pass-and-play';
 export type VsSubmode = 'first-to-x' | 'fixed-rounds' | 'lives';
@@ -165,7 +165,7 @@ export function useGameState() {
 
   const startGame = useCallback((selectedMode: GameMode, selectedVsSubmode?: VsSubmode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
     turnSecondsRef.current = selectedTurnSeconds ?? TURN_SECONDS;
-    void playGameStart();
+    playGameStartIfNew();
     const cm = selectedChainMode ?? 'learner';
     setChainMode(cm);
     chainModeRef.current = cm;

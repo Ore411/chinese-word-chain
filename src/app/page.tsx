@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
-import { playTileClick } from '@/lib/sound';
+import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
@@ -142,6 +142,7 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
 export default function Home() {
   const router = useRouter();
   const [view, setView] = useState<View>('main');
+  useEffect(() => { prepareGameStart(); }, []);
   const [sheet, setSheet] = useState<'howto' | 'settings' | null>(null);
   const [joining, setJoining] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -246,7 +247,7 @@ export default function Home() {
                   <RowIcon><rect x="5" y="8" width="14" height="10" rx="3" /><path d="M12 8V4M9 13h.01M15 13h.01" /></RowIcon>
                   <span><span className={styles.rowTitle}>Play vs Computer</span><span className={styles.rowText}>Choose the vocabulary level</span></span>
                 </button>
-                <Link href="/game?mode=solo" className={styles.row} onClick={() => playTileClick()}>
+                <Link href="/game?mode=solo" className={styles.row} onClick={() => { playTileClick(); playGameStart(); }}>
                   <RowIcon><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-4 3-6 7-6s7 2 7 6" /></RowIcon>
                   <span><span className={styles.rowTitle}>Solo Practice</span><span className={styles.rowText}>Build the longest chain, no time limit</span></span>
                 </Link>
@@ -273,7 +274,7 @@ export default function Home() {
                   <Link
                     key={s.id}
                     className={styles.row}
-                    onClick={() => playTileClick()}
+                    onClick={() => { playTileClick(); playGameStart(); }}
                     href={`/game?mode=vs-computer&submode=${s.id}${level != null ? `&level=${level}` : ''}&time=${time}&chainMode=${chainMode}`}
                   >
                     <span><span className={styles.rowTitle}>{s.title} <small style={{ color: '#6b5a3e' }}>{s.titleZh}</small></span><span className={styles.rowText}>{s.desc}</span></span>
@@ -289,7 +290,7 @@ export default function Home() {
               <p className={styles.panelHint}>Two players share this device and take turns.</p>
               <Chips label="Time per turn" options={timeOptions} value={time} onChange={setTime} />
               <ChainModePicker value={chainMode} onChange={setChainMode} />
-              <Link className={styles.start} href={`/game?mode=pass-and-play&time=${time}&chainMode=${chainMode}`} onClick={() => playTileClick()}>Start</Link>
+              <Link className={styles.start} href={`/game?mode=pass-and-play&time=${time}&chainMode=${chainMode}`} onClick={() => { playTileClick(); playGameStart(); }}>Start</Link>
             </div>
           )}
         </div>
