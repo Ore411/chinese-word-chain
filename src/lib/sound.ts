@@ -37,6 +37,10 @@ export function playSound(name: SoundName): void {
     strikeCorrect().catch(() => playWithAudioElement(name));
     return;
   }
+  if (name === 'wrong') {
+    strikeWrong().catch(() => playWithAudioElement(name));
+    return;
+  }
   playWithAudioElement(name);
 }
 
@@ -132,6 +136,7 @@ function bellAudioContext(): AudioContext {
 export function prepareGameStart(): void {
   if (typeof window === 'undefined' || bellReady) return;
   prepareCorrectSound();
+  prepareWrongSound();
   bellReady = (async () => {
     const ctx = bellAudioContext();
     const buffer = await ctx.decodeAudioData(await (await fetch(BELL_FILE)).arrayBuffer());
@@ -200,6 +205,7 @@ export function unlockGameAudio(): void {
     silent.start(0);
     prepareGameStart();
     prepareCorrectSound();
+    prepareWrongSound();
   } catch {
     // audio is non-essential
   }
@@ -247,4 +253,50 @@ async function strikeCorrect(): Promise<void> {
   source.start(0, offset);
   source.stop(now + CORRECT_FADE_START + CORRECT_FADE_LENGTH + 0.1);
   correctSource = source;
+}
+
+// ── Wrong word: xiaoluo gong ──────────────────────────────────────────────────
+// "xiaoluo_65" by ajaysm, Freesound, CC BY 4.0 (https://freesound.org/s/222361/), trimmed.
+
+const WRONG_FILE = '/sounds/wrong-gong.wav';
+const WRONG_GAIN = 0.7;
+
+let wrongReady: Promise<{ buffer: AudioBuffer; offset: number; length: number }> | null = null;
+let wrongSource: AudioBufferSourceNode | null = null;
+
+/** Loads the gong ahead of time and finds where the sound really begins and ends. */
+export function prepareWrongSound(): void {
+  if (typeof window === 'undefined' || wrongReady) return;
+  wrongReady = (async () => {
+    const ctx = bellAudioContext();
+    const buffer = await ctx.decodeAudioData(await (await fetch(WRONG_FILE)).arrayBuffer());
+    const data = buffer.getChannelData(0);
+    let first = 0;
+    while (first < data.length && Math.abs(data[first]) < 0.01) first++;
+    let last = data.length - 1;
+    while (last > first && Math.abs(data[last]) < 0.004) last--;
+    const offset = Math.max(0, first / buffer.sampleRate - 0.005);
+    return { buffer, offset, length: Math.max(0.2, last / buffer.sampleRate - offset + 0.03) };
+  })();
+  wrongReady.catch(() => { wrongReady = null; });
+}
+
+async function strikeWrong(): Promise<void> {
+  if (localStorage.getItem('soundMuted') === '1') return;
+  const ctx = bellAudioContext();
+  void ctx.resume();
+  prepareWrongSound();
+  const { buffer, offset, length } = await wrongReady!;
+  try { wrongSource?.stop(); } catch { /* already finished */ }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  const now = ctx.currentTime;
+  const fade = Math.min(0.25, length / 2);
+  gain.gain.setValueAtTime(WRONG_GAIN, now);
+  gain.gain.setValueAtTime(WRONG_GAIN, now + length - fade);
+  gain.gain.linearRampToValueAtTime(0, now + length);
+  source.connect(gain).connect(ctx.destination);
+  source.start(0, offset, length);
+  wrongSource = source;
 }

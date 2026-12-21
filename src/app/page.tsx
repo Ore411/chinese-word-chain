@@ -136,7 +136,16 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
         <span>Sound effects</span>
         <Switch on={!effectsOff} onChange={on => { setEffectsOff(!on); localStorage.setItem('soundMuted', on ? '0' : '1'); }} label="Sound effects" />
       </div>
-      <p className={styles.credit}>Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.</p>
+      <p className={styles.credit}>
+        Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.
+      </p>
+      <p className={styles.credit}>
+        Gong sound “xiaoluo_65” by ajaysm (Queen Mary University of London), from{' '}
+        <a href="https://freesound.org/s/222361/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>Freesound</a>,{' '}
+        licensed{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>CC BY 4.0</a>.
+        Shortened and faded.
+      </p>
     </Sheet>
   );
 }
