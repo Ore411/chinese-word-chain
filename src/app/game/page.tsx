@@ -59,8 +59,8 @@ function GameContent() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-slate-900">
-      <header className="flex-none flex items-center justify-between px-4 py-3 border-b border-slate-700">
+    <div className="flex flex-col h-dvh bg-slate-900">
+      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 border-b border-slate-700">
         <button
           onClick={handleMenuClick}
           className="text-slate-400 hover:text-white text-sm transition-colors w-32 text-left"

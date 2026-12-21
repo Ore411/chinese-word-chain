@@ -413,11 +413,12 @@ export default function MultiplayerBoard({
 
   // ── Playing ───────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full max-w-2xl mx-auto w-full">
+    <div className="flex flex-col short:flex-row h-full max-w-2xl short:max-w-none mx-auto w-full">
+      <div className="contents short:flex short:flex-col short:w-1/2 short:min-h-0">
       {/* Scoreboard */}
-      <div className="flex-none px-4 pt-3 pb-3 border-b border-slate-700">
+      <div className="flex-none px-4 pt-3 pb-3 short:pt-1 short:pb-1 border-b border-slate-700">
         {/* Player score row */}
-        <div className="flex gap-2 mb-3 overflow-x-auto pb-1">
+        <div className="flex gap-2 mb-3 short:mb-1 overflow-x-auto p-px pb-1">
           {players.map(p => (
             <div
               key={p.id}
@@ -462,7 +463,7 @@ export default function MultiplayerBoard({
         )}
 
         {/* Chain mode badge */}
-        <div className="flex justify-end mb-1">
+        <div className="flex justify-end mb-1 short:hidden">
           <span className={`text-xs px-2 py-0.5 rounded font-mono ${chainMode === 'advanced' ? 'bg-amber-900/60 text-amber-300' : 'bg-slate-800 text-slate-500'}`}>
             {chainMode === 'advanced' ? '⚡ Advanced' : '🎓 Learner'}
           </span>
@@ -493,13 +494,16 @@ export default function MultiplayerBoard({
       </div>
 
       {/* Chain */}
-      <div className="flex-1 overflow-y-auto px-4 py-2 divide-y divide-slate-800">
+      <div className="flex-1 short:min-h-0 overflow-y-auto px-4 py-2 divide-y divide-slate-800">
         {chain.map((entry, i) => (
           <ChainRow key={i} entry={entry} players={players} isLast={i === chain.length - 1} />
         ))}
         <div ref={chainEndRef} />
       </div>
 
+      </div>
+
+      <div className="contents short:flex short:flex-col short:w-1/2 short:min-h-0 short:overflow-y-auto short:border-l short:border-slate-700">
       {/* Connect-from hint */}
       {currentWord && (() => {
         const { initial, final } = currentWord.word.lastSyllable;
@@ -508,14 +512,14 @@ export default function MultiplayerBoard({
         return (
           <div className="flex-none bg-slate-800 border-t-2 border-emerald-700">
             {/* Word display */}
-            <div className="px-4 pt-4 pb-3">
+            <div className="px-4 pt-4 pb-3 short:pt-2 short:pb-2">
               {/* Chinese + English equally prominent */}
               <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
+                <span className="text-5xl short:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
                   {currentWord.word.simplified}
                 </span>
                 <span className="text-slate-400 text-xs font-mono leading-tight shrink-0">{currentWord.word.pinyin}</span>
-                <span className="text-white text-lg leading-snug font-semibold">
+                <span className="text-white text-lg short:text-sm leading-snug font-semibold short:line-clamp-2">
                   {shortMeaning(currentWord.word.english)}
                 </span>
               </div>
@@ -570,7 +574,7 @@ export default function MultiplayerBoard({
       })()}
 
       {/* Input */}
-      <div className="flex-none px-4 py-4 border-t border-slate-700">
+      <div className="flex-none short:order-first px-4 py-4 short:py-2 border-t border-slate-700">
         <div className="flex gap-2">
           <input
             ref={inputRef}
@@ -593,6 +597,7 @@ export default function MultiplayerBoard({
         {(lastMoveError || serverError) && (
           <div className="text-red-400 text-sm mt-1">✗ {lastMoveError ?? serverError}</div>
         )}
+      </div>
       </div>
     </div>
   );

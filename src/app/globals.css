@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones held sideways: very little height, plenty of width */
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

@@ -105,8 +105,8 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const { roomId } = use(params);
 
   return (
-    <div className="flex flex-col h-screen bg-slate-900">
-      <header className="flex-none flex items-center justify-between px-4 py-3 border-b border-slate-700">
+    <div className="flex flex-col h-dvh bg-slate-900">
+      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 border-b border-slate-700">
         {/* Menu link — GameSession handles the confirm modal when playing */}
         <a href="/" className="text-slate-400 hover:text-white text-sm transition-colors">← Menu</a>
         <span className="text-white font-semibold tracking-wide">词语接龙</span>
