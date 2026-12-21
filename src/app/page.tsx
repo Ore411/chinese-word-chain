@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Teacup from '@/components/Teacup';
+import Image from 'next/image';
 import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
 import { playTileClick } from '@/lib/sound';
 import styles from './menu.module.css';
@@ -13,53 +13,6 @@ type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 function randomRoomId() {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
-
-// ── Illustrations on the tiles ────────────────────────────────────────────────
-
-function DragonArt() {
-  return (
-    <svg className={styles.art} viewBox="0 0 120 130" aria-hidden="true">
-      <path d="M92 18c-30-8-62 6-60 28 2 22 46 14 44 40-2 24-38 22-52 12" fill="none" stroke="#a3261f" strokeWidth="11" strokeLinecap="round" />
-      <path d="M92 18c-30-8-62 6-60 28 2 22 46 14 44 40-2 24-38 22-52 12" fill="none" stroke="#d5584a" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 9" />
-      <path d="M86 12c10-6 22-2 24 8-8 2-14 2-20 0 2 6-2 12-8 10-4-8-2-16 4-18Z" fill="#a3261f" />
-      <circle cx="96" cy="16" r="2.2" fill="#fbe9d0" />
-      <path d="M92 6l-6-8m16 8 4-8" stroke="#a3261f" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M36 112c-10-2-18 2-22 8 10 2 18 2 24-2" fill="#a3261f" />
-      <path d="M30 48l-12-4m14 22-14 2" stroke="#a3261f" strokeWidth="3.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function BambooArt() {
-  return (
-    <svg className={styles.art} viewBox="0 0 120 130" aria-hidden="true">
-      <g fill="#2f6e49">
-        <rect x="50" y="4" width="9" height="122" rx="4" />
-        <rect x="68" y="20" width="8" height="106" rx="4" fill="#3a8057" />
-      </g>
-      <g stroke="#1b4a30" strokeWidth="2.4" strokeLinecap="round">
-        <path d="M49 38h11M49 74h11M49 108h11M67 54h10M67 92h10" />
-      </g>
-      <g fill="#3f8a5a" stroke="#1b4a30" strokeWidth="1">
-        <path d="M59 40C80 34 100 40 112 54 94 56 74 52 59 40Z" />
-        <path d="M59 76C80 70 98 78 108 92 92 92 72 88 59 76Z" />
-        <path d="M50 52C32 44 14 48 6 62 22 66 40 64 50 52Z" />
-        <path d="M50 92C34 86 18 92 10 104 26 106 42 104 50 92Z" />
-        <path d="M60 22C74 10 92 8 104 16 90 26 74 28 60 22Z" />
-      </g>
-    </svg>
-  );
-}
-
-function BookArt() {
-  return (
-    <svg className={styles.art} viewBox="0 0 64 48" fill="none" stroke="#1d4a35" strokeWidth="3" strokeLinejoin="round" aria-hidden="true">
-      <path d="M32 10C24 4 12 4 4 6v34c8-2 20-2 28 4 8-6 20-6 28-4V6c-8-2-20-2-28 4Z" fill="#f7efdc" />
-      <path d="M32 10v34" />
-      <path d="M12 16c5-1 10 0 15 2m-15 8c5-1 10 0 15 2m25-12c-5-1-10 0-15 2m15 8c-5-1-10 0-15 2" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 function RowIcon({ children }: { children: ReactNode }) {
@@ -208,10 +161,6 @@ export default function Home() {
 
   return (
     <main className={styles.scene}>
-      <div className={styles.table} />
-      <div className={styles.lantern} aria-hidden="true" />
-      <Teacup className={styles.cup} />
-
       <div className={styles.menu}>
         <div className={styles.topbar}>
           {view === 'main' ? <span /> : (
@@ -224,10 +173,8 @@ export default function Home() {
         </div>
 
         <div className={styles.signWrap}>
-          <span className={`${styles.chain} ${styles.chainLeft}`} />
-          <span className={`${styles.chain} ${styles.chainRight}`} />
-          <div className={styles.sign}>
-            <span className={styles.seal} aria-hidden="true">词语</span>
+          <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
+          <div className={styles.signText}>
             <h1 className={styles.signTitle}>茶馆接龙</h1>
             <p className={styles.signSub}>Chinese Word Chain</p>
           </div>
@@ -237,20 +184,18 @@ export default function Home() {
           {view === 'main' && (
             <>
               <div className={styles.tiles}>
-                <button type="button" className={`${styles.tile} ${styles.tileLeft}`} onClick={() => go('online')}>
-                  <DragonArt />
-                  <span className={styles.tileLabel}>Play Online</span>
-                  <span className={styles.tileSub}>联机对战</span>
+                <button type="button" className={styles.tile} onClick={() => go('online')}>
+                  <Image src="/art/tile-dragon.webp" alt="" width={700} height={710} priority unoptimized className={styles.tileImage} />
+                  <span className={styles.plaque}>Play Online</span>
                 </button>
-                <button type="button" className={`${styles.tile} ${styles.tileRight}`} onClick={() => go('training')}>
-                  <BambooArt />
-                  <span className={styles.tileLabel}>Training</span>
-                  <span className={styles.tileSub}>练习</span>
+                <button type="button" className={styles.tile} onClick={() => go('training')}>
+                  <Image src="/art/tile-panda.webp" alt="" width={700} height={710} priority unoptimized className={styles.tileImage} />
+                  <span className={styles.plaque}>Training</span>
                 </button>
               </div>
               <Link href="/vocabulary" className={`${styles.tile} ${styles.vocab}`} onClick={() => playTileClick()}>
-                <BookArt />
-                <span className={styles.tileLabel}>My Vocabulary</span>
+                <Image src="/art/tile-book.webp" alt="" width={900} height={546} priority unoptimized className={styles.tileImage} />
+                <span className={styles.plaque}>My Vocabulary</span>
               </Link>
               <div className={styles.links}>
                 <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</button>
