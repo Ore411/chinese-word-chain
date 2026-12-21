@@ -101,16 +101,13 @@ export function playTileClick(): void {
   }
 }
 
-// ── Game start: a rising guzheng run ──────────────────────────────────────────
+// ── Game start: bianzhong bell ───────────────────────────────────────────────
 
 let startContext: AudioContext | null = null;
-let startPluck: AudioBuffer | null = null;
+let startBell: AudioBuffer | null = null;
+let startSource: AudioBufferSourceNode | null = null;
 
-// pentatonic steps above the recorded pluck (about G4): D4 G4 A4 D5 E5 G5
-const RUN_RATES = [0.75, 1, 1.122, 1.5, 1.682, 2];
-const RUN_TIMES = [0, 0.07, 0.14, 0.215, 0.295, 0.385];
-
-/** An energising rising run of guzheng plucks, played when a training game starts. */
+/** A bianzhong (ancient chime bell) strike, played when a training game starts. */
 export async function playGameStart(): Promise<void> {
   if (typeof window === 'undefined') return;
   if (localStorage.getItem('soundMuted') === '1') return;
@@ -119,23 +116,16 @@ export async function playGameStart(): Promise<void> {
     startContext ??= new Ctx();
     const ctx = startContext;
     void ctx.resume();
-    startPluck ??= await ctx.decodeAudioData(await (await fetch('/sounds/correct-1.wav')).arrayBuffer());
-    const buffer = startPluck;
+    startBell ??= await ctx.decodeAudioData(await (await fetch('/sounds/game-start.mp3')).arrayBuffer());
 
-    const master = ctx.createGain();
-    master.gain.value = 0.85;
-    master.connect(ctx.destination);
-    const now = ctx.currentTime + 0.02;
-    RUN_RATES.forEach((rate, i) => {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.value = rate;
-      const gain = ctx.createGain();
-      const last = i === RUN_RATES.length - 1;
-      gain.gain.value = last ? 1 : 0.45 + i * 0.1; // each note a little stronger
-      source.connect(gain).connect(master);
-      source.start(now + RUN_TIMES[i]);
-    });
+    try { startSource?.stop(); } catch { /* already finished */ }
+    const source = ctx.createBufferSource();
+    source.buffer = startBell;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.7;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    startSource = source;
   } catch {
     // audio is non-essential
   }
