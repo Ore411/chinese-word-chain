@@ -59,7 +59,7 @@ function GameContent() {
   }
 
   return (
-    <div className="flex flex-col h-dvh bg-slate-900">
+    <div className="fixed inset-0 flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]">
       <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 border-b border-slate-700">
         <button
           onClick={handleMenuClick}
