@@ -42,3 +42,7 @@ next-env.d.ts
 
 # claude code local session data
 .claude/
+
+# online server (generated)
+party/public/
+.wrangler/

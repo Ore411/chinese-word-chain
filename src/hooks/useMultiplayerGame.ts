@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
 import { playSound } from '@/lib/sound';
 
@@ -34,7 +34,6 @@ export interface ChainEntry {
 
 export interface PlayerInfo {
   id: string;
-  clientId: string;
   index: number;
   name: string;
   score: number;
@@ -63,10 +62,15 @@ export interface RoomState {
 }
 
 type ServerMsg =
-  | { type: 'state'; state: RoomState }
+  | { type: 'state'; state: RoomState; you: number | null }
   | { type: 'error'; message: string };
 
-const PARTYKIT_HOST = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? 'chinese-word-chain.ore411.partykit.dev';
+// The online server (party/). Local development uses `npm run server:dev`.
+const PARTYKIT_HOST = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? (
+  process.env.NODE_ENV === 'development'
+    ? 'localhost:8787'
+    : 'chinese-word-chain.mandarin-word-chain-claude.workers.dev'
+);
 
 function getOrCreateClientId(): string {
   const key = 'mpClientId';
@@ -79,27 +83,19 @@ function getOrCreateClientId(): string {
 
 export function useMultiplayerGame(roomId: string, playerName: string) {
   const [roomState, setRoomState] = useState<RoomState | null>(null);
-  const [myId, setMyId] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [joined, setJoined] = useState(false);
+  const [myIndex, setMyIndex] = useState<number | null>(null);
 
   // Sound effects: track chain growth so we only chime on our own accepted move.
   const prevChainLenRef = useRef(0);
-  const myClientIdRef = useRef('');
-  useEffect(() => {
-    if (typeof window !== 'undefined') myClientIdRef.current = getOrCreateClientId();
-  }, []);
 
   const ws = usePartySocket({
     host: PARTYKIT_HOST,
+    party: 'game-room',
     room: roomId,
     onOpen() {
-      // On reconnect, PartySocket re-fires onOpen — re-send join so server
-      // can re-associate the new connection id with this player's slot.
-      if (joined) {
-        const clientId = getOrCreateClientId();
-        ws.send(JSON.stringify({ type: 'join', name: playerName, clientId }));
-      }
+      // Fires on first connect and every reconnect; the server matches us by clientId.
+      ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
     },
     onMessage(e: MessageEvent) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
@@ -108,11 +104,11 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         // Chime when a new word was added and it was our own move.
         if (chain.length > prevChainLenRef.current) {
           const last = chain[chain.length - 1];
-          const me = msg.state.players.find(p => p.clientId === myClientIdRef.current);
-          if (me && last.playerIndex === me.index) playSound('correct');
+          if (msg.you !== null && last.playerIndex === msg.you) playSound('correct');
         }
         prevChainLenRef.current = chain.length;
         setRoomState(msg.state);
+        setMyIndex(msg.you);
         setServerError(null);
       } else if (msg.type === 'error') {
         // Server rejected our move (invalid word / connection / not your turn).
@@ -121,16 +117,6 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
       }
     },
   });
-
-  useEffect(() => {
-    if (!ws || joined) return;
-    const id = (ws as unknown as { id: string }).id;
-    if (!id) return;
-    setMyId(id);
-    const clientId = getOrCreateClientId();
-    ws.send(JSON.stringify({ type: 'join', name: playerName, clientId }));
-    setJoined(true);
-  }, [ws, playerName, joined]);
 
   const submitWord = useCallback((word: string) => {
     ws?.send(JSON.stringify({ type: 'play', word }));
@@ -144,12 +130,9 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     ws?.send(JSON.stringify({ type: 'rematch' }));
   }, [ws]);
 
-  // Identify ourselves by clientId (stable across reconnects), not connection id
-  const [myClientId] = useState(() => typeof window !== 'undefined' ? getOrCreateClientId() : '');
-  const myPlayer = roomState?.players.find(p => p.clientId === myClientId);
-  const myIndex: number | null = myPlayer?.index ?? null;
+  const myPlayer = myIndex === null ? undefined : roomState?.players[myIndex];
   const isMyTurn = myIndex !== null && roomState?.currentPlayerIndex === myIndex;
   const isHost = myPlayer !== undefined && roomState?.hostId === myPlayer.id;
 
-  return { roomState, myId, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, rematch };
+  return { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, rematch };
 }

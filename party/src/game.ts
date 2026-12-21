@@ -1,29 +1,17 @@
-import type * as Party from 'partykit/server';
+import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
+import { evaluateMove, findValidMoves, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { parseDictionary } from './dictionary';
+
+interface Env {
+  GameRoom: DurableObjectNamespace<GameRoom>;
+  ASSETS: Fetcher;
+}
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-interface Syllable {
-  initial: string;
-  final: string;
-  tone: number | null;
-}
-
-interface WordEntry {
-  simplified: string;
-  pinyin: string;
-  english: string;
-  firstChar: string;
-  lastChar: string;
-  firstSyllable: Syllable;
-  lastSyllable: Syllable;
-  wordLength: number;
-  isChengyu: boolean;
-  hskLevel: number | null;
-}
-
 interface ChainEntry {
   word: WordEntry;
-  playedBy: string; // connection id or 'start'
+  playedBy: string; // public player id or 'start'
   playerIndex: number;
   score: number;
   connectionType: string;
@@ -31,11 +19,10 @@ interface ChainEntry {
 }
 
 type RoomStatus = 'waiting' | 'playing' | 'game-over';
-type ChainMode = 'learner' | 'advanced';
 
 export interface PlayerInfo {
-  id: string;       // current connection id (changes on reconnect)
-  clientId: string; // stable id from localStorage (survives reconnect)
+  id: string;       // public id, safe to show to everyone in the room
+  clientId: string; // private id from localStorage; never sent to clients
   index: number;
   name: string;
   score: number;
@@ -60,10 +47,12 @@ export interface RoomState {
   lastMoveError: string | null;
 }
 
+type PublicState = Omit<RoomState, 'players'> & { players: Omit<PlayerInfo, 'clientId'>[] };
+
 // ── Message types ────────────────────────────────────────────────────────────
 
 type ServerMsg =
-  | { type: 'state'; state: RoomState }
+  | { type: 'state'; state: PublicState; you: number | null }
   | { type: 'error'; message: string };
 
 type ClientMsg =
@@ -72,126 +61,28 @@ type ClientMsg =
   | { type: 'rematch' }
   | { type: 'play'; word: string };
 
-// ── Game logic ───────────────────────────────────────────────────────────────
-
-type ConnectionType =
-  | 'exactChar' | 'exactInitialExactFinal' | 'familyInitialExactFinal'
-  | 'exactInitialStrongFinal' | 'familyInitialStrongFinal' | 'weakMusicalFinal'
-  | 'invalid';
-
-const BASE_SCORES: Record<ConnectionType, number> = {
-  exactChar: 10, exactInitialExactFinal: 8, familyInitialExactFinal: 6,
-  exactInitialStrongFinal: 5, familyInitialStrongFinal: 3, weakMusicalFinal: 2, invalid: 0,
-};
-
-const INITIAL_FAMILIES: Record<string, string> = {
-  zh: 'retroflex', ch: 'retroflex', sh: 'retroflex', r: 'retroflex',
-  z: 'sibilant', c: 'sibilant', s: 'sibilant',
-  j: 'palatal', q: 'palatal', x: 'palatal', y: 'palatal',
-  g: 'velar', k: 'velar', h: 'velar', w: 'velar',
-  d: 'dental', t: 'dental', n: 'dental', l: 'dental',
-  b: 'lip', p: 'lip', m: 'lip', f: 'lip',
-  '': 'none',
-};
-
-const STRONG_SIMILAR_SET = new Set<string>([
-  'an|ang', 'ang|an', 'en|eng', 'eng|en', 'in|ing', 'ing|in',
-  'ian|iang', 'iang|ian', 'uan|uang', 'uang|uan',
-]);
-const WEAK_MUSICAL_SET = new Set<string>(['ui|ei', 'ei|ui']);
-
-function initialsCompatible(a: string, b: string): boolean {
-  if (a === b) return true;
-  const fa = INITIAL_FAMILIES[a] ?? 'none';
-  const fb = INITIAL_FAMILIES[b] ?? 'none';
-  return fa !== 'none' && fb !== 'none' && fa === fb;
-}
-
-function finalsRelation(a: string, b: string): 'exact' | 'strongSimilar' | 'weakMusical' | 'invalid' {
-  if (a === b) return 'exact';
-  if (STRONG_SIMILAR_SET.has(`${a}|${b}`)) return 'strongSimilar';
-  if (WEAK_MUSICAL_SET.has(`${a}|${b}`)) return 'weakMusical';
-  return 'invalid';
-}
-
-function classifyConnection(prev: WordEntry, next: WordEntry): ConnectionType {
-  if (prev.lastChar === next.firstChar) return 'exactChar';
-  const ps = prev.lastSyllable;
-  const ns = next.firstSyllable;
-  const finalRel = finalsRelation(ps.final, ns.final);
-  if (finalRel === 'invalid') return 'invalid';
-  const exactInitial = ps.initial === ns.initial;
-  const familyInitial = !exactInitial && initialsCompatible(ps.initial, ns.initial);
-  if (!exactInitial && !familyInitial) return 'invalid';
-  if (finalRel === 'weakMusical') return 'weakMusicalFinal';
-  if (finalRel === 'exact') return exactInitial ? 'exactInitialExactFinal' : 'familyInitialExactFinal';
-  return exactInitial ? 'exactInitialStrongFinal' : 'familyInitialStrongFinal';
-}
-
-function lengthBonus(n: number): number {
-  if (n === 2) return 0; if (n === 3) return 2; if (n === 4) return 4; return 6;
-}
-
-function speedMultiplier(timeRemaining: number, turnSeconds: number): number {
-  const gracePeriod = 5;
-  if (timeRemaining >= turnSeconds - gracePeriod) return 2.0;
-  return Math.round((0.1 + (timeRemaining / (turnSeconds - gracePeriod)) * 1.9) * 10) / 10;
-}
-
-function hasValidMoves(prev: WordEntry, dict: WordEntry[], usedWords: Set<string>): boolean {
-  return dict.some(e => !usedWords.has(e.simplified) && classifyConnection(prev, e) !== 'invalid');
-}
-
-// ── Pinyin parser ────────────────────────────────────────────────────────────
-
-const INITIALS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l',
-  'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's', 'y', 'w'];
-
-function parseSyllable(raw: string): Syllable {
-  const toneMap: Record<string, number> = {
-    'ā': 1, 'á': 2, 'ǎ': 3, 'à': 4, 'ē': 1, 'é': 2, 'ě': 3, 'è': 4,
-    'ī': 1, 'í': 2, 'ǐ': 3, 'ì': 4, 'ō': 1, 'ó': 2, 'ǒ': 3, 'ò': 4,
-    'ū': 1, 'ú': 2, 'ǔ': 3, 'ù': 4,
-  };
-  let tone: number | null = null;
-  for (const ch of raw) { if (toneMap[ch]) { tone = toneMap[ch]; break; } }
-  const toneDigit = raw.match(/([1-5])$/)?.[1];
-  if (!tone && toneDigit) tone = parseInt(toneDigit);
-
-  const cleaned = raw
-    .replace(/[āáǎà]/g, 'a').replace(/[ēéěè]/g, 'e').replace(/[īíǐì]/g, 'i')
-    .replace(/[ōóǒò]/g, 'o').replace(/[ūúǔù]/g, 'u').replace(/[ǖǘǚǜü]/g, 'v')
-    .replace(/[1-5]$/, '');
-
-  let initial = '';
-  let remaining = cleaned;
-  for (const ini of INITIALS) {
-    if (cleaned.startsWith(ini)) { initial = ini; remaining = cleaned.slice(ini.length); break; }
-  }
-  return { initial, final: remaining, tone };
-}
-
 // ── Dictionary ───────────────────────────────────────────────────────────────
 
-let cachedDict: WordEntry[] | null = null;
+let cachedDict: Promise<Map<string, WordEntry>> | null = null;
 
-async function getDictionary(): Promise<WordEntry[]> {
-  if (cachedDict) return cachedDict;
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://mandarin-word-chain-claude.vercel.app';
-  const res = await fetch(`${baseUrl}/api/dictionary`);
-  if (!res.ok) throw new Error('Failed to load dictionary');
-  cachedDict = await res.json() as WordEntry[];
+function getDictionary(env: Env): Promise<Map<string, WordEntry>> {
+  cachedDict ??= env.ASSETS.fetch('https://assets.local/dictionary.tsv')
+    .then(async res => {
+      if (!res.ok) throw new Error('Failed to load dictionary');
+      return parseDictionary(await res.text());
+    })
+    .catch(e => { cachedDict = null; throw e; });
   return cachedDict;
-}
-
-function lookupWord(simplified: string, dict: WordEntry[]): WordEntry | null {
-  return dict.find(e => e.simplified === simplified) ?? null;
 }
 
 function pickStartingWord(dict: WordEntry[]): WordEntry {
   const pool = dict.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4);
   const source = pool.length > 0 ? pool : dict.filter(e => e.wordLength === 2);
   return source[Math.floor(Math.random() * source.length)];
+}
+
+function clientIdOf(conn: Connection): string | undefined {
+  return (conn.state as { clientId?: string } | null)?.clientId;
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -201,9 +92,9 @@ const MAX_PLAYERS = 10;
 const MAX_TIMEOUTS = 3;
 const TIMEOUT_PENALTY = 5;
 
-// ── Party Server ──────────────────────────────────────────────────────────────
+// ── Room server ──────────────────────────────────────────────────────────────
 
-export default class GameRoom implements Party.Server {
+export class GameRoom extends Server<Env> {
   private state: RoomState = {
     status: 'waiting',
     hostId: null,
@@ -219,28 +110,26 @@ export default class GameRoom implements Party.Server {
     lastMoveError: null,
   };
 
+  private words = new Map<string, WordEntry>();
   private dict: WordEntry[] = [];
   private usedWords = new Set<string>();
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
-  constructor(readonly room: Party.Room) {}
-
   async onStart() {
-    try { this.dict = await getDictionary(); } catch (e) { console.error('Dict load failed:', e); }
-    const saved = await this.room.storage.get<RoomState>('state');
+    this.words = await getDictionary(this.env);
+    this.dict = [...this.words.values()];
+    const saved = await this.ctx.storage.get<RoomState>('state');
     if (saved) this.state = saved;
-    const savedUsed = await this.room.storage.get<string[]>('usedWords');
+    const savedUsed = await this.ctx.storage.get<string[]>('usedWords');
     if (savedUsed) this.usedWords = new Set(savedUsed);
   }
 
-  async onConnect(conn: Party.Connection) {
-    conn.send(JSON.stringify({ type: 'state', state: this.state } satisfies ServerMsg));
+  onConnect(conn: Connection) {
+    this.sendState(conn);
   }
 
-  async onMessage(raw: string, sender: Party.Connection) {
-    if (!this.dict.length) {
-      try { this.dict = await getDictionary(); } catch { /* retry next message */ }
-    }
+  async onMessage(sender: Connection, raw: WSMessage) {
+    if (typeof raw !== 'string') return;
     let msg: ClientMsg;
     try { msg = JSON.parse(raw) as ClientMsg; } catch { return; }
 
@@ -250,71 +139,90 @@ export default class GameRoom implements Party.Server {
     else if (msg.type === 'play') await this.handlePlay(sender, msg.word);
   }
 
-  async onClose(conn: Party.Connection) {
-    const player = this.state.players.find(p => p.id === conn.id);
+  async onClose(conn: Connection) {
+    const player = this.playerFor(conn);
     if (!player) return;
+    // Another open tab or a finished reconnect keeps the player present
+    const stillHere = [...this.getConnections()].some(c => c !== conn && clientIdOf(c) === player.clientId);
+    if (stillHere) return;
 
     if (this.state.status === 'playing') {
       // Mark offline but keep in game — timer will handle their turn naturally
       player.connected = false;
-      this.broadcast();
+      this.broadcastState();
       await this.saveState();
     } else if (this.state.status === 'waiting') {
-      this.state.players = this.state.players.filter(p => p.id !== conn.id);
+      this.state.players = this.state.players.filter(p => p !== player);
       this.state.players.forEach((p, i) => { p.index = i; });
-      if (this.state.hostId === conn.id) {
+      if (this.state.hostId === player.id) {
         this.state.hostId = this.state.players[0]?.id ?? null;
       }
-      this.broadcast();
+      this.broadcastState();
       await this.saveState();
     }
   }
 
+  private playerFor(conn: Connection): PlayerInfo | undefined {
+    const clientId = clientIdOf(conn);
+    return clientId ? this.state.players.find(p => p.clientId === clientId) : undefined;
+  }
+
+  private send(conn: Connection, msg: ServerMsg) {
+    conn.send(JSON.stringify(msg));
+  }
+
+  private sendState(conn: Connection) {
+    const players = this.state.players.map(({ clientId: _private, ...p }) => p);
+    this.send(conn, { type: 'state', state: { ...this.state, players }, you: this.playerFor(conn)?.index ?? null });
+  }
+
+  private broadcastState() {
+    for (const conn of this.getConnections()) this.sendState(conn);
+  }
+
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  private async handleJoin(conn: Party.Connection, name: string, clientId: string) {
+  private async handleJoin(conn: Connection, name: string, clientId: string) {
+    if (typeof clientId !== 'string' || !clientId) return;
+
     // Reconnect: player already exists with this clientId
-    const existing = this.state.players.find(p => p.clientId === clientId);
-    if (existing) {
-      existing.id = conn.id;
-      existing.connected = true;
-      // Restore host mapping if they were the host
-      if (this.state.hostId === existing.id || !this.state.hostId) {
-        this.state.hostId = conn.id;
-      }
-      conn.send(JSON.stringify({ type: 'state', state: this.state } satisfies ServerMsg));
-      this.broadcast();
+    if (this.state.players.some(p => p.clientId === clientId)) {
+      conn.setState({ clientId });
+      this.playerFor(conn)!.connected = true;
+      this.broadcastState();
       await this.saveState();
       return;
     }
 
     if (this.state.status !== 'waiting') {
-      conn.send(JSON.stringify({ type: 'error', message: 'Game already in progress' } satisfies ServerMsg));
+      this.send(conn, { type: 'error', message: 'Game already in progress' });
       return;
     }
     if (this.state.players.length >= MAX_PLAYERS) {
-      conn.send(JSON.stringify({ type: 'error', message: 'Room is full (max 10 players)' } satisfies ServerMsg));
+      this.send(conn, { type: 'error', message: 'Room is full (max 10 players)' });
       return;
     }
 
     const index = this.state.players.length;
-    const trimmedName = name.trim() || `Player ${index + 1}`;
-    this.state.players.push({ id: conn.id, clientId, index, name: trimmedName, score: 0, connected: true, timeouts: 0, lives: 0, eliminated: false });
+    const trimmedName = String(name ?? '').trim().slice(0, 20) || `Player ${index + 1}`;
+    const id = crypto.randomUUID();
+    this.state.players.push({ id, clientId, index, name: trimmedName, score: 0, connected: true, timeouts: 0, lives: 0, eliminated: false });
+    conn.setState({ clientId });
 
-    if (!this.state.hostId) this.state.hostId = conn.id;
+    if (!this.state.hostId) this.state.hostId = id;
 
-    this.broadcast();
+    this.broadcastState();
     await this.saveState();
   }
 
-  private async handleStart(conn: Party.Connection, turnSeconds: number, targetScore: number | null, livesMode: number | null, chainMode: ChainMode = 'learner') {
+  private async handleStart(conn: Connection, turnSeconds: number, targetScore: number | null, livesMode: number | null, chainMode: ChainMode = 'learner') {
     if (this.state.status !== 'waiting') return;
-    if (this.state.hostId !== conn.id) {
-      conn.send(JSON.stringify({ type: 'error', message: 'Only the host can start the game' } satisfies ServerMsg));
+    if (this.state.hostId !== this.playerFor(conn)?.id) {
+      this.send(conn, { type: 'error', message: 'Only the host can start the game' });
       return;
     }
     if (this.state.players.length < 2) {
-      conn.send(JSON.stringify({ type: 'error', message: 'Need at least 2 players to start' } satisfies ServerMsg));
+      this.send(conn, { type: 'error', message: 'Need at least 2 players to start' });
       return;
     }
     const validSeconds = [15, 30, 60].includes(turnSeconds) ? turnSeconds : TURN_SECONDS;
@@ -325,10 +233,10 @@ export default class GameRoom implements Party.Server {
     await this.startGame(validSeconds, validLives ? null : validTarget, validLives, validChainMode);
   }
 
-  private async handleRematch(conn: Party.Connection) {
+  private async handleRematch(conn: Connection) {
     if (this.state.status !== 'game-over') return;
-    if (this.state.hostId !== conn.id) {
-      conn.send(JSON.stringify({ type: 'error', message: 'Only the host can start a rematch' } satisfies ServerMsg));
+    if (this.state.hostId !== this.playerFor(conn)?.id) {
+      this.send(conn, { type: 'error', message: 'Only the host can start a rematch' });
       return;
     }
     this.stopTimer();
@@ -347,42 +255,35 @@ export default class GameRoom implements Party.Server {
       p.lives = 0;
       p.eliminated = false;
     });
-    this.broadcast();
+    this.broadcastState();
     await this.saveState();
   }
 
-  private async handlePlay(conn: Party.Connection, simplified: string) {
+  private async handlePlay(conn: Connection, simplified: string) {
     if (this.state.status !== 'playing') return;
 
-    const player = this.state.players.find(p => p.id === conn.id);
+    const player = this.playerFor(conn);
     if (!player) return;
     if (player.index !== this.state.currentPlayerIndex) {
-      conn.send(JSON.stringify({ type: 'error', message: 'Not your turn' } satisfies ServerMsg));
+      this.send(conn, { type: 'error', message: 'Not your turn' });
       return;
     }
 
-    const entry = lookupWord(simplified, this.dict);
+    const entry = this.words.get(simplified);
     if (!entry) {
       this.state.lastMoveError = 'Word not found in dictionary';
-      this.broadcast();
-      return;
-    }
-    if (this.usedWords.has(simplified)) {
-      this.state.lastMoveError = 'Word already used';
-      this.broadcast();
+      this.broadcastState();
       return;
     }
 
     const prevWord = this.state.chain[this.state.chain.length - 1].word;
-    const connType = classifyConnection(prevWord, entry);
-    if (connType === 'invalid') {
-      this.state.lastMoveError = 'Invalid connection';
-      this.broadcast();
-      return;
-    }
-    if (this.state.chainMode === 'advanced' && connType !== 'exactChar') {
-      this.state.lastMoveError = 'Advanced Mode only accepts exact character matches';
-      this.broadcast();
+    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds, this.state.chainMode);
+    if (!result.valid) {
+      this.state.lastMoveError =
+        result.reason === 'already-used' ? 'Word already used' :
+        result.reason === 'advanced-only' ? 'Advanced Mode only accepts exact character matches' :
+        'Invalid connection';
+      this.broadcastState();
       return;
     }
 
@@ -390,15 +291,10 @@ export default class GameRoom implements Party.Server {
     this.state.lastMoveError = null;
     player.connected = true;
 
-    const base = BASE_SCORES[connType];
-    const cb = entry.isChengyu ? 5 : 0;
-    const lb = cb > 0 ? 0 : lengthBonus(entry.wordLength); // chengyu bonus replaces length bonus
-    const mult = speedMultiplier(this.state.timeRemaining, this.state.turnSeconds);
-    const score = Math.round((base + lb + cb) * mult);
-
+    const score = result.totalScore;
     this.state.chain.push({
-      word: entry, playedBy: conn.id, playerIndex: player.index,
-      score, connectionType: connType, speedMultiplier: mult,
+      word: entry, playedBy: player.id, playerIndex: player.index,
+      score, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
     });
     this.usedWords.add(simplified);
     this.state.players[player.index].score += score;
@@ -407,22 +303,22 @@ export default class GameRoom implements Party.Server {
     if (this.state.targetScore !== null && this.state.players[player.index].score >= this.state.targetScore) {
       this.state.status = 'game-over';
       this.state.gameOverReason = `${player.name} reached ${this.state.targetScore} points!`;
-      this.broadcast();
+      this.broadcastState();
       await this.saveState();
       return;
     }
 
     // Check if the chain is now stuck (no valid moves from this new word)
-    if (!hasValidMoves(entry, this.dict, this.usedWords)) {
+    if (findValidMoves(entry, this.dict, this.usedWords).length === 0) {
       this.state.status = 'game-over';
       this.state.gameOverReason = 'No valid moves left — chain complete!';
-      this.broadcast();
+      this.broadcastState();
       await this.saveState();
       return;
     }
 
     this.advanceToNextPlayer();
-    this.broadcast();
+    this.broadcastState();
     await this.saveState();
     this.startTimer();
   }
@@ -449,7 +345,7 @@ export default class GameRoom implements Party.Server {
     this.state.lastMoveError = null;
     this.state.players.forEach(p => { p.score = 0; p.timeouts = 0; p.lives = livesMode ?? 0; p.eliminated = false; });
 
-    this.broadcast();
+    this.broadcastState();
     await this.saveState();
     this.startTimer();
   }
@@ -459,7 +355,7 @@ export default class GameRoom implements Party.Server {
     this.state.timeRemaining = this.state.turnSeconds;
     this.timerInterval = setInterval(async () => {
       this.state.timeRemaining -= 1;
-      this.broadcast();
+      this.broadcastState();
       if (this.state.timeRemaining <= 0) {
         this.stopTimer();
         await this.handleTurnTimeout();
@@ -491,14 +387,14 @@ export default class GameRoom implements Party.Server {
         this.state.status = 'game-over';
         this.state.gameOverReason =
           active.length === 1 ? `${active[0].name} is the last player standing!` : 'All players eliminated';
-        this.broadcast();
+        this.broadcastState();
         await this.saveState();
         return;
       }
     }
 
     this.advanceToNextPlayer();
-    this.broadcast();
+    this.broadcastState();
     await this.saveState();
     this.startTimer();
   }
@@ -517,14 +413,14 @@ export default class GameRoom implements Party.Server {
     if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
   }
 
-  private broadcast() {
-    this.room.broadcast(JSON.stringify({ type: 'state', state: this.state } satisfies ServerMsg));
-  }
-
   private async saveState() {
-    await this.room.storage.put('state', this.state);
-    await this.room.storage.put('usedWords', [...this.usedWords]);
+    await this.ctx.storage.put('state', this.state);
+    await this.ctx.storage.put('usedWords', [...this.usedWords]);
   }
 }
 
-GameRoom satisfies Party.Worker;
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return (await routePartykitRequest(request, env as unknown as Record<string, unknown>)) ?? new Response('Not found', { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;

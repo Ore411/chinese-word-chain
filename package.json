@@ -6,17 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "server:dictionary": "node scripts/build-server-dictionary.mjs",
+    "server:dev": "npm run server:dictionary && wrangler dev --config party/wrangler.jsonc --port 8787",
+    "server:check": "tsc -p party",
+    "server:deploy": "npm run server:dictionary && wrangler deploy --config party/wrangler.jsonc"
   },
   "dependencies": {
     "cedict-json": "^1.2.0",
     "next": "16.2.6",
-    "partykit": "^0.0.115",
-    "partysocket": "^1.1.19",
+    "partyserver": "^0.5.10",
+    "partysocket": "^1.3.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -25,6 +30,7 @@
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
     "tsx": "^4.22.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.1"
   }
 }
