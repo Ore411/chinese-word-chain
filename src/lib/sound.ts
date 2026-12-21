@@ -33,6 +33,15 @@ export function playSound(name: SoundName): void {
   if (muted) return;
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
 
+  if (name === 'correct') {
+    strikeCorrect().catch(() => playWithAudioElement(name));
+    return;
+  }
+  playWithAudioElement(name);
+}
+
+function playWithAudioElement(name: SoundName): void {
+
   try {
     const files = SOUND_FILES[name];
     const file = files[Math.floor(Math.random() * files.length)];
@@ -122,6 +131,7 @@ function bellAudioContext(): AudioContext {
 /** Loads the bell ahead of time and finds where the strike really begins (the file opens with silence). */
 export function prepareGameStart(): void {
   if (typeof window === 'undefined' || bellReady) return;
+  prepareCorrectSound();
   bellReady = (async () => {
     const ctx = bellAudioContext();
     const buffer = await ctx.decodeAudioData(await (await fetch(BELL_FILE)).arrayBuffer());
@@ -189,7 +199,52 @@ export function unlockGameAudio(): void {
     silent.connect(ctx.destination);
     silent.start(0);
     prepareGameStart();
+    prepareCorrectSound();
   } catch {
     // audio is non-essential
   }
+}
+
+// ── Correct word: ascending guzheng chord ─────────────────────────────────────
+
+const CORRECT_FILE = '/sounds/correct-chord.mp3';
+const CORRECT_GAIN = 0.75;
+const CORRECT_FADE_START = 1.0; // seconds after the chord begins
+const CORRECT_FADE_LENGTH = 1.0;
+
+let correctReady: Promise<{ buffer: AudioBuffer; offset: number }> | null = null;
+let correctSource: AudioBufferSourceNode | null = null;
+
+/** Loads the chord ahead of time and finds where it really begins (the file opens with silence). */
+export function prepareCorrectSound(): void {
+  if (typeof window === 'undefined' || correctReady) return;
+  correctReady = (async () => {
+    const ctx = bellAudioContext();
+    const buffer = await ctx.decodeAudioData(await (await fetch(CORRECT_FILE)).arrayBuffer());
+    const data = buffer.getChannelData(0);
+    let first = 0;
+    while (first < data.length && Math.abs(data[first]) < 0.01) first++;
+    return { buffer, offset: Math.max(0, first / buffer.sampleRate - 0.01) };
+  })();
+  correctReady.catch(() => { correctReady = null; });
+}
+
+async function strikeCorrect(): Promise<void> {
+  if (localStorage.getItem('soundMuted') === '1') return;
+  const ctx = bellAudioContext();
+  void ctx.resume();
+  prepareCorrectSound();
+  const { buffer, offset } = await correctReady!;
+  try { correctSource?.stop(); } catch { /* already finished */ }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(CORRECT_GAIN, now);
+  gain.gain.setValueAtTime(CORRECT_GAIN, now + CORRECT_FADE_START);
+  gain.gain.linearRampToValueAtTime(0, now + CORRECT_FADE_START + CORRECT_FADE_LENGTH);
+  source.connect(gain).connect(ctx.destination);
+  source.start(0, offset);
+  source.stop(now + CORRECT_FADE_START + CORRECT_FADE_LENGTH + 0.1);
+  correctSource = source;
 }
