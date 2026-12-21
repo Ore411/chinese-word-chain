@@ -112,7 +112,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         <span className="text-white font-semibold tracking-wide">茶馆接龙</span>
         <span className="text-slate-500 text-xs font-mono">{roomId.toUpperCase()}</span>
       </header>
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <RoomContent roomId={roomId} />
       </div>
     </div>

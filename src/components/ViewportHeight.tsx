@@ -34,8 +34,10 @@ export default function ViewportHeight() {
       root.toggleAttribute('data-typing', typing);
       root.style.setProperty('--app-height', `${typing ? view.height : window.innerHeight}px`);
       root.style.setProperty('--app-top', `${typing ? view.offsetTop : 0}px`);
-      // Leave the scroll position alone while typing, so the field stays in view
-      if (!focused) window.scrollTo(0, 0);
+      // Reset a stale scroll offset only on pages that do not scroll (the game
+      // screens). Never on a long page: Safari resizes while the user scrolls.
+      const pageScrolls = root.scrollHeight > window.innerHeight + 2;
+      if (!focused && !pageScrolls) window.scrollTo(0, 0);
       if (showDebug) {
         setDebug(
           `inner ${window.innerWidth}x${window.innerHeight} · visual ${Math.round(window.visualViewport?.height ?? 0)}` +
