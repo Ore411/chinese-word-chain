@@ -7,6 +7,9 @@ import { useEffect, useState } from 'react';
  * the keyboard opens and closes. This measures the height again after every
  * change and publishes it as --app-height.
  *
+ * While the on-screen keyboard is open it also shrinks the app to the space above
+ * the keyboard (--app-height, --app-top) and sets data-typing on <html>.
+ *
  * Add ?debug to a page address to see the measured values on the device.
  */
 export default function ViewportHeight() {
@@ -17,11 +20,22 @@ export default function ViewportHeight() {
     const showDebug = new URLSearchParams(window.location.search).has('debug');
     let timers: number[] = [];
 
+    // Height without the keyboard, remembered per orientation
+    const fullHeight: Record<string, number> = {};
+
     const measure = () => {
-      // innerHeight, unlike visualViewport.height, does not shrink for the keyboard
-      root.style.setProperty('--app-height', `${window.innerHeight}px`);
+      const view = window.visualViewport;
+      const focused = document.activeElement instanceof HTMLInputElement;
+      const orientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+      if (!focused) fullHeight[orientation] = window.innerHeight;
+      const full = fullHeight[orientation] ?? window.innerHeight;
+      const typing = focused && !!view && view.height < full - 100;
+
+      root.toggleAttribute('data-typing', typing);
+      root.style.setProperty('--app-height', `${typing ? view.height : window.innerHeight}px`);
+      root.style.setProperty('--app-top', `${typing ? view.offsetTop : 0}px`);
       // Leave the scroll position alone while typing, so the field stays in view
-      if (!(document.activeElement instanceof HTMLInputElement)) window.scrollTo(0, 0);
+      if (!focused) window.scrollTo(0, 0);
       if (showDebug) {
         setDebug(
           `inner ${window.innerWidth}x${window.innerHeight} · visual ${Math.round(window.visualViewport?.height ?? 0)}` +
@@ -40,18 +54,26 @@ export default function ViewportHeight() {
     window.addEventListener('resize', remeasure);
     window.addEventListener('orientationchange', remeasure);
     window.visualViewport?.addEventListener('resize', remeasure);
+    window.visualViewport?.addEventListener('scroll', measure);
+    document.addEventListener('focusin', remeasure);
+    document.addEventListener('focusout', remeasure);
     return () => {
       timers.forEach(clearTimeout);
       window.removeEventListener('resize', remeasure);
       window.removeEventListener('orientationchange', remeasure);
       window.visualViewport?.removeEventListener('resize', remeasure);
+      window.visualViewport?.removeEventListener('scroll', measure);
+      document.removeEventListener('focusin', remeasure);
+      document.removeEventListener('focusout', remeasure);
+      root.removeAttribute('data-typing');
       root.style.removeProperty('--app-height');
+      root.style.removeProperty('--app-top');
     };
   }, []);
 
   if (!debug) return null;
   return (
-    <div className="fixed bottom-1 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded bg-black/80 px-2 py-1 font-mono text-[10px] text-white pointer-events-none">
+    <div className="fixed top-[var(--app-top,0px)] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded bg-black/80 px-2 py-1 font-mono text-[10px] text-white pointer-events-none">
       {debug}
     </div>
   );

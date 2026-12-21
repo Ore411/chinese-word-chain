@@ -418,7 +418,7 @@ export default function MultiplayerBoard({
       {/* Scoreboard */}
       <div className="flex-none px-4 pt-3 pb-3 short:pt-1 short:pb-1 border-b border-slate-700">
         {/* Player score row */}
-        <div className="flex gap-2 mb-3 short:mb-1 overflow-x-auto p-px pb-1">
+        <div className="flex gap-2 mb-3 short:mb-1 overflow-x-auto p-px pb-1 typing:hidden">
           {players.map(p => (
             <div
               key={p.id}
@@ -463,7 +463,7 @@ export default function MultiplayerBoard({
         )}
 
         {/* Chain mode badge */}
-        <div className="flex justify-end mb-1 short:hidden">
+        <div className="flex justify-end mb-1 short:hidden typing:hidden">
           <span className={`text-xs px-2 py-0.5 rounded font-mono ${chainMode === 'advanced' ? 'bg-amber-900/60 text-amber-300' : 'bg-slate-800 text-slate-500'}`}>
             {chainMode === 'advanced' ? '⚡ Advanced' : '🎓 Learner'}
           </span>
@@ -515,7 +515,7 @@ export default function MultiplayerBoard({
             <div className="px-4 pt-4 pb-3 short:pt-2 short:pb-2">
               {/* Chinese + English equally prominent */}
               <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl short:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
+                <span className="text-5xl short:text-3xl typing:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
                   {currentWord.word.simplified}
                 </span>
                 <span className="text-slate-400 text-xs font-mono leading-tight shrink-0">{currentWord.word.pinyin}</span>
@@ -531,7 +531,7 @@ export default function MultiplayerBoard({
               </div>
             </div>
             {/* Hints row */}
-            <div className="px-4 pb-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            <div className="px-4 pb-3 flex flex-wrap gap-x-4 gap-y-1.5 typing:hidden">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-slate-500 text-xs">Initials:</span>
                 {members.length > 0 ? (

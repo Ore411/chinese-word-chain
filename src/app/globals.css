@@ -2,6 +2,8 @@
 
 /* Phones held sideways: very little height, plenty of width */
 @custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+/* On-screen keyboard open (set by ViewportHeight) */
+@custom-variant typing (&:is([data-typing] *));
 
 :root {
   /* The app is dark only: paint everything around it too (iPhone edges, overscroll) */

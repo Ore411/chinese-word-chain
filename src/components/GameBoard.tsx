@@ -360,7 +360,7 @@ export default function GameBoard({
       {/* Header */}
       <div className="flex-none px-4 pt-3 pb-3 short:pt-1 short:pb-1 border-b border-slate-700">
         {/* Submode badge + status */}
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center mb-2 short:typing:hidden">
           {mode !== 'solo' ? (
             <>
               {/* Left: player score + lives */}
@@ -477,7 +477,7 @@ export default function GameBoard({
             <div className="px-4 pt-4 pb-3 short:pt-2 short:pb-2">
               {/* Chinese + English equally prominent */}
               <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl short:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
+                <span className="text-5xl short:text-3xl typing:text-3xl font-bold text-emerald-300 tracking-wider leading-none drop-shadow-[0_0_12px_rgba(110,231,183,0.4)] shrink-0">
                   {currentWord.word.simplified}
                 </span>
                 <span className="text-slate-400 text-xs font-mono leading-tight shrink-0">{currentWord.word.pinyin}</span>
@@ -494,7 +494,7 @@ export default function GameBoard({
             </div>
 
             {/* Hints row */}
-            <div className="px-4 pb-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            <div className="px-4 pb-3 flex flex-wrap gap-x-4 gap-y-1.5 typing:hidden">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-slate-500 text-xs">Initials:</span>
                 {members.length > 0 ? (
@@ -563,12 +563,12 @@ export default function GameBoard({
           </button>
         </div>
         {imeHint && (
-          <div className="text-slate-600 text-xs mt-1.5">{imeHint}</div>
+          <div className="text-slate-600 text-xs mt-1.5 typing:hidden">{imeHint}</div>
         )}
         {mode === 'solo' && onFinish && (
           <button
             onClick={onFinish}
-            className="w-full mt-3 py-2.5 rounded-xl border border-slate-600 text-slate-400 hover:border-amber-500 hover:text-amber-400 text-sm font-medium transition-colors"
+            className="typing:hidden w-full mt-3 py-2.5 rounded-xl border border-slate-600 text-slate-400 hover:border-amber-500 hover:text-amber-400 text-sm font-medium transition-colors"
           >
             Stop & Review Vocabulary
           </button>
