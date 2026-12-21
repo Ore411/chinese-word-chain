@@ -4,13 +4,15 @@
 
 export type SoundName = 'correct' | 'wrong';
 
-const SOUND_FILES: Record<SoundName, string> = {
-  correct: '/sounds/correct.wav',
-  wrong: '/sounds/wrong.wav',
+// Several variants per sound: one is picked at random so it never gets monotonous.
+// The "correct" sounds are half-second guzheng plucks cut from the menu music.
+const SOUND_FILES: Record<SoundName, string[]> = {
+  correct: ['/sounds/correct-1.wav', '/sounds/correct-2.wav', '/sounds/correct-3.wav'],
+  wrong: ['/sounds/wrong.wav'],
 };
 
 // Cache one Audio element per sound so we don't refetch on every play.
-const cache: Partial<Record<SoundName, HTMLAudioElement>> = {};
+const cache: Record<string, HTMLAudioElement> = {};
 
 let muted = false;
 
@@ -32,12 +34,14 @@ export function playSound(name: SoundName): void {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
 
   try {
-    let audio = cache[name];
+    const files = SOUND_FILES[name];
+    const file = files[Math.floor(Math.random() * files.length)];
+    let audio = cache[file];
     if (!audio) {
-      audio = new Audio(SOUND_FILES[name]);
+      audio = new Audio(file);
       audio.preload = 'auto';
       audio.volume = 0.4;
-      cache[name] = audio;
+      cache[file] = audio;
     }
     // Rewind so rapid repeats still play from the start.
     audio.currentTime = 0;
