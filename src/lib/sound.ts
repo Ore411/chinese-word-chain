@@ -105,6 +105,8 @@ export function playTileClick(): void {
 
 const BELL_FILE = '/sounds/game-start.mp3';
 const BELL_GAIN = 0.7;
+const BELL_FADE_START = 3; // seconds after the strike
+const BELL_FADE_LENGTH = 2; // then fades out smoothly over this long
 
 let bellContext: AudioContext | null = null;
 let bellReady: Promise<{ buffer: AudioBuffer; offset: number }> | null = null;
@@ -143,9 +145,13 @@ async function strikeBell(): Promise<void> {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const gain = ctx.createGain();
-    gain.gain.value = BELL_GAIN;
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(BELL_GAIN, now);
+    gain.gain.setValueAtTime(BELL_GAIN, now + BELL_FADE_START);
+    gain.gain.linearRampToValueAtTime(0, now + BELL_FADE_START + BELL_FADE_LENGTH);
     source.connect(gain).connect(ctx.destination);
     source.start(0, offset);
+    source.stop(now + BELL_FADE_START + BELL_FADE_LENGTH + 0.1);
     bellSource = source;
   } catch {
     // audio is non-essential
