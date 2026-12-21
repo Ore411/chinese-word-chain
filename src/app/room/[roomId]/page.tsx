@@ -109,7 +109,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
       <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse]]/room:hidden">
         {/* Menu link — GameSession handles the confirm modal when playing */}
         <a href="/" className="text-slate-400 hover:text-white text-sm transition-colors">← Menu</a>
-        <span className="text-white font-semibold tracking-wide">词语接龙</span>
+        <span className="text-white font-semibold tracking-wide">茶馆接龙</span>
         <span className="text-slate-500 text-xs font-mono">{roomId.toUpperCase()}</span>
       </header>
       <div className="flex-1 overflow-hidden">

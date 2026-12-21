@@ -7,13 +7,58 @@
 
 :root {
   /* The app is dark only: paint everything around it too (iPhone edges, overscroll) */
-  --background: #0f172b;
-  --foreground: #ededed;
+  --background: #2a130a;
+  --foreground: #f0e4cc;
   color-scheme: dark;
+  --wood-grain: radial-gradient(circle at 88% 0%, rgba(255, 190, 120, 0.2), transparent 46%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.16' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.03 0 0 0 0 0.01 0 0 0 0 0 0 0 0 2.6 -0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 html {
   background: var(--background);
+}
+
+/* Teahouse palette: the Tailwind colour names used across the app, retuned */
+@theme {
+  --color-white: #f6ecd8;
+
+  /* wood and ivory */
+  --color-slate-200: #e8dcc2;
+  --color-slate-300: #dccdb0;
+  --color-slate-400: #c4b094;
+  --color-slate-500: #bba486;
+  --color-slate-600: #9a7b5e;
+  --color-slate-700: #593a28;
+  --color-slate-800: #3d2317;
+  --color-slate-900: #32170c;
+
+  /* gold for accents (light steps), jade for buttons and panels (dark steps) */
+  --color-emerald-200: #f3e2bd;
+  --color-emerald-300: #ebc98a;
+  --color-emerald-400: #e0b36b;
+  --color-emerald-500: #4c7258;
+  --color-emerald-600: #35523f;
+  --color-emerald-700: #2c4634;
+  --color-emerald-800: #243a2b;
+  --color-emerald-900: #1d3025;
+
+  /* quieter companions so nothing looks neon */
+  --color-violet-200: #e9dcc0;
+  --color-violet-300: #d9c49b;
+  --color-violet-400: #c9a86f;
+  --color-violet-600: #6b4a2b;
+  --color-violet-800: #4d3520;
+  --color-violet-900: #3f2b1b;
+  --color-sky-200: #d6e3d6;
+  --color-sky-300: #b9cfba;
+  --color-sky-400: #9dbba0;
+  --color-sky-800: #2d4436;
+  --color-sky-900: #22342a;
+}
+
+/* Wood wherever a page or card uses the darkest surface */
+.bg-slate-900 {
+  background-image: var(--wood-grain);
 }
 
 @theme inline {
@@ -28,7 +73,7 @@ body {
   padding-right: env(safe-area-inset-right);
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
 }
 
 /* ── Move feedback animations ──────────────────────────────────────────── */

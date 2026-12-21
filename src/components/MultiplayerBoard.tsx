@@ -67,7 +67,7 @@ export default function MultiplayerBoard({
     if (e.key === 'Enter') handleSubmit();
   }
 
-  const { players, chain, targetScore, livesMode, status, gameOverReason, hostId } = roomState;
+  const { players, chain, currentPlayerIndex, turnSeconds, timeRemaining, targetScore, livesMode, chainMode, status, gameOverReason, lastMoveError, hostId } = roomState;
 
   // ── Waiting / Lobby ───────────────────────────────────────────────────────
   if (status === 'waiting') {
@@ -299,19 +299,45 @@ export default function MultiplayerBoard({
   }
 
   // ── Playing ───────────────────────────────────────────────────────────────
+  const current = chain[chain.length - 1];
+  if (!current) return null;
+  const previous = chain.length > 1 ? chain[chain.length - 2] : null;
+  const nameOf = (index: number) => (index === myIndex ? 'You' : players.find(p => p.index === index)?.name ?? '?');
+  const turnPlayer = players.find(p => p.index === currentPlayerIndex);
+  const error = lastMoveError ?? serverError;
+
   return (
     <TeahouseTable
-      roomState={roomState}
-      roomId={roomId}
-      myIndex={myIndex}
-      isMyTurn={isMyTurn}
-      serverError={serverError}
+      subtitle={`Table ${roomId.toUpperCase()} · ${turnSeconds}s per move${targetScore ? ` · first to ${targetScore}` : ''}`}
+      seats={players.map(p => ({
+        key: p.id,
+        name: nameOf(p.index),
+        score: p.score,
+        isMe: p.index === myIndex,
+        active: p.index === currentPlayerIndex,
+        out: p.eliminated,
+        status: p.eliminated ? 'out'
+          : !p.connected ? 'offline'
+          : livesMode ? '♥'.repeat(Math.max(0, p.lives))
+          : '✕'.repeat(Math.max(0, p.timeouts)),
+      }))}
+      timeRemaining={timeRemaining}
+      turnSeconds={turnSeconds}
+      current={current.word}
+      previous={previous && {
+        word: previous.word,
+        by: previous.playedBy === 'start' ? 'starting word' : `${nameOf(previous.playerIndex)} +${previous.score}`,
+      }}
+      chainMode={chainMode}
       input={input}
       inputRef={inputRef}
+      placeholder={isMyTurn ? 'Type a Chinese word…' : `Waiting for ${turnPlayer?.name ?? '…'}…`}
+      inputDisabled={!isMyTurn}
       onInput={setInput}
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
+      notice={error && <div className="mb-1 text-sm text-red-300" role="alert">✗ {error}</div>}
     />
   );
 }

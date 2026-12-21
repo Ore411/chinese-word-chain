@@ -38,7 +38,7 @@ function GameContent() {
   if (dictionaryLoading || status === 'loading' || status === 'ready') {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-center">
-        <div className="text-4xl font-bold text-white">词语接龙</div>
+        <div className="text-4xl font-bold text-white">茶馆接龙</div>
         <div className="text-slate-400">Loading dictionary…</div>
         <div className="w-48 bg-slate-700 rounded-full h-1 overflow-hidden">
           <div className="h-full bg-emerald-500 rounded-full animate-pulse w-3/4" />
@@ -59,8 +59,8 @@ function GameContent() {
   }
 
   return (
-    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]">
-      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700">
+    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] group/game has-[[data-teahouse]]:bg-[#2a130a]">
+      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse]]/game:hidden">
         <button
           onClick={handleMenuClick}
           className="text-slate-400 hover:text-white text-sm transition-colors w-32 text-left"
@@ -68,7 +68,7 @@ function GameContent() {
           ← Menu
         </button>
 
-        <span className="text-white font-semibold tracking-wide">词语接龙</span>
+        <span className="text-white font-semibold tracking-wide">茶馆接龙</span>
 
         {/* Right slot: Stop & Review button for practice mode */}
         <div className="w-32 flex justify-end">
@@ -105,6 +105,7 @@ function GameContent() {
           onSubmit={submitWord}
           onReset={resetGame}
           onFinish={() => setModal('review')}
+          onLeave={handleMenuClick}
         />
       </div>
 

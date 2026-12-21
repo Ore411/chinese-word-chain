@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Teacup from '@/components/Teacup';
 
 function randomRoomId() {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -433,12 +434,13 @@ function PassAndPlay() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-900 text-white flex flex-col items-center px-4 py-10">
+    <main className="min-h-screen overflow-x-hidden bg-slate-900 text-white flex flex-col items-center px-4 py-10">
       <div className="max-w-lg w-full flex flex-col gap-5">
 
         {/* Header */}
-        <div className="text-center mb-2">
-          <h1 className="text-6xl font-bold tracking-wide mb-2">词语接龙</h1>
+        <div className="relative text-center mb-2">
+          <Teacup className="pointer-events-none absolute -top-14 -right-10 h-28 w-28" />
+          <h1 className="text-6xl font-bold tracking-wide mb-2">茶馆接龙</h1>
           <p className="text-slate-300 text-lg font-medium">Chinese Word Chain</p>
           <p className="text-slate-500 text-sm mt-1">Chain Chinese words by sound or shared characters</p>
         </div>
