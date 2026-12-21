@@ -121,14 +121,14 @@ export function useGameState() {
   }, [stopTimer]);
 
   // Restart the chain with a new random word (used in lives mode after losing a life)
-  const newChainSegment = useCallback(() => {
+  const newChainSegment = useCallback((nextPlayer: 0 | 1 = 0) => {
     const dict = dictionaryRef.current;
     const startWord = pickStartingWord(dict);
     const entry: ChainEntry = { word: startWord, playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1 };
     setChain([entry]);
     chainRef.current = [entry];
-    setCurrentPlayer(0);
-    currentPlayerRef.current = 0;
+    setCurrentPlayer(nextPlayer);
+    currentPlayerRef.current = nextPlayer;
     setIsComputerThinking(false);
     setLastMoveResult(null);
     startTimer();
@@ -140,18 +140,19 @@ export function useGameState() {
       const submode = vsModeRef.current;
       const currentMode = modeRef.current;
 
-      if (currentMode === 'vs-computer' && submode === 'lives') {
-        const [pLives, cLives] = livesRef.current;
-        const newPLives = pLives - 1;
-        const newLives: [number, number] = [newPLives, cLives];
+      if ((currentMode === 'vs-computer' && submode === 'lives') || currentMode === 'pass-and-play') {
+        // The player whose turn it was loses a life (against the computer that is always you)
+        const who: 0 | 1 = currentMode === 'pass-and-play' ? currentPlayerRef.current : 0;
+        const newLives: [number, number] = [...livesRef.current] as [number, number];
+        newLives[who] -= 1;
         setLives(newLives);
         livesRef.current = newLives;
 
-        if (newPLives <= 0) {
+        if (newLives[who] <= 0) {
           setStatus('game-over');
           setGameOverReason('timeout');
         } else {
-          newChainSegment();
+          newChainSegment(currentMode === 'pass-and-play' ? (who === 0 ? 1 : 0) : 0);
         }
       } else if (currentMode === 'solo') {
         // In practice mode, time running out just restarts the timer — no game over
@@ -271,7 +272,7 @@ export function useGameState() {
   const submitWord = useCallback((simplified: string) => {
     if (status !== 'playing' || isComputerThinking) return;
 
-    const isLivesMode = modeRef.current === 'vs-computer' && vsModeRef.current === 'lives';
+    const isLivesMode = (modeRef.current === 'vs-computer' && vsModeRef.current === 'lives') || modeRef.current === 'pass-and-play';
 
     const entry = lookupWord(simplified);
     if (!entry) {

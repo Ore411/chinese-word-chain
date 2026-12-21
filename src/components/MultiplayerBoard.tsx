@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import type { RoomState, ChainMode } from '@/hooks/useMultiplayerGame';
 import VocabReview from '@/components/VocabReview';
 import TeahouseTable from '@/components/TeahouseTable';
+import { unlockGameAudio } from '@/lib/sound';
 
 // 10 distinct colours cycling for players
 const PLAYER_COLORS = [
@@ -49,10 +50,6 @@ export default function MultiplayerBoard({
   roomState, myIndex, isMyTurn, isHost, serverError, roomId, onSubmit, onStart, onRematch, onLeave,
 }: Props) {
   const [input, setInput] = useState('');
-  const [selectedTime, setSelectedTime] = useState<15 | 30 | 60>(30);
-  const [gameMode, setGameMode] = useState<'endless' | 'first-to-x' | 'lives'>('endless');
-  const [selectedTarget, setSelectedTarget] = useState<number>(100);
-  const [selectedLives, setSelectedLives] = useState<number>(3);
   const [selectedChainMode, setSelectedChainMode] = useState<ChainMode>('learner');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -73,12 +70,10 @@ export default function MultiplayerBoard({
   if (status === 'waiting') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center px-4">
-        <div className="text-2xl font-bold text-white">Room <span className="text-emerald-400 tracking-widest">{roomId.toUpperCase()}</span></div>
-
         {/* Share code */}
-        <div className="bg-slate-800 rounded-2xl px-8 py-4 border border-slate-700 w-full max-w-sm">
+        <div className="bg-slate-800 rounded-2xl px-6 py-3 border border-slate-700 w-full max-w-sm">
           <p className="text-slate-400 text-xs mb-1">Share this code with friends:</p>
-          <div className="text-4xl font-bold tracking-[0.3em] text-emerald-400 mb-3">{roomId.toUpperCase()}</div>
+          <div className="text-4xl font-bold tracking-[0.3em] text-emerald-400 mb-1">{roomId.toUpperCase()}</div>
           <p className="text-slate-500 text-xs">{players.length} / 10 players joined</p>
         </div>
 
@@ -103,120 +98,44 @@ export default function MultiplayerBoard({
           )}
         </div>
 
-        {/* Settings + start (host only) */}
-        {isHost ? (
-          <div className="flex flex-col items-center gap-4 w-full max-w-sm">
-            {/* Game mode */}
-            <div className="w-full">
-              <p className="text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">Game mode</p>
-              <div className="flex gap-2">
-                {(['endless', 'first-to-x', 'lives'] as const).map(m => (
-                  <button key={m} onClick={() => setGameMode(m)}
-                    className={`flex-1 py-2 rounded-xl font-semibold text-xs transition-colors ${
-                      gameMode === m ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                    }`}
-                  >
-                    {m === 'endless' ? 'Endless' : m === 'first-to-x' ? 'First to X' : '❤️ Lives'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Target score (First-to-X) */}
-            {gameMode === 'first-to-x' && (
-              <div className="w-full">
-                <p className="text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">Target score</p>
-                <div className="flex gap-2">
-                  {[100, 200, 500].map(t => (
-                    <button key={t} onClick={() => setSelectedTarget(t)}
-                      className={`flex-1 py-2 rounded-xl font-semibold text-sm transition-colors ${
-                        selectedTarget === t ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                      }`}
-                    >
-                      {t} pts
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Lives per player */}
-            {gameMode === 'lives' && (
-              <div className="w-full">
-                <p className="text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">Lives per player</p>
-                <div className="flex gap-2">
-                  {[1, 2, 3].map(l => (
-                    <button key={l} onClick={() => setSelectedLives(l)}
-                      className={`flex-1 py-2 rounded-xl font-semibold text-sm transition-colors ${
-                        selectedLives === l ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                      }`}
-                    >
-                      {'❤️'.repeat(l)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Chain mode */}
-            <div className="w-full">
-              <p className="text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">Chain mode</p>
-              <div className="flex gap-2">
+        {/* Chain mode + start (host); everyone sees the fixed rules */}
+        <div className="flex flex-col items-center gap-3 w-full max-w-sm">
+          {isHost ? (
+            <>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">Chain mode</p>
+              <div className="flex w-full gap-2">
                 {(['learner', 'advanced'] as const).map(m => (
-                  <button key={m} onClick={() => setSelectedChainMode(m)}
-                    className={`flex-1 py-2 rounded-xl font-semibold text-xs transition-colors ${
-                      selectedChainMode === m ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                  <button key={m} onClick={() => setSelectedChainMode(m)} aria-pressed={selectedChainMode === m}
+                    className={`flex-1 h-11 rounded-xl border-2 text-base font-semibold transition-colors ${
+                      selectedChainMode === m ? 'bg-emerald-600 border-emerald-300 text-white' : 'border-slate-600 bg-transparent text-slate-200 hover:bg-slate-700'
                     }`}
                   >
-                    {m === 'learner' ? '🎓 Learner' : '⚡ Advanced'}
+                    {m === 'learner' ? 'Learner' : 'Advanced'}
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-slate-500 mt-1.5 text-center">
-                {selectedChainMode === 'advanced'
-                  ? 'Advanced: exact character matches only'
-                  : 'Learner: similar sounds also count'}
-              </p>
-            </div>
-
-            {/* Time per turn */}
-            <div className="w-full">
-              <p className="text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">Time per turn</p>
-              <div className="flex gap-2">
-                {([15, 30, 60] as const).map(t => (
-                  <button key={t} onClick={() => setSelectedTime(t)}
-                    className={`flex-1 py-2 rounded-xl font-semibold text-sm transition-colors ${
-                      selectedTime === t ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                    }`}
-                  >
-                    {t === 15 ? '15 sec' : t === 30 ? '30 sec' : '1 min'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+            </>
+          ) : (
+            <p className="text-xs text-slate-400 uppercase tracking-wider">Chain mode: {roomState.chainMode === 'advanced' ? 'Advanced' : 'Learner'}</p>
+          )}
+          <p className="text-sm text-slate-300 text-center">
+            {(isHost ? selectedChainMode : roomState.chainMode) === 'advanced'
+              ? 'Exact character only: each word must start with the last character of the previous word.'
+              : 'Sound matches count too: a word can also start with a similar-sounding syllable.'}
+          </p>
+          <p className="text-xs text-slate-500">3 lives each · 30 seconds per turn · all words</p>
+          {isHost ? (
             <button
-              onClick={() => onStart(
-                selectedTime,
-                gameMode === 'first-to-x' ? selectedTarget : null,
-                gameMode === 'lives' ? selectedLives : null,
-                selectedChainMode,
-              )}
+              onClick={() => { unlockGameAudio(); onStart(30, null, 3, selectedChainMode); }}
               disabled={players.length < 2}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-colors"
+              className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white rounded-2xl border-2 border-[#b98a43] text-xl font-bold transition-colors"
             >
-              {players.length < 2 ? 'Need at least 2 players' : `Start Game (${players.length} players)`}
+              {players.length < 2 ? 'Waiting for a second player…' : 'Start Game'}
             </button>
-          </div>
-        ) : (
-          <p className="text-slate-400 text-sm">Waiting for host to start…</p>
-        )}
-        {/* Show current chain mode selection to non-hosts (read-only) */}
-        {!isHost && roomState.chainMode && (
-          <div className={`text-xs px-3 py-1.5 rounded-lg font-mono ${roomState.chainMode === 'advanced' ? 'bg-amber-900/60 text-amber-300' : 'bg-slate-800 text-slate-400'}`}>
-            {roomState.chainMode === 'advanced' ? '⚡ Advanced Mode' : '🎓 Learner Mode'}
-          </div>
-        )}
+          ) : (
+            <p className="text-slate-400 text-sm">Waiting for the host to start…</p>
+          )}
+        </div>
 
         <button onClick={onLeave} className="text-slate-500 hover:text-white text-sm transition-colors">← Leave room</button>
       </div>

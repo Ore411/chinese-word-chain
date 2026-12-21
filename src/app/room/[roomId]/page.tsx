@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMultiplayerGame } from '@/hooks/useMultiplayerGame';
 import MultiplayerBoard from '@/components/MultiplayerBoard';
 import ConfirmModal from '@/components/ConfirmModal';
+import { unlockGameAudio } from '@/lib/sound';
 
 // Only mounts (and connects) after the player has entered their name
 function GameSession({ roomId, playerName }: { roomId: string; playerName: string }) {
@@ -63,6 +64,7 @@ function RoomContent({ roomId }: { roomId: string }) {
 
   function handleNameSubmit(e: React.FormEvent) {
     e.preventDefault();
+    unlockGameAudio();
     const name = nameInput.trim() || 'Player';
     localStorage.setItem('playerName', name);
     setPlayerName(name);

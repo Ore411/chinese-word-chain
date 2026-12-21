@@ -46,8 +46,8 @@
   color: #f7e9c6;
   text-shadow: 0 2px 0 #6b4414, 0 4px 10px rgba(0, 0, 0, 0.7);
 }
-.signSub { margin: 2px 0 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(13px, 2dvh, 19px); letter-spacing: 0.14em; text-transform: uppercase; color: #ecc57a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
-.signSub::before, .signSub::after { content: ''; width: 26px; height: 1px; background: #c9994d; }
+.signSub { margin: 2px 0 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(11px, 1.7dvh, 17px); letter-spacing: 0.1em; white-space: nowrap; text-transform: uppercase; color: #ecc57a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.signSub::before, .signSub::after { content: ''; width: 16px; height: 1px; background: #c9994d; }
 
 /* ── Mahjong tiles (painted artwork) ────────────────────── */
 .tiles { display: flex; width: 100%; flex: 1; min-height: 0; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
@@ -92,7 +92,7 @@
 /* ── Sub pages ──────────────────────────────────────────── */
 .panel {
   width: min(100%, 520px);
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: 18px 16px 24px;

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
-import { playSound } from '@/lib/sound';
+import { playSound, ringGameStart } from '@/lib/sound';
 
 export interface Syllable {
   initial: string;
@@ -88,6 +88,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
 
   // Sound effects: track chain growth so we only chime on our own accepted move.
   const prevChainLenRef = useRef(0);
+  const prevStatusRef = useRef<RoomStatus | null>(null);
 
   const ws = usePartySocket({
     host: PARTYKIT_HOST,
@@ -101,6 +102,9 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
       if (msg.type === 'state') {
         const chain = msg.state.chain;
+        // The bell rings once, for everyone, when a lobby becomes a game: never on joining or reconnecting
+        if (prevStatusRef.current === 'waiting' && msg.state.status === 'playing' && chain.length <= 1) ringGameStart();
+        prevStatusRef.current = msg.state.status;
         // Chime when a new word was added and it was our own move.
         if (chain.length > prevChainLenRef.current) {
           const last = chain[chain.length - 1];

@@ -25,19 +25,6 @@ function RowIcon({ children }: { children: ReactNode }) {
 
 // ── Pieces shared by the sub pages ────────────────────────────────────────────
 
-const TIME_OPTIONS = [{ value: 15, label: '15 sec' }, { value: 30, label: '30 sec' }, { value: 60, label: '1 min' }] as const;
-
-const COMPUTER_LEVELS = [
-  { value: null, label: 'All words' },
-  ...[1, 2, 3, 4, 5, 6].map(n => ({ value: n, label: `HSK ${n}` })),
-] as { value: number | null; label: string }[];
-
-const VS_SUBMODES = [
-  { id: 'first-to-x', title: 'First to 50', titleZh: '先得50分', desc: 'Race to 50 points.' },
-  { id: 'fixed-rounds', title: '10 Rounds', titleZh: '10回合', desc: 'Each player takes 10 turns.' },
-  { id: 'lives', title: '3 Lives', titleZh: '三条命', desc: 'You have 3 lives.' },
-];
-
 function Chips<T extends string | number | null>({ label, options, value, onChange }: {
   label: string;
   options: { value: T; label: string }[];
@@ -67,10 +54,27 @@ function ChainModePicker({ value, onChange }: { value: 'learner' | 'advanced'; o
   return (
     <>
       <Chips label="Chain mode" options={[{ value: 'learner', label: 'Learner' }, { value: 'advanced', label: 'Advanced' }]} value={value} onChange={onChange} />
-      <p className={styles.panelHint} style={{ marginTop: 8, textAlign: 'left' }}>
-        {value === 'advanced' ? 'Exact character only: no sound matches.' : 'Sound matches are accepted too.'}
+      <p className={styles.panelHint} style={{ marginTop: 10, textAlign: 'left', minHeight: 40 }}>
+        {value === 'advanced'
+          ? 'Exact character only: each word must start with the last character of the previous word.'
+          : 'Sound matches count too: a word can also start with a similar-sounding syllable.'}
       </p>
     </>
+  );
+}
+
+/** The whole setup of an offline game: one choice and a big start button. */
+function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
+  title: string; hint: string; chainMode: 'learner' | 'advanced'; onChainMode: (v: 'learner' | 'advanced') => void; href: string; onStart: () => void;
+}) {
+  return (
+    <div className={styles.panel}>
+      <h2 className={styles.panelTitle}>{title}</h2>
+      <p className={styles.panelHint}>{hint}</p>
+      <ChainModePicker value={chainMode} onChange={onChainMode} />
+      <p className={styles.panelHint} style={{ marginTop: 4, fontSize: 13 }}>3 lives · 30 seconds per turn · all words</p>
+      <Link className={styles.start} href={href} onClick={onStart}>Start Game</Link>
+    </div>
   );
 }
 
@@ -146,8 +150,6 @@ export default function Home() {
   const [sheet, setSheet] = useState<'howto' | 'settings' | null>(null);
   const [joining, setJoining] = useState(false);
   const [joinCode, setJoinCode] = useState('');
-  const [level, setLevel] = useState<number | null>(null);
-  const [time, setTime] = useState(30);
   const [chainMode, setChainMode] = useState<'learner' | 'advanced'>('learner');
 
   const go = (next: View) => { playTileClick(); setView(next); };
@@ -157,8 +159,6 @@ export default function Home() {
     e.preventDefault();
     if (joinCode.length === 4) { playTileClick(); router.push(`/room/${joinCode}`); }
   };
-
-  const timeOptions = TIME_OPTIONS.map(t => ({ value: t.value as number, label: t.label }));
 
   return (
     <main className={styles.scene}>
@@ -245,7 +245,7 @@ export default function Home() {
               <div className={styles.rows}>
                 <button type="button" className={styles.row} onClick={() => go('computer')}>
                   <RowIcon><rect x="5" y="8" width="14" height="10" rx="3" /><path d="M12 8V4M9 13h.01M15 13h.01" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Play vs Computer</span><span className={styles.rowText}>Choose the vocabulary level</span></span>
+                  <span><span className={styles.rowTitle}>Play vs Computer</span><span className={styles.rowText}>Take on the computer, 3 lives</span></span>
                 </button>
                 <Link href="/game?mode=solo" className={styles.row} onClick={() => { playTileClick(); playGameStart(); }}>
                   <RowIcon><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-4 3-6 7-6s7 2 7 6" /></RowIcon>
@@ -260,38 +260,25 @@ export default function Home() {
           )}
 
           {view === 'computer' && (
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>Play vs Computer</h2>
-              <Chips label="Computer vocabulary" options={COMPUTER_LEVELS} value={level} onChange={setLevel} />
-              <p className={styles.panelHint} style={{ marginTop: 8, textAlign: 'left' }}>
-                {level === null ? 'The computer may use any word.' : `The computer uses words up to HSK ${level}.`}
-              </p>
-              <Chips label="Time per turn" options={timeOptions} value={time} onChange={setTime} />
-              <ChainModePicker value={chainMode} onChange={setChainMode} />
-              <p className={styles.optionLabel}>Start</p>
-              <div className={styles.rows}>
-                {VS_SUBMODES.map(s => (
-                  <Link
-                    key={s.id}
-                    className={styles.row}
-                    onClick={() => { playTileClick(); playGameStart(); }}
-                    href={`/game?mode=vs-computer&submode=${s.id}${level != null ? `&level=${level}` : ''}&time=${time}&chainMode=${chainMode}`}
-                  >
-                    <span><span className={styles.rowTitle}>{s.title} <small style={{ color: '#6b5a3e' }}>{s.titleZh}</small></span><span className={styles.rowText}>{s.desc}</span></span>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <SetupPanel
+              title="Play vs Computer"
+              hint="Challenge the computer. You have 3 lives."
+              chainMode={chainMode}
+              onChainMode={setChainMode}
+              href={`/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}`}
+              onStart={() => { playTileClick(); playGameStart(); }}
+            />
           )}
 
           {view === 'pass' && (
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>Pass &amp; Play</h2>
-              <p className={styles.panelHint}>Two players share this device and take turns.</p>
-              <Chips label="Time per turn" options={timeOptions} value={time} onChange={setTime} />
-              <ChainModePicker value={chainMode} onChange={setChainMode} />
-              <Link className={styles.start} href={`/game?mode=pass-and-play&time=${time}&chainMode=${chainMode}`} onClick={() => { playTileClick(); playGameStart(); }}>Start</Link>
-            </div>
+            <SetupPanel
+              title="Pass & Play"
+              hint="Two players share this device and take turns."
+              chainMode={chainMode}
+              onChainMode={setChainMode}
+              href={`/game?mode=pass-and-play&time=30&chainMode=${chainMode}`}
+              onStart={() => { playTileClick(); playGameStart(); }}
+            />
           )}
         </div>
       </div>

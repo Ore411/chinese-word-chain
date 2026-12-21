@@ -169,3 +169,27 @@ export function playGameStartIfNew(): void {
   if (bellPlayedFromMenu) { bellPlayedFromMenu = false; return; }
   void strikeBell();
 }
+
+/** Ring the bell for a game that just began (used for online games, where every player hears it). */
+export function ringGameStart(): void {
+  void strikeBell();
+}
+
+/**
+ * Call inside a tap or click. iPhone Safari only lets a page play sound later (for example when the
+ * server starts an online game) once audio has been switched on by a tap.
+ */
+export function unlockGameAudio(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const ctx = bellAudioContext();
+    void ctx.resume();
+    const silent = ctx.createBufferSource();
+    silent.buffer = ctx.createBuffer(1, 1, 22050);
+    silent.connect(ctx.destination);
+    silent.start(0);
+    prepareGameStart();
+  } catch {
+    // audio is non-essential
+  }
+}

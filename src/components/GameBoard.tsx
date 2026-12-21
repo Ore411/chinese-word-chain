@@ -164,7 +164,7 @@ export default function GameBoard({
       if (gameOverReason === 'target-reached') return '🏆 Target reached!';
       if (gameOverReason === 'rounds-complete') return '🎯 Rounds complete!';
       if (gameOverReason === 'no-valid-moves') return 'No valid moves!';
-      if (vsSubmode === 'lives') return '💔 Out of lives!';
+      if (vsSubmode === 'lives' || mode === 'pass-and-play') return '💔 Out of lives!';
       if (mode === 'solo' && gameOverReason === null) return '📖 Practice session complete!';
       return 'Time ran out!';
     };
@@ -263,7 +263,8 @@ export default function GameBoard({
     score: scores[p],
     isMe: p === 0 && mode !== 'pass-and-play',
     active: mode === 'solo' || currentPlayer === p,
-    status: vsSubmode === 'lives' ? (p === 0 ? '♥'.repeat(Math.max(0, lives[0])) : '∞') : undefined,
+    status: mode === 'pass-and-play' ? '♥'.repeat(Math.max(0, lives[p]))
+      : vsSubmode === 'lives' ? (p === 0 ? '♥'.repeat(Math.max(0, lives[0])) : '∞') : undefined,
   }));
 
   return (
