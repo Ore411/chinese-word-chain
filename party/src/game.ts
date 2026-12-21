@@ -58,6 +58,7 @@ type ServerMsg =
 type ClientMsg =
   | { type: 'join'; name: string; clientId: string }
   | { type: 'start'; turnSeconds: number; targetScore: number | null; livesMode: number | null; chainMode: ChainMode }
+  | { type: 'setMode'; chainMode: ChainMode }
   | { type: 'rematch' }
   | { type: 'play'; word: string };
 
@@ -135,6 +136,7 @@ export class GameRoom extends Server<Env> {
 
     if (msg.type === 'join') await this.handleJoin(sender, msg.name, msg.clientId);
     else if (msg.type === 'start') await this.handleStart(sender, msg.turnSeconds, msg.targetScore, msg.livesMode, msg.chainMode);
+    else if (msg.type === 'setMode') await this.handleSetMode(sender, msg.chainMode);
     else if (msg.type === 'rematch') await this.handleRematch(sender);
     else if (msg.type === 'play') await this.handlePlay(sender, msg.word);
   }
@@ -231,6 +233,15 @@ export class GameRoom extends Server<Env> {
     const validChainMode: ChainMode = chainMode === 'advanced' ? 'advanced' : 'learner';
     // Only one mode at a time — lives takes priority if both sent
     await this.startGame(validSeconds, validLives ? null : validTarget, validLives, validChainMode);
+  }
+
+  /** The host picks Learner or Advanced in the lobby; everyone in the room sees it at once. */
+  private async handleSetMode(conn: Connection, chainMode: ChainMode) {
+    if (this.state.status !== 'waiting') return;
+    if (this.state.hostId !== this.playerFor(conn)?.id) return;
+    this.state.chainMode = chainMode === 'advanced' ? 'advanced' : 'learner';
+    this.broadcastState();
+    await this.saveState();
   }
 
   private async handleRematch(conn: Connection) {

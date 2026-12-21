@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
+import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import type { ChainMode } from '@/lib/gameRules';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
 
@@ -25,54 +27,17 @@ function RowIcon({ children }: { children: ReactNode }) {
 
 // ── Pieces shared by the sub pages ────────────────────────────────────────────
 
-function Chips<T extends string | number | null>({ label, options, value, onChange }: {
-  label: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <>
-      <p className={styles.optionLabel}>{label}</p>
-      <div className={styles.chips}>
-        {options.map(o => (
-          <button
-            key={String(o.value)}
-            type="button"
-            className={`${styles.chip} ${o.value === value ? styles.chipOn : ''}`}
-            onClick={() => { playTileClick(); onChange(o.value); }}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function ChainModePicker({ value, onChange }: { value: 'learner' | 'advanced'; onChange: (v: 'learner' | 'advanced') => void }) {
-  return (
-    <>
-      <Chips label="Chain mode" options={[{ value: 'learner', label: 'Learner' }, { value: 'advanced', label: 'Advanced' }]} value={value} onChange={onChange} />
-      <p className={styles.panelHint} style={{ marginTop: 10, textAlign: 'left', minHeight: 40 }}>
-        {value === 'advanced'
-          ? 'Exact character only: each word must start with the last character of the previous word.'
-          : 'Sound matches count too: a word can also start with a similar-sounding syllable.'}
-      </p>
-    </>
-  );
-}
-
-/** The whole setup of an offline game: one choice and a big start button. */
+/** The whole setup of an offline game: pick Learner or Advanced, then start. */
 function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
-  title: string; hint: string; chainMode: 'learner' | 'advanced'; onChainMode: (v: 'learner' | 'advanced') => void; href: string; onStart: () => void;
+  title: string; hint: string; chainMode: ChainMode; onChainMode: (v: ChainMode) => void; href: string; onStart: () => void;
 }) {
   return (
-    <div className={styles.panel}>
+    <div className={`${styles.panel} ${styles.setup}`}>
       <h2 className={styles.panelTitle}>{title}</h2>
-      <p className={styles.panelHint}>{hint}</p>
-      <ChainModePicker value={chainMode} onChange={onChainMode} />
-      <p className={styles.panelHint} style={{ marginTop: 4, fontSize: 13 }}>3 lives · 30 seconds per turn · all words</p>
+      <p className={`${styles.panelHint} ${styles.setupHint}`}>{hint}</p>
+      <ModeTiles value={chainMode} onChange={onChainMode} />
+      <p className={styles.modeText} aria-live="polite">{chainModeDescription(chainMode)}</p>
+      <p className={styles.rulesLine}>3 lives · 30 seconds per turn · all words</p>
       <Link className={styles.start} href={href} onClick={onStart}>Start Game</Link>
     </div>
   );
@@ -159,7 +124,7 @@ export default function Home() {
   const [sheet, setSheet] = useState<'howto' | 'settings' | null>(null);
   const [joining, setJoining] = useState(false);
   const [joinCode, setJoinCode] = useState('');
-  const [chainMode, setChainMode] = useState<'learner' | 'advanced'>('learner');
+  const [chainMode, setChainMode] = useState<ChainMode>('learner');
 
   const go = (next: View) => { playTileClick(); setView(next); };
   const back = () => go(view === 'computer' || view === 'pass' ? 'training' : 'main');
@@ -182,7 +147,7 @@ export default function Home() {
           <MenuMusic />
         </div>
 
-        <div className={styles.signWrap}>
+        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : ''}`}>
           <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
           <div className={styles.signText}>
             <h1 className={styles.signTitle}>茶馆接龙</h1>

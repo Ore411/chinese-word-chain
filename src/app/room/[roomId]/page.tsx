@@ -10,7 +10,7 @@ import { unlockGameAudio } from '@/lib/sound';
 // Only mounts (and connects) after the player has entered their name
 function GameSession({ roomId, playerName }: { roomId: string; playerName: string }) {
   const router = useRouter();
-  const { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, rematch } = useMultiplayerGame(roomId, playerName);
+  const { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   if (!roomState) {
@@ -37,6 +37,7 @@ function GameSession({ roomId, playerName }: { roomId: string; playerName: strin
         roomId={roomId}
         onSubmit={submitWord}
         onStart={startGame}
+        onChainMode={setChainMode}
         onRematch={rematch}
         onLeave={() => isPlaying ? setConfirmLeave(true) : router.push('/')}
       />

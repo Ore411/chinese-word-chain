@@ -24,7 +24,8 @@
 .topbar { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; }
 
 /* ── Hanging sign ───────────────────────────────────────── */
-.signWrap { position: relative; width: min(100%, 440px); flex: none; }
+.signWrap { position: relative; width: min(100%, 440px); flex: none; container-type: inline-size; transition: width 150ms ease; }
+.signCompact { width: min(66%, 270px); }
 .signImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 .signText {
   position: absolute;
@@ -37,7 +38,7 @@
 }
 .signTitle {
   margin: 0;
-  font-size: clamp(28px, 3.4dvh + 5.4vw, 60px);
+  font-size: clamp(22px, 15cqw, 66px);
   font-weight: 900;
   letter-spacing: 0.08em;
   padding-left: 0.08em;
@@ -46,7 +47,7 @@
   color: #f7e9c6;
   text-shadow: 0 2px 0 #6b4414, 0 4px 10px rgba(0, 0, 0, 0.7);
 }
-.signSub { margin: 2px 0 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(11px, 1.7dvh, 17px); letter-spacing: 0.1em; white-space: nowrap; text-transform: uppercase; color: #ecc57a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.signSub { margin: 2px 0 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(9px, 3.6cqw, 17px); letter-spacing: 0.1em; white-space: nowrap; text-transform: uppercase; color: #ecc57a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 .signSub::before, .signSub::after { content: ''; width: 16px; height: 1px; background: #c9994d; }
 
 /* ── Mahjong tiles (painted artwork) ────────────────────── */
@@ -152,9 +153,9 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .menu { display: grid; max-width: none; grid-template-columns: 42% 1fr; align-items: center; column-gap: 18px; padding-inline: 24px; }
   .topbar { position: absolute; top: 8px; right: 12px; left: 12px; width: auto; z-index: 3; }
-  .signWrap { grid-column: 1; width: 100%; }
+  .signWrap { grid-column: 1; grid-row: 1; width: 100%; }
   .signTitle { font-size: clamp(28px, 10dvh, 58px); }
-  .view { grid-column: 2; grid-row: 2; height: 100%; justify-content: center; }
+  .view { grid-column: 2; grid-row: 1; height: 100%; min-width: 0; justify-content: center; }
   .tiles { width: 100%; flex: none; }
   .tile { --w: min(24vw, 36dvh); }
   .vocab { display: none; }
@@ -166,4 +167,24 @@
 @media (prefers-reduced-motion: reduce) {
   .panel, .sheet, .view, .overlay { animation: none; }
   .tile, .row { transition: none; }
+}
+
+/* ── Setup pages (vs Computer, Pass & Play) ─────────────── */
+.setup { display: flex; flex-direction: column; align-items: stretch; padding-block: 14px 16px; overflow-y: visible; }
+.setup .panelTitle { margin-bottom: 2px; font-size: 24px; }
+.setupHint { margin-bottom: 10px; }
+.modeText { margin: 10px 0 0; min-height: 2.7em; text-align: center; font-size: 14px; line-height: 1.35; color: #e6d7b8; }
+.rulesLine { margin: 4px 0 0; text-align: center; font-size: 12.5px; color: #cdb98f; white-space: nowrap; }
+.setup .start { margin-top: 12px; height: 54px; }
+@media (max-height: 640px) { .setupHint { display: none; } .setup { padding-block: 10px 12px; } .modeText { margin-top: 6px; font-size: 13px; } }
+
+/* Setup pages with the phone held sideways: tiles on the left, text and Start on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  .setup { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; max-width: none; column-gap: 18px; align-items: center; padding-block: 8px 10px; overflow-y: auto; }
+  .setup .panelTitle { grid-column: 1 / -1; margin: 0; font-size: 20px; }
+  .setup > [role='radiogroup'] { grid-column: 1; grid-row: 2 / span 3; --tile-h: clamp(84px, 40dvh, 170px); }
+  .setup .modeText, .setup .rulesLine, .setup .start { grid-column: 2; }
+  .setup .modeText { margin-top: 0; min-height: 0; text-align: left; font-size: 13px; }
+  .setup .rulesLine { text-align: left; white-space: normal; font-size: 12px; }
+  .setup .start { height: 46px; margin-top: 8px; font-size: 18px; }
 }

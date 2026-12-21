@@ -130,6 +130,10 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     ws?.send(JSON.stringify({ type: 'start', turnSeconds, targetScore, livesMode, chainMode }));
   }, [ws]);
 
+  const setChainMode = useCallback((chainMode: ChainMode) => {
+    ws?.send(JSON.stringify({ type: 'setMode', chainMode }));
+  }, [ws]);
+
   const rematch = useCallback(() => {
     ws?.send(JSON.stringify({ type: 'rematch' }));
   }, [ws]);
@@ -138,5 +142,5 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const isMyTurn = myIndex !== null && roomState?.currentPlayerIndex === myIndex;
   const isHost = myPlayer !== undefined && roomState?.hostId === myPlayer.id;
 
-  return { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, rematch };
+  return { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, setChainMode, rematch };
 }
