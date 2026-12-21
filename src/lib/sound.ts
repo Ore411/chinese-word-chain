@@ -49,3 +49,50 @@ export function playSound(name: SoundName): void {
     // Ignore — audio is non-essential.
   }
 }
+
+// ── Mahjong tile click (synthesised, no file) ─────────────────────────────────
+
+let clickContext: AudioContext | null = null;
+
+/** A soft wooden "tile on table" click for the menu. Respects the sound-effects setting. */
+export function playTileClick(): void {
+  if (typeof window === 'undefined') return;
+  if (localStorage.getItem('soundMuted') === '1') return;
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    clickContext ??= new Ctx();
+    const ctx = clickContext;
+    void ctx.resume();
+    const now = ctx.currentTime;
+
+    // short burst of filtered noise: the click
+    const length = Math.floor(ctx.sampleRate * 0.05);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 1900;
+    band.Q.value = 1.1;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0.28;
+    noise.connect(band).connect(noiseGain).connect(ctx.destination);
+    noise.start(now);
+
+    // a short low knock underneath
+    const knock = ctx.createOscillator();
+    knock.type = 'sine';
+    knock.frequency.setValueAtTime(240, now);
+    knock.frequency.exponentialRampToValueAtTime(90, now + 0.07);
+    const knockGain = ctx.createGain();
+    knockGain.gain.setValueAtTime(0.18, now);
+    knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    knock.connect(knockGain).connect(ctx.destination);
+    knock.start(now);
+    knock.stop(now + 0.1);
+  } catch {
+    // audio is non-essential
+  }
+}

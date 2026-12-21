@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { setMuted } from '@/lib/sound';
 
-const MUTE_KEY = 'soundMuted';
-const CHANGE_EVENT = 'sound-muted-change';
+export const MUSIC_KEY = 'musicMuted';
+const CHANGE_EVENT = 'music-muted-change';
 const VOLUME = 0.3;
 const FADE_IN_SECONDS = 5;
 const FADE_OUT_SECONDS = 0.6;
@@ -22,7 +21,16 @@ const subscribe = (notify: () => void) => {
     window.removeEventListener(CHANGE_EVENT, notify);
   };
 };
-const readMuted = () => localStorage.getItem(MUTE_KEY) === '1';
+const readMuted = () => localStorage.getItem(MUSIC_KEY) === '1';
+
+/** Music on/off, shared by the menu button and the settings sheet. */
+export function useMusicMuted(): boolean {
+  return useSyncExternalStore(subscribe, readMuted, () => false);
+}
+export function setMusicMuted(value: boolean): void {
+  localStorage.setItem(MUSIC_KEY, value ? '1' : '0');
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
 
 interface Player {
   audio: HTMLAudioElement;
@@ -40,7 +48,7 @@ interface Player {
  * Each start picks a random position in the track.
  */
 export default function MenuMusic({ className }: { className?: string }) {
-  const muted = useSyncExternalStore(subscribe, readMuted, () => false);
+  const muted = useMusicMuted();
   const mutedRef = useRef(muted);
   const playerRef = useRef<Player | null>(null);
 
@@ -130,23 +138,22 @@ export default function MenuMusic({ className }: { className?: string }) {
 
   useEffect(() => {
     mutedRef.current = muted;
-    setMuted(muted);
     window.dispatchEvent(new Event(muted ? 'music-stop' : 'music-start'));
   }, [muted]);
 
   function toggle() {
-    const next = !muted;
-    mutedRef.current = next; // before any other tap handler runs
-    localStorage.setItem(MUTE_KEY, next ? '1' : '0');
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    mutedRef.current = !muted; // before any other tap handler runs
+    setMusicMuted(!muted);
   }
 
   return (
-    <button type="button" data-music-toggle onClick={toggle} aria-label="Music and sound" aria-pressed={!muted}
-      className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#2a130a]/70 text-slate-200 ${className ?? ''}`}>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-        <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-        {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M16 9a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12" />}
+    <button type="button" data-music-toggle onClick={toggle} aria-label="Music" aria-pressed={!muted}
+      className={`flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#b98a43] bg-[#1d3a2b] text-[#f0e4cc] shadow-[0_3px_8px_rgba(0,0,0,0.5)] ${className ?? ''}`}>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 18V6l10-2v12" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <circle cx="16.5" cy="16" r="2.5" />
+        {muted && <path d="M3 3l18 18" />}
       </svg>
     </button>
   );
