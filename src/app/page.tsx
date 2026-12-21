@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Teacup from '@/components/Teacup';
+import MenuMusic from '@/components/MenuMusic';
 
 function randomRoomId() {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -440,6 +441,7 @@ export default function Home() {
         {/* Header */}
         <div className="relative text-center mb-2">
           <Teacup className="pointer-events-none absolute -top-14 -right-10 h-28 w-28" />
+          <MenuMusic className="absolute -top-4 left-0" />
           <h1 className="text-6xl font-bold tracking-wide mb-2">茶馆接龙</h1>
           <p className="text-slate-300 text-lg font-medium">Chinese Word Chain</p>
           <p className="text-slate-500 text-sm mt-1">Chain Chinese words by sound or shared characters</p>
@@ -467,6 +469,9 @@ export default function Home() {
           <MyVocabulary />
         </div>
 
+        <p className="pb-2 text-center text-xs text-slate-500">
+          Music: “A Peaceful Morning” by kaazoom, via Pixabay
+        </p>
       </div>
     </main>
   );
