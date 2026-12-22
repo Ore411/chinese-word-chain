@@ -9,26 +9,15 @@ function shortMeaning(english: string, n = 2) {
   return english.split(';').slice(0, n).join(';').trim();
 }
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
-import type { MoveResult, ConnectionType, InvalidReason } from '@/lib/gameRules';
+import { CONNECTION_LABELS, type MoveResult, type ConnectionType, type InvalidReason } from '@/lib/gameRules';
 import { toToneMarks } from '@/lib/pinyin';
 
-const CONNECTION_LABELS: Record<ConnectionType, string> = {
-  exactChar: 'Exact character +10',
-  exactInitialExactFinal: 'Same sound +8',
-  familyInitialExactFinal: 'Same final, related initial +6',
-  exactInitialStrongFinal: 'Same initial, similar final +5',
-  familyInitialStrongFinal: 'Related sound +3',
-  weakMusicalFinal: 'Musical rhyme +2',
-  invalid: 'Invalid',
-};
-
 const CONNECTION_COLORS: Record<ConnectionType, string> = {
-  exactChar: 'text-emerald-400',
-  exactInitialExactFinal: 'text-sky-400',
-  familyInitialExactFinal: 'text-sky-300',
-  exactInitialStrongFinal: 'text-violet-400',
-  familyInitialStrongFinal: 'text-violet-300',
-  weakMusicalFinal: 'text-amber-400',
+  sameCharacter: 'text-emerald-400',
+  samePronunciation: 'text-sky-400',
+  differentTone: 'text-sky-300',
+  relatedInitial: 'text-violet-400',
+  sameFinal: 'text-violet-300',
   invalid: 'text-red-400',
 };
 
@@ -36,22 +25,20 @@ const REASON_MESSAGES: Record<InvalidReason, string> = {
   'not-found': 'Not found in the dictionary',
   'already-used': 'Already used in this chain',
   'no-connection': 'Doesn’t connect to the previous word',
-  'advanced-only': 'Advanced Mode accepts exact character matches only',
 };
 
 function FeedbackBanner({ result }: { result: MoveResult }) {
   if (result.valid) {
     const ct = result.connectionType as ConnectionType;
-    const bonus = result.chengyuBonus || result.lengthBonus;
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
     return (
       <div className="animate-fb-pop mb-2 rounded-xl border border-emerald-700/60 bg-emerald-900/30 px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <span className={`text-sm font-semibold ${CONNECTION_COLORS[ct]}`}>✓ {CONNECTION_LABELS[ct]}</span>
+          <span className={`text-sm font-semibold ${CONNECTION_COLORS[ct]}`}>✓ {CONNECTION_LABELS[ct]} +{result.baseScore}</span>
           <span className="text-emerald-300 font-bold text-lg leading-none">+{result.totalScore}</span>
         </div>
         <div className="text-slate-400 text-xs mt-1 font-mono">
-          ({result.baseScore} base{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
+          ({result.baseScore}{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
         </div>
       </div>
     );
@@ -234,7 +221,7 @@ export default function GameBoard({
           />
         )}
 
-        <VocabReview chain={chain} />
+        <VocabReview chain={chain} chainMode={chainMode} />
       </div>
       </div>
     );
@@ -275,7 +262,6 @@ export default function GameBoard({
       turnSeconds={turnSeconds}
       current={currentWord.word}
       previous={previous && { word: previous.word, by: byLabel(previous) }}
-      chainMode={chainMode}
       input={input}
       inputRef={inputRef}
       placeholder={isComputerThinking ? 'Computer thinking…'

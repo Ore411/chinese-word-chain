@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { getCompatibleFinals, getInitialFamilyDisplay, toToneMarks } from '@/lib/pinyin';
-import { calcSpeedMultiplier, type ChainMode, type WordEntry } from '@/lib/gameRules';
+import { lastSyllableOf, relatedInitials, toToneMarks } from '@/lib/pinyin';
+import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import { setMuted } from '@/lib/sound';
 import Teacup from '@/components/Teacup';
 import styles from './teahouse.module.css';
@@ -25,7 +25,6 @@ interface Props {
   turnSeconds: number;
   current: WordEntry;
   previous: { word: WordEntry; by: string } | null;
-  chainMode: ChainMode;
   input: string;
   inputRef: RefObject<HTMLInputElement | null>;
   placeholder: string;
@@ -45,7 +44,7 @@ const MUTE_KEY = 'soundMuted';
 const shortMeaning = (english: string) => english.split(';').slice(0, 2).join(';').trim();
 
 export default function TeahouseTable({
-  subtitle, seats, timeRemaining, turnSeconds, current, previous, chainMode,
+  subtitle, seats, timeRemaining, turnSeconds, current, previous,
   input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer,
 }: Props) {
   const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
@@ -55,11 +54,12 @@ export default function TeahouseTable({
   }, [soundOff]);
 
   const characters = [...current.simplified];
-  const { initial, final } = current.lastSyllable;
-  const { members } = getInitialFamilyDisplay(initial);
-  const initials = members.length > 0 ? members.join(' ') : initial;
-  const finals = getCompatibleFinals(final).map(f => f.final).join(' / ');
-  const rule = chainMode === 'advanced' ? 'same character only' : initials ? `${initials} + ${finals}` : finals;
+  // What the next word may start with: the same character, or a syllable with this final
+  // (the initials listed score 2 points, other initials 1 point)
+  const last = lastSyllableOf(current.pinyin);
+  const rule = last
+    ? `${last.final}${relatedInitials(last.initial).length ? ` · ${relatedInitials(last.initial).join(' ')}` : ''}`
+    : '';
   const lastSyllablePinyin = toToneMarks(current.pinyin).split(' ').at(-1);
   const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
   const low = timeRemaining <= turnSeconds * 0.27;

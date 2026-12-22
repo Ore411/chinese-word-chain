@@ -292,7 +292,6 @@ export class GameRoom extends Server<Env> {
     if (!result.valid) {
       this.state.lastMoveError =
         result.reason === 'already-used' ? 'Word already used' :
-        result.reason === 'advanced-only' ? 'Advanced Mode only accepts exact character matches' :
         'Invalid connection';
       this.broadcastState();
       return;

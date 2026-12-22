@@ -201,7 +201,7 @@ export default function MultiplayerBoard({
           </button>
         </div>
 
-        <VocabReview chain={chain} />
+        <VocabReview chain={chain} chainMode={chainMode} />
       </div>
       </div>
     );
@@ -237,7 +237,6 @@ export default function MultiplayerBoard({
         word: previous.word,
         by: previous.playedBy === 'start' ? 'starting word' : `${nameOf(previous.playerIndex)} +${previous.score}`,
       }}
-      chainMode={chainMode}
       input={input}
       inputRef={inputRef}
       placeholder={isMyTurn ? 'Type a Chinese word…' : `Waiting for ${turnPlayer?.name ?? '…'}…`}

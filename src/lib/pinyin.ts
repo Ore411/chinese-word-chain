@@ -38,84 +38,148 @@ export function toToneMarks(pinyin: string): string {
   return pinyin.split(' ').map(convertSyllable).join(' ');
 }
 
+// ── Syllable parsing ──────────────────────────────────────────────────────────
+// Splits a Mandarin syllable into initial, final and tone using standard Pinyin rules,
+// so two syllables can be compared by sound instead of by their spelling.
+//
+// Normalisation applied to the final (so equal sounds compare equal):
+//   • y- and w- are spelling devices, not initials: yi → i, ya → ia, you → iou, yu → ü,
+//     wu → u, wo → uo, wei → uei, wen → uen … and such syllables have a ZERO initial ('').
+//   • u after j / q / x is really ü: ju → j + ü, xue → x + üe, quan → q + üan, jun → j + ün.
+//   • Contracted spellings are expanded: iu → iou, ui → uei, un → uen.
+//   • “ü” may be written ü, u: or v (CC-CEDICT uses u:).
+//   • The vowel in zhi chi shi ri zi ci si is its own final “-i”, distinct from the i of bi, yi …
+//   • The erhua suffix “r” (儿) is read as the syllable er; neutral tone is tone 5.
+
 export interface Syllable {
-  initial: string;
+  initial: string;  // '' for zero-initial syllables
   final: string;
-  tone: number | null;
+  tone: number;     // 1–4, or 5 for the neutral tone
 }
 
-export type InitialFamily = 'retroflex' | 'sibilant' | 'palatal' | 'velar' | 'dental' | 'lip' | 'none';
+/** Written order matters: two-letter initials first. */
+const INITIALS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's'];
 
-const INITIAL_FAMILIES: Record<string, InitialFamily> = {
-  zh: 'retroflex', ch: 'retroflex', sh: 'retroflex', r: 'retroflex',
-  z: 'sibilant', c: 'sibilant', s: 'sibilant',
-  j: 'palatal', q: 'palatal', x: 'palatal', y: 'palatal',
-  g: 'velar', k: 'velar', h: 'velar', w: 'velar',
-  d: 'dental', t: 'dental', n: 'dental', l: 'dental',
-  b: 'lip', p: 'lip', m: 'lip', f: 'lip',
-  '': 'none',
+const FINALS = new Set([
+  'a', 'o', 'e', 'ê', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'ang', 'eng', 'ong', 'er',
+  'ia', 'io', 'ie', 'iao', 'iou', 'ian', 'in', 'iang', 'ing', 'iong',
+  'ua', 'uo', 'uai', 'uei', 'uan', 'uen', 'uang', 'ueng',
+  'üe', 'üan', 'ün', '-i',
+  'm', 'n', 'ng', 'hm', 'hng',
+]);
+
+const TONE_MARKED: Record<string, [string, number]> = {
+  'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'à': ['a', 4],
+  'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'è': ['e', 4],
+  'ī': ['i', 1], 'í': ['i', 2], 'ǐ': ['i', 3], 'ì': ['i', 4],
+  'ō': ['o', 1], 'ó': ['o', 2], 'ǒ': ['o', 3], 'ò': ['o', 4],
+  'ū': ['u', 1], 'ú': ['u', 2], 'ǔ': ['u', 3], 'ù': ['u', 4],
+  'ǖ': ['ü', 1], 'ǘ': ['ü', 2], 'ǚ': ['ü', 3], 'ǜ': ['ü', 4],
+  'ń': ['n', 2], 'ň': ['n', 3], 'ǹ': ['n', 4], 'ḿ': ['m', 2],
 };
 
-export type FinalRelation = 'exact' | 'strongSimilar' | 'weakMusical' | 'invalid';
+/** Letters and tone of one syllable, accepting numbered (“guo2”) and tone-marked (“guó”) pinyin. */
+function splitTone(raw: string): { base: string; tone: number } {
+  let tone = 5;
+  let base = '';
+  for (const ch of raw.trim().toLowerCase().replace(/u:/g, 'ü').replace(/v/g, 'ü').replace(/['’]/g, '')) {
+    const marked = TONE_MARKED[ch];
+    if (marked) { base += marked[0]; tone = marked[1]; }
+    else if (ch >= '0' && ch <= '5') tone = ch === '0' ? 5 : Number(ch);
+    else base += ch;
+  }
+  return { base, tone };
+}
 
-const STRONG_SIMILAR_FINALS: [string, string][] = [
-  ['an', 'ang'], ['en', 'eng'], ['in', 'ing'], ['ian', 'iang'], ['uan', 'uang'],
-  ['e', 'ei'],
+function finalAfterY(rest: string): string {
+  if (rest.startsWith('i') || rest.startsWith('ü')) return rest;                // yi, yin, ying · yü
+  if (rest.startsWith('u')) return 'ü' + rest.slice(1);                         // yu, yue, yuan, yun
+  if (rest === 'ong') return 'iong';
+  if (rest === 'ou') return 'iou';
+  return 'i' + rest;                                                            // ya, ye, yao, yan, yang, yo
+}
+
+function finalAfterW(rest: string): string {
+  return rest.startsWith('u') ? rest : 'u' + rest;                              // wu · wa, wo, wai, wei, wan, wen, wang, weng
+}
+
+const parseCache = new Map<string, Syllable | null>();
+
+/** Parses one pinyin syllable; returns null when it is not a valid Mandarin syllable. */
+export function parseSyllable(raw: string): Syllable | null {
+  const cached = parseCache.get(raw);
+  if (cached !== undefined) return cached;
+  const result = parseUncached(raw);
+  parseCache.set(raw, result);
+  return result;
+}
+
+function parseUncached(raw: string): Syllable | null {
+  const { base, tone } = splitTone(raw);
+  if (!base) return null;
+
+  let initial = '';
+  let final: string;
+
+  if (base === 'r') {
+    final = 'er';                                  // erhua suffix 儿
+  } else if (base === 'm' || base === 'n' || base === 'ng' || base === 'hm' || base === 'hng' || base === 'ê') {
+    final = base;
+  } else if (base[0] === 'y') {
+    final = finalAfterY(base.slice(1));
+  } else if (base[0] === 'w') {
+    final = finalAfterW(base.slice(1));
+  } else {
+    const found = INITIALS.find(i => base.startsWith(i));
+    if (found) initial = found;
+    final = base.slice(initial.length);
+    if ('jqx'.includes(initial) && initial !== '') {
+      if (final.startsWith('u')) final = 'ü' + final.slice(1);   // ju, que, xuan, jun → ü
+    }
+    if (final === 'iu') final = 'iou';
+    else if (final === 'ui') final = 'uei';
+    else if (final === 'un') final = 'uen';
+    else if (final === 'i' && ['zh', 'ch', 'sh', 'r', 'z', 'c', 's'].includes(initial)) final = '-i';
+  }
+
+  return FINALS.has(final) ? { initial, final, tone } : null;
+}
+
+/** The first syllable of a word's pinyin (“zhong1 yao4” → zh + ong, tone 1). */
+export function firstSyllableOf(pinyin: string): Syllable | null {
+  const p = pinyin.trim();
+  const cut = p.indexOf(' ');
+  return parseSyllable(cut === -1 ? p : p.slice(0, cut));
+}
+
+/** The last syllable of a word's pinyin (“zhong1 yao4” → y→zero initial + iao, tone 4). */
+export function lastSyllableOf(pinyin: string): Syllable | null {
+  const p = pinyin.trim();
+  const cut = p.lastIndexOf(' ');
+  return parseSyllable(cut === -1 ? p : p.slice(cut + 1));
+}
+
+// ── Initial groups ────────────────────────────────────────────────────────────
+// Initials in the same group sound alike enough to count as “related”.
+
+export const INITIAL_GROUPS: readonly (readonly string[])[] = [
+  ['b', 'p', 'm'],
+  ['f'],
+  ['d', 't', 'n', 'l'],
+  ['g', 'k', 'h'],
+  ['j', 'q', 'x'],
+  ['zh', 'ch', 'sh', 'r'],
+  ['z', 'c', 's'],
 ];
 
-const STRONG_SIMILAR_SET = new Set<string>(
-  STRONG_SIMILAR_FINALS.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`])
-);
-
-const WEAK_MUSICAL_SET = new Set<string>(['ui|ei', 'ei|ui']);
-
-export function getInitialFamily(initial: string): InitialFamily {
-  return INITIAL_FAMILIES[initial] ?? 'none';
+/** Group number 1–7, or 0 for zero-initial syllables (their own category). */
+export function initialGroup(initial: string): number {
+  if (initial === '') return 0;
+  return INITIAL_GROUPS.findIndex(g => g.includes(initial)) + 1;
 }
 
-export function initialsCompatible(a: string, b: string): boolean {
-  if (a === b) return true;
-  const fa = getInitialFamily(a);
-  const fb = getInitialFamily(b);
-  return fa !== 'none' && fb !== 'none' && fa === fb;
-}
-
-export function finalsRelation(a: string, b: string): FinalRelation {
-  if (a === b) return 'exact';
-  const key = `${a}|${b}`;
-  if (STRONG_SIMILAR_SET.has(key)) return 'strongSimilar';
-  if (WEAK_MUSICAL_SET.has(key)) return 'weakMusical';
-  return 'invalid';
-}
-
-const FAMILY_DISPLAY: Record<InitialFamily, { name: string; members: string[] }> = {
-  retroflex: { name: 'Retroflex', members: ['zh', 'ch', 'sh', 'r'] },
-  sibilant:  { name: 'Sibilant',  members: ['z', 'c', 's'] },
-  palatal:   { name: 'Palatal',   members: ['j', 'q', 'x', 'y'] },
-  velar:     { name: 'Velar',     members: ['g', 'k', 'h', 'w'] },
-  dental:    { name: 'Dental',    members: ['d', 't', 'n', 'l'] },
-  lip:       { name: 'Lip',       members: ['b', 'p', 'm', 'f'] },
-  none:      { name: 'None',      members: [] },
-};
-
-export function getInitialFamilyDisplay(initial: string): { family: string; members: string[] } {
-  const f = getInitialFamily(initial);
-  const { name, members } = FAMILY_DISPLAY[f];
-  return { family: name, members };
-}
-
-export interface CompatibleFinal {
-  final: string;
-  type: 'exact' | 'strong' | 'weak';
-}
-
-export function getCompatibleFinals(final: string): CompatibleFinal[] {
-  const result: CompatibleFinal[] = [{ final, type: 'exact' }];
-  for (const [a, b] of STRONG_SIMILAR_FINALS) {
-    if (final === a) result.push({ final: b, type: 'strong' });
-    else if (final === b) result.push({ final: a, type: 'strong' });
-  }
-  if (final === 'ui') result.push({ final: 'ei', type: 'weak' });
-  else if (final === 'ei') result.push({ final: 'ui', type: 'weak' });
-  return result;
+/** The sounds that count as related to this initial (same group, itself included). */
+export function relatedInitials(initial: string): string[] {
+  const g = initialGroup(initial);
+  return g > 0 ? [...INITIAL_GROUPS[g - 1]] : [];
 }

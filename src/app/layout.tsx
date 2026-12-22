@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "茶馆接龙 · Chinese Word Chain",
-  description: "Chain Chinese words by character or phonetic similarity",
+  description: "Chain Chinese words by character or sound",
 };
 
 export const viewport: Viewport = {

@@ -10,7 +10,8 @@
     "server:dictionary": "node scripts/build-server-dictionary.mjs",
     "server:dev": "npm run server:dictionary && wrangler dev --config party/wrangler.jsonc --port 8787",
     "server:check": "tsc -p party",
-    "server:deploy": "npm run server:dictionary && wrangler deploy --config party/wrangler.jsonc"
+    "server:deploy": "npm run server:dictionary && wrangler deploy --config party/wrangler.jsonc",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "cedict-json": "^1.2.0",

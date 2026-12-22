@@ -8,8 +8,8 @@ import menu from '@/app/menu.module.css';
 import styles from './modeTiles.module.css';
 
 const OPTIONS: { value: ChainMode; label: string; src: string; description: string }[] = [
-  { value: 'learner', label: 'Learner', src: '/art/tile-crane.webp', description: 'Sound matches count too: a word can also start with a similar-sounding syllable.' },
-  { value: 'advanced', label: 'Advanced', src: '/art/tile-phoenix.webp', description: 'Exact character only: each word must start with the last character of the previous word.' },
+  { value: 'learner', label: 'Learner', src: '/art/tile-crane.webp', description: 'Link words by character or sound for 1–5 points each.' },
+  { value: 'advanced', label: 'Advanced', src: '/art/tile-phoenix.webp', description: 'Same 1–5 point links, plus bonus points for long words and 成语 idioms.' },
 ];
 
 export function chainModeDescription(mode: ChainMode): string {
@@ -17,7 +17,7 @@ export function chainModeDescription(mode: ChainMode): string {
 }
 
 /**
- * The shared Learner / Advanced selector: a white crane and a red phoenix tile.
+ * The shared Learner (Standard) / Advanced selector: a white crane and a red phoenix tile.
  * Each tile and its label are one radio button. Read-only (for guests) when onChange is missing.
  */
 export default function ModeTiles({ value, onChange, tileHeight }: { value: ChainMode; onChange?: (mode: ChainMode) => void; tileHeight?: string }) {

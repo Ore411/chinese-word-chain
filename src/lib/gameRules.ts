@@ -1,36 +1,37 @@
-import type { Syllable } from './pinyin';
-import { initialsCompatible, finalsRelation } from './pinyin';
+import { firstSyllableOf, initialGroup, lastSyllableOf } from './pinyin';
 
 export interface WordEntry {
   simplified: string;
+  /** Numbered pinyin, one syllable per character, in the reading used by this word (“yin2 hang2”). */
   pinyin: string;
   english: string;
   firstChar: string;
   lastChar: string;
-  firstSyllable: Syllable;
-  lastSyllable: Syllable;
   wordLength: number;
   isChengyu: boolean;
   hskLevel: number | null;
 }
 
-/** Learner = all connections allowed. Advanced = exact character only. */
+/**
+ * The two rulesets. Both use the same 1–5 point connection scoring.
+ * 'learner' is the Standard ruleset (no word bonuses); 'advanced' adds word-length and chengyu bonuses.
+ */
 export type ChainMode = 'learner' | 'advanced';
 
 export type ConnectionType =
-  | 'exactChar'
-  | 'exactInitialExactFinal'
-  | 'familyInitialExactFinal'
-  | 'exactInitialStrongFinal'
-  | 'familyInitialStrongFinal'
-  | 'weakMusicalFinal'
+  | 'sameCharacter'
+  | 'samePronunciation'
+  | 'differentTone'
+  | 'relatedInitial'
+  | 'sameFinal'
   | 'invalid';
 
-export type InvalidReason = 'not-found' | 'already-used' | 'no-connection' | 'advanced-only';
+export type InvalidReason = 'not-found' | 'already-used' | 'no-connection';
 
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
+  /** Connection points (1–5), before bonuses and the speed multiplier. */
   baseScore: number;
   lengthBonus: number;
   chengyuBonus: number;
@@ -48,46 +49,65 @@ export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number):
   return Math.max(0.1, Math.round((left / turnSeconds) * MAX_SPEED_MULTIPLIER * 10) / 10);
 }
 
-const BASE_SCORES: Record<ConnectionType, number> = {
-  exactChar: 10,
-  exactInitialExactFinal: 8,
-  familyInitialExactFinal: 6,
-  exactInitialStrongFinal: 5,
-  familyInitialStrongFinal: 3,
-  weakMusicalFinal: 2,
+/** Points for each connection type. Only the highest applicable one is awarded. */
+export const CONNECTION_POINTS: Record<ConnectionType, number> = {
+  sameCharacter: 5,      // 中国 → 国家
+  samePronunciation: 4,  // 时间 → 坚强   (jiān → jiān)
+  differentTone: 3,      // 中国 → 过年   (guó → guò)
+  relatedInitial: 2,     // 中国 → 火车   (guó → huǒ, g/h share a group, same final)
+  sameFinal: 1,          // 中国 → 多谢   (guó → duō, g/d are in different groups, same final)
   invalid: 0,
 };
 
-function lengthBonus(wordLength: number): number {
-  if (wordLength === 2) return 0;
-  if (wordLength === 3) return 2;
-  if (wordLength === 4) return 4;
-  return 6; // 5+
+/** Bonuses of the Advanced ruleset. Edit the values here; the Standard ruleset never uses them. */
+export const ADVANCED_BONUSES = {
+  /** Extra points by word length; 5 applies to five characters and longer. */
+  wordLength: { 2: 0, 3: 2, 4: 4, 5: 6 } as Record<number, number>,
+  /** Chengyu (idiom) bonus. It replaces the word-length bonus. */
+  chengyu: 5,
+};
+
+export function wordLengthBonus(wordLength: number): number {
+  const table = ADVANCED_BONUSES.wordLength;
+  return wordLength >= 5 ? table[5] : table[wordLength] ?? 0;
 }
 
-function classifyConnection(prev: WordEntry, next: WordEntry): ConnectionType {
-  // Exact character takes priority
-  if (prev.lastChar === next.firstChar) return 'exactChar';
+/** Player-facing names for the connection types, shared by the feedback banner and the word review. */
+export const CONNECTION_LABELS: Record<ConnectionType, string> = {
+  sameCharacter: 'Same character',
+  samePronunciation: 'Same pronunciation',
+  differentTone: 'Different tone',
+  relatedInitial: 'Related initial',
+  sameFinal: 'Same final',
+  invalid: 'Invalid',
+};
 
-  const ps = prev.lastSyllable;
-  const ns = next.firstSyllable;
+export interface ConnectionScore {
+  type: ConnectionType;
+  /** 1–5 for a valid connection, 0 for an invalid one. */
+  points: number;
+}
 
-  const finalRel = finalsRelation(ps.final, ns.final);
-  if (finalRel === 'invalid') return 'invalid';
+const NO_CONNECTION: ConnectionScore = { type: 'invalid', points: 0 };
+const score = (type: ConnectionType): ConnectionScore => ({ type, points: CONNECTION_POINTS[type] });
 
-  const exactInitial = ps.initial === ns.initial;
-  const familyInitial = !exactInitial && initialsCompatible(ps.initial, ns.initial);
+/**
+ * The one place that decides how two words connect. Compares the last character of `prev`
+ * with the first character of `next` and returns the single highest applicable connection:
+ *   5 same character · 4 same pronunciation · 3 different tone · 2 related initial · 1 same final.
+ * Pronunciation comes from each word's own pinyin, so polyphonic characters use their reading in that word.
+ */
+export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionScore {
+  if (prev.lastChar === next.firstChar) return score('sameCharacter');
 
-  if (!exactInitial && !familyInitial) return 'invalid';
+  const a = lastSyllableOf(prev.pinyin);
+  const b = firstSyllableOf(next.pinyin);
+  if (!a || !b || a.final !== b.final) return NO_CONNECTION;
 
-  if (finalRel === 'weakMusical') return 'weakMusicalFinal';
+  if (a.initial === b.initial) return score(a.tone === b.tone ? 'samePronunciation' : 'differentTone');
 
-  if (finalRel === 'exact') {
-    return exactInitial ? 'exactInitialExactFinal' : 'familyInitialExactFinal';
-  }
-
-  // strongSimilar
-  return exactInitial ? 'exactInitialStrongFinal' : 'familyInitialStrongFinal';
+  // Zero-initial syllables are their own group (0) and only ever match each other, handled above.
+  return score(initialGroup(a.initial) === initialGroup(b.initial) ? 'relatedInitial' : 'sameFinal');
 }
 
 export function evaluateMove(
@@ -98,38 +118,31 @@ export function evaluateMove(
   turnSeconds = 30,
   chainMode: ChainMode = 'learner',
 ): MoveResult {
-  const invalid = (connectionType: ConnectionType = 'invalid', reason?: InvalidReason): MoveResult =>
-    ({ valid: false, connectionType, baseScore: 0, lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: 0, reason });
+  const invalid = (reason: InvalidReason): MoveResult =>
+    ({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: 0, reason });
 
-  if (usedWords.has(next.simplified)) return invalid('invalid', 'already-used');
+  if (usedWords.has(next.simplified)) return invalid('already-used');
 
-  const connectionType = classifyConnection(prev, next);
-  if (connectionType === 'invalid') return invalid('invalid', 'no-connection');
+  const connection = scoreConnection(prev, next);
+  if (connection.type === 'invalid') return invalid('no-connection');
 
-  // Advanced mode: only exact character matches are allowed
-  if (chainMode === 'advanced' && connectionType !== 'exactChar') return invalid('exactChar', 'advanced-only');
-
-  const base = BASE_SCORES[connectionType];
-  const cb = next.isChengyu ? 5 : 0;
-  const lb = cb > 0 ? 0 : lengthBonus(next.wordLength); // chengyu bonus replaces length bonus
+  // Advanced ruleset only: chengyu bonus replaces the word-length bonus
+  const advanced = chainMode === 'advanced';
+  const chengyuBonus = advanced && next.isChengyu ? ADVANCED_BONUSES.chengyu : 0;
+  const lengthBonus = advanced && !next.isChengyu ? wordLengthBonus(next.wordLength) : 0;
   const mult = calcSpeedMultiplier(timeRemaining, turnSeconds);
 
   return {
     valid: true,
-    connectionType,
-    baseScore: base,
-    lengthBonus: lb,
-    chengyuBonus: cb,
+    connectionType: connection.type,
+    baseScore: connection.points,
+    lengthBonus,
+    chengyuBonus,
     speedMultiplier: mult,
-    totalScore: Math.round((base + lb + cb) * mult),
+    totalScore: Math.round((connection.points + lengthBonus + chengyuBonus) * mult),
   };
 }
 
 export function findValidMoves(prev: WordEntry, dictionary: WordEntry[], usedWords: Set<string>): WordEntry[] {
-  return dictionary.filter(entry => {
-    if (usedWords.has(entry.simplified)) return false;
-    return classifyConnection(prev, entry) !== 'invalid';
-  });
+  return dictionary.filter(entry => !usedWords.has(entry.simplified) && scoreConnection(prev, entry).type !== 'invalid');
 }
-
-export { BASE_SCORES };

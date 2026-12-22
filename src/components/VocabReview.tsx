@@ -1,6 +1,7 @@
 'use client';
 
 import { toToneMarks } from '@/lib/pinyin';
+import { ADVANCED_BONUSES, CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, type ChainMode, type ConnectionType } from '@/lib/gameRules';
 
 interface WordEntry {
   simplified: string;
@@ -19,22 +20,12 @@ interface ChainEntry {
   speedMultiplier?: number;
 }
 
-const CONNECTION_LABELS: Record<string, string> = {
-  exactChar: 'Exact character',
-  exactInitialExactFinal: 'Same sound',
-  familyInitialExactFinal: 'Same final, related initial',
-  exactInitialStrongFinal: 'Same initial, similar final',
-  familyInitialStrongFinal: 'Related sound',
-  weakMusicalFinal: 'Musical rhyme',
-};
-
 const CONNECTION_COLORS: Record<string, string> = {
-  exactChar: 'text-emerald-400',
-  exactInitialExactFinal: 'text-sky-400',
-  familyInitialExactFinal: 'text-sky-300',
-  exactInitialStrongFinal: 'text-violet-400',
-  familyInitialStrongFinal: 'text-violet-300',
-  weakMusicalFinal: 'text-amber-400',
+  sameCharacter: 'text-emerald-400',
+  samePronunciation: 'text-sky-400',
+  differentTone: 'text-sky-300',
+  relatedInitial: 'text-violet-400',
+  sameFinal: 'text-violet-300',
 };
 
 const HSK_COLORS: Record<number, string> = {
@@ -45,13 +36,6 @@ const HSK_COLORS: Record<number, string> = {
   5: 'bg-orange-800 text-orange-200',
   6: 'bg-red-900 text-red-200',
 };
-
-function wordLengthBonus(n: number): number {
-  if (n === 3) return 2;
-  if (n === 4) return 4;
-  if (n >= 5) return 6;
-  return 0;
-}
 
 function shortMeaning(english: string, n = 2) {
   return english.split(';').slice(0, n).join(';').trim();
@@ -68,9 +52,11 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 interface Props {
   chain: ChainEntry[];
+  /** Word-length and chengyu bonuses are only shown for the Advanced ruleset. */
+  chainMode?: ChainMode;
 }
 
-export default function VocabReview({ chain }: Props) {
+export default function VocabReview({ chain, chainMode = 'learner' }: Props) {
   // Filter out the starting word (score 0, playedBy 'start') for stats — but show it
   const played = chain.filter(e => e.playedBy !== 'start' && e.score > 0);
   const allWords = chain.filter(e => e.word.simplified); // all including start
@@ -139,13 +125,12 @@ export default function VocabReview({ chain }: Props) {
                 <span className="text-slate-200 text-sm leading-snug">
                   {shortMeaning(entry.word.english)}
                 </span>
-                {entry.connectionType && CONNECTION_LABELS[entry.connectionType] && (
+                {entry.connectionType && CONNECTION_LABELS[entry.connectionType as ConnectionType] && (
                   <span className={`text-xs mt-1 ${CONNECTION_COLORS[entry.connectionType]}`}>
-                    {CONNECTION_LABELS[entry.connectionType]}
-                    {entry.word.isChengyu
-                      ? ' · 成语 +5'
-                      : (() => { const n = [...entry.word.simplified].length; const b = wordLengthBonus(n); return b > 0 ? ` · ${n}字 +${b}` : null; })()}
-                    {entry.word.isChengyu && ' · 成语 +5'}
+                    {CONNECTION_LABELS[entry.connectionType as ConnectionType]} +{CONNECTION_POINTS[entry.connectionType as ConnectionType]}
+                    {chainMode === 'advanced' && (entry.word.isChengyu
+                      ? ` · 成语 +${ADVANCED_BONUSES.chengyu}`
+                      : (() => { const n = [...entry.word.simplified].length; const b = wordLengthBonus(n); return b > 0 ? ` · ${n}字 +${b}` : null; })())}
                   </span>
                 )}
                 {isStart && (

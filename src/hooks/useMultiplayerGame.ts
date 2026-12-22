@@ -4,20 +4,12 @@ import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
 import { playSound, ringGameStart } from '@/lib/sound';
 
-export interface Syllable {
-  initial: string;
-  final: string;
-  tone: number | null;
-}
-
 export interface WordEntry {
   simplified: string;
   pinyin: string;
   english: string;
   firstChar: string;
   lastChar: string;
-  firstSyllable: Syllable;
-  lastSyllable: Syllable;
   wordLength: number;
   isChengyu: boolean;
   hskLevel: number | null;

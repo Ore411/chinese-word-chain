@@ -47,12 +47,11 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
 // ── Sheets ────────────────────────────────────────────────────────────────────
 
 const CONNECTIONS = [
-  { label: 'Exact character', example: '中国 → 国家', points: '+10' },
-  { label: 'Same sound (tone-free)', example: '历史 → 世界', points: '+8' },
-  { label: 'Same final, related initial', example: '爬山 → 三文治', points: '+6' },
-  { label: 'Same initial, similar final', example: '山 → 上', points: '+5' },
-  { label: 'Related sound family', example: '亡 → 环境', points: '+3' },
-  { label: 'Musical rhyme (ui ↔ ei)', example: '机会 → 危险', points: '+2' },
+  { label: 'Same character', example: '中国 → 国家', points: '+5' },
+  { label: 'Same pronunciation', example: '时间 → 坚强 (jiān → jiān)', points: '+4' },
+  { label: 'Different tone', example: '中国 → 过年 (guó → guò)', points: '+3' },
+  { label: 'Related initial', example: '中国 → 火车 (guó → huǒ)', points: '+2' },
+  { label: 'Same final', example: '中国 → 多谢 (guó → duō)', points: '+1' },
 ];
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -71,7 +70,7 @@ function HowToPlaySheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="How to play" onClose={onClose}>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}>
-        Each word must connect to the previous one: by the <b>same last character</b> or by a <b>similar sound</b>. The multiplier follows the clock: 30 seconds left means 3.0×, 29 seconds 2.9×, and so on. Answer within the first two seconds for triple points.
+        Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.
       </p>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}>Example: 中国 → 国家 → 家人 → 人口</p>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick 中.</p>
@@ -82,7 +81,16 @@ function HowToPlaySheet({ onClose }: { onClose: () => void }) {
           <b style={{ color: '#e0b36b' }}>{c.points}</b>
         </div>
       ))}
-      <p className={styles.credit}>Length bonus: 3 characters +2 · 4 characters +4 · 5+ characters +6. Chengyu (四字成语): +5. Three missed turns eliminate you online, and each timeout costs 5 points.</p>
+      <p className={styles.credit}>
+        Related initials sit in the same group: b p m · f · d t n l · g k h · j q x · zh ch sh r · z c s. For “same final”, the final must match (tones ignored) but the initials are in different groups; words that start with a vowel (like yi, wu, an) count as their own group.
+      </p>
+      <p className={styles.credit}>
+        <b>Speed:</b> your points are multiplied by the clock. 30 seconds left means 3.0×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.
+      </p>
+      <p className={styles.credit}>
+        <b>Learner</b> scores only the links above. <b>Advanced</b> adds bonus points for longer words (3 characters +2, 4 characters +4, 5+ characters +6) and for chengyu idioms (+5, instead of the length bonus).
+      </p>
+      <p className={styles.credit}>Running out of time costs a life. You have 3 lives.</p>
     </Sheet>
   );
 }
