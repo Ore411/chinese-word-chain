@@ -136,7 +136,7 @@ export default function Home() {
 
   return (
     <main className={styles.scene}>
-      <div className={styles.menu}>
+      <div className={`${styles.menu} ${view === 'main' ? styles.menuMain : ''}`}>
         <div className={styles.topbar}>
           {view === 'main' ? <span /> : (
             <button type="button" className={styles.backButton} onClick={back} aria-label="Back">

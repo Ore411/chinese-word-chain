@@ -21,11 +21,14 @@
   padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
   gap: clamp(8px, 2dvh, 20px);
 }
+.menuMain { padding-top: max(4px, env(safe-area-inset-top)); }
+/* Main menu: the sign hangs at the very top, the music button floats over the corner */
+.menuMain .topbar { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 14px; left: auto; width: auto; z-index: 3; }
 .topbar { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; }
 
 /* ── Hanging sign ───────────────────────────────────────── */
-.signWrap { position: relative; width: min(100%, 440px); flex: none; container-type: inline-size; transition: width 150ms ease; }
-.signCompact { width: min(66%, 270px); }
+.signWrap { position: relative; width: min(100%, 440px, 58dvh); flex: none; container-type: inline-size; transition: width 150ms ease; }
+.signCompact { width: min(66%, 270px, 58dvh); }
 .signImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 .signText {
   position: absolute;
@@ -53,7 +56,7 @@
 /* ── Mahjong tiles (painted artwork) ────────────────────── */
 .tiles { display: flex; width: 100%; flex: 1; min-height: 0; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
 .tile {
-  --w: min(44vw, 250px, 23dvh);
+  --w: min(44vw, 250px, 21dvh);
   display: flex;
   width: var(--w);
   flex-direction: column;
@@ -84,7 +87,7 @@
   white-space: nowrap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
-.vocab { --w: min(50vw, 300px, 31dvh); }
+.vocab { --w: min(50vw, 300px, 27dvh); }
 
 .vocabLink { display: none; }
 .links { display: flex; align-items: center; gap: 18px; padding-bottom: 4px; }
