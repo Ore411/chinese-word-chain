@@ -17,11 +17,13 @@ const ASSETS: Record<string, { width: number; height: number; alpha: boolean }> 
   'nameplate-jade': { width: 1200, height: 160, alpha: true },
   'nameplate-gold': { width: 1200, height: 160, alpha: true },
   'host-crown': { width: 128, height: 128, alpha: true },
+  'vocabulary-scroll': { width: 1122, height: 1402, alpha: true },
+  'turtle-scroll': { width: 700, height: 1007, alpha: true },   // the My Vocabulary tile; not a token, used as an image
 };
 
 test('every art token points to a file that exists', () => {
   const urls = [...css.matchAll(/--tea-art-[a-z-]+:\s*url\('([^']+)'\)/g)].map(m => m[1]);
-  assert.equal(urls.length, 7, 'rosewood, three jade states and three nameplates');
+  assert.equal(urls.length, 8, 'rosewood, three jade states, three nameplates and the vocabulary scroll');
   for (const url of urls) assert.ok(existsSync(new URL(`../public${url}`, import.meta.url)), `${url} is missing`);
 });
 

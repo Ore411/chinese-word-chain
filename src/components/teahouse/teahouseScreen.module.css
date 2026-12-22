@@ -30,3 +30,7 @@
 @media (max-height: 620px) and (orientation: portrait) { .sign { width: min(70%, 300px, 24dvh); } .withSign .back, .withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + min(70%, 300px, 24dvh) * 0.36); } }
 :global([data-typing]) .sign { display: none; }
 :global([data-typing]) .withSign .back, :global([data-typing]) .withSign .music { top: max(8px, env(safe-area-inset-top)); }
+
+/* fill: the page does not scroll; the content column is a full-height flex column that arranges and scrolls itself */
+.fill .content { overflow: hidden; }
+.fill .inner { display: flex; height: 100%; min-height: 0; flex-direction: column; padding-bottom: max(var(--tea-space-3), env(safe-area-inset-bottom)); }

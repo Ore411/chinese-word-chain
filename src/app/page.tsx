@@ -243,7 +243,7 @@ export default function Home() {
               <TileMenu label="Main menu" main tiles={[
                 { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => go('online') },
                 { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 957, onSelect: () => go('training') },
-                { label: 'My Vocabulary', src: '/art/tile-turtle.webp', width: 700, height: 944, center: true, href: '/vocabulary', onLink: () => playTileClick() },
+                { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, center: true, href: '/vocabulary', onLink: () => playTileClick() },
               ]} />
               <div className={styles.links}>
                 <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</button>

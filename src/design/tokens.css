@@ -114,6 +114,7 @@
   --tea-art-nameplate-jade: url('/art/teahouse/nameplate-jade.webp');
   --tea-art-nameplate-gold: url('/art/teahouse/nameplate-gold.webp');
   --tea-nameplate-h: 56px;
+  --tea-art-scroll: url('/art/teahouse/vocabulary-scroll.webp');   /* 1122 x 1402: two rollers, gold borders, parchment, mountains; nine-slice (131 / 136 / 317 / 136) */
   --tea-surface-wood: linear-gradient(172deg, #55291a 0%, #3b1a0f 52%, #2c130b 100%);
   --tea-surface-wood-panel: linear-gradient(180deg, rgba(255, 196, 140, 0.08), transparent 30%), linear-gradient(170deg, #4f2717 0%, #381a0f 55%, #2b130b 100%);
   --tea-surface-wood-translucent: linear-gradient(180deg, rgba(74, 36, 20, 0.9), rgba(40, 17, 9, 0.93));

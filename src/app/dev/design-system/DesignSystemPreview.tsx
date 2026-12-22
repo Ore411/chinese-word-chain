@@ -226,7 +226,7 @@ export default function DesignSystemPreview() {
         </Section>
 
         <Section title="Empty state">
-          <TeahouseEmptyState art={{ src: '/art/tile-turtle.webp', width: 700, height: 944 }} title="No saved words yet" action={<TeahouseButton fullWidth>Start Solo Practice</TeahouseButton>}>
+          <TeahouseEmptyState art={{ src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007 }} title="No saved words yet" action={<TeahouseButton fullWidth>Start Solo Practice</TeahouseButton>}>
             Play Solo Practice and save words from the review screen.
           </TeahouseEmptyState>
         </Section>

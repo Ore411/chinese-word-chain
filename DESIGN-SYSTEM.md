@@ -58,7 +58,7 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 
 | Component | Purpose | Key props |
 |---|---|---|
-| **TeahouseScreen** | Page shell: dusk scene (or plain wood), optional hanging sign, round back and music buttons, safe areas, keyboard-aware height (`--app-height`, hides the sign when the keyboard is open), scrolling content column | `title`, `subtitle`, `scene="dusk\|wood"`, `backHref` / `onBack`, `music`, `wide` |
+| **TeahouseScreen** | Page shell: dusk scene (or plain wood), optional hanging sign, round back and music buttons, safe areas, keyboard-aware height (`--app-height`, hides the sign when the keyboard is open), scrolling content column | `title`, `subtitle`, `scene="dusk\|wood"`, `backHref` / `onBack`, `music`, `wide`, `fill` (the content does not scroll as a page; it lays itself out and scrolls inside) |
 | **TeahousePanel** | Surface: rosewood-textured wood, translucent wood, or ivory parchment, optionally with gold corner brackets | `variant="wood\|translucent\|parchment"`, `ornaments`, `padding`, `as` |
 | **TeahouseButton** | The one button. Jade primary (a nine-slice picture with pressed and disabled states), wooden secondary, cinnabar danger, gold reward, round icon. Hover, pressed, focus-visible and disabled states. Renders a link when given `href` | `variant`, `size="md\|sm"`, `fullWidth`, `href`; icon buttons need `aria-label` |
 | **TeahouseInput** | Warm ivory field with gold focus ring, error state and room-code variant. IME-safe: `onEnter` ignores Enter while a Chinese candidate is being chosen; autocorrect off | `label`, `hint`, `error`, `variant="text\|code"`, `onEnter` (+ all input props, ref forwarded) |
@@ -76,7 +76,10 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | **TeahouseLeaderboard** | The final ranking on nameplates: gold winner, jade for you, medal discs for places 1–3, hearts or missed turns, "out" tag, a score that counts up once. Ten players; on wide screens the list scrolls inside its frame | `entries: LeaderboardEntry[]`, `title` |
 | **TeahouseResultStats** | Statistics as gold-numbered plaques; `hero` shows a big count-up number (the final score of a practice round) | `stats`, `hero`, `title` |
 | **TeahouseWordReview** | The vocabulary page: ivory parchment, characters first, pinyin with tone marks, meaning, HSK level, "Saved" mark, ticking with `TeahouseCheckbox`, Select all, jade "Save Selected Words (X)", a notice after saving. Long lists scroll inside the page. Controlled: the parent owns the selection and the storage | `words`, `selected`, `alreadySaved`, `onToggle`, `onToggleAll`, `onSave`, `notice`, `vocabularyHref`, `id` |
-| **TeahouseIcon** | Line icons: back, close, check, cross, info, star, heart, heart-empty, plus, sound, sound-off, crown | `name`, `size` |
+| **TeahouseScroll** | A Chinese hanging scroll for reading (instructions, achievements, the vocabulary). The picture is a nine-slice: both rollers, the gold borders and the mountains keep their proportions at every size, only the paper grows. The content scrolls natively inside the paper (touch, wheel, keyboard; the paper is a focusable region); a jade thumb on a gold track (draggable with a mouse) shows the position and only appears when there is more to read. Unrolls from the upper roller when it first appears (460 ms, never with reduced motion) | `label` (accessible name), `viewportRef`, `unroll`, `className`; give it a parent that is a flex column with a defined height |
+| **TeahouseVocabularyRow** | One word on the scroll: characters large in dark ink, pinyin and translation beside them, a quiet three-dot menu, a fine ink rule. No card. Words of four or more characters get a line of their own; sizes shrink with length; can hide pinyin and translation and reveal them per word | `hanzi`, `pinyin`, `meaning`, `showPinyin`, `showTranslation`, `revealed`, `onToggleReveal`, `onMenu`; use inside a `<ul>` |
+| **TeahouseSearchField** | Compact ivory search field with a magnifying glass and a clear button; IME-safe (`onComposing`), 44 px high | `value`, `onChange`, `onClear`, `label`, `onComposing` |
+| **TeahouseIcon** | Line icons: back, close, check, cross, info, star, heart, heart-empty, plus, sound, sound-off, crown, search, sliders, dots, cards | `name`, `size` |
 
 ### Existing components that stay (reused, not duplicated)
 
@@ -119,6 +122,8 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | Training tiles: tiger, mouse, monkeys | `tile-tiger.webp`, `tile-mouse.webp`, `tile-monkeys.webp` |
 | Online tiles: lion, ox, horse | `tile-lion-gold.webp`, `tile-ox.webp`, `tile-horse.webp` |
 | Selector tiles (V1: hidden): crane, phoenix | `tile-crane.webp`, `tile-phoenix.webp` |
+| **Vocabulary scroll and turtle tile** (Phase 3, WebP converted from the delivered PNGs, originals untouched) | `public/art/teahouse/vocabulary-scroll.webp` (1122 × 1402, transparent: rollers, gold borders, parchment, mountains; nine-slice 131 / 136 / 317 / 136 source pixels, token `--tea-art-scroll`) and `turtle-scroll.webp` (700 × 1007, the My Vocabulary Mahjong tile; replaces `tile-turtle.webp`, which stays in the folder, unused) |
+| **HSK levels** | `public/hsk-levels.json` (12 KB): the HSK level of every dictionary word that has one, written by `node scripts/build-hsk-levels.mjs` from `dictionary.json` (same last-entry-wins rule as `lookupWord`). A test checks that it still agrees with the dictionary, so there is one HSK classification only |
 | **Teahouse artwork** (8 WebP files, converted from the delivered PNGs) | `public/art/teahouse/`: `rosewood.webp` (1024 × 1024, opaque, seamless), `jade.webp`, `jade-pressed.webp`, `jade-disabled.webp` (700 × 150), `nameplate.webp`, `nameplate-jade.webp`, `nameplate-gold.webp` (1200 × 160), `host-crown.webp` (128 × 128). Only `tokens.css` and two components know these file names (see below) |
 | Sounds and music | `public/sounds/`, `public/music/` |
 
@@ -175,8 +180,17 @@ Every game ends on one page, `GameResults` (`src/components/results/GameResults.
 - **Unsaved words:** leaving (Play Again, Back to Menu, the back button) asks "Keep your words?" when selected words are not saved yet and the player has worked with the list (always in Practice, which exists for review).
 - **Preview:** `/dev/results` (development only, 404 in production) lists every state: `?s=online-victory`, `online-ten`, `computer-defeat`, `solo-empty`, `long-vocab`, …
 
-## 10. Migration plan
+## 10. My Vocabulary scroll (Phase 3)
 
-Done: Phase 0 and 0.1 (tokens, components, visual refinement), Phase 1 (online lobby), Phase 2 (results and vocabulary review). Next, after approval: My Vocabulary and flashcards, then name entry and loading states in the other modes, the 404 page. See `design-audit/UI-AUDIT.md`.
+`/vocabulary` is `VocabularyScreen` (`src/components/vocabulary/`): the sign "生词本 · My Vocabulary", a compact search field and an options button above a `TeahouseScroll` that holds the saved words as `TeahouseVocabularyRow`s, and a jade "Study Flashcards" button below (with the number of cards due). Everything else is in dialogs: a bottom sheet per word (View word details, Delete word), the word details, the deletion question ("Remove this word?", cinnabar), and one options sheet (HSK filter, sort, Show Pinyin and Show translation toggles).
+
+- **Search:** characters, pinyin with tone marks, pinyin without tones, tone numbers and the translation all find the same word. The list waits while a Chinese or Pinyin candidate is being chosen. The rules are in `src/lib/vocabularyView.ts` (unit-tested).
+- **Data:** the screen only reads the saved words and deletes one at a time after confirmation. It never changes the records, `saveWords()` or the flashcard schedule. HSK levels come from `public/hsk-levels.json`. Display preferences are stored under the new key `vocabularyDisplay`; filter and sort are not stored.
+- **Preview:** `/dev/vocabulary?s=empty|one|five|mixed|fifty|500|none-due` shows the screen with test data in memory; the real storage is never touched (development only, 404 in production).
+- **Short screens:** the count hides while nothing is filtered, the flashcard button is slimmer; in landscape the search and the button sit left of the scroll; with an open keyboard only the search and the words remain.
+
+## 11. Migration plan
+
+Done: Phase 0 and 0.1 (tokens, components, visual refinement), Phase 1 (online lobby), Phase 2 (results and vocabulary review), the artwork integration, Phase 3 (My Vocabulary). Next, after approval: the flashcard screen (Phase 4), then name entry and loading states in the other modes, the 404 page. See `design-audit/UI-AUDIT.md`.
 
 Phase 0 and 0.1: tokens, components, preview, visual refinement. Next, after visual approval: dialogs and notifications first, then game over and review pages, then room name entry, loading and connection states, the lobby, vocabulary and flashcards, the 404 page. See `design-audit/UI-AUDIT.md`.

@@ -1,0 +1,326 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import {
+  TeahouseScreen, TeahouseScroll, TeahouseVocabularyRow, TeahouseSearchField, TeahouseButton, TeahouseDialog,
+  TeahouseNotification, TeahouseToggle, TeahouseIcon,
+} from '@/components/teahouse';
+import { getSavedWords, deleteWord, getDueWords, ensureSrs, type SavedWord } from '@/lib/vocabulary';
+import {
+  filterWords, sortWords, countText, parseDisplayPrefs, meaningsOf, DISPLAY_KEY, DEFAULT_DISPLAY, HSK_FILTERS, SORT_KEYS,
+  type HskFilter, type SortKey, type DisplayPrefs,
+} from '@/lib/vocabularyView';
+import styles from './vocabularyScreen.module.css';
+
+/** Where the saved words come from. The page uses the real storage; the development preview passes test data instead. */
+export interface VocabularyStore {
+  getWords: () => SavedWord[];
+  deleteWord: (hanzi: string) => void;
+  getDueCount: () => number;
+}
+
+export const realVocabularyStore: VocabularyStore = {
+  getWords: getSavedWords,
+  deleteWord,
+  getDueCount: () => getDueWords().length,
+};
+
+const dateText = (iso: string | null | undefined) => {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
+type Dialog = null | { kind: 'menu' | 'delete'; word: SavedWord } | { kind: 'details'; word: SavedWord; now: number } | { kind: 'options' };
+
+/**
+ * My Vocabulary (生词本): the saved words on a hanging scroll, with search, a compact options sheet (filter, sort,
+ * what to show), word details, deletion and a button to the flashcards. The words themselves are only read, and
+ * deleted one at a time after a confirmation; nothing here changes how they are saved or scheduled.
+ */
+export default function VocabularyScreen({ store = realVocabularyStore, hskUrl = '/hsk-levels.json' }: { store?: VocabularyStore; hskUrl?: string }) {
+  const [words, setWords] = useState<SavedWord[]>([]);
+  const [dueCount, setDueCount] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  const [query, setQuery] = useState('');
+  const [applied, setApplied] = useState('');           // the query the list uses; it waits while a Chinese candidate is being chosen
+  const composing = useRef(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  const [hsk, setHsk] = useState<HskFilter>('all');
+  const [sort, setSort] = useState<SortKey>('recent');
+  const [display, setDisplay] = useState<DisplayPrefs>(DEFAULT_DISPLAY);
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [levels, setLevels] = useState<Record<string, number> | null>(null);
+  const [levelsFailed, setLevelsFailed] = useState(false);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
+
+  const refresh = useCallback(() => {
+    setWords(store.getWords());
+    setDueCount(store.getDueCount());
+  }, [store]);
+
+  // Read the saved words and the display preferences once, in the browser (they only exist there)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+    setDisplay(parseDisplayPrefs(localStorage.getItem(DISPLAY_KEY)));
+    setLoaded(true);
+  }, [refresh]);
+
+  // The HSK levels come from the project's one HSK list (a small file derived from the dictionary)
+  useEffect(() => {
+    let alive = true;
+    fetch(hskUrl).then(r => (r.ok ? r.json() : Promise.reject())).then(data => { if (alive) setLevels(data); }).catch(() => { if (alive) setLevelsFailed(true); });
+    return () => { alive = false; };
+  }, [hskUrl]);
+
+  const hskOf = useCallback((hanzi: string) => levels?.[hanzi] ?? null, [levels]);
+
+  const shown = useMemo(() => sortWords(filterWords(words, applied, hsk, hskOf), sort, hskOf), [words, applied, hsk, sort, hskOf]);
+
+  // A new search, filter or sort starts at the top of the scroll
+  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [applied, hsk, sort]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3600);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const updateDisplay = (next: DisplayPrefs) => {
+    setDisplay(next);
+    setRevealed(new Set());
+    try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(next)); } catch { /* preferences are not critical */ }
+  };
+
+  const clearSearch = () => { setQuery(''); setApplied(''); searchRef.current?.focus(); };
+  const filtersActive = hsk !== 'all' || sort !== 'recent' || !display.showPinyin || !display.showTranslation;
+
+  const confirmDelete = (word: SavedWord) => {
+    store.deleteWord(word.hanzi);
+    refresh();
+    setDialog(null);
+    setNotice({ id: Date.now(), text: word.hanzi });
+  };
+
+  const toggleReveal = (hanzi: string) => setRevealed(prev => { const next = new Set(prev); if (next.has(hanzi)) next.delete(hanzi); else next.add(hanzi); return next; });
+
+  const empty = loaded && words.length === 0;
+  const noMatches = loaded && words.length > 0 && shown.length === 0;
+
+  return (
+    <TeahouseScreen title="生词本" subtitle="My Vocabulary" backHref="/" backLabel="Back to the menu" fill wide>
+      <div className={styles.layout}>
+        <div className={styles.side}>
+      {!empty && (
+        <div className={styles.tools}>
+          <TeahouseSearchField
+            ref={searchRef}
+            label="Search words"
+            placeholder="Search words"
+            value={query}
+            onChange={v => { setQuery(v); if (!composing.current) setApplied(v); }}
+            onComposing={c => { composing.current = c; if (!c) setApplied(searchRef.current?.value ?? ''); }}
+            onClear={clearSearch}
+          />
+          <span className={styles.optionsButton}>
+            <TeahouseButton variant="icon" aria-label="Filter, sort and display options" aria-haspopup="dialog" onClick={() => setDialog({ kind: 'options' })}>
+              <TeahouseIcon name="sliders" />
+            </TeahouseButton>
+            {filtersActive && <span className={styles.activeDot} aria-hidden="true" />}
+          </span>
+        </div>
+      )}
+      {loaded && words.length > 0 && <p className={styles.count} data-quiet={shown.length === words.length} aria-live="polite">{countText(words.length, shown.length)}</p>}
+
+      {loaded && words.length > 0 && (
+        <div className={styles.study}>
+          <TeahouseButton href="/vocabulary/study" fullWidth>
+            <TeahouseIcon name="cards" size={24} />
+            <span>Study Flashcards</span>
+            {dueCount > 0 && <span className={styles.due}>{dueCount} due</span>}
+          </TeahouseButton>
+        </div>
+      )}
+
+        </div>
+      {notice && (
+        <div className={styles.notice}>
+          <TeahouseNotification key={notice.id} tone="success" title="Word removed" onClose={() => setNotice(null)}>
+            <span lang="zh-Hans">{notice.text}</span> is no longer in My Vocabulary.
+          </TeahouseNotification>
+        </div>
+      )}
+
+      <TeahouseScroll className={styles.scrollSlot} label={empty ? 'Your scroll is empty' : 'Saved words'} viewportRef={viewportRef}>
+        {!loaded && <p className={styles.quiet}>Opening your scroll…</p>}
+
+        {empty && (
+          <div className={styles.empty}>
+            <Image src="/art/teahouse/turtle-scroll.webp" alt="" width={700} height={1007} unoptimized className={styles.turtle} />
+            <h2 className={styles.emptyTitle}>Your scroll is empty</h2>
+            <p className={styles.emptyText}>Play a game and save new words to build your vocabulary.</p>
+            <TeahouseButton href="/game?mode=solo" fullWidth>Start Solo Practice</TeahouseButton>
+          </div>
+        )}
+
+        {noMatches && (
+          <div className={styles.empty}>
+            <p className={styles.emptyTitle}>No matching words found.</p>
+            <TeahouseButton variant="secondary" size="sm" onClick={() => { if (applied !== '' || query !== '') clearSearch(); setHsk('all'); }}>
+              {applied !== '' || query !== '' ? 'Clear Search' : 'Show all words'}
+            </TeahouseButton>
+          </div>
+        )}
+
+        {shown.length > 0 && (
+          <ul className={styles.list}>
+            {shown.map(w => (
+              <TeahouseVocabularyRow
+                key={w.hanzi}
+                hanzi={w.hanzi}
+                pinyin={w.pinyin}
+                meaning={w.meaning}
+                showPinyin={display.showPinyin}
+                showTranslation={display.showTranslation}
+                revealed={revealed.has(w.hanzi)}
+                onToggleReveal={() => toggleReveal(w.hanzi)}
+                onMenu={() => setDialog({ kind: 'menu', word: w })}
+              />
+            ))}
+          </ul>
+        )}
+      </TeahouseScroll>
+
+      </div>
+
+      {/* the three-dot menu of one word */}
+      <TeahouseDialog
+        open={dialog?.kind === 'menu'}
+        onClose={() => setDialog(null)}
+        placement="bottom"
+        title="Word options"
+        actions={dialog?.kind === 'menu' ? (
+          <>
+            <TeahouseButton data-autofocus variant="secondary" onClick={() => setDialog({ kind: 'details', word: dialog.word, now: Date.now() })}>View word details</TeahouseButton>
+            <TeahouseButton variant="secondary" onClick={() => setDialog({ kind: 'delete', word: dialog.word })}>Delete word</TeahouseButton>
+            <TeahouseButton variant="secondary" size="sm" onClick={() => setDialog(null)}>Close</TeahouseButton>
+          </>
+        ) : undefined}
+      >
+        {dialog?.kind === 'menu' && <WordSummary word={dialog.word} />}
+      </TeahouseDialog>
+
+      {/* the word's details: only what is really stored */}
+      <TeahouseDialog
+        open={dialog?.kind === 'details'}
+        onClose={() => setDialog(null)}
+        title="Word details"
+        actions={<TeahouseButton data-autofocus onClick={() => setDialog(null)}>Close</TeahouseButton>}
+      >
+        {dialog?.kind === 'details' && <WordDetails word={dialog.word} now={dialog.now} levels={levels} levelsFailed={levelsFailed} />}
+      </TeahouseDialog>
+
+      {/* deleting needs a confirmation */}
+      <TeahouseDialog
+        open={dialog?.kind === 'delete'}
+        onClose={() => setDialog(null)}
+        tone="danger"
+        title="Remove this word?"
+        actions={dialog?.kind === 'delete' ? (
+          <>
+            <TeahouseButton variant="danger" onClick={() => confirmDelete(dialog.word)}>Remove</TeahouseButton>
+            <TeahouseButton data-autofocus variant="secondary" onClick={() => setDialog(null)}>Cancel</TeahouseButton>
+          </>
+        ) : undefined}
+      >
+        {dialog?.kind === 'delete' && <WordSummary word={dialog.word} />}
+      </TeahouseDialog>
+
+      {/* filter, sort and what to show: one compact sheet */}
+      <TeahouseDialog
+        open={dialog?.kind === 'options'}
+        onClose={() => setDialog(null)}
+        placement="bottom"
+        title="Filter, sort and display"
+        actions={
+          <>
+            <TeahouseButton data-autofocus onClick={() => setDialog(null)}>Done</TeahouseButton>
+            {filtersActive && <TeahouseButton variant="secondary" size="sm" onClick={() => { setHsk('all'); setSort('recent'); updateDisplay(DEFAULT_DISPLAY); }}>Reset</TeahouseButton>}
+          </>
+        }
+      >
+        <div className={styles.options}>
+          <section aria-labelledby="opt-hsk">
+            <h3 id="opt-hsk" className={styles.optionsTitle}>Show</h3>
+            <div className={styles.chips} role="group" aria-label="HSK level">
+              {HSK_FILTERS.map(f => (
+                <button key={String(f.value)} type="button" className={styles.chip} aria-pressed={hsk === f.value} disabled={f.value !== 'all' && levels === null} onClick={() => setHsk(f.value)}>{f.label}</button>
+              ))}
+            </div>
+            {levelsFailed && <p className={styles.optionsNote}>HSK levels could not be loaded, so the HSK filter and sort are unavailable.</p>}
+          </section>
+          <section aria-labelledby="opt-sort">
+            <h3 id="opt-sort" className={styles.optionsTitle}>Sort by</h3>
+            <div className={styles.chips} role="group" aria-label="Sort order">
+              {SORT_KEYS.map(s => (
+                <button key={s.value} type="button" className={styles.chip} aria-pressed={sort === s.value} disabled={s.value === 'hsk' && levels === null} onClick={() => setSort(s.value)}>{s.label}</button>
+              ))}
+            </div>
+          </section>
+          <section aria-labelledby="opt-display">
+            <h3 id="opt-display" className={styles.optionsTitle}>Practise reading</h3>
+            <TeahouseToggle checked={display.showPinyin} onChange={v => updateDisplay({ ...display, showPinyin: v })}>Show Pinyin</TeahouseToggle>
+            <TeahouseToggle checked={display.showTranslation} onChange={v => updateDisplay({ ...display, showTranslation: v })}>Show translation</TeahouseToggle>
+            {(!display.showPinyin || !display.showTranslation) && <p className={styles.optionsNote}>Tap a word on the scroll to reveal it.</p>}
+          </section>
+        </div>
+      </TeahouseDialog>
+    </TeahouseScreen>
+  );
+}
+
+/** The characters, pinyin and translation of one word, as shown in the menu and the deletion question */
+function WordSummary({ word }: { word: SavedWord }) {
+  return (
+    <div className={styles.summary}>
+      <span className={styles.summaryHanzi} lang="zh-Hans">{word.hanzi}</span>
+      <span className={styles.summaryPinyin}>{word.pinyin}</span>
+      <span className={styles.summaryMeaning}>{word.meaning}</span>
+    </div>
+  );
+}
+
+function WordDetails({ word, now, levels, levelsFailed }: { word: SavedWord; now: number; levels: Record<string, number> | null; levelsFailed: boolean }) {
+  const meanings = meaningsOf(word.meaning);
+  const saved = dateText(word.savedAt);
+  const srs = ensureSrs(word);
+  const reviewed = dateText(srs.lastReviewed);
+  const due = new Date(srs.due);
+  const dueNow = Number.isNaN(due.getTime()) || due.getTime() <= now;
+  const hskText = levels ? (levels[word.hanzi] ? `HSK ${levels[word.hanzi]}` : 'Not in the HSK lists') : levelsFailed ? null : 'Looking up…';
+  return (
+    <div className={styles.details}>
+      <span className={styles.summaryHanzi} lang="zh-Hans">{word.hanzi}</span>
+      <dl className={styles.facts}>
+        <dt>Pinyin</dt><dd>{word.pinyin}</dd>
+        <dt>{meanings.length > 1 ? 'Meanings' : 'Meaning'}</dt>
+        <dd>{meanings.length > 1 ? <ol className={styles.meanings}>{meanings.map(m => <li key={m}>{m}</li>)}</ol> : word.meaning}</dd>
+        {hskText && <><dt>HSK level</dt><dd>{hskText}</dd></>}
+        {saved && <><dt>Saved</dt><dd>{saved}</dd></>}
+        <dt>Flashcards</dt>
+        <dd>
+          {reviewed ? `Last reviewed ${reviewed}` : 'Not studied yet'}
+          {srs.reps > 0 && <> · {srs.reps} in a row</>}
+          {srs.lapses > 0 && <> · missed {srs.lapses}×</>}
+          <br />{dueNow ? 'Due now' : `Next review ${dateText(srs.due)}`}
+        </dd>
+      </dl>
+    </div>
+  );
+}

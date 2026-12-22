@@ -1,0 +1,23 @@
+/* A compact ivory search field: same paper, border and focus ring as TeahouseInput, but slimmer */
+.field { position: relative; display: flex; width: 100%; min-width: 0; align-items: center; font-family: var(--tea-font-serif); }
+.icon { position: absolute; left: var(--tea-space-4); display: flex; color: var(--tea-ink-soft); pointer-events: none; }
+.input {
+  width: 100%;
+  height: var(--tea-touch-min);
+  padding: 0 var(--tea-touch-min) 0 calc(var(--tea-space-4) + 20px + var(--tea-space-2));
+  border: 1px solid color-mix(in srgb, var(--tea-gold-700) 70%, transparent);
+  border-radius: var(--tea-radius-pill);
+  background: var(--tea-surface-parchment);
+  box-shadow: var(--tea-shadow-inset), 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: var(--tea-ink);
+  font: inherit;
+  font-size: var(--tea-text-lg);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.input::placeholder { color: var(--tea-ink-faint); }
+.input::-webkit-search-cancel-button, .input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.input:focus { outline: 2px solid var(--tea-gold-400); outline-offset: 2px; border-color: var(--tea-gold-600); }
+.clear { position: absolute; right: 2px; display: flex; width: var(--tea-touch-min); height: var(--tea-touch-min); align-items: center; justify-content: center; border: 0; background: transparent; color: var(--tea-ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clear:hover { color: var(--tea-ink); }
+.clear:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: -4px; border-radius: 50%; }

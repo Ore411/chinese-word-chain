@@ -1,0 +1,69 @@
+/* The hanging scroll. vocabulary-scroll.webp is 1122 x 1402; every size below is that picture's size in container
+   units, so the rollers, borders and mountains keep their proportions whatever the width:
+     top roller 131, side borders 136, bottom (mountains and roller) 317, bottom roller 115 (source pixels).
+   Only the paper in the middle changes height. */
+.scroll {
+  container-type: inline-size;
+  position: relative;
+  flex: 1 1 auto;
+  width: min(100%, 31rem, 62dvh);
+  min-height: 17rem;
+  margin-inline: auto;
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5));
+}
+.frame {
+  --b-top: calc(100cqw * 131 / 1122);
+  --b-side: calc(100cqw * 136 / 1122);
+  --b-bottom: calc(100cqw * 317 / 1122);
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--b-top) var(--b-side) var(--b-bottom) var(--b-side);
+  border-image: var(--tea-art-scroll) 131 136 317 136 fill / var(--b-top) var(--b-side) var(--b-bottom) var(--b-side) / 0 stretch;
+}
+.viewport {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0.8cqw 5.5cqw 2cqw 2.4cqw;   /* keeps the words inside the paper, clear of the gold borders and the jade thumb */
+  /* the words fade out at the edges instead of being cut off against the border and the mountains */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 22px), transparent 100%);
+}
+.viewport::-webkit-scrollbar { display: none; }
+.viewport:focus-visible { outline: 2px solid var(--tea-gold-600); outline-offset: -2px; }
+.content { min-width: 0; }
+
+/* the slim scrollbar: an antique-gold track and a small jade thumb, inside the right edge of the paper */
+.track { position: absolute; top: 10px; right: 1.6cqw; bottom: 16px; width: 18px; display: none; touch-action: none; }
+.track[data-visible='true'] { display: block; }
+.track::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(90deg, var(--tea-gold-700), var(--tea-gold-500) 50%, var(--tea-gold-700)); opacity: 0.85; }
+.thumb { position: absolute; left: 50%; width: 8px; margin-left: -4px; border-radius: 4px; border: 1px solid var(--tea-gold-600); background: var(--tea-surface-jade-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.45); cursor: grab; touch-action: none; }
+.thumb:active { cursor: grabbing; }
+
+/* unrolling: the paper opens downwards from the upper roller while a copy of the lower roller travels down with its edge.
+   --u goes from 0 to 1; the copy fades out when the real lower roller is revealed underneath it. */
+@property --u { syntax: '<number>'; inherits: true; initial-value: 1; }
+@keyframes unroll { from { --u: 0; } to { --u: 1; } }
+@keyframes rollerOut { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.roller { display: none; }
+.unroll { animation: unroll 460ms var(--tea-ease) both; }
+.unroll .frame { clip-path: inset(0 0 calc((1 - var(--u, 1)) * (100% - 100cqw * 115 / 1122)) 0); }
+.unroll .roller {
+  display: block;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(100cqw * 115 / 1122);
+  top: calc(var(--u, 1) * (100% - 100cqw * 115 / 1122));
+  background: var(--tea-art-scroll) 0 calc(100cqw * -1287 / 1122) / 100% auto no-repeat;
+  pointer-events: none;
+  animation: rollerOut 460ms linear both;
+}
+@media (prefers-reduced-motion: reduce) { .unroll { animation: none; } .unroll .frame { clip-path: none; } .unroll .roller { display: none; } }
+
+/* open keyboard or very short screens: a narrower scroll so the paper keeps room for words */
+:global([data-typing]) .scroll { width: min(100%, 31rem, 46dvh); min-height: 12rem; }

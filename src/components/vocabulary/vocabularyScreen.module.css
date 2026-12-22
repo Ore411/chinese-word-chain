@@ -1,0 +1,72 @@
+/* Portrait: search, count, scroll, flashcard button stacked (display: contents lets them sit directly in the screen's column and be ordered).
+   Landscape phones: search, count and the flashcard button on the left, the scroll on the right at full height. */
+.layout, .side { display: contents; }
+.tools { order: 1; } .count { order: 2; } .scrollSlot { order: 3; } .study { order: 4; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--tea-space-4); }
+  .side { display: flex; min-height: 0; flex-direction: column; justify-content: space-between; align-items: stretch; }
+  .tools, .study { width: 100%; }
+  .layout .scrollSlot { width: 100%; max-width: 21rem; min-height: 0; order: 0; justify-self: center; }
+  .study { margin-top: auto; }
+  .tools, .count, .study { order: 0; }
+}
+
+/* My Vocabulary: the search above, the scroll in the middle, the flashcard button below. The scroll takes the rest of the height. */
+.tools { display: flex; flex: none; align-items: center; gap: var(--tea-space-2); width: min(100%, 31rem); margin: var(--tea-space-1) auto var(--tea-space-2); }
+.optionsButton { position: relative; display: flex; flex: none; }
+.activeDot { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border: 2px solid var(--tea-wood-900); border-radius: 50%; background: var(--tea-jade-glow); pointer-events: none; }
+.count { flex: none; margin: 0 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); font-variant-numeric: tabular-nums; }
+.notice { position: absolute; z-index: 5; bottom: calc(var(--tea-button-h) + var(--tea-space-6) + env(safe-area-inset-bottom)); left: var(--tea-space-4); right: var(--tea-space-4); width: min(100% - 2rem, 28rem); margin-inline: auto; }   /* above the flashcard button, so the search stays usable */
+.study { flex: none; width: min(100%, 31rem); margin: var(--tea-space-3) auto 0; }
+.due { margin-left: var(--tea-space-1); padding: 2px 10px; border-radius: var(--tea-radius-pill); background: rgba(0, 0, 0, 0.35); font-size: var(--tea-text-sm); font-weight: var(--tea-weight-regular); letter-spacing: var(--tea-tracking-wide); color: var(--tea-gold-200); }
+
+.list { margin: 0; padding: 0; list-style: none; }
+.quiet { margin: var(--tea-space-6) 0; text-align: center; color: var(--tea-ink-soft); font-family: var(--tea-font-serif); }
+
+/* an empty scroll, and a search without results: quiet, centred, on the paper */
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--tea-space-3); padding: var(--tea-space-3) 0 var(--tea-space-2); text-align: center; font-family: var(--tea-font-serif); }
+.turtle { width: min(46%, 150px); height: auto; filter: drop-shadow(0 8px 8px rgba(60, 30, 10, 0.4)); }
+.emptyTitle { margin: 0; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); color: var(--tea-ink); }
+.emptyText { margin: 0; font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ink-soft); }
+
+/* the options sheet and the word dialogs */
+.options { display: flex; flex-direction: column; gap: var(--tea-space-4); text-align: left; }
+.optionsTitle { margin: 0 0 var(--tea-space-2); font-size: var(--tea-text-sm); font-weight: var(--tea-weight-regular); letter-spacing: var(--tea-tracking-wide); text-transform: uppercase; color: var(--tea-muted); }
+.optionsNote { margin: var(--tea-space-2) 0 0; font-size: var(--tea-text-sm); color: var(--tea-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--tea-space-2); }
+.chip {
+  min-height: var(--tea-touch-min);
+  padding: 0 var(--tea-space-4);
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-pill);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);
+  box-shadow: var(--tea-shadow-wood-button);
+  color: var(--tea-ivory);
+  font: inherit;
+  font-size: var(--tea-text-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip[aria-pressed='true'] { border-color: var(--tea-gold-500); background-image: var(--tea-gloss), var(--tea-surface-jade-raised); color: var(--tea-ivory-bright); }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.chip:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; }
+
+.summary, .details { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: var(--tea-space-2); text-align: center; }
+.summaryHanzi { font-size: 48px; font-weight: var(--tea-weight-black); line-height: 1.15; letter-spacing: 0.06em; color: var(--tea-gold-200); overflow-wrap: anywhere; }
+.summaryPinyin { font-size: var(--tea-text-lg); color: var(--tea-ivory); }
+.summaryMeaning { font-size: var(--tea-text-md); color: var(--tea-muted); overflow-wrap: anywhere; }
+.facts { display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr); gap: var(--tea-space-2) var(--tea-space-4); margin: var(--tea-space-3) 0 0; text-align: left; font-size: var(--tea-text-md); }
+.facts dt { color: var(--tea-muted); font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); padding-top: 3px; }
+.facts dd { margin: 0; color: var(--tea-ivory); line-height: var(--tea-leading-normal); overflow-wrap: anywhere; }
+.meanings { margin: 0; padding-left: 1.2em; list-style: decimal; }
+
+/* short phones: every pixel goes to the paper. The word count only shows while searching or filtering, and the flashcard button is a little slimmer. */
+@media (max-height: 700px) {
+  .tools { margin-bottom: var(--tea-space-1); }
+  .count[data-quiet='true'] { display: none; }
+  .count { margin-bottom: var(--tea-space-1); }
+  .study { --tea-button-h: 50px; margin-top: var(--tea-space-2); }
+}
+
+/* an open keyboard: nothing but the search and the words */
+:global([data-typing]) .study, :global([data-typing]) .count { display: none; }

@@ -27,3 +27,8 @@ export type { LeaderboardEntry } from './TeahouseLeaderboard';
 export { default as TeahouseResultStats } from './TeahouseResultStats';
 export { default as TeahouseWordReview } from './TeahouseWordReview';
 export type { ReviewWordItem, WordReviewNotice } from './TeahouseWordReview';
+
+// My Vocabulary (see DESIGN-SYSTEM.md, "My Vocabulary scroll")
+export { default as TeahouseScroll } from './TeahouseScroll';
+export { default as TeahouseVocabularyRow } from './TeahouseVocabularyRow';
+export { default as TeahouseSearchField } from './TeahouseSearchField';

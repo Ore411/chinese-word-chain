@@ -1,0 +1,35 @@
+/* A line in the vocabulary book: dark ink on the paper, a fine ink rule between words */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tea-touch-min);
+  grid-template-areas: "body menu";
+  align-items: center;
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent);
+  list-style: none;
+  font-family: var(--tea-font-serif);
+  color: var(--tea-ink);
+}
+.row:last-child { border-bottom: 0; }
+.body { grid-area: body; display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--tea-space-3); padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; }
+.stacked .body { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+.reveal { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: var(--tea-radius-sm); }
+.reveal:focus-visible { outline: 3px solid var(--tea-gold-600); outline-offset: 2px; }
+
+.hanzi { min-width: 2em; font-weight: var(--tea-weight-black); line-height: 1.12; letter-spacing: 0.04em; color: var(--tea-ink); overflow-wrap: anywhere; }
+.xl { font-size: 37px; }
+.lg { font-size: 32px; }
+.md { font-size: 29px; }
+.sm { font-size: 25px; }
+.stacked .hanzi { min-width: 0; }
+.stacked .menu { align-self: start; }
+
+.info { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.pinyin { font-size: var(--tea-text-md); line-height: 1.25; color: var(--tea-ink-soft); }
+.meaning { font-size: 15px; line-height: 1.3; color: var(--tea-ink); overflow-wrap: anywhere; }
+.hint { font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-ink-faint); }
+
+.menu { grid-area: menu; display: flex; width: var(--tea-touch-min); height: var(--tea-touch-min); align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--tea-ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu:hover { color: var(--tea-ink); background: color-mix(in srgb, var(--tea-ink) 8%, transparent); }
+.menu:focus-visible { outline: 3px solid var(--tea-gold-600); outline-offset: -3px; }
