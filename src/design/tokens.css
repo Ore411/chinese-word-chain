@@ -55,6 +55,7 @@
 
   /* ── Typography ─────────────────────────────────────────── */
   --tea-font-serif: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
+  --tea-font-hanzi: 'Teahouse Kai', var(--tea-font-serif);   /* LXGW WenKai (OFL), only for the large Hanzi of the vocabulary; any character it lacks falls back to the serif stack */
   --tea-text-xs: 12px;
   --tea-text-sm: 14px;
   --tea-text-md: 16px;
@@ -114,6 +115,8 @@
   --tea-art-nameplate-jade: url('/art/teahouse/nameplate-jade.webp');
   --tea-art-nameplate-gold: url('/art/teahouse/nameplate-gold.webp');
   --tea-nameplate-h: 56px;
+  --tea-art-parchment: url('/art/teahouse/parchment.webp');   /* 1024 x 1024 opaque, seamless: the paper of the scroll, repeated at its own size */
+  --tea-scroll-paper: #f9e4c4;   /* the paper colour of the scroll picture where it meets the mountains */
   --tea-art-scroll: url('/art/teahouse/vocabulary-scroll.webp');   /* 1122 x 1402: two rollers, gold borders, parchment, mountains; nine-slice (131 / 136 / 317 / 136) */
   --tea-surface-wood: linear-gradient(172deg, #55291a 0%, #3b1a0f 52%, #2c130b 100%);
   --tea-surface-wood-panel: linear-gradient(180deg, rgba(255, 196, 140, 0.08), transparent 30%), linear-gradient(170deg, #4f2717 0%, #381a0f 55%, #2b130b 100%);

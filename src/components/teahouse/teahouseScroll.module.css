@@ -23,7 +23,31 @@
   border-width: var(--b-top) var(--b-side) var(--b-bottom) var(--b-side);
   border-image: var(--tea-art-scroll) 131 136 317 136 fill / var(--b-top) var(--b-side) var(--b-bottom) var(--b-side) / 0 stretch;
 }
+/* the paper: the parchment texture repeated at its own size (never scaled) over the picture's own paper colour, fading out at the
+   top (under the roller's shadow) and at the bottom (into the mountains) so it meets the picture without a seam */
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.2cqw 0;   /* a little over the join with the mountains, so no hairline shows there */
+  background: var(--tea-art-parchment) 0 0 / 1024px 1024px repeat;
+  opacity: 0.94;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 52px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 52px), transparent 100%);
+  pointer-events: none;
+}
+.frame::after {   /* hides the one-pixel seam where the stretched paper meets the mountain part of the picture (a rounding gap between the nine slices) */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 11px;
+  background: linear-gradient(to bottom, transparent, var(--tea-scroll-paper) 38%, var(--tea-scroll-paper) 62%, transparent);
+  pointer-events: none;
+}
 .viewport {
+  position: relative;
+  z-index: 1;
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -38,7 +62,7 @@
 .content { min-width: 0; }
 
 /* the slim scrollbar: an antique-gold track and a small jade thumb, inside the right edge of the paper */
-.track { position: absolute; top: 10px; right: 1.6cqw; bottom: 16px; width: 18px; display: none; touch-action: none; }
+.track { z-index: 2; position: absolute; top: 10px; right: 1.6cqw; bottom: 16px; width: 18px; display: none; touch-action: none; }
 .track[data-visible='true'] { display: block; }
 .track::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(90deg, var(--tea-gold-700), var(--tea-gold-500) 50%, var(--tea-gold-700)); opacity: 0.85; }
 .thumb { position: absolute; left: 50%; width: 8px; margin-left: -4px; border-radius: 4px; border: 1px solid var(--tea-gold-600); background: var(--tea-surface-jade-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.45); cursor: grab; touch-action: none; }

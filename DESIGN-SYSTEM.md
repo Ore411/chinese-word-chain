@@ -35,6 +35,7 @@ All tokens are CSS variables with the prefix `--tea-` (`src/design/tokens.css`).
 | Jade | `--tea-jade-900 … 400`, `-glow` | richer polished jade: 500 = primary button, 800 = mat felt, 400 = the current user; `--tea-gloss` is the upper-edge reflection |
 | Cinnabar | `--tea-cinnabar-900 … 300`, `--tea-cinnabar-metal` | deep traditional red: 700 = destructive button, 400 = quiet outlines, 300 = error text on wood |
 | Typography | `--tea-font-serif`, `--tea-text-xs … display`, `--tea-weight-*`, `--tea-leading-*` | sizes 12 / 14 / 16 / 18 / 22 / 26 / 32 / 44 |
+| Hanzi font | `--tea-font-hanzi` = Teahouse Kai, then the serif stack | **only** the large Hanzi of the vocabulary (rows 27 to 40 px in Medium, the word dialogs 52 px in Regular). A character the font does not have falls back to the serif stack, so nothing shows as an empty box. Pinyin, translations and every other screen stay in the serif stack |
 | Spacing | `--tea-space-1 … 12` | 4 px grid (4, 8, 12, 16, 20, 24, 32, 48) |
 | Radii | `--tea-radius-sm 8`, `md 12`, `lg 16` (buttons, inputs), `xl 24` (panels, dialogs), `pill` | |
 | Gold borders | `--tea-border-gold` (2 px), `-gold-thick` (3 px), `-gold-thin` (1 px, translucent) | |
@@ -123,6 +124,8 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | Online tiles: lion, ox, horse | `tile-lion-gold.webp`, `tile-ox.webp`, `tile-horse.webp` |
 | Selector tiles (V1: hidden): crane, phoenix | `tile-crane.webp`, `tile-phoenix.webp` |
 | **Vocabulary scroll and turtle tile** (Phase 3, WebP converted from the delivered PNGs, originals untouched) | `public/art/teahouse/vocabulary-scroll.webp` (1122 × 1402, transparent: rollers, gold borders, parchment, mountains; nine-slice 131 / 136 / 317 / 136 source pixels, token `--tea-art-scroll`) and `turtle-scroll.webp` (700 × 1007, the My Vocabulary Mahjong tile; replaces `tile-turtle.webp`, which stays in the folder, unused) |
+| **Parchment texture** (Phase 3.1) | `public/art/teahouse/parchment.webp` (1024 × 1024, opaque, seamless, 35 KB from a 1.2 MB PNG; token `--tea-art-parchment`). Repeated at its own size (never scaled) as the central paper of `TeahouseScroll`, fading out under the upper roller and into the mountains so it meets the picture's own paper colour without a seam |
+| **Teahouse Kai font** (Phase 3.1) | `public/fonts/teahouse-kai/`: LXGW WenKai Regular (400) and Medium (500), **SIL Open Font License 1.1**, release v1.530 from github.com/lxgw/LxgwWenKai, subset to the 6273 simplified vocabulary characters (every character of every dictionary word) and renamed "Teahouse Kai" (the licence reserves the original name). Five WOFF2 chunks per weight (`core` = the 846 characters of HSK words, about 190 KB; four more of about 340 to 410 KB), declared with `unicode-range` in the generated `src/design/fonts.css`, so a page only downloads the chunks whose characters it shows. `OFL.txt`, `sources.txt` (URLs and SHA-256 of the originals) and `coverage.json` stay beside the files; `scripts/fonts/` holds the scripts and `hanzi.txt` to rebuild them |
 | **HSK levels** | `public/hsk-levels.json` (12 KB): the HSK level of every dictionary word that has one, written by `node scripts/build-hsk-levels.mjs` from `dictionary.json` (same last-entry-wins rule as `lookupWord`). A test checks that it still agrees with the dictionary, so there is one HSK classification only |
 | **Teahouse artwork** (8 WebP files, converted from the delivered PNGs) | `public/art/teahouse/`: `rosewood.webp` (1024 × 1024, opaque, seamless), `jade.webp`, `jade-pressed.webp`, `jade-disabled.webp` (700 × 150), `nameplate.webp`, `nameplate-jade.webp`, `nameplate-gold.webp` (1200 × 160), `host-crown.webp` (128 × 128). Only `tokens.css` and two components know these file names (see below) |
 | Sounds and music | `public/sounds/`, `public/music/` |
@@ -188,6 +191,10 @@ Every game ends on one page, `GameResults` (`src/components/results/GameResults.
 - **Data:** the screen only reads the saved words and deletes one at a time after confirmation. It never changes the records, `saveWords()` or the flashcard schedule. HSK levels come from `public/hsk-levels.json`. Display preferences are stored under the new key `vocabularyDisplay`; filter and sort are not stored.
 - **Preview:** `/dev/vocabulary?s=empty|one|five|mixed|fifty|500|none-due` shows the screen with test data in memory; the real storage is never touched (development only, 404 in production).
 - **Short screens:** the count hides while nothing is filtered, the flashcard button is slimmer; in landscape the search and the button sit left of the scroll; with an open keyboard only the search and the words remain.
+
+### 10.1 Phase 3.1: paper and brush typeface
+
+The paper of the scroll is the parchment texture (above) and the large characters are set in Teahouse Kai (LXGW WenKai, a brush-style Kai typeface). Sizes: one or two characters 40 px, three 35 px, four 31 px, five or more 27 px, all Medium (500); the characters in the word dialogs are 52 px Regular (400). Coverage was checked three ways: the font files against `hanzi.txt`, `hanzi.txt` against every character in the dictionary (0 missing), and the `unicode-range` rules against the chunk files (`tests/teahouse-font.test.ts`).
 
 ## 11. Migration plan
 

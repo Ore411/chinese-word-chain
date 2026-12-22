@@ -1,0 +1,7 @@
+https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530
+https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf
+sha256:2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b
+Regular missing 0: 
+https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf
+sha256:f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a
+Medium missing 0: 

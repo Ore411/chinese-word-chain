@@ -17,11 +17,11 @@
 .reveal { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: var(--tea-radius-sm); }
 .reveal:focus-visible { outline: 3px solid var(--tea-gold-600); outline-offset: 2px; }
 
-.hanzi { min-width: 2em; font-weight: var(--tea-weight-black); line-height: 1.12; letter-spacing: 0.04em; color: var(--tea-ink); overflow-wrap: anywhere; }
-.xl { font-size: 37px; }
-.lg { font-size: 32px; }
-.md { font-size: 29px; }
-.sm { font-size: 25px; }
+.hanzi { min-width: 2em; font-family: var(--tea-font-hanzi); font-weight: 500; line-height: 1.12; letter-spacing: 0.04em; color: var(--tea-ink); overflow-wrap: anywhere; }
+.xl { font-size: 40px; }
+.lg { font-size: 35px; }
+.md { font-size: 31px; }
+.sm { font-size: 27px; }
 .stacked .hanzi { min-width: 0; }
 .stacked .menu { align-self: start; }
 
