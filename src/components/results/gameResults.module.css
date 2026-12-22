@@ -1,0 +1,9 @@
+/* Buttons under Play Again: Review Vocabulary jumps down the page on phones; on wide screens the review is already beside the ranking */
+.actionRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tea-space-2); }
+@media (min-width: 900px) {
+  .actionRow { grid-template-columns: 1fr; }
+  .jump { display: none; }
+}
+
+/* a phone held sideways: the left column is narrow, so the two small buttons stack */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { .actionRow { grid-template-columns: 1fr; } }

@@ -28,3 +28,11 @@
 /* an empty seat stays understated: no fill, no shadow, a faint dashed outline */
 .empty { border: 1px dashed color-mix(in srgb, var(--tea-gold-700) 55%, transparent); background-image: none; background-color: transparent; box-shadow: none; color: var(--tea-muted); }
 .empty .number { border: 1px dashed var(--tea-gold-700); background: transparent; color: var(--tea-muted); }
+
+/* Result lists. The winner: an antique-gold edge and a quiet gold wash. Reserved for one row. */
+.winner { border-color: var(--tea-gold-400); background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-gold-500) 24%, transparent), transparent 70%), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow); }
+/* you are the winner: the jade tint and edge stay, inside the gold frame */
+.winner.mine { background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-jade-600) 45%, transparent), color-mix(in srgb, var(--tea-gold-500) 14%, transparent) 70%, transparent), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow), inset 3px 0 0 var(--tea-jade-400); }
+.place1 .number { background-image: linear-gradient(165deg, var(--tea-gold-400), var(--tea-gold-600)), var(--tea-gold-metal); color: var(--tea-ink); font-weight: var(--tea-weight-bold); }
+.place2 .number { background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), linear-gradient(150deg, color-mix(in srgb, var(--tea-medal-silver) 70%, white), var(--tea-medal-silver) 50%, color-mix(in srgb, var(--tea-medal-silver) 50%, black)); color: var(--tea-medal-silver); }
+.place3 .number { background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), linear-gradient(150deg, color-mix(in srgb, var(--tea-medal-bronze) 70%, white), var(--tea-medal-bronze) 50%, color-mix(in srgb, var(--tea-medal-bronze) 50%, black)); color: var(--tea-medal-bronze); }

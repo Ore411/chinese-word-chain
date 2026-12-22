@@ -1,16 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef, KeyboardEvent } from 'react';
-import VocabReview from '@/components/VocabReview';
-import SaveWordsPanel from '@/components/SaveWordsPanel';
 import TeahouseTable from '@/components/TeahouseTable';
-
-function shortMeaning(english: string, n = 2) {
-  return english.split(';').slice(0, n).join(';').trim();
-}
+import GameResults from '@/components/results/GameResults';
+import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import { CONNECTION_LABELS, type MoveResult, type ConnectionType, type InvalidReason } from '@/lib/gameRules';
-import { toToneMarks } from '@/lib/pinyin';
 
 const CONNECTION_COLORS: Record<ConnectionType, string> = {
   sameCharacter: 'text-emerald-400',
@@ -52,9 +47,9 @@ function FeedbackBanner({ result }: { result: MoveResult }) {
 }
 
 const SUBMODE_LABELS: Record<VsSubmode, string> = {
-  'first-to-x': '🏆 First to 50',
-  'fixed-rounds': '🎯 10 Rounds',
-  'lives': '❤️ 3 Lives',
+  'first-to-x': 'First to 50',
+  'fixed-rounds': '10 Rounds',
+  'lives': '3 Lives',
 };
 
 interface GameBoardProps {
@@ -131,99 +126,56 @@ export default function GameBoard({
     return 'You';
   };
 
-  const playerColor = (p: 0 | 1) =>
-    mode === 'vs-computer'
-      ? p === 0 ? 'text-emerald-400' : 'text-rose-400'
-      : p === 0 ? 'text-sky-400' : 'text-amber-400';
-
   // ── Game Over ──────────────────────────────────────────────────────────────
   if (isGameOver) {
-    const loser: 0 | 1 = currentPlayer;
-    const winner: 0 | 1 | null = mode === 'solo' ? null : loser === 0 ? 1 : 0;
+    const winner = offlineWinner(mode, currentPlayer, gameOverReason, scores);
+    const tone = offlineTone(mode, winner);
+    const title = mode === 'solo' ? 'Practice complete'
+      : winner === null ? "It's a draw"
+      : mode === 'vs-computer' ? (winner === 0 ? 'You win!' : 'Computer wins')
+      : `${playerName(winner)} wins`;
+    const showLives = mode === 'pass-and-play' || vsSubmode === 'lives';
 
-    // For submode wins, use score comparison (both finished their turns)
-    const submodeWinner: 0 | 1 | null =
-      gameOverReason === 'target-reached' || gameOverReason === 'rounds-complete'
-        ? scores[0] > scores[1] ? 0 : scores[1] > scores[0] ? 1 : null
-        : winner;
+    // Ranking: the winner first (a game decided by lives can be won with fewer points), a draw shares first place
+    const { ranked } = rankPlayers(
+      ([0, 1] as const).map(p => ({ id: String(p), name: playerName(p), score: scores[p] })),
+      winner === null ? null : String(winner),
+    );
+    const entries = ranked.map(r => {
+      const p = Number(r.player.id) as 0 | 1;
+      const hasLives = showLives && (mode === 'pass-and-play' || p === 0);   // against the computer only you have lives
+      return {
+        id: r.player.id,
+        name: r.player.name,
+        position: r.position,
+        score: r.player.score,
+        isYou: mode === 'vs-computer' && p === 0,
+        isWinner: r.isWinner,
+        lives: hasLives ? { current: Math.max(0, lives[p]), max: 3 } : undefined,   // every lives game starts with 3
+      };
+    });
 
-    const gameOverTitle = () => {
-      if (gameOverReason === 'target-reached') return '🏆 Target reached!';
-      if (gameOverReason === 'rounds-complete') return '🎯 Rounds complete!';
-      if (gameOverReason === 'no-valid-moves') return 'No valid moves!';
-      if (vsSubmode === 'lives' || mode === 'pass-and-play') return '💔 Out of lives!';
-      if (mode === 'solo' && gameOverReason === null) return '📖 Practice session complete!';
-      return 'Time ran out!';
-    };
-
-    const winnerText = () => {
-      if (submodeWinner === null) return "It's a draw!";
-      if (submodeWinner === 0 && mode === 'vs-computer') return 'You win!';
-      return `${playerName(submodeWinner)} wins!`;
-    };
+    const meta = [
+      mode === 'pass-and-play' ? 'Pass & Play' : null,
+      vsSubmode ? SUBMODE_LABELS[vsSubmode] : null,
+      computerLevel != null ? `Computer HSK ≤${computerLevel}` : null,
+      chainMode === 'advanced' ? 'Advanced' : null,
+    ].filter(Boolean).join(' · ');
 
     return (
-      <div className="h-full overflow-y-auto">
-      <div className="flex flex-col items-center gap-6 text-center px-4 py-8">
-        <h2 className="text-4xl font-bold text-white">{mode === 'solo' && gameOverReason === null ? 'Practice Done' : 'Game Over'}</h2>
-        <div className="flex items-center gap-3">
-          {vsSubmode && (
-            <div className="text-xs text-slate-500 uppercase tracking-wider">{SUBMODE_LABELS[vsSubmode]}</div>
-          )}
-          {computerLevel != null && (
-            <div className="text-xs bg-violet-900 text-violet-300 px-2 py-0.5 rounded font-mono">Computer: HSK ≤{computerLevel}</div>
-          )}
-        </div>
-        <p className="text-slate-400 text-lg">{gameOverTitle()}</p>
-
-        {mode !== 'solo' && (
-          <div className={`text-xl font-semibold ${submodeWinner !== null ? playerColor(submodeWinner as 0 | 1) : 'text-slate-300'}`}>
-            {winnerText()}
-          </div>
-        )}
-
-        <div className="flex gap-8">
-          {mode !== 'solo' ? (
-            <>
-              <div className="text-center">
-                <div className={`text-3xl font-bold ${playerColor(0)}`}>{scores[0]}</div>
-                <div className="text-slate-400 text-sm">{playerName(0)}</div>
-              </div>
-              <div className="text-center">
-                <div className={`text-3xl font-bold ${playerColor(1)}`}>{scores[1]}</div>
-                <div className="text-slate-400 text-sm">{playerName(1)}</div>
-              </div>
-            </>
-          ) : (
-            <div className="text-center">
-              <div className="text-4xl font-bold text-emerald-400">{scores[0]}</div>
-              <div className="text-slate-400">Final score</div>
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={onReset}
-          className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold transition-colors"
-        >
-          Play Again
-        </button>
-
-        {mode === 'solo' && (
-          <SaveWordsPanel
-            words={chain
-              .filter(e => e.playedBy !== 'start')
-              .map(e => ({
-                hanzi: e.word.simplified,
-                pinyin: toToneMarks(e.word.pinyin),
-                meaning: shortMeaning(e.word.english),
-              }))}
-          />
-        )}
-
-        <VocabReview chain={chain} chainMode={chainMode} />
-      </div>
-      </div>
+      <GameResults
+        kind={mode === 'solo' ? 'practice' : 'competitive'}
+        tone={tone}
+        title={title}
+        detail={mode === 'solo' ? undefined : offlineReasonText(mode, vsSubmode, gameOverReason)}
+        meta={meta || undefined}
+        entries={entries}
+        practiceScore={scores[0]}
+        chain={chain}
+        chainMode={chainMode}
+        playAgain={onReset}
+        onMenu={onLeave}
+      />
     );
   }
 

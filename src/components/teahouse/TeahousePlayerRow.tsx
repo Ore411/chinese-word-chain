@@ -14,6 +14,10 @@ export interface TeahousePlayerRowProps {
   active?: boolean;
   /** Eliminated players are dimmed */
   out?: boolean;
+  /** Result lists: the winner gets an antique-gold treatment */
+  winner?: boolean;
+  /** Result lists: the number disc turns gold, pewter or bronze for first, second and third place */
+  place?: 1 | 2 | 3;
   avatarSrc?: string;
   /** Score, hearts or any short value on the right */
   trailing?: ReactNode;
@@ -21,10 +25,10 @@ export interface TeahousePlayerRowProps {
 }
 
 /** A wooden nameplate for one player in a lobby or a result list. Without a `name` it shows an empty seat. */
-export default function TeahousePlayerRow({ index, name, host, isYou, active, out, avatarSrc, trailing, className }: TeahousePlayerRowProps) {
+export default function TeahousePlayerRow({ index, name, host, isYou, active, out, winner, place, avatarSrc, trailing, className }: TeahousePlayerRowProps) {
   const empty = name === undefined;
   return (
-    <div className={[styles.row, isYou ? styles.mine : '', active ? styles.active : '', out ? styles.out : '', empty ? styles.empty : '', className ?? ''].filter(Boolean).join(' ')} aria-current={active ? 'true' : undefined}>
+    <div className={[styles.row, isYou ? styles.mine : '', active ? styles.active : '', out ? styles.out : '', winner ? styles.winner : '', place ? styles[`place${place}`] : '', empty ? styles.empty : '', className ?? ''].filter(Boolean).join(' ')} aria-current={active ? 'true' : undefined}>
       <span className={styles.number}>{index}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {avatarSrc && !empty && <img className={styles.avatar} src={avatarSrc} alt="" />}

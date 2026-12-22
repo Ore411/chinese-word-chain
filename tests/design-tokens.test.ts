@@ -37,6 +37,13 @@ const TEXT_PAIRS: [string, string, number, string][] = [
   ['ink-faint', 'parchment-bottom', 4.5, 'placeholders in inputs'],
   ['ivory-bright', 'jade-600', 4.5, 'selected jade labels'],
   ['gold-400', 'wood-800', 4.5, 'gold crown and accents on wooden nameplates'],
+  ['gold-800', 'parchment-bottom', 4.5, 'score captions and the Chinese heading on the vocabulary page'],
+  ['jade-700', 'parchment-bottom', 4.5, '"Saved" mark on the vocabulary page'],
+  ['gold-300', 'wood-950', 4.5, 'the big final score on wood'],
+  ['medal-silver', 'wood-950', 4.5, 'second place number'],
+  ['medal-bronze', 'wood-950', 4.5, 'third place number'],
+  ['ink', 'gold-400', 4.5, 'first place number on its gold disc'],
+  ['cinnabar-300', 'wood-800', 4.5, '"out" tag on an eliminated player'],
 ];
 for (const [fg, bg, min, use] of TEXT_PAIRS) {
   test(`contrast ${fg} on ${bg} is at least ${min}:1 (${use})`, () => {

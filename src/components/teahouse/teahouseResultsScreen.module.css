@@ -1,0 +1,47 @@
+/* Phone: one column — outcome, ranking, statistics, vocabulary, with the actions pinned to the bottom.
+   Wide screens: outcome, ranking and actions on the left; statistics and vocabulary review on the right. */
+.layout {
+  display: grid;
+  align-items: start;
+  gap: var(--tea-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "header" "board" "stats" "review" "actions";
+}
+.header { grid-area: header; }
+.board { grid-area: board; }
+.stats { grid-area: stats; }
+.review { grid-area: review; }
+.actions {
+  grid-area: actions;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tea-space-2);
+  margin-inline: calc(var(--tea-space-4) * -1);
+  padding: var(--tea-space-4) var(--tea-space-4) 0;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--tea-wood-950) 90%, transparent) 30%);
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "header stats" "board review" "actions review";
+    column-gap: var(--tea-space-6);
+  }
+  .actions { position: static; margin-inline: 0; padding: 0; background: none; }
+}
+
+/* Phone held sideways (short and wide): the outcome and the buttons on the left, the ranking beside them, so the
+   ranking and Play Again are both on the first screen. Statistics and the vocabulary review follow below. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "header board" "actions board" "stats board" "review review";
+    column-gap: var(--tea-space-4);
+  }
+  .actions { position: static; margin-inline: 0; padding: 0; background: none; }
+}

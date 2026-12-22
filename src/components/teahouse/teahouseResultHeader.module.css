@@ -1,0 +1,49 @@
+/* The match outcome. Same size for every tone; only the frame and the accents change. */
+.header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tea-space-2);
+  padding: var(--tea-space-5) var(--tea-space-4) var(--tea-space-4);
+  border: 2px solid transparent;
+  border-radius: var(--tea-radius-xl);
+  text-align: center;
+  font-family: var(--tea-font-serif);
+  color: var(--tea-ivory);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-panel), var(--tea-gold-metal-quiet);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+  box-shadow: var(--tea-shadow-panel);
+  animation: rise var(--tea-duration-slow) var(--tea-ease) both;
+}
+.title { margin: 0; font-size: var(--tea-text-3xl); font-weight: var(--tea-weight-black); line-height: var(--tea-leading-tight); color: var(--tea-ivory-bright); overflow-wrap: anywhere; }
+.rule { width: min(70%, 14rem); height: 1px; margin: var(--tea-space-1) 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tea-gold-600) 70%, transparent), transparent); }
+.detail { margin: 0; font-size: var(--tea-text-lg); color: var(--tea-ivory); }
+.encouragement { margin: 0; font-size: var(--tea-text-md); font-style: italic; color: var(--tea-muted); }
+.meta { margin: var(--tea-space-1) 0 0; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); }
+
+/* a win: gold edge, gold title, a lit gold rule */
+.victory { background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-panel), var(--tea-gold-metal); box-shadow: var(--tea-shadow-panel), var(--tea-shadow-gold-glow); }
+.victory .title { color: var(--tea-gold-200); text-shadow: 0 1px 0 var(--tea-wood-950), 0 0 14px color-mix(in srgb, var(--tea-gold-500) 35%, transparent); }
+.victory .rule { height: 2px; background: linear-gradient(90deg, transparent, var(--tea-gold-400), transparent); }
+
+/* a defeat: the same wood, no gold, a softer title */
+.defeat { background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent), var(--tea-gold-metal-quiet); }
+.defeat .title { color: var(--tea-ivory); }
+
+.draw .title { color: var(--tea-ivory-bright); }
+
+/* practice: a quiet jade inner edge */
+.practice { box-shadow: var(--tea-shadow-panel), inset 0 0 0 1px color-mix(in srgb, var(--tea-jade-400) 45%, transparent); }
+.practice .title { color: var(--tea-ivory-bright); }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .header { padding: var(--tea-space-3); gap: var(--tea-space-1); }
+  .title { font-size: var(--tea-text-2xl); }
+  .detail { font-size: var(--tea-text-md); }
+  .encouragement { display: none; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .header { animation: none; } }

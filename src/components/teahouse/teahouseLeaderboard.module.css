@@ -1,0 +1,20 @@
+.board { display: flex; min-width: 0; flex-direction: column; gap: var(--tea-space-3); animation: rise var(--tea-duration-slow) var(--tea-ease) 80ms both; }
+.title { margin: 0; font-size: var(--tea-text-md); font-weight: var(--tea-weight-regular); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); text-transform: uppercase; }
+.list { display: flex; flex-direction: column; gap: var(--tea-space-3); margin: 0; padding: var(--tea-space-1) var(--tea-space-1) var(--tea-space-2); list-style: none; }
+.item { min-width: 0; }
+/* eliminated players stay clearly readable: only a little quieter than the others */
+.outItem { opacity: 0.8; }
+.trailing { display: inline-flex; align-items: center; gap: var(--tea-space-3); }
+.score { min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.hearts { display: inline-flex; gap: 2px; color: var(--tea-cinnabar-300); }
+.hearts .lost { color: var(--tea-wood-600); }
+.strikes { display: inline-flex; gap: 2px; color: var(--tea-cinnabar-300); }
+.out { font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); text-transform: uppercase; color: var(--tea-cinnabar-300); }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the winner's row glows once, gently, after the list has settled */
+.winnerItem { animation: glow 1.6s ease-out 450ms 1 both; }
+@keyframes glow { 0% { filter: none; } 40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tea-gold-400) 55%, transparent)); } 100% { filter: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+/* wide screens: the list scrolls inside its frame, so ten players never push the actions out of sight */
+@media (min-width: 900px) { .list { max-height: clamp(13rem, calc(100dvh - 33rem), 30rem); overflow-y: auto; overscroll-behavior: contain; } }
+@media (prefers-reduced-motion: reduce) { .board, .winnerItem { animation: none; } }

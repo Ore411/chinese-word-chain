@@ -29,6 +29,7 @@ All tokens are CSS variables with the prefix `--tea-` (`src/design/tokens.css`).
 | Group | Tokens | Notes |
 |---|---|---|
 | Wood | `--tea-wood-950 … 500` | warm reddish brown; 950 = recessed grooves, 500 = lit edge of a raised piece |
+| Places | `--tea-medal-silver`, `--tea-medal-bronze` | second and third place on a result list: quiet pewter and bronze, never bright; first place uses gold |
 | Gold | `--tea-gold-800 … 200`, `-edge-light`, `-edge-deep` | 600 = standard border `#a97f3d`, 400 = focus ring and the crown, 300 = numbers on wood. Metallic edges: `--tea-gold-metal` (strong, important actions and selection) and `--tea-gold-metal-quiet` (panels, dialogs) |
 | Ivory / parchment | `--tea-ivory`, `-ivory-bright`, `-parchment-top/bottom`, `-ink`, `-ink-soft`, `-ink-faint` (placeholders), `-muted` | ink on parchment, ivory on wood |
 | Jade | `--tea-jade-900 … 400`, `-glow` | richer polished jade: 500 = primary button, 800 = mat felt, 400 = the current user; `--tea-gloss` is the upper-edge reflection |
@@ -40,7 +41,7 @@ All tokens are CSS variables with the prefix `--tea-` (`src/design/tokens.css`).
 | Surfaces | `--tea-surface-wood`, `-wood-panel`, `-wood-translucent`, `-nameplate`, `-parchment`, `-jade`, `-jade-raised`, `-cinnabar`, `-gold`; fills `--tea-fill-gold/jade/cinnabar` | single-value gradients so they can be layered with the grain and a metal edge |
 | Shadows | `--tea-edge-lit`, `-edge-dark`, `--tea-shadow-wood-raised`, `-recessed`, `-panel`, `-dialog`, `-inset`, `-groove`, `-gold-glow`, `-jade-button`, `-cinnabar-button`, `-gold-button`, `-wood-button`, `-button-pressed` | raised pieces have a lit top edge, recessed ones a dark inner edge |
 | Control sizes | `--tea-button-h 56`, `-button-h-sm 46`, `-icon-button 44`, `-touch-min 44`, `-input-h 56` | nothing tappable is smaller than 44 px |
-| Motion | `--tea-duration-fast 150ms`, `-base 200ms`, `-slow 300ms`, `-tile 500ms`, `--tea-ease` | respect `prefers-reduced-motion` |
+| Motion | `--tea-duration-fast 150ms`, `-base 200ms`, `-slow 300ms`, `-tile 500ms`, `-count 900ms` (a score counting up), `--tea-ease` | respect `prefers-reduced-motion` |
 | Breakpoints | `--tea-bp-phone-small 375`, `-phone 430`, `-tablet 768`, `-desktop 1280`, `--tea-content-max 34rem` | CSS variables cannot be used in `@media`, so write the number; short screens: `max-height: 620px` (portrait) |
 | Wood texture | `--tea-wood-grain-soft` (a softened version of the existing `--wood-grain` from `globals.css`) | procedural grain only; a real wood texture is a missing asset |
 | Layers | `--tea-z-chrome`, `--tea-z-dialog` | |
@@ -69,6 +70,12 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | **TeahouseEmptyState** | Illustrated tile, one sentence, one action | `art`, `title`, children, `action` |
 | **TeahouseCheckbox** | Real checkbox, carved box with gold tick; whole row is the target | children = label (+ input props) |
 | **TeahouseToggle** | Switch for settings, `role="switch"` | `checked`, `onChange`, children = label |
+| **TeahousePlayerRow** (result lists) | The same nameplate in a result list: `winner` gives the antique-gold edge and wash, `place` 1 / 2 / 3 turns the number disc gold, pewter or bronze | `winner`, `place` |
+| **TeahouseResultsScreen** | The page every game ends on. Sign "比赛结果 / MATCH RESULTS" (or "练习完成 / PRACTICE COMPLETE"), outcome, ranking, actions, statistics, vocabulary review. Phone: one column with the actions pinned to the bottom. 900 px and wider: outcome, ranking and actions left, statistics and vocabulary right. Phone held sideways: outcome and actions left, ranking right | `kind="competitive\|practice"`, `header`, `board`, `stats`, `review`, `actions`, `onBack` |
+| **TeahouseResultHeader** | The outcome under the sign. Same size for every tone: victory = restrained gold edge, title and rule; defeat = calm wood with a kind line; draw and practice = neutral | `tone="victory\|defeat\|draw\|practice"`, `title`, `detail`, `meta`, `encouragement` |
+| **TeahouseLeaderboard** | The final ranking on nameplates: gold winner, jade for you, medal discs for places 1–3, hearts or missed turns, "out" tag, a score that counts up once. Ten players; on wide screens the list scrolls inside its frame | `entries: LeaderboardEntry[]`, `title` |
+| **TeahouseResultStats** | Statistics as gold-numbered plaques; `hero` shows a big count-up number (the final score of a practice round) | `stats`, `hero`, `title` |
+| **TeahouseWordReview** | The vocabulary page: ivory parchment, characters first, pinyin with tone marks, meaning, HSK level, "Saved" mark, ticking with `TeahouseCheckbox`, Select all, jade "Save Selected Words (X)", a notice after saving. Long lists scroll inside the page. Controlled: the parent owns the selection and the storage | `words`, `selected`, `alreadySaved`, `onToggle`, `onToggleAll`, `onSave`, `notice`, `vocabularyHref`, `id` |
 | **TeahouseIcon** | Line icons: back, close, check, cross, info, star, heart, heart-empty, plus, sound, sound-off, crown | `name`, `size` |
 
 ### Existing components that stay (reused, not duplicated)
@@ -147,6 +154,19 @@ Warmer reddish wood with a lit top edge and softened grain; richer polished jade
 
 **Missing assets that would materially improve the design:** a real tileable dark-wood texture (the grain is currently procedural), a hand-painted brass or gold rim for buttons and panel corners, a jade-stone texture for primary buttons, a small painted crown or seal for the host, plus the earlier list (mat, teacup, empty tile, game scene).
 
-## 9. Migration plan (not started)
+## 9. Results screens (Phase 2)
+
+Every game ends on one page, `GameResults` (`src/components/results/GameResults.tsx`), built from `TeahouseResultsScreen`, `TeahouseResultHeader`, `TeahouseLeaderboard`, `TeahouseResultStats` and `TeahouseWordReview`. `GameBoard` (vs Computer, Pass & Play, Solo Practice) and `MultiplayerBoard` (online) pass in what they know; the winner, ranking, statistics and save texts come from the pure, tested helpers in `src/lib/results.ts`.
+
+- **Outcome:** "You win!", "Computer wins", "{name} wins", "It's a draw", "Practice complete". Victory is the only tone with gold on the frame.
+- **Colours:** jade = the primary action and you, gold = the winner and achievements, dark wood = secondary actions, cinnabar only for destructive actions (none on this page).
+- **Statistics** are derived only from the chain (words played, longest word, best word, chengyu). The starting word is not counted. Nothing is estimated.
+- **Vocabulary:** the starting word is shown for context but cannot be selected. Saving uses `saveWords()` unchanged; the notice reports the number really saved and mentions words that were already in My Vocabulary.
+- **Unsaved words:** leaving (Play Again, Back to Menu, the back button) asks "Keep your words?" when selected words are not saved yet and the player has worked with the list (always in Practice, which exists for review).
+- **Preview:** `/dev/results` (development only, 404 in production) lists every state: `?s=online-victory`, `online-ten`, `computer-defeat`, `solo-empty`, `long-vocab`, …
+
+## 10. Migration plan
+
+Done: Phase 0 and 0.1 (tokens, components, visual refinement), Phase 1 (online lobby), Phase 2 (results and vocabulary review). Next, after approval: My Vocabulary and flashcards, then name entry and loading states in the other modes, the 404 page. See `design-audit/UI-AUDIT.md`.
 
 Phase 0 and 0.1: tokens, components, preview, visual refinement. Next, after visual approval: dialogs and notifications first, then game over and review pages, then room name entry, loading and connection states, the lobby, vocabulary and flashcards, the 404 page. See `design-audit/UI-AUDIT.md`.

@@ -23,6 +23,8 @@
   --tea-gold-200: #f3d79a;
   --tea-gold-edge-light: #f2d596;   /* the lit top edge of gold metal */
   --tea-gold-edge-deep: #8a5f24;    /* outline of gold buttons */
+  --tea-medal-silver: #c4bdad;      /* second place on a result list: a quiet pewter, never bright */
+  --tea-medal-bronze: #b27a4f;      /* third place */
 
   /* ── Colour: ivory and parchment ────────────────────────── */
   --tea-ivory: #f0e4cc;             /* body text on wood */
@@ -148,6 +150,7 @@
   --tea-duration-fast: 150ms;       /* hover, press */
   --tea-duration-base: 200ms;       /* state changes */
   --tea-duration-slow: 300ms;       /* dialogs, panels */
+  --tea-duration-count: 900ms;      /* a score counting up on the results screen */
   --tea-duration-tile: 500ms;       /* a Mahjong tile sliding onto the table */
   --tea-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 

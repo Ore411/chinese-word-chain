@@ -17,3 +17,13 @@ export { default as TeahouseIcon } from './icons';
 export { default as HangingSign } from '../HangingSign';
 export { default as MahjongTile } from '../MahjongTile';
 export { default as MahjongMat } from '../MahjongMat';
+
+// Post-game results (see DESIGN-SYSTEM.md, "Results screens")
+export { default as TeahouseResultsScreen } from './TeahouseResultsScreen';
+export { default as TeahouseResultHeader } from './TeahouseResultHeader';
+export type { TeahouseResultTone } from './TeahouseResultHeader';
+export { default as TeahouseLeaderboard } from './TeahouseLeaderboard';
+export type { LeaderboardEntry } from './TeahouseLeaderboard';
+export { default as TeahouseResultStats } from './TeahouseResultStats';
+export { default as TeahouseWordReview } from './TeahouseWordReview';
+export type { ReviewWordItem, WordReviewNotice } from './TeahouseWordReview';

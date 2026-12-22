@@ -60,8 +60,8 @@ function GameContent() {
   }
 
   return (
-    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] group/game has-[[data-teahouse]]:bg-[#2a130a]">
-      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse]]/game:hidden">
+    <div className="fixed inset-x-0 top-[var(--app-top,0px)] h-[var(--app-height,100dvh)] flex flex-col bg-slate-900 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] group/game has-[[data-teahouse],[data-teahouse-screen]]:bg-[#2a130a]">
+      <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse],[data-teahouse-screen]]/game:hidden">
         <button
           onClick={handleMenuClick}
           className="text-slate-400 hover:text-white text-sm transition-colors w-32 text-left"
