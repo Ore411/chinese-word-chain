@@ -247,8 +247,8 @@ export default function Home() {
 
           {view === 'online' && (
             <TileMenu label="Play Online" main tiles={[
-              { label: 'Create Room', src: '/art/tile-lion.webp', width: 700, height: 948, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
-              { label: 'Join Room', src: '/art/tile-rabbit.webp', width: 700, height: 955, onSelect: () => { playTileClick(); setJoining(true); } },
+              { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
+              { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
               { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, center: true, soon: true },
             ]} />
           )}
