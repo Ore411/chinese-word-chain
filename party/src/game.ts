@@ -1,5 +1,6 @@
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
 import { evaluateMove, findValidMoves, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { effectiveChainMode } from '../../src/lib/features';
 import { parseDictionary } from './dictionary';
 
 interface Env {
@@ -230,7 +231,7 @@ export class GameRoom extends Server<Env> {
     const validSeconds = [15, 30, 60].includes(turnSeconds) ? turnSeconds : TURN_SECONDS;
     const validTarget = targetScore && [100, 200, 500].includes(targetScore) ? targetScore : null;
     const validLives = livesMode && [1, 2, 3].includes(livesMode) ? livesMode : null;
-    const validChainMode: ChainMode = chainMode === 'advanced' ? 'advanced' : 'learner';
+    const validChainMode: ChainMode = effectiveChainMode(chainMode);
     // Only one mode at a time — lives takes priority if both sent
     await this.startGame(validSeconds, validLives ? null : validTarget, validLives, validChainMode);
   }
@@ -239,7 +240,7 @@ export class GameRoom extends Server<Env> {
   private async handleSetMode(conn: Connection, chainMode: ChainMode) {
     if (this.state.status !== 'waiting') return;
     if (this.state.hostId !== this.playerFor(conn)?.id) return;
-    this.state.chainMode = chainMode === 'advanced' ? 'advanced' : 'learner';
+    this.state.chainMode = effectiveChainMode(chainMode);
     this.broadcastState();
     await this.saveState();
   }
@@ -288,7 +289,7 @@ export class GameRoom extends Server<Env> {
     }
 
     const prevWord = this.state.chain[this.state.chain.length - 1].word;
-    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds, this.state.chainMode);
+    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds, effectiveChainMode(this.state.chainMode));
     if (!result.valid) {
       this.state.lastMoveError =
         result.reason === 'already-used' ? 'Word already used' :
@@ -344,7 +345,7 @@ export class GameRoom extends Server<Env> {
     this.state.turnSeconds = turnSeconds;
     this.state.targetScore = targetScore;
     this.state.livesMode = livesMode;
-    this.state.chainMode = chainMode;
+    this.state.chainMode = effectiveChainMode(chainMode);
     this.state.chain = [{
       word: startWord, playedBy: 'start', playerIndex: firstPlayer,
       score: 0, connectionType: '', speedMultiplier: 1,

@@ -8,6 +8,7 @@ import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic'
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
 import PinyinNotice, { PinyinInstructions, isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import type { ChainMode } from '@/lib/gameRules';
+import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
 
@@ -70,6 +71,10 @@ function JoinDialog({ code, onCode, onSubmit, onClose }: {
 }
 
 // ── Sheets ────────────────────────────────────────────────────────────────────
+
+// Without the ruleset choice both modes start straight away with the Standard ruleset
+const VS_COMPUTER_HREF = '/game?mode=vs-computer&submode=lives&time=30&chainMode=learner';
+const PASS_AND_PLAY_HREF = '/game?mode=pass-and-play&time=30&chainMode=learner';
 
 /** One Mahjong tile in a menu: an illustration with its label. It either runs an action or links to a page. */
 interface MenuTile { label: string; src: string; width: number; height: number; center?: boolean; soon?: boolean; onSelect?: () => void; href?: string; onLink?: (e: React.MouseEvent<HTMLAnchorElement>) => void }
@@ -140,7 +145,9 @@ function HowToPlaySheet({ onClose }: { onClose: () => void }) {
         <b>Speed:</b> your points are multiplied by the clock. 30 seconds left means 3.0×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.
       </p>
       <p className={styles.credit}>
-        <b>Learner</b> scores only the links above. <b>Advanced</b> adds bonus points for longer words (3 characters +2, 4 characters +4, 5+ characters +6) and for chengyu idioms (+5, instead of the length bonus).
+        {RULESET_CHOICE
+          ? <><b>Learner</b> scores only the links above. <b>Advanced</b> adds bonus points for longer words (3 characters +2, 4 characters +4, 5+ characters +6) and for chengyu idioms (+5, instead of the length bonus).</>
+          : <>Each link scores the points above, multiplied by the speed bonus.</>}
       </p>
       <p className={styles.credit}>Running out of time costs a life. You have 3 lives.</p>
     </Sheet>
@@ -255,9 +262,13 @@ export default function Home() {
 
           {view === 'training' && (
             <TileMenu label="Training" tiles={[
-              { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') },
+              RULESET_CHOICE
+                ? { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') }
+                : { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame(e, VS_COMPUTER_HREF) },
               { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo', onLink: e => startGame(e, '/game?mode=solo') },
-              { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, onSelect: () => go('pass') },
+              RULESET_CHOICE
+                ? { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, onSelect: () => go('pass') }
+                : { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, href: PASS_AND_PLAY_HREF, onLink: e => startGame(e, PASS_AND_PLAY_HREF) },
             ]} />
           )}
 

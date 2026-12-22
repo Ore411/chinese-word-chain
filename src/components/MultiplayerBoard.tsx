@@ -6,6 +6,7 @@ import VocabReview from '@/components/VocabReview';
 import TeahouseTable from '@/components/TeahouseTable';
 import { unlockGameAudio } from '@/lib/sound';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import { RULESET_CHOICE, effectiveChainMode } from '@/lib/features';
 import PinyinNotice, { usePinyinNoticeHidden } from '@/components/PinyinNotice';
 
 // 10 distinct colours cycling for players
@@ -107,16 +108,20 @@ export default function MultiplayerBoard({
 
         {/* Chain mode: only the host chooses, everyone sees the choice live */}
         <div className="flex flex-col items-center gap-2 w-full max-w-sm">
-          <ModeTiles value={roomState.chainMode} onChange={isHost ? onChainMode : undefined} tileHeight="clamp(84px, 17dvh, 190px)" />
-          <p className="text-sm text-slate-300 text-center min-h-[2.7em]" aria-live="polite">
-            {chainModeDescription(roomState.chainMode)}
-          </p>
+          {RULESET_CHOICE && (
+            <>
+              <ModeTiles value={roomState.chainMode} onChange={isHost ? onChainMode : undefined} tileHeight="clamp(84px, 17dvh, 190px)" />
+              <p className="text-sm text-slate-300 text-center min-h-[2.7em]" aria-live="polite">
+                {chainModeDescription(roomState.chainMode)}
+              </p>
+            </>
+          )}
           <p className="text-xs text-slate-500 whitespace-nowrap">
-            3 lives · 30 seconds per turn · all words{isHost ? '' : ' · the host chooses the mode'}
+            3 lives · 30 seconds per turn · all words{isHost || !RULESET_CHOICE ? '' : ' · the host chooses the mode'}
           </p>
           {isHost ? (
             <button
-              onClick={() => { unlockGameAudio(); onStart(30, null, 3, roomState.chainMode); }}
+              onClick={() => { unlockGameAudio(); onStart(30, null, 3, RULESET_CHOICE ? roomState.chainMode : 'learner'); }}
               disabled={players.length < 2}
               className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white rounded-2xl border-2 border-[#b98a43] text-xl font-bold transition-colors"
             >
@@ -201,7 +206,7 @@ export default function MultiplayerBoard({
           </button>
         </div>
 
-        <VocabReview chain={chain} chainMode={chainMode} />
+        <VocabReview chain={chain} chainMode={effectiveChainMode(chainMode)} />
       </div>
       </div>
     );

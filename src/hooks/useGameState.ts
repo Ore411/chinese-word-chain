@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import type { WordEntry, MoveResult, ConnectionType, ChainMode } from '@/lib/gameRules';
 import { evaluateMove } from '@/lib/gameRules';
+import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
 import { playSound, playGameStartIfNew } from '@/lib/sound';
@@ -173,7 +174,7 @@ export function useGameState() {
   const startGame = useCallback((selectedMode: GameMode, selectedVsSubmode?: VsSubmode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
     turnSecondsRef.current = selectedTurnSeconds ?? TURN_SECONDS;
     playGameStartIfNew();
-    const cm = selectedChainMode ?? 'learner';
+    const cm = effectiveChainMode(selectedChainMode);
     setChainMode(cm);
     chainModeRef.current = cm;
     const dict = dictionaryRef.current;

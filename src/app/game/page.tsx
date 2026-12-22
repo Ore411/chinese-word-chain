@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useGameState } from '@/hooks/useGameState';
+import { effectiveChainMode } from '@/lib/features';
 import type { GameMode, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import GameBoard from '@/components/GameBoard';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -17,7 +18,7 @@ function GameContent() {
   const timeParam = searchParams.get('time');
   const initialTurnSeconds = timeParam && [15, 30, 60].includes(parseInt(timeParam)) ? parseInt(timeParam) : undefined;
   const chainModeParam = searchParams.get('chainMode');
-  const chainMode: ChainMode = chainModeParam === 'advanced' ? 'advanced' : 'learner';
+  const chainMode: ChainMode = effectiveChainMode(chainModeParam === 'advanced' ? 'advanced' : 'learner');
 
   const [modal, setModal] = useState<'quit' | 'review' | null>(null);
 
