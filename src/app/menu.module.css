@@ -27,7 +27,7 @@
 .topbar { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; }
 
 /* ── Hanging sign ───────────────────────────────────────── */
-.signWrap { position: relative; width: min(100%, 440px, 58dvh); flex: none; container-type: inline-size; transition: width 150ms ease; }
+.signWrap { position: relative; width: min(100%, 440px, 50dvh); flex: none; container-type: inline-size; transition: width 150ms ease; }
 .signCompact { width: min(66%, 270px, 58dvh); }
 .signTraining { width: min(66%, 270px, 38dvh); }
 .signImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
@@ -55,7 +55,6 @@
 .signSub::before, .signSub::after { content: ''; width: 16px; height: 1px; background: #c9994d; }
 
 /* ── Mahjong tiles (painted artwork) ────────────────────── */
-.tiles { display: flex; width: 100%; flex: 1; min-height: 0; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
 .tile {
   --w: min(44vw, 250px, 21dvh);
   display: flex;
@@ -88,9 +87,7 @@
   white-space: nowrap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
-.vocab { --w: min(50vw, 300px, 27dvh); }
 
-.vocabLink { display: none; }
 .links { display: flex; align-items: center; gap: 18px; padding-bottom: 4px; }
 .link { border: 0; background: transparent; color: #e6d3ad; font: inherit; font-size: 15px; padding: 8px 6px; text-decoration: underline; text-decoration-color: rgba(185, 138, 67, 0.6); text-underline-offset: 5px; cursor: pointer; }
 
@@ -160,10 +157,6 @@
   .signWrap { grid-column: 1; grid-row: 1; width: 100%; }
   .signTitle { font-size: clamp(28px, 10dvh, 58px); }
   .view { grid-column: 2; grid-row: 1; height: 100%; min-width: 0; justify-content: center; }
-  .tiles { width: 100%; flex: none; }
-  .tile { --w: min(24vw, 36dvh); }
-  .vocab { display: none; }
-  .vocabLink { display: inline; }
   .links { position: absolute; bottom: 6px; left: 24px; }
   .panel { width: 100%; max-width: none; }
 }
@@ -207,11 +200,12 @@
 }
 .trainCenter { grid-column: 1 / -1; }
 .trainTile {
-  --w: min(40vw, 230px, 19dvh);
+  --th: min(48vw, 276px, 22.8dvh);                /* height of the artwork */
   width: auto;                                   /* the label may be wider than the tile */
   transition: transform 0.17s ease, filter 0.17s ease;
 }
-.trainTile .tileImage { width: var(--w); transition: filter 0.17s ease; }
+.trainTile .tileImage { width: auto; height: var(--th); transition: filter 0.17s ease; }
+.mainGrid .trainTile { --th: min(46vw, 250px, 21dvh); }
 .trainLabel { padding: 4px 11px 5px; font-size: clamp(13px, 2.1dvh, 20px); text-align: center; white-space: nowrap; }
 .trainTile:focus-visible { outline: none; }
 .trainTile:focus-visible .trainLabel { outline: 3px solid #e0b36b; outline-offset: 3px; }
@@ -229,6 +223,6 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .trainGrid { grid-template-columns: repeat(3, auto); }
   .trainCenter { grid-column: auto; }
-  .trainTile { --w: min(15vw, 31dvh); }
+  .trainTile, .mainGrid .trainTile { --th: min(36dvh, 22vw); }
   .signTraining { width: 100%; }
 }

@@ -9,9 +9,7 @@ if (!source) throw new Error('Pass the folder with the PNG files');
 const jobs = [
   ['hintergrund.png', 'menu-background.webp', 1170, 72],
   ['schild.png', 'menu-sign.webp', 1100, 85],
-  ['stein-drache.png', 'tile-dragon.webp', 700, 86],
-  ['stein-bambus.png', 'tile-panda.webp', 700, 86],
-  ['stein-buch.png', 'tile-book.webp', 900, 86],
+  // The Mahjong tiles (tile-*.webp) were converted and trimmed separately with sharp.
 ];
 
 for (const [input, output, width, quality] of jobs) {

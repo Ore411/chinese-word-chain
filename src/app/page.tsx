@@ -46,12 +46,28 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
 
 // ── Sheets ────────────────────────────────────────────────────────────────────
 
-/** The Training menu: three Mahjong tiles. Solo Practice starts right away, the others open their setup. */
-const TRAINING_TILES: ({ label: string; src: string; center?: boolean } & ({ view: View; href?: undefined } | { href: string; view?: undefined }))[] = [
-  { label: 'Play vs Computer', src: '/art/tile-tiger.webp', view: 'computer' },
-  { label: 'Solo Practice', src: '/art/tile-mouse.webp', href: '/game?mode=solo' },
-  { label: 'Pass & Play', src: '/art/tile-monkeys.webp', view: 'pass', center: true },
-];
+/** One Mahjong tile in a menu: an illustration with its label. It either runs an action or links to a page. */
+interface MenuTile { label: string; src: string; width: number; height: number; center?: boolean; onSelect?: () => void; href?: string; onLink?: (e: React.MouseEvent<HTMLAnchorElement>) => void }
+
+/** Three Mahjong tiles resting on the table: two on top, one centred below. Every menu uses this. */
+function TileMenu({ label, tiles, main = false }: { label: string; tiles: MenuTile[]; main?: boolean }) {
+  return (
+    <div className={`${styles.trainGrid} ${main ? styles.mainGrid : ''}`} role="group" aria-label={label}>
+      {tiles.map(t => {
+        const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''}`;
+        const body = (
+          <>
+            <Image src={t.src} alt="" width={t.width} height={t.height} priority unoptimized className={styles.tileImage} />
+            <span className={`${styles.plaque} ${styles.trainLabel}`}>{t.label}</span>
+          </>
+        );
+        return t.href !== undefined
+          ? <Link key={t.label} href={t.href} className={cls} onClick={t.onLink}>{body}</Link>
+          : <button key={t.label} type="button" className={cls} onClick={t.onSelect}>{body}</button>;
+      })}
+    </div>
+  );
+}
 
 const CONNECTIONS = [
   { label: 'Same character', example: '中国 → 国家', points: '+5' },
@@ -188,23 +204,13 @@ export default function Home() {
         <div key={view} className={styles.view}>
           {view === 'main' && (
             <>
-              <div className={styles.tiles}>
-                <button type="button" className={styles.tile} onClick={() => go('online')}>
-                  <Image src="/art/tile-dragon.webp" alt="" width={700} height={710} priority unoptimized className={styles.tileImage} />
-                  <span className={styles.plaque}>Play Online</span>
-                </button>
-                <button type="button" className={styles.tile} onClick={() => go('training')}>
-                  <Image src="/art/tile-panda.webp" alt="" width={700} height={710} priority unoptimized className={styles.tileImage} />
-                  <span className={styles.plaque}>Training</span>
-                </button>
-              </div>
-              <Link href="/vocabulary" className={`${styles.tile} ${styles.vocab}`} onClick={() => playTileClick()}>
-                <Image src="/art/tile-book.webp" alt="" width={900} height={546} priority unoptimized className={styles.tileImage} />
-                <span className={styles.plaque}>My Vocabulary</span>
-              </Link>
+              <TileMenu label="Main menu" main tiles={[
+                { label: 'Play Online', src: '/art/tile-dragon-trim.webp', width: 588, height: 648, onSelect: () => go('online') },
+                { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 957, onSelect: () => go('training') },
+                { label: 'My Vocabulary', src: '/art/tile-turtle.webp', width: 700, height: 944, center: true, href: '/vocabulary', onLink: () => playTileClick() },
+              ]} />
               <div className={styles.links}>
                 <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</button>
-                <Link href="/vocabulary" className={`${styles.link} ${styles.vocabLink}`}>My Vocabulary</Link>
                 <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</button>
               </div>
             </>
@@ -243,23 +249,11 @@ export default function Home() {
           )}
 
           {view === 'training' && (
-            <div className={styles.trainGrid} role="group" aria-label="Training">
-              {TRAINING_TILES.map(t => {
-                const body = (
-                  <>
-                    <Image src={t.src} alt="" width={700} height={840} priority unoptimized className={styles.tileImage} />
-                    <span className={`${styles.plaque} ${styles.trainLabel}`}>{t.label}</span>
-                  </>
-                );
-                const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''}`;
-                if (t.href !== undefined) {
-                  const href = t.href;
-                  return <Link key={t.label} href={href} className={cls} onClick={e => startGame(e, href)}>{body}</Link>;
-                }
-                const target = t.view;
-                return <button key={t.label} type="button" className={cls} onClick={() => go(target)}>{body}</button>;
-              })}
-            </div>
+            <TileMenu label="Training" tiles={[
+              { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') },
+              { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo', onLink: e => startGame(e, '/game?mode=solo') },
+              { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, onSelect: () => go('pass') },
+            ]} />
           )}
 
           {view === 'computer' && (
