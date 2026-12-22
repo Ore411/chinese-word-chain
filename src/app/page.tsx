@@ -70,7 +70,7 @@ function HowToPlaySheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="How to play" onClose={onClose}>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}>
-        Each word must connect to the previous one: by the <b>same last character</b> or by a <b>similar sound</b>. The faster you answer, the higher your score multiplier, up to 2.0×.
+        Each word must connect to the previous one: by the <b>same last character</b> or by a <b>similar sound</b>. The multiplier follows the clock: 30 seconds left means 3.0×, 29 seconds 2.9×, and so on. Answer within the first two seconds for triple points.
       </p>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}>Example: 中国 → 国家 → 家人 → 人口</p>
       {CONNECTIONS.map(c => (

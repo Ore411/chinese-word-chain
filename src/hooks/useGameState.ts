@@ -48,6 +48,9 @@ export function useGameState() {
   const [scores, setScores] = useState<[number, number]>([0, 0]);
   const [currentPlayer, setCurrentPlayer] = useState<0 | 1>(0);
   const [timeRemaining, setTimeRemaining] = useState(TURN_SECONDS);
+  const timeRemainingRef = useRef(TURN_SECONDS);
+  const holdFirstTickRef = useRef(false);
+  timeRemainingRef.current = timeRemaining;
   const [chainMode, setChainMode] = useState<ChainMode>('learner');
   const [isComputerThinking, setIsComputerThinking] = useState(false);
   const [gameOverReason, setGameOverReason] = useState<GameOverReason | null>(null);
@@ -103,7 +106,10 @@ export function useGameState() {
     stopTimer();
     setTimeRemaining(turnSecondsRef.current);
     timeoutFiredRef.current = false;
+    holdFirstTickRef.current = true;
     timerRef.current = setInterval(() => {
+      // Hold the full time for one extra second so the first two seconds are worth 3.0×
+      if (holdFirstTickRef.current) { holdFirstTickRef.current = false; return; }
       setTimeRemaining(t => {
         if (t <= 1) {
           if (!timeoutFiredRef.current) {
@@ -285,7 +291,7 @@ export function useGameState() {
     const prevChain = chainRef.current;
     const prevWord = prevChain[prevChain.length - 1].word;
     const used = usedSet(prevChain);
-    const result = evaluateMove(prevWord, entry, used, timeRemaining, turnSecondsRef.current, chainModeRef.current);
+    const result = evaluateMove(prevWord, entry, used, timeRemainingRef.current, turnSecondsRef.current, chainModeRef.current);
 
     setLastMoveResult(result);
     if (!result.valid) {

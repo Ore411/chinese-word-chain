@@ -39,10 +39,13 @@ export interface MoveResult {
   reason?: InvalidReason;
 }
 
+// The multiplier always matches the clock: with a 30 s turn, 30 s left = 3.0×,
+// 29 s = 2.9×, 28 s = 2.8× … Every turn timer holds on the full time for one extra
+// second before it starts counting down, so the first two seconds are worth 3.0×.
+export const MAX_SPEED_MULTIPLIER = 3;
 export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number): number {
-  const gracePeriod = 5;
-  if (timeRemaining >= turnSeconds - gracePeriod) return 2.0;
-  return Math.round((0.1 + (timeRemaining / (turnSeconds - gracePeriod)) * 1.9) * 10) / 10;
+  const left = Math.min(Math.max(timeRemaining, 0), turnSeconds);
+  return Math.max(0.1, Math.round((left / turnSeconds) * MAX_SPEED_MULTIPLIER * 10) / 10);
 }
 
 const BASE_SCORES: Record<ConnectionType, number> = {

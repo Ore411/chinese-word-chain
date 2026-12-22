@@ -364,7 +364,10 @@ export class GameRoom extends Server<Env> {
   private startTimer() {
     this.stopTimer();
     this.state.timeRemaining = this.state.turnSeconds;
+    // Hold the full time for one extra second so the first two seconds are worth 3.0×
+    let holdFirstTick = true;
     this.timerInterval = setInterval(async () => {
+      if (holdFirstTick) { holdFirstTick = false; return; }
       this.state.timeRemaining -= 1;
       this.broadcastState();
       if (this.state.timeRemaining <= 0) {
