@@ -245,7 +245,8 @@ export default function MultiplayerBoard({
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
-      notice={error && <div className="mb-1 text-sm text-red-300" role="alert">✗ {error}</div>}
+      notice={error && <div className="mb-1 text-sm text-[#f0a08f] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)]" role="alert">✗ {error}</div>}
+      wrong={error || null}
     />
   );
 }

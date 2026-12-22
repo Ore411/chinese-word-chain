@@ -32,12 +32,12 @@ function FeedbackBanner({ result }: { result: MoveResult }) {
     const ct = result.connectionType as ConnectionType;
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
     return (
-      <div className="animate-fb-pop mb-2 rounded-xl border border-emerald-700/60 bg-emerald-900/30 px-3 py-2">
+      <div className="animate-fb-pop mb-2 rounded-xl border border-[#b98a43]/70 bg-[#142a1f]/90 px-3 py-2 shadow-lg">
         <div className="flex items-center justify-between gap-2">
           <span className={`text-sm font-semibold ${CONNECTION_COLORS[ct]}`}>✓ {CONNECTION_LABELS[ct]} +{result.baseScore}</span>
           <span className="text-emerald-300 font-bold text-lg leading-none">+{result.totalScore}</span>
         </div>
-        <div className="text-slate-400 text-xs mt-1 font-mono">
+        <div className="text-[#d6c8ae] text-xs mt-1 font-mono">
           ({result.baseScore}{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
         </div>
       </div>
@@ -45,7 +45,7 @@ function FeedbackBanner({ result }: { result: MoveResult }) {
   }
   const reason: InvalidReason = result.reason ?? 'no-connection';
   return (
-    <div className="animate-fb-shake mb-2 rounded-xl border border-red-700/60 bg-red-900/25 px-3 py-2">
+    <div className="animate-fb-shake mb-2 rounded-xl border border-[#b5301f]/80 bg-[#3a120c]/90 px-3 py-2 shadow-lg">
       <span className="text-red-400 text-sm font-semibold">✗ {REASON_MESSAGES[reason]}</span>
     </div>
   );
@@ -273,13 +273,14 @@ export default function GameBoard({
       onPlay={handleSubmit}
       onLeave={onLeave}
       notice={lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} />}
+      wrong={lastMoveResult && !lastMoveResult.valid ? feedbackKey : null}
       footer={
         <>
-          {imeHint && <div className="mt-2 text-center text-xs text-slate-500 short:hidden typing:hidden">{imeHint}</div>}
+          {imeHint && <div className="mt-2 text-center text-xs text-[#d6c8ae] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)] short:hidden typing:hidden">{imeHint}</div>}
           {mode === 'solo' && onFinish && (
             <button
               onClick={onFinish}
-              className="typing:hidden short:mt-1 short:py-1 w-full mt-2 py-2 rounded-xl border border-slate-600 text-slate-300 hover:border-amber-500 hover:text-amber-400 text-sm transition-colors"
+              className="typing:hidden short:mt-1 short:py-1 w-full mt-2 py-2 rounded-xl border border-[#b98a43]/70 bg-[#2a130a]/55 text-[#f0e4cc] hover:border-[#e0b36b] hover:text-[#f7e9c6] text-sm transition-colors"
             >
               Stop & Review Vocabulary
             </button>

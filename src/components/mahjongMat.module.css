@@ -1,0 +1,37 @@
+/* The dark jade felt mat with antique gold borders, resting on the table */
+.mat {
+  position: relative;
+  container-type: size;
+  min-height: 0;
+  border: 3px solid #b98a43;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #1b3a2a;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(70, 124, 92, 0.55), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.8 0 0 0 0 0.65 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 2px #0f2118,
+    inset 0 0 0 4px rgba(217, 171, 99, 0.55),
+    inset 0 0 40px rgba(0, 0, 0, 0.5),
+    0 14px 26px rgba(0, 0, 0, 0.6);
+}
+/* optional painted artwork (gold border, peonies, bamboo, koi…) that replaces the plain look */
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.content { position: relative; display: flex; height: 100%; flex-direction: column; }
+/* small gold corner brackets */
+.corner { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(217, 171, 99, 0.8); pointer-events: none; }
+.tl { top: 9px; left: 9px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+.tr { top: 9px; right: 9px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+.bl { bottom: 9px; left: 9px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.br { bottom: 9px; right: 9px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+/* feedback: a restrained cinnabar glow for a rejected word (remounted by key to replay) */
+.calm { display: none; }
+.wrong { position: absolute; inset: 0; pointer-events: none; border-radius: 9px; animation: cinnabar 0.7s ease-out forwards; }
+@keyframes cinnabar {
+  0% { box-shadow: inset 0 0 0 3px rgba(181, 48, 31, 0.95), inset 0 0 38px rgba(181, 48, 31, 0.7); }
+  100% { box-shadow: inset 0 0 0 3px rgba(181, 48, 31, 0), inset 0 0 38px rgba(181, 48, 31, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .wrong { animation-duration: 0.01s; } }

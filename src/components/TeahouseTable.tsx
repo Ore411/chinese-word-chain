@@ -4,7 +4,9 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject
 import { lastSyllableOf, relatedInitials, toToneMarks } from '@/lib/pinyin';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import { setMuted } from '@/lib/sound';
-import Teacup from '@/components/Teacup';
+import HangingSign from '@/components/HangingSign';
+import MahjongMat from '@/components/MahjongMat';
+import MahjongTile from '@/components/MahjongTile';
 import styles from './teahouse.module.css';
 
 export interface TableSeat {
@@ -37,6 +39,10 @@ interface Props {
   notice?: ReactNode;
   /** Extra hints or actions below the input */
   footer?: ReactNode;
+  /** Changes whenever a word is rejected; the mat and input flash a brief cinnabar glow */
+  wrong?: string | number | null;
+  /** Painted mat artwork; the plain jade felt is used when it is missing */
+  matArt?: string;
 }
 
 const MUTE_KEY = 'soundMuted';
@@ -45,7 +51,7 @@ const shortMeaning = (english: string) => english.split(';').slice(0, 2).join(';
 
 export default function TeahouseTable({
   subtitle, seats, timeRemaining, turnSeconds, current, previous,
-  input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer,
+  input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, wrong, matArt,
 }: Props) {
   const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
   useEffect(() => {
@@ -65,42 +71,38 @@ export default function TeahouseTable({
   const low = timeRemaining <= turnSeconds * 0.27;
 
   return (
-    <div className={styles.wood} data-teahouse>
+    <div className={styles.scene} data-teahouse>
       <div className={styles.table}>
         <div className={styles.side}>
           <header className={styles.header}>
-            <Teacup className={styles.teacup} />
-            <button type="button" className={styles.iconButton} onClick={onLeave} aria-label="Back to menu">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+            <HangingSign className={styles.sign} title="茶馆接龙" subtitle={subtitle} />
+            <button type="button" className={`${styles.roundButton} ${styles.backButton}`} onClick={onLeave} aria-label="Back to menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
             </button>
-            <div className={styles.titles}>
-              <h1 className={styles.title}>茶馆接龙</h1>
-              <p className={styles.subtitle}>{subtitle}</p>
-            </div>
-            <button type="button" className={styles.iconButton} onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <button type="button" className={`${styles.roundButton} ${styles.soundButton}`} onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 9v6h4l5 4V5L8 9H4Z" />
                 {soundOff ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M16 9a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12" />}
               </svg>
             </button>
           </header>
 
+          <div className={styles.info}>
           <div className={styles.scores}>
             {seats.map(seat => (
               <div key={seat.key} className={`${styles.player} ${seat.active ? styles.active : ''} ${seat.out ? styles.out : ''}`}>
-                <div className={styles.playerName}>
+                <div className={styles.playerLine}>
                   {seat.isMe && <span className={styles.dot} />}
-                  <span>{seat.name}</span>
+                  <span className={styles.playerName}>{seat.name}</span>
+                  <span className={styles.score}>{seat.score}</span>
                 </div>
-                <div className={styles.score}>{seat.score}</div>
                 <div className={styles.status}>{seat.status}</div>
-                <div className={styles.underline} />
               </div>
             ))}
           </div>
 
-          <div className={styles.timer}>
-            <div className={styles.track}>
+          <div className={styles.timer} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
+            <div className={styles.inlay}>
               <div className={`${styles.fill} ${low ? styles.fillLow : ''}`} style={{ width: `${(timeRemaining / turnSeconds) * 100}%` }} />
             </div>
             <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
@@ -110,7 +112,7 @@ export default function TeahouseTable({
             {previous ? (
               <>
                 <div className={styles.smallTiles}>
-                  {[...previous.word.simplified].map((c, i) => <span key={i} className={styles.smallTile}>{c}</span>)}
+                  {[...previous.word.simplified].map((c, i) => <MahjongTile key={i} char={c} small />)}
                 </div>
                 <span className={styles.previousText}>
                   {toToneMarks(previous.word.pinyin)} · {previous.word.english.split(';')[0]} · {previous.by}
@@ -118,45 +120,46 @@ export default function TeahouseTable({
               </>
             ) : <span>Starting word on the table</span>}
           </div>
+          </div>
         </div>
 
         <div className={styles.side}>
-          <div className={styles.mat}>
-            <div className={styles.matInner}>
-              <div key={current.simplified} className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties} lang="zh-CN">
-                {characters.map((c, i) => (
-                  <div key={i} className={`${styles.tile} ${i === characters.length - 1 ? styles.lastTile : ''}`}>{c}</div>
-                ))}
+          <MahjongMat art={matArt} wrong={wrong} className={styles.mat}>
+            <div className={styles.matMain}>
+              <div key={current.simplified} className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties}>
+                {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
               </div>
               <div className={styles.gloss}>
                 <p className={styles.pinyin}>{toToneMarks(current.pinyin)}</p>
                 <p className={styles.meaning}>{shortMeaning(current.english)}</p>
               </div>
             </div>
-          </div>
-
-          <div className={styles.continue}>
-            <span>Continue from</span>
-            <span className={styles.continueChar} lang="zh-CN">{current.lastChar}</span>
-            <span className={styles.rule}>{lastSyllablePinyin} · {rule}</span>
-          </div>
+            <div className={styles.continue}>
+              <span>Continue from</span>
+              <span className={styles.continueChar} lang="zh-CN">{current.lastChar}</span>
+              <span className={styles.rule}>{lastSyllablePinyin} · {rule}</span>
+            </div>
+          </MahjongMat>
 
           <div className={styles.entry}>
             {notice}
             <div className={styles.entryRow}>
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={e => onInput(e.target.value)}
-                onKeyDown={onKey}
-                aria-label="Your word in Chinese"
-                placeholder={placeholder}
-                disabled={inputDisabled}
-                className={styles.input}
-              />
+              <div className={styles.inputWrap}>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={e => onInput(e.target.value)}
+                  onKeyDown={onKey}
+                  aria-label="Your word in Chinese"
+                  placeholder={placeholder}
+                  disabled={inputDisabled}
+                  className={styles.input}
+                />
+                <span key={String(wrong ?? '')} className={wrong ? styles.inputWrong : undefined} aria-hidden="true" />
+              </div>
               <button type="button" className={styles.play} onClick={onPlay} disabled={inputDisabled || !input.trim()} aria-label="Play word">
-                落子
+                <span>落子</span>
               </button>
             </div>
             {footer}
