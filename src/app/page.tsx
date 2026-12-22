@@ -205,7 +205,7 @@ export default function Home() {
           {view === 'main' && (
             <>
               <TileMenu label="Main menu" main tiles={[
-                { label: 'Play Online', src: '/art/tile-dragon-trim.webp', width: 588, height: 648, onSelect: () => go('online') },
+                { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => go('online') },
                 { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 957, onSelect: () => go('training') },
                 { label: 'My Vocabulary', src: '/art/tile-turtle.webp', width: 700, height: 944, center: true, href: '/vocabulary', onLink: () => playTileClick() },
               ]} />
