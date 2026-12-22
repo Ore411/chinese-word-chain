@@ -18,14 +18,6 @@ function randomRoomId() {
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
-function RowIcon({ children }: { children: ReactNode }) {
-  return (
-    <svg className={styles.rowIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-
 // ── Pieces shared by the sub pages ────────────────────────────────────────────
 
 /** The whole setup of an offline game: pick Learner or Advanced, then start. */
@@ -44,23 +36,60 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
   );
 }
 
+/** Asks for the 4-character room code of a friend's table. */
+function JoinDialog({ code, onCode, onSubmit, onClose }: {
+  code: string; onCode: (v: string) => void; onSubmit: (e: React.FormEvent) => void; onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <form className={`${styles.sheet} ${styles.joinSheet}`} role="dialog" aria-modal="true" aria-label="Join Room" onClick={e => e.stopPropagation()} onSubmit={onSubmit}>
+        <h2 className={styles.panelTitle}>Join Room</h2>
+        <p className={styles.panelHint}>Enter the code from a friend.</p>
+        <input
+          className={styles.input}
+          value={code}
+          onChange={e => onCode(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))}
+          placeholder="XXXX"
+          maxLength={4}
+          inputMode="text"
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoFocus
+          aria-label="Room code"
+        />
+        <button type="submit" className={styles.start} style={{ marginTop: 0 }} disabled={code.length !== 4}>Join</button>
+        <button type="button" className={styles.cancel} onClick={() => { playTileClick(); onClose(); }}>Back</button>
+      </form>
+    </div>
+  );
+}
+
 // ── Sheets ────────────────────────────────────────────────────────────────────
 
 /** One Mahjong tile in a menu: an illustration with its label. It either runs an action or links to a page. */
-interface MenuTile { label: string; src: string; width: number; height: number; center?: boolean; onSelect?: () => void; href?: string; onLink?: (e: React.MouseEvent<HTMLAnchorElement>) => void }
+interface MenuTile { label: string; src: string; width: number; height: number; center?: boolean; soon?: boolean; onSelect?: () => void; href?: string; onLink?: (e: React.MouseEvent<HTMLAnchorElement>) => void }
 
 /** Three Mahjong tiles resting on the table: two on top, one centred below. Every menu uses this. */
 function TileMenu({ label, tiles, main = false }: { label: string; tiles: MenuTile[]; main?: boolean }) {
   return (
     <div className={`${styles.trainGrid} ${main ? styles.mainGrid : ''}`} role="group" aria-label={label}>
       {tiles.map(t => {
-        const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''}`;
+        const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''} ${t.soon ? styles.trainDisabled : ''}`;
         const body = (
           <>
             <Image src={t.src} alt="" width={t.width} height={t.height} priority unoptimized className={styles.tileImage} />
-            <span className={`${styles.plaque} ${styles.trainLabel}`}>{t.label}</span>
+            <span className={`${styles.plaque} ${styles.trainLabel}`}>
+              {t.label}
+              {t.soon && <span className={styles.soon}>Coming soon</span>}
+            </span>
           </>
         );
+        if (t.soon) return <button key={t.label} type="button" className={cls} aria-disabled="true">{body}</button>;
         return t.href !== undefined
           ? <Link key={t.label} href={t.href} className={cls} onClick={t.onLink}>{body}</Link>
           : <button key={t.label} type="button" className={cls} onClick={t.onSelect}>{body}</button>;
@@ -193,7 +222,7 @@ export default function Home() {
           <MenuMusic />
         </div>
 
-        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : view === 'training' ? styles.signTraining : ''}`}>
+        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : view === 'training' || view === 'online' ? styles.signTraining : ''}`}>
           <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
           <div className={styles.signText}>
             <h1 className={styles.signTitle}>茶馆接龙</h1>
@@ -217,35 +246,11 @@ export default function Home() {
           )}
 
           {view === 'online' && (
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>Play Online</h2>
-              <p className={styles.panelHint}>Real-time games with friends, up to 10 players.</p>
-              <div className={styles.rows}>
-                <button type="button" className={styles.row} onClick={() => { playTileClick(); router.push(`/room/${randomRoomId()}`); }}>
-                  <RowIcon><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Create Room</span><span className={styles.rowText}>Get a 4-letter code to share</span></span>
-                </button>
-                <button type="button" className={styles.row} onClick={() => { playTileClick(); setJoining(v => !v); }} aria-expanded={joining}>
-                  <RowIcon><circle cx="9" cy="9" r="3" /><circle cx="17" cy="10" r="2.4" /><path d="M3 19c0-3.5 3-5.5 6-5.5s6 2 6 5.5M15 14.5c3 0 6 1.5 6 4.5" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Join Room</span><span className={styles.rowText}>Enter the code from a friend</span></span>
-                </button>
-                {joining && (
-                  <form onSubmit={joinRoom} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <input
-                      className={styles.input}
-                      value={joinCode}
-                      onChange={e => setJoinCode(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))}
-                      placeholder="XXXX"
-                      maxLength={4}
-                      inputMode="text"
-                      autoCapitalize="characters"
-                      aria-label="Room code"
-                    />
-                    <button type="submit" className={styles.start} style={{ marginTop: 0 }} disabled={joinCode.length !== 4}>Join</button>
-                  </form>
-                )}
-              </div>
-            </div>
+            <TileMenu label="Play Online" main tiles={[
+              { label: 'Create Room', src: '/art/tile-lion.webp', width: 700, height: 948, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
+              { label: 'Join Room', src: '/art/tile-rabbit.webp', width: 700, height: 955, onSelect: () => { playTileClick(); setJoining(true); } },
+              { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, center: true, soon: true },
+            ]} />
           )}
 
           {view === 'training' && (
@@ -280,6 +285,7 @@ export default function Home() {
         </div>
       </div>
 
+      {joining && <JoinDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
       {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
       {sheet === 'howto' && <HowToPlaySheet onClose={() => setSheet(null)} />}
       {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
