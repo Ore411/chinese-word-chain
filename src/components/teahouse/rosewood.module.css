@@ -1,0 +1,13 @@
+/* The rosewood texture as a quiet layer over a dark wooden surface. Other modules use it with
+   `composes: rosewood from './rosewood.module.css'`. Without the image the surface keeps its own colour. */
+.rosewood { isolation: isolate; }
+.rosewood::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tea-art-rosewood) 0 0 / var(--tea-art-rosewood-size) var(--tea-art-rosewood-size) repeat;
+  opacity: var(--tea-art-rosewood-opacity);
+  pointer-events: none;
+}

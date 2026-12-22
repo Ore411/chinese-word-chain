@@ -59,12 +59,12 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | Component | Purpose | Key props |
 |---|---|---|
 | **TeahouseScreen** | Page shell: dusk scene (or plain wood), optional hanging sign, round back and music buttons, safe areas, keyboard-aware height (`--app-height`, hides the sign when the keyboard is open), scrolling content column | `title`, `subtitle`, `scene="dusk\|wood"`, `backHref` / `onBack`, `music`, `wide` |
-| **TeahousePanel** | Surface: polished wood, translucent wood, or ivory parchment, optionally with gold corner brackets | `variant="wood\|translucent\|parchment"`, `ornaments`, `padding`, `as` |
-| **TeahouseButton** | The one button. Jade primary, wooden secondary, cinnabar danger, gold reward, round icon. Hover, pressed, focus-visible and disabled states. Renders a link when given `href` | `variant`, `size="md\|sm"`, `fullWidth`, `href`; icon buttons need `aria-label` |
+| **TeahousePanel** | Surface: rosewood-textured wood, translucent wood, or ivory parchment, optionally with gold corner brackets | `variant="wood\|translucent\|parchment"`, `ornaments`, `padding`, `as` |
+| **TeahouseButton** | The one button. Jade primary (a nine-slice picture with pressed and disabled states), wooden secondary, cinnabar danger, gold reward, round icon. Hover, pressed, focus-visible and disabled states. Renders a link when given `href` | `variant`, `size="md\|sm"`, `fullWidth`, `href`; icon buttons need `aria-label` |
 | **TeahouseInput** | Warm ivory field with gold focus ring, error state and room-code variant. IME-safe: `onEnter` ignores Enter while a Chinese candidate is being chosen; autocorrect off | `label`, `hint`, `error`, `variant="text\|code"`, `onEnter` (+ all input props, ref forwarded) |
 | **TeahouseDialog** | One modal for confirmations and information: dimmed scene, wooden frame, title, content, stacked actions. Focus trap, Escape, focus restore | `open`, `onClose`, `title`, `description`, `actions`, `tone="default\|danger"`, `placement="center\|bottom"`, `dismissible`; mark the safe default with `data-autofocus` |
 | **TeahouseNotification** | Inline notice with a round icon: jade success, cinnabar error, gold reward, neutral info. Errors use `role="alert"` | `tone`, `title`, children (detail), `onClose` |
-| **TeahousePlayerRow** | Polished wooden nameplate for one seat: brass number disc, name (ellipsis for long names), gold crown for the host, jade highlight for the current user, gold edge for whose turn it is, optional avatar, understated dashed empty seat | `index`, `name` (omit = empty seat), `host`, `isYou`, `active`, `out`, `avatarSrc`, `trailing` |
+| **TeahousePlayerRow** | Wooden nameplate picture (nine-slice) for one seat: brass number disc, name (ellipsis for long names), golden crown picture for the host, jade-inlaid plate for the current user, gold glow for whose turn it is, optional avatar, understated dashed empty seat | `index`, `name` (omit = empty seat), `host`, `isYou`, `active`, `out`, `avatarSrc`, `trailing` |
 | **TeahouseStat** | Plaque with one statistic; lives as hearts | `label`, `value`, `lives={{current,max}}`, `tone`, `size` |
 | **TeahouseProgress** | Gold (or jade) inlay bar for timers and loading; cinnabar when low; endless when `value` is omitted | `value` 0–1, `tone`, `low`, `label` |
 | **TeahouseEmptyState** | Illustrated tile, one sentence, one action | `art`, `title`, children, `action` |
@@ -119,7 +119,17 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | Training tiles: tiger, mouse, monkeys | `tile-tiger.webp`, `tile-mouse.webp`, `tile-monkeys.webp` |
 | Online tiles: lion, ox, horse | `tile-lion-gold.webp`, `tile-ox.webp`, `tile-horse.webp` |
 | Selector tiles (V1: hidden): crane, phoenix | `tile-crane.webp`, `tile-phoenix.webp` |
+| **Teahouse artwork** (8 WebP files, converted from the delivered PNGs) | `public/art/teahouse/`: `rosewood.webp` (1024 × 1024, opaque, seamless), `jade.webp`, `jade-pressed.webp`, `jade-disabled.webp` (700 × 150), `nameplate.webp`, `nameplate-jade.webp`, `nameplate-gold.webp` (1200 × 160), `host-crown.webp` (128 × 128). Only `tokens.css` and two components know these file names (see below) |
 | Sounds and music | `public/sounds/`, `public/music/` |
+
+**How the artwork is used** (central tokens in `src/design/tokens.css`, `--tea-art-*`):
+
+| Picture | Where | How |
+|---|---|---|
+| Rosewood | `TeahousePanel` (`wood`, `translucent`), `TeahouseDialog`, `TeahouseResultHeader` | a quiet layer (`rosewood.module.css`, `composes: rosewood`): 512 px tiles at 40 % opacity over the existing wood colour. Parchment, inputs and the painted scene are untouched. Without the picture the old colour remains |
+| Jade buttons | `TeahouseButton` `variant="primary"` (Start Game, Play Again, Enter Room, Save Selected Words, Got it …) | the picture is the button's `border-image` (nine-slice, 74 / 75 px slices): rounded ends never stretch, the label stays live HTML, native button, focus ring and disabled logic unchanged. `:active` swaps to `jade-pressed`, `:disabled` / `aria-disabled` to `jade-disabled`; the size, margin and hit area are identical in every state. No second bevel, gradient or thickness is drawn on top. The pressed and disabled pictures are preloaded |
+| Nameplates | `TeahousePlayerRow` | nine-slice `border-image`, row height 56 px (`--tea-nameplate-h`): standard; **jade** when `isYou`; **gold** when `winner` (also when you are the winner: gold plate, the You dot stays). Empty seats stay dashed and have no picture. Whose turn it is = standard plate plus a gold glow |
+| Host crown | `TeahousePlayerRow` `host` | 24 px picture; the wrapper keeps `role="img" aria-label="host"`, the image itself is hidden from screen readers |
 
 Not yet available (needed by later phases, **not drawn by us**): a painted mat with peonies, bamboo and koi; a teacup with steam; an empty ivory tile with jade back; a game-specific scene with a plain wooden table; extra animal tiles for new menus (for example an empty-state tile per page).
 
@@ -152,7 +162,7 @@ Learner and Advanced are hidden from every screen for the first release. `RULESE
 
 Warmer reddish wood with a lit top edge and softened grain; richer polished jade buttons with an upper-edge reflection and a visible thickness that presses down; metallic gold edges used sparingly; nameplate player rows with a crown for the host and a jade highlight for the current user; deeper cinnabar. The 13 hard-coded hex values were replaced by tokens. Side-by-side comparisons: `design-audit/phase-0-refinement/before-after/`.
 
-**Missing assets that would materially improve the design:** a real tileable dark-wood texture (the grain is currently procedural), a hand-painted brass or gold rim for buttons and panel corners, a jade-stone texture for primary buttons, a small painted crown or seal for the host, plus the earlier list (mat, teacup, empty tile, game scene).
+**Missing assets that would materially improve the design:** ~~a real tileable dark-wood texture~~, ~~a painted crown for the host~~, ~~a jade button picture~~ and ~~a wooden nameplate~~ were delivered and integrated (see the Assets section); still missing: a hand-painted brass or gold rim for panel corners, a painted seal for destructive and "out" states, plus the earlier list (mat, teacup, empty tile, game scene) and the results assets in section 9.
 
 ## 9. Results screens (Phase 2)
 

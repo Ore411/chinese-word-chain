@@ -1,6 +1,10 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import Link from 'next/link';
+import { preload } from 'react-dom';
 import styles from './teahouseButton.module.css';
+
+// The pressed and disabled jade pictures are fetched up front, so pressing a button the first time never flashes
+const JADE_STATES = ['/art/teahouse/jade-pressed.webp', '/art/teahouse/jade-disabled.webp'];
 
 export type TeahouseButtonVariant = 'primary' | 'secondary' | 'danger' | 'reward' | 'icon';
 
@@ -20,6 +24,7 @@ type AsLink = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof Commo
  */
 export default function TeahouseButton(props: AsButton | AsLink) {
   const { variant = 'primary', size = 'md', fullWidth = false, className, children, ...rest } = props;
+  if (variant === 'primary') for (const href of JADE_STATES) preload(href, { as: 'image' });
   const cls = [styles.button, styles[variant], size === 'sm' ? styles.sm : '', fullWidth ? styles.full : '', className ?? ''].filter(Boolean).join(' ');
   if ('href' in rest && rest.href !== undefined) {
     const { href, ...anchor } = rest as AsLink;

@@ -1,5 +1,6 @@
 /* The match outcome. Same size for every tone; only the frame and the accents change. */
 .header {
+  composes: rosewood from './rosewood.module.css';
   position: relative;
   display: flex;
   flex-direction: column;

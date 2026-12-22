@@ -109,6 +109,12 @@ export default function DesignSystemPreview() {
             <TeahouseButton variant="icon" aria-label="Sound"><TeahouseIcon name="sound" /></TeahouseButton>
             <TeahouseButton variant="icon" aria-label="Close"><TeahouseIcon name="close" /></TeahouseButton>
           </div>
+          <h3 className={styles.sub}>Jade artwork: normal, pressed, disabled (same size in every state)</h3>
+          <div className={styles.col}>
+            <TeahouseButton fullWidth>Start Game</TeahouseButton>
+            <TeahouseButton fullWidth className={styles.forcePressed}>Start Game (pressed)</TeahouseButton>
+            <TeahouseButton fullWidth disabled>Start Game (disabled)</TeahouseButton>
+          </div>
           <h3 className={styles.sub}>Disabled</h3>
           <div className={styles.row}>
             <TeahouseButton disabled>Waiting for a second player…</TeahouseButton>
@@ -176,6 +182,17 @@ export default function DesignSystemPreview() {
             <TeahousePlayerRow index={4} name="Eliminated player" out trailing="-15" />
             <TeahousePlayerRow index={5} name="Wolfgang Amadeus Mozart the Third, host of the table" trailing="7" />
             <TeahousePlayerRow index={6} />
+          </div>
+        </Section>
+
+        <Section title="Artwork: nameplates and host crown" note="Standard, jade (you), gold (winner), gold when you are the winner (the You dot stays). The crown is a 24 px picture with a live Host label for screen readers.">
+          <div className={styles.col}>
+            <TeahousePlayerRow index={1} name="Standard player" trailing="24" />
+            <TeahousePlayerRow index={2} name="Xiaolin (you)" isYou host trailing="41" />
+            <TeahousePlayerRow index={1} name="Winner" winner place={1} trailing="60" />
+            <TeahousePlayerRow index={1} name="小林 (you, winner)" winner isYou place={1} host trailing="80" />
+            <TeahousePlayerRow index={3} name="王小明欧阳娜娜欧阳娜娜欧阳娜娜欧阳娜娜" host trailing="1234" />
+            <TeahousePlayerRow index={4} />
           </div>
         </Section>
 

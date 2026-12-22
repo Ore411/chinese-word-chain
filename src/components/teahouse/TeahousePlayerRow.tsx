@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import TeahouseIcon from './icons';
+import Image from 'next/image';
 import styles from './teahousePlayerRow.module.css';
 
 export interface TeahousePlayerRowProps {
@@ -33,7 +33,7 @@ export default function TeahousePlayerRow({ index, name, host, isYou, active, ou
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {avatarSrc && !empty && <img className={styles.avatar} src={avatarSrc} alt="" />}
       <span className={styles.name}>{empty ? 'Empty seat' : name}</span>
-      {host && <span className={styles.crown} role="img" aria-label="host"><TeahouseIcon name="crown" size={18} /></span>}
+      {host && <span className={styles.crown} role="img" aria-label="host"><Image src="/art/teahouse/host-crown.webp" alt="" width={128} height={128} unoptimized aria-hidden="true" /></span>}
       {isYou && <span className={styles.you} role="img" aria-label="you" />}
       {trailing !== undefined && <span className={styles.trailing}>{trailing}</span>}
     </div>

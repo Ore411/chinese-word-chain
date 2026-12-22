@@ -103,6 +103,17 @@
   --tea-cinnabar-metal: linear-gradient(180deg, #a8503e 0%, #7a2418 55%, #4a140c 100%);
 
   /* ── Surfaces (single-value gradients, so they can be layered) ── */
+  /* Artwork (public/art/teahouse). This is the one place that knows the file names. */
+  --tea-art-rosewood: url('/art/teahouse/rosewood.webp');   /* 1024 px seamless; shown at 512 px, low opacity, over the wood colour */
+  --tea-art-rosewood-size: 512px;
+  --tea-art-rosewood-opacity: 0.4;
+  --tea-art-jade: url('/art/teahouse/jade.webp');                 /* 700 x 150, nine-slice */
+  --tea-art-jade-pressed: url('/art/teahouse/jade-pressed.webp');
+  --tea-art-jade-disabled: url('/art/teahouse/jade-disabled.webp');
+  --tea-art-nameplate: url('/art/teahouse/nameplate.webp');       /* 1200 x 160, nine-slice */
+  --tea-art-nameplate-jade: url('/art/teahouse/nameplate-jade.webp');
+  --tea-art-nameplate-gold: url('/art/teahouse/nameplate-gold.webp');
+  --tea-nameplate-h: 56px;
   --tea-surface-wood: linear-gradient(172deg, #55291a 0%, #3b1a0f 52%, #2c130b 100%);
   --tea-surface-wood-panel: linear-gradient(180deg, rgba(255, 196, 140, 0.08), transparent 30%), linear-gradient(170deg, #4f2717 0%, #381a0f 55%, #2b130b 100%);
   --tea-surface-wood-translucent: linear-gradient(180deg, rgba(74, 36, 20, 0.9), rgba(40, 17, 9, 0.93));

@@ -1,38 +1,40 @@
 /* A polished wooden nameplate for one seat: raised, with a lit top edge, a dark lower edge and its own shadow */
 .row {
+  --plate: var(--tea-art-nameplate);
   position: relative;
   display: flex;
-  min-height: var(--tea-touch-min);
+  height: var(--tea-nameplate-h);
   align-items: center;
   gap: var(--tea-space-3);
-  padding: var(--tea-space-2) var(--tea-space-4) var(--tea-space-2) var(--tea-space-2);
-  border: 1px solid color-mix(in srgb, var(--tea-gold-700) 55%, transparent);
+  padding: 0 var(--tea-space-6) 0 var(--tea-space-5);   /* keeps the number and the score clear of the carved corners */
+  border: 2px solid transparent;
+  /* the picture is a nine-slice: corners keep their shape, only the middle stretches */
+  border-image: var(--plate) 79 100 fill / calc(var(--tea-nameplate-h) / 2) calc(var(--tea-nameplate-h) / 2 * 100 / 79) / 0 stretch;
   border-radius: var(--tea-radius-md);
-  background-image: var(--tea-wood-grain-soft), var(--tea-surface-nameplate);
-  box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950);
+  background: var(--tea-wood-800) padding-box;   /* only visible if the picture cannot load */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
   font-family: var(--tea-font-serif);
   color: var(--tea-ivory);
 }
 .number { display: flex; flex: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 50%; background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), var(--tea-gold-metal-quiet); background-origin: border-box; background-clip: padding-box, border-box; font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
 .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--tea-gold-700); object-fit: cover; }
 .name { min-width: 0; flex: 1; overflow: hidden; font-size: var(--tea-text-md); text-overflow: ellipsis; white-space: nowrap; }
-.crown { flex: none; display: flex; color: var(--tea-gold-400); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.crown { flex: none; display: flex; width: 24px; height: 24px; }
+.crown img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)); }
 .you { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--tea-jade-glow); box-shadow: 0 0 6px color-mix(in srgb, var(--tea-jade-glow) 70%, transparent); }
 .trailing { flex: none; font-size: var(--tea-text-lg); color: var(--tea-gold-300); font-variant-numeric: tabular-nums; }
 
-/* the current user: a quiet jade tint and a jade edge on the left */
-.mine { background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-jade-600) 40%, transparent), transparent 75%), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); border-color: color-mix(in srgb, var(--tea-jade-400) 60%, transparent); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), inset 3px 0 0 var(--tea-jade-400); }
-/* whose turn it is: a gold edge (reserved for the one important row) */
-.active { border-color: var(--tea-gold-400); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow); }
+/* the current user: the jade-inlaid nameplate */
+.mine { --plate: var(--tea-art-nameplate-jade); }
+/* whose turn it is: the standard plate with a gold glow (the gold plate belongs to the winner) */
+.active { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45), var(--tea-shadow-gold-glow); }
 .out { opacity: 0.45; }
-/* an empty seat stays understated: no fill, no shadow, a faint dashed outline */
-.empty { border: 1px dashed color-mix(in srgb, var(--tea-gold-700) 55%, transparent); background-image: none; background-color: transparent; box-shadow: none; color: var(--tea-muted); }
+/* an empty seat stays understated: no picture, no shadow, a faint dashed outline */
+.empty { border: 1px dashed color-mix(in srgb, var(--tea-gold-700) 55%, transparent); border-image: none; background: transparent; box-shadow: none; color: var(--tea-muted); }
 .empty .number { border: 1px dashed var(--tea-gold-700); background: transparent; color: var(--tea-muted); }
 
-/* Result lists. The winner: an antique-gold edge and a quiet gold wash. Reserved for one row. */
-.winner { border-color: var(--tea-gold-400); background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-gold-500) 24%, transparent), transparent 70%), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow); }
-/* you are the winner: the jade tint and edge stay, inside the gold frame */
-.winner.mine { background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-jade-600) 45%, transparent), color-mix(in srgb, var(--tea-gold-500) 14%, transparent) 70%, transparent), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow), inset 3px 0 0 var(--tea-jade-400); }
+/* Result lists. The winner gets the gold-inlaid nameplate, also when it is you (the You dot stays). Reserved for one row. */
+.winner { --plate: var(--tea-art-nameplate-gold); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45), var(--tea-shadow-gold-glow); }
 .place1 .number { background-image: linear-gradient(165deg, var(--tea-gold-400), var(--tea-gold-600)), var(--tea-gold-metal); color: var(--tea-ink); font-weight: var(--tea-weight-bold); }
 .place2 .number { background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), linear-gradient(150deg, color-mix(in srgb, var(--tea-medal-silver) 70%, white), var(--tea-medal-silver) 50%, color-mix(in srgb, var(--tea-medal-silver) 50%, black)); color: var(--tea-medal-silver); }
 .place3 .number { background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), linear-gradient(150deg, color-mix(in srgb, var(--tea-medal-bronze) 70%, white), var(--tea-medal-bronze) 50%, color-mix(in srgb, var(--tea-medal-bronze) 50%, black)); color: var(--tea-medal-bronze); }

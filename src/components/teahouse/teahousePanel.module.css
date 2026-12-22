@@ -2,6 +2,7 @@
    Raised pieces have a lit top edge; the wood grain is the existing texture, softened. */
 .panel { position: relative; min-width: 0; border-radius: var(--tea-radius-xl); color: var(--tea-ivory); font-family: var(--tea-font-serif); }
 .wood {
+  composes: rosewood from './rosewood.module.css';
   border: 3px solid transparent;
   background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-panel), var(--tea-gold-metal-quiet);
   background-origin: padding-box, padding-box, border-box;
@@ -9,6 +10,7 @@
   box-shadow: var(--tea-shadow-panel);
 }
 .translucent {
+  composes: rosewood from './rosewood.module.css';
   border: var(--tea-border-gold-thin);
   border-radius: var(--tea-radius-lg);
   background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);

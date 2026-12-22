@@ -25,8 +25,21 @@
 .sm { min-height: var(--tea-button-h-sm); padding: 0 var(--tea-space-5); font-size: var(--tea-text-md); }
 
 /* the fill is clipped to the padding box, the metal edge to the border box */
-.primary, .danger, .reward { background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; margin-bottom: 4px; }
-.primary { background-image: var(--tea-gloss), var(--tea-surface-jade), var(--tea-gold-metal); box-shadow: var(--tea-shadow-jade-button); color: var(--tea-ivory-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 10px rgba(236, 197, 122, 0.25); }
+.danger, .reward { background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; margin-bottom: 4px; }
+/* Primary: the jade artwork, scaled as a nine-slice so the rounded gold-rimmed ends never stretch. The text stays live HTML.
+   One border treatment only: the picture is the bevel, so there is no second bevel or gradient on top of it. */
+.primary {
+  --art: var(--tea-art-jade);
+  --slice-h: calc(var(--tea-button-h) / 2);
+  border-image: var(--art) 74 75 fill / var(--slice-h) / 0 stretch;
+  border-radius: var(--slice-h);
+  background: var(--tea-jade-800) padding-box;   /* only visible if the picture cannot load */
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.45);
+  margin-bottom: 4px;
+  color: var(--tea-ivory-bright);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 10px rgba(236, 197, 122, 0.22);
+}
+.primary.sm { --slice-h: calc(var(--tea-button-h-sm) / 2); }
 .danger { background-image: var(--tea-gloss), var(--tea-surface-cinnabar), var(--tea-cinnabar-metal); box-shadow: var(--tea-shadow-cinnabar-button); color: var(--tea-ivory-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
 .reward { background-image: var(--tea-gloss), var(--tea-surface-gold), linear-gradient(180deg, var(--tea-gold-edge-light), var(--tea-gold-edge-deep)); box-shadow: var(--tea-shadow-gold-button); color: var(--tea-ink); }
 /* wooden secondary: quiet, a thin gold outline */
@@ -49,5 +62,9 @@
 .button:not(:disabled, [aria-disabled='true']):active { transform: translateY(3px); box-shadow: var(--tea-shadow-button-pressed); filter: brightness(0.96); }
 .button:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 3px; }
 .button:disabled, .button[aria-disabled='true'] { border-color: var(--tea-gold-700); background-image: var(--tea-surface-wood-translucent); box-shadow: none; color: var(--tea-muted); filter: saturate(0.4); opacity: 0.6; cursor: not-allowed; }
+
+/* pressed and disabled jade: the same slices, another picture, so nothing moves or resizes between states */
+.primary:not(:disabled, [aria-disabled='true']):active { --art: var(--tea-art-jade-pressed); transform: translateY(2px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); filter: none; }
+.primary:disabled, .primary[aria-disabled='true'] { --art: var(--tea-art-jade-disabled); background: var(--tea-jade-900) padding-box; box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3); color: var(--tea-ivory); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); filter: none; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } .button:active, .button:hover { transform: none !important; } }
