@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import PinyinNotice, { PinyinInstructions, isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import type { ChainMode } from '@/lib/gameRules';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
@@ -29,7 +30,7 @@ function RowIcon({ children }: { children: ReactNode }) {
 
 /** The whole setup of an offline game: pick Learner or Advanced, then start. */
 function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
-  title: string; hint: string; chainMode: ChainMode; onChainMode: (v: ChainMode) => void; href: string; onStart: () => void;
+  title: string; hint: string; chainMode: ChainMode; onChainMode: (v: ChainMode) => void; href: string; onStart: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <div className={`${styles.panel} ${styles.setup}`}>
@@ -73,6 +74,8 @@ function HowToPlaySheet({ onClose }: { onClose: () => void }) {
         Each word must connect to the previous one: by the <b>same last character</b> or by a <b>similar sound</b>. The multiplier follows the clock: 30 seconds left means 3.0×, 29 seconds 2.9×, and so on. Answer within the first two seconds for triple points.
       </p>
       <p className={styles.panelHint} style={{ textAlign: 'left' }}>Example: 中国 → 国家 → 家人 → 人口</p>
+      <p className={styles.panelHint} style={{ textAlign: 'left' }}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick 中.</p>
+      <PinyinInstructions />
       {CONNECTIONS.map(c => (
         <div key={c.label} className={styles.switchRow} style={{ fontSize: 15 }}>
           <span>{c.label}<br /><small style={{ color: '#b9a588' }}>{c.example}</small></span>
@@ -125,9 +128,21 @@ export default function Home() {
   const [joining, setJoining] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [chainMode, setChainMode] = useState<ChainMode>('learner');
+  // Start Game tapped while the Pinyin reminder is still on: wait for the player's answer
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   const go = (next: View) => { playTileClick(); setView(next); };
   const back = () => go(view === 'computer' || view === 'pass' ? 'training' : 'main');
+
+  const startGame = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!isPinyinNoticeHidden()) { e.preventDefault(); playTileClick(); setPendingHref(href); return; }
+    playTileClick(); playGameStart();
+  };
+  const confirmStart = () => {
+    if (!pendingHref) return;
+    playGameStart();
+    router.push(pendingHref);
+  };
 
   const joinRoom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,7 +255,7 @@ export default function Home() {
               chainMode={chainMode}
               onChainMode={setChainMode}
               href={`/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}`}
-              onStart={() => { playTileClick(); playGameStart(); }}
+              onStart={e => startGame(e, `/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}`)}
             />
           )}
 
@@ -251,12 +266,13 @@ export default function Home() {
               chainMode={chainMode}
               onChainMode={setChainMode}
               href={`/game?mode=pass-and-play&time=30&chainMode=${chainMode}`}
-              onStart={() => { playTileClick(); playGameStart(); }}
+              onStart={e => startGame(e, `/game?mode=pass-and-play&time=30&chainMode=${chainMode}`)}
             />
           )}
         </div>
       </div>
 
+      {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
       {sheet === 'howto' && <HowToPlaySheet onClose={() => setSheet(null)} />}
       {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
     </main>

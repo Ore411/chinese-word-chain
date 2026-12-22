@@ -6,6 +6,7 @@ import VocabReview from '@/components/VocabReview';
 import TeahouseTable from '@/components/TeahouseTable';
 import { unlockGameAudio } from '@/lib/sound';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import PinyinNotice, { usePinyinNoticeHidden } from '@/components/PinyinNotice';
 
 // 10 distinct colours cycling for players
 const PLAYER_COLORS = [
@@ -53,6 +54,10 @@ export default function MultiplayerBoard({
 }: Props) {
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  // Remind everyone in the room once to turn on a Pinyin keyboard before the game starts
+  const [pinyinNoticeDone, setPinyinNoticeDone] = useState(false);
+  const pinyinNoticeHidden = usePinyinNoticeHidden();
+  const showPinyinNotice = !pinyinNoticeDone && !pinyinNoticeHidden;
 
   useEffect(() => { if (isMyTurn && roomState.status === 'playing') inputRef.current?.focus(); }, [isMyTurn, roomState.status]);
 
@@ -71,6 +76,7 @@ export default function MultiplayerBoard({
   if (status === 'waiting') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-2 text-center px-4 py-1">
+        {showPinyinNotice && <PinyinNotice confirmLabel="Got it" onConfirm={() => setPinyinNoticeDone(true)} />}
         {/* Share code */}
         <div className="bg-slate-800 rounded-2xl px-6 py-2 border border-slate-700 w-full max-w-sm">
           <p className="text-slate-400 text-xs mb-1">Share this code with friends:</p>
