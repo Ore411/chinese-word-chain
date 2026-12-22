@@ -1,12 +1,30 @@
-/* A wooden nameplate for one seat at the table */
-.row { display: flex; min-height: var(--tea-touch-min); align-items: center; gap: var(--tea-space-3); padding: var(--tea-space-2) var(--tea-space-4) var(--tea-space-2) var(--tea-space-2); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-surface-wood-translucent); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 214, 150, 0.14); font-family: var(--tea-font-serif); color: var(--tea-ivory); }
-.number { display: flex; flex: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1.5px solid var(--tea-gold-600); border-radius: 50%; background: rgba(20, 8, 3, 0.6); font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
-.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--tea-gold-600); object-fit: cover; }
+/* A polished wooden nameplate for one seat: raised, with a lit top edge, a dark lower edge and its own shadow */
+.row {
+  position: relative;
+  display: flex;
+  min-height: var(--tea-touch-min);
+  align-items: center;
+  gap: var(--tea-space-3);
+  padding: var(--tea-space-2) var(--tea-space-4) var(--tea-space-2) var(--tea-space-2);
+  border: 1px solid color-mix(in srgb, var(--tea-gold-700) 55%, transparent);
+  border-radius: var(--tea-radius-md);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-nameplate);
+  box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950);
+  font-family: var(--tea-font-serif);
+  color: var(--tea-ivory);
+}
+.number { display: flex; flex: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 50%; background-image: linear-gradient(var(--tea-wood-950), var(--tea-wood-950)), var(--tea-gold-metal-quiet); background-origin: border-box; background-clip: padding-box, border-box; font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--tea-gold-700); object-fit: cover; }
 .name { min-width: 0; flex: 1; overflow: hidden; font-size: var(--tea-text-md); text-overflow: ellipsis; white-space: nowrap; }
-.tag { flex: none; padding: 1px var(--tea-space-2); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-pill); font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); color: var(--tea-gold-300); }
-.you { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #6fa57d; box-shadow: 0 0 6px rgba(111, 165, 125, 0.8); }
+.crown { flex: none; display: flex; color: var(--tea-gold-400); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.you { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--tea-jade-glow); box-shadow: 0 0 6px color-mix(in srgb, var(--tea-jade-glow) 70%, transparent); }
 .trailing { flex: none; font-size: var(--tea-text-lg); color: var(--tea-gold-300); font-variant-numeric: tabular-nums; }
-.active { border-color: var(--tea-gold-400); background: linear-gradient(180deg, rgba(74, 40, 18, 0.92), rgba(46, 22, 10, 0.95)); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(224, 179, 107, 0.4), var(--tea-shadow-gold-glow); }
+
+/* the current user: a quiet jade tint and a jade edge on the left */
+.mine { background-image: linear-gradient(90deg, color-mix(in srgb, var(--tea-jade-600) 40%, transparent), transparent 75%), var(--tea-wood-grain-soft), var(--tea-surface-nameplate); border-color: color-mix(in srgb, var(--tea-jade-400) 60%, transparent); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), inset 3px 0 0 var(--tea-jade-400); }
+/* whose turn it is: a gold edge (reserved for the one important row) */
+.active { border-color: var(--tea-gold-400); box-shadow: var(--tea-shadow-wood-raised), 0 3px 0 var(--tea-wood-950), 0 0 0 1px color-mix(in srgb, var(--tea-gold-400) 45%, transparent), var(--tea-shadow-gold-glow); }
 .out { opacity: 0.45; }
-.empty { border-style: dashed; background: transparent; box-shadow: none; color: var(--tea-muted); }
-.empty .number { border-style: dashed; background: transparent; color: var(--tea-muted); }
+/* an empty seat stays understated: no fill, no shadow, a faint dashed outline */
+.empty { border: 1px dashed color-mix(in srgb, var(--tea-gold-700) 55%, transparent); background-image: none; background-color: transparent; box-shadow: none; color: var(--tea-muted); }
+.empty .number { border: 1px dashed var(--tea-gold-700); background: transparent; color: var(--tea-muted); }

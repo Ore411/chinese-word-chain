@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-export type TeahouseIconName = 'back' | 'close' | 'check' | 'cross' | 'info' | 'star' | 'heart' | 'heart-empty' | 'plus' | 'sound' | 'sound-off';
+export type TeahouseIconName = 'back' | 'close' | 'check' | 'cross' | 'info' | 'star' | 'heart' | 'heart-empty' | 'plus' | 'sound' | 'sound-off' | 'crown';
 
 const PATHS: Record<TeahouseIconName, { d: string; fill?: boolean }> = {
   back: { d: 'M15 4 7 12l8 8' },
@@ -13,6 +13,7 @@ const PATHS: Record<TeahouseIconName, { d: string; fill?: boolean }> = {
   'heart-empty': { d: 'M12 20.5C6 16 3.5 12.7 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 3.3-2.5 6.6-8.5 11.1Z' },
   plus: { d: 'M12 5v14M5 12h14' },
   sound: { d: 'M4 9v6h4l5 4V5L8 9H4Zm12 0a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12' },
+  crown: { d: 'M3.5 18.5 2.5 8l5 4L12 4.5 16.5 12l5-4-1 10.5h-17Zm1.5 2.5h14', fill: true },
   'sound-off': { d: 'M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6' },
 };
 
@@ -20,7 +21,7 @@ const PATHS: Record<TeahouseIconName, { d: string; fill?: boolean }> = {
 export default function TeahouseIcon({ name, size = 22, ...rest }: { name: TeahouseIconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
   const { d, fill } = PATHS[name];
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={name === 'heart' ? 1.4 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={fill ? 1.4 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
       <path d={d} />
       {name === 'info' && <circle cx="12" cy="12" r="9.5" strokeWidth="1.6" />}
     </svg>

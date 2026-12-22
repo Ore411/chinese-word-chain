@@ -174,7 +174,8 @@ export default function DesignSystemPreview() {
             <TeahousePlayerRow index={2} name="Mei Lin" active trailing="28" />
             <TeahousePlayerRow index={3} name="Bao" avatarSrc="/art/tile-bamboo-panda.webp" trailing="13" />
             <TeahousePlayerRow index={4} name="Eliminated player" out trailing="-15" />
-            <TeahousePlayerRow index={5} />
+            <TeahousePlayerRow index={5} name="Wolfgang Amadeus Mozart the Third, host of the table" trailing="7" />
+            <TeahousePlayerRow index={6} />
           </div>
         </Section>
 

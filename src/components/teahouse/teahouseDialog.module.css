@@ -5,15 +5,17 @@
   max-height: 88dvh;
   overflow-y: auto;
   padding: var(--tea-space-5) var(--tea-space-4) var(--tea-space-4);
-  border: var(--tea-border-gold-thick);
+  border: 3px solid transparent;
   border-radius: var(--tea-radius-xl);
-  background: var(--tea-surface-wood);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood), var(--tea-gold-metal-quiet);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
   box-shadow: var(--tea-shadow-dialog);
   color: var(--tea-ivory);
   font-family: var(--tea-font-serif);
   animation: rise var(--tea-duration-slow) ease-out;
 }
-.danger { border-color: var(--tea-cinnabar-600); }
+.danger { background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood), var(--tea-cinnabar-metal); }
 .title { margin: 0 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); color: var(--tea-ivory-bright); }
 .body { margin: 0 0 var(--tea-space-4); font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ivory); }
 .actions { display: flex; flex-direction: column; gap: var(--tea-space-2); margin-top: var(--tea-space-4); }

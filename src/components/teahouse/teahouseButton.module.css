@@ -1,4 +1,5 @@
-/* Buttons: jade primary, wooden secondary, cinnabar destructive, gold reward, round icon button */
+/* Buttons: polished jade primary, wooden secondary, deep cinnabar destructive, gold reward, round icon button.
+   Primary, destructive and reward pieces have a lit top edge, a visible thickness underneath and press down. */
 .button {
   position: relative;
   display: inline-flex;
@@ -7,7 +8,7 @@
   justify-content: center;
   gap: var(--tea-space-2);
   padding: 0 var(--tea-space-6);
-  border: var(--tea-border-gold);
+  border: 2px solid transparent;
   border-radius: var(--tea-radius-lg);
   font-family: var(--tea-font-serif);
   font-size: 20px;
@@ -23,25 +24,30 @@
 .full { display: flex; width: 100%; }
 .sm { min-height: var(--tea-button-h-sm); padding: 0 var(--tea-space-5); font-size: var(--tea-text-md); }
 
-.primary { background: var(--tea-surface-jade); box-shadow: var(--tea-shadow-jade-trim), var(--tea-shadow-raised); color: var(--tea-ivory-bright); text-shadow: 0 0 10px rgba(236, 197, 122, 0.4), 0 2px 3px rgba(0, 0, 0, 0.6); }
-.secondary { background: var(--tea-surface-wood-translucent); border: var(--tea-border-gold-thin); box-shadow: var(--tea-shadow-raised); color: var(--tea-ivory); }
-.danger { background: var(--tea-surface-cinnabar); border-color: #7a2013; box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.18), var(--tea-shadow-raised); color: var(--tea-ivory-bright); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
-.reward { background: var(--tea-surface-gold); border-color: #8a5f24; box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), var(--tea-shadow-raised); color: var(--tea-ink); }
+/* the fill is clipped to the padding box, the metal edge to the border box */
+.primary, .danger, .reward { background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; margin-bottom: 4px; }
+.primary { background-image: var(--tea-gloss), var(--tea-surface-jade), var(--tea-gold-metal); box-shadow: var(--tea-shadow-jade-button); color: var(--tea-ivory-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 10px rgba(236, 197, 122, 0.25); }
+.danger { background-image: var(--tea-gloss), var(--tea-surface-cinnabar), var(--tea-cinnabar-metal); box-shadow: var(--tea-shadow-cinnabar-button); color: var(--tea-ivory-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
+.reward { background-image: var(--tea-gloss), var(--tea-surface-gold), linear-gradient(180deg, var(--tea-gold-edge-light), var(--tea-gold-edge-deep)); box-shadow: var(--tea-shadow-gold-button); color: var(--tea-ink); }
+/* wooden secondary: quiet, a thin gold outline */
+.secondary { background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent); border: var(--tea-border-gold-thin); box-shadow: var(--tea-shadow-wood-button); color: var(--tea-ivory); margin-bottom: 3px; }
 .icon {
   width: var(--tea-icon-button);
   min-width: var(--tea-icon-button);
   min-height: var(--tea-icon-button);
   height: var(--tea-icon-button);
   padding: 0;
+  border: var(--tea-border-gold-thin);
   border-radius: 50%;
-  background: rgba(42, 19, 10, 0.78);
-  box-shadow: var(--tea-shadow-raised), inset 0 0 0 1px rgba(217, 171, 99, 0.25);
+  background-image: var(--tea-gloss), var(--tea-surface-wood-translucent);
+  box-shadow: var(--tea-shadow-wood-button);
   color: var(--tea-ivory);
+  margin-bottom: 3px;
 }
 
-@media (hover: hover) { .button:not(:disabled, [aria-disabled='true']):hover { filter: brightness(1.1); transform: translateY(-1px); } }
-.button:not(:disabled, [aria-disabled='true']):active { transform: translateY(2px); box-shadow: var(--tea-shadow-pressed); filter: brightness(0.95); }
+@media (hover: hover) { .button:not(:disabled, [aria-disabled='true']):hover { filter: brightness(1.08); transform: translateY(-1px); } }
+.button:not(:disabled, [aria-disabled='true']):active { transform: translateY(3px); box-shadow: var(--tea-shadow-button-pressed); filter: brightness(0.96); }
 .button:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 3px; }
-.button:disabled, .button[aria-disabled='true'] { border-color: var(--tea-gold-700); box-shadow: none; filter: saturate(0.5); opacity: 0.55; cursor: not-allowed; }
+.button:disabled, .button[aria-disabled='true'] { border-color: var(--tea-gold-700); background-image: var(--tea-surface-wood-translucent); box-shadow: none; color: var(--tea-muted); filter: saturate(0.4); opacity: 0.6; cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } .button:active, .button:hover { transform: none !important; } }

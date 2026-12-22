@@ -6,19 +6,23 @@
  */
 :root {
   /* ── Colour: polished dark reddish-brown wood ───────────── */
-  --tea-wood-950: #1d0d06;          /* deepest shade, overlays */
-  --tea-wood-900: #2a130a;          /* page background, behind everything */
-  --tea-wood-800: #32170c;          /* surfaces */
-  --tea-wood-700: #3d2317;
-  --tea-wood-600: #593a28;          /* hairlines on wood */
+  --tea-wood-950: #220e07;          /* deepest shade, overlays, recessed grooves */
+  --tea-wood-900: #2e140b;          /* deep wood, close to the page background */
+  --tea-wood-800: #3a1a0e;          /* surfaces */
+  --tea-wood-700: #4a2415;
+  --tea-wood-600: #6b3b25;          /* hairlines on wood */
+  --tea-wood-500: #8a5236;          /* lit edge of a raised wooden piece */
 
   /* ── Colour: antique gold ───────────────────────────────── */
+  --tea-gold-800: #6f4f22;          /* the dark edge of a gold border */
   --tea-gold-700: #8a6a3a;          /* quiet borders */
-  --tea-gold-600: #b98a43;          /* the standard gold border */
+  --tea-gold-600: #a97f3d;          /* the standard gold border */
   --tea-gold-500: #d9ab63;          /* ornaments, active underline */
   --tea-gold-400: #e0b36b;          /* focus ring, links, accents on wood */
   --tea-gold-300: #efcd8e;          /* highlights, numbers on wood */
   --tea-gold-200: #f3d79a;
+  --tea-gold-edge-light: #f2d596;   /* the lit top edge of gold metal */
+  --tea-gold-edge-deep: #8a5f24;    /* outline of gold buttons */
 
   /* ── Colour: ivory and parchment ────────────────────────── */
   --tea-ivory: #f0e4cc;             /* body text on wood */
@@ -27,21 +31,25 @@
   --tea-parchment-bottom: #e1d2b6;
   --tea-ink: #17120f;               /* text on ivory and parchment */
   --tea-ink-soft: #5d5240;          /* secondary text on parchment */
+  --tea-ink-faint: #655741;         /* placeholders on parchment */
   --tea-muted: #cdbfa8;             /* secondary text on wood */
 
   /* ── Colour: jade ───────────────────────────────────────── */
-  --tea-jade-900: #14281d;
-  --tea-jade-800: #1b3a2a;          /* mat felt, deep jade */
-  --tea-jade-700: #21362a;
-  --tea-jade-600: #2f5a43;          /* selected label */
-  --tea-jade-500: #35523f;          /* primary button */
-  --tea-jade-400: #4c7258;
+  --tea-jade-900: #102b1e;          /* the thickness of a jade button */
+  --tea-jade-800: #17402c;          /* mat felt, deep jade */
+  --tea-jade-700: #1d4e36;
+  --tea-jade-600: #235f41;          /* selected label */
+  --tea-jade-500: #2a7050;          /* primary button (polished jade) */
+  --tea-jade-400: #3d8a65;          /* highlight, the current user */
+  --tea-jade-glow: #6fb08a;         /* small status dots */
 
   /* ── Colour: cinnabar (errors, destructive actions) ─────── */
-  --tea-cinnabar-800: #5a1d14;
-  --tea-cinnabar-700: #8f2a1a;
-  --tea-cinnabar-600: #b5301f;
-  --tea-cinnabar-300: #f0a08f;      /* error text on wood */
+  --tea-cinnabar-900: #3c110b;
+  --tea-cinnabar-800: #531912;
+  --tea-cinnabar-700: #7a2418;      /* destructive buttons, deep cinnabar */
+  --tea-cinnabar-600: #98301f;
+  --tea-cinnabar-400: #c25a46;      /* quiet outlines */
+  --tea-cinnabar-300: #eba08f;      /* error text on wood */
 
   /* ── Typography ─────────────────────────────────────────── */
   --tea-font-serif: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
@@ -80,29 +88,54 @@
   /* ── Gold borders ───────────────────────────────────────── */
   --tea-border-gold: 2px solid var(--tea-gold-600);
   --tea-border-gold-thick: 3px solid var(--tea-gold-600);
-  --tea-border-gold-thin: 1px solid rgba(185, 138, 67, 0.55);
+  --tea-border-gold-thin: 1px solid rgba(169, 127, 61, 0.5);   /* quiet secondary outline */
   --tea-border-wood: 1px solid rgba(239, 227, 204, 0.16);
 
-  /* ── Surfaces (gradients) ───────────────────────────────── */
-  --tea-surface-wood: linear-gradient(170deg, #4a2714, #2a130a);
-  --tea-surface-wood-panel: linear-gradient(170deg, rgba(58, 29, 14, 0.96), rgba(38, 18, 9, 0.97));
-  --tea-surface-wood-translucent: linear-gradient(180deg, rgba(58, 26, 12, 0.88), rgba(36, 15, 7, 0.92));
+  /* ── Wood grain: the existing wood texture (--wood-grain, globals.css), softened for panels ──
+     A real wood photograph or painted texture would look better: see DESIGN-SYSTEM.md "Missing assets". */
+  --tea-wood-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.16' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.01 0 0 0 0 0 0 0 0 1.7 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* ── Metal: antique gold edges (a lit top edge fading to a dark lower edge) ── */
+  --tea-gold-metal: linear-gradient(180deg, var(--tea-gold-edge-light) 0%, #cfa150 24%, var(--tea-gold-600) 58%, var(--tea-gold-800) 100%);
+  --tea-gold-metal-quiet: linear-gradient(180deg, #c9a15a 0%, #98733b 55%, #6a4b21 100%);
+  --tea-cinnabar-metal: linear-gradient(180deg, #a8503e 0%, #7a2418 55%, #4a140c 100%);
+
+  /* ── Surfaces (single-value gradients, so they can be layered) ── */
+  --tea-surface-wood: linear-gradient(172deg, #55291a 0%, #3b1a0f 52%, #2c130b 100%);
+  --tea-surface-wood-panel: linear-gradient(180deg, rgba(255, 196, 140, 0.08), transparent 30%), linear-gradient(170deg, #4f2717 0%, #381a0f 55%, #2b130b 100%);
+  --tea-surface-wood-translucent: linear-gradient(180deg, rgba(74, 36, 20, 0.9), rgba(40, 17, 9, 0.93));
+  --tea-surface-nameplate: linear-gradient(180deg, #5a2d1b 0%, #442013 48%, #321710 100%);
   --tea-surface-parchment: linear-gradient(165deg, var(--tea-parchment-top), var(--tea-parchment-bottom));
-  --tea-surface-jade: linear-gradient(160deg, #35503d, #21362a);
-  --tea-surface-jade-raised: linear-gradient(165deg, #3d6a50 0%, #285038 55%, #1b3a2a 100%);
-  --tea-surface-cinnabar: linear-gradient(165deg, #b5301f 0%, #8f2a1a 100%);
-  --tea-surface-gold: linear-gradient(165deg, #f6dc9c 0%, #d9ab63 55%, #b88437 100%);
+  --tea-surface-jade: linear-gradient(180deg, #3b8d63 0%, var(--tea-jade-500) 40%, #1b4f37 100%);
+  --tea-surface-jade-raised: linear-gradient(165deg, #3d8a65 0%, #2a7050 55%, #1d4e36 100%);
+  --tea-surface-cinnabar: linear-gradient(180deg, #9a3322 0%, var(--tea-cinnabar-700) 55%, #5e1a10 100%);
+  --tea-surface-gold: linear-gradient(180deg, #f1d68f 0%, #d9ab63 50%, #b88437 100%);
+  --tea-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 46%);   /* the upper-edge reflection */
   --tea-scrim: rgba(15, 6, 2, 0.72);
 
-  /* ── Shadows: soft depth, never neon ────────────────────── */
+  /* ── Progress fills (inlay) ── */
+  --tea-fill-gold: linear-gradient(180deg, #f6dc9c 0%, #d9ab63 55%, #b88437 100%);
+  --tea-fill-jade: linear-gradient(180deg, #5faa80 0%, var(--tea-jade-500) 60%, var(--tea-jade-700) 100%);
+  --tea-fill-cinnabar: linear-gradient(180deg, #d9735c 0%, #b04430 60%, var(--tea-cinnabar-700) 100%);
+
+  /* ── Shadows: soft depth, never neon. Raised pieces have a lit top edge, recessed ones a dark inner edge ── */
   --tea-shadow-raised: 0 5px 12px rgba(0, 0, 0, 0.5);
   --tea-shadow-pressed: 0 2px 5px rgba(0, 0, 0, 0.5);
-  --tea-shadow-panel: 0 14px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #2e160a;
-  --tea-shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --tea-edge-lit: inset 0 1px 0 rgba(255, 205, 150, 0.22);
+  --tea-edge-dark: inset 0 -2px 0 rgba(0, 0, 0, 0.38);
+  --tea-shadow-wood-raised: var(--tea-edge-lit), var(--tea-edge-dark), 0 4px 10px rgba(0, 0, 0, 0.45);
+  --tea-shadow-recessed: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(217, 171, 99, 0.22);
+  --tea-shadow-panel: 0 14px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 205, 150, 0.18), inset 0 0 0 3px var(--tea-wood-950);
+  --tea-shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 205, 150, 0.16);
   --tea-shadow-inset: inset 0 -3px 0 rgba(150, 118, 72, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.8);
   --tea-shadow-groove: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(217, 171, 99, 0.45);
-  --tea-shadow-gold-glow: 0 0 12px rgba(240, 190, 90, 0.55);
-  --tea-shadow-jade-trim: inset 0 0 0 2px #14281d, inset 0 0 0 3px rgba(217, 171, 99, 0.45), inset 0 3px 3px rgba(255, 255, 255, 0.2);
+  --tea-shadow-gold-glow: 0 0 10px rgba(240, 190, 90, 0.4);
+  /* physical buttons: a lit top edge and a visible thickness underneath (4 px; 1 px while pressed) */
+  --tea-shadow-jade-button: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.32), 0 4px 0 var(--tea-jade-900), 0 9px 12px rgba(0, 0, 0, 0.5);
+  --tea-shadow-cinnabar-button: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 4px 0 var(--tea-cinnabar-900), 0 9px 12px rgba(0, 0, 0, 0.5);
+  --tea-shadow-gold-button: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(90, 50, 10, 0.35), 0 4px 0 var(--tea-gold-800), 0 9px 12px rgba(0, 0, 0, 0.5);
+  --tea-shadow-button-pressed: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 0 var(--tea-wood-950), 0 3px 6px rgba(0, 0, 0, 0.45);
+  --tea-shadow-wood-button: var(--tea-edge-lit), var(--tea-edge-dark), 0 3px 0 var(--tea-wood-950), 0 7px 12px rgba(0, 0, 0, 0.45);
 
   /* ── Control sizes ──────────────────────────────────────── */
   --tea-button-h: 56px;             /* primary action */

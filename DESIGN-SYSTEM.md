@@ -5,7 +5,7 @@ The visual foundation of 茶馆接龙 – Chinese Word Chain. Every screen, dial
 - **Tokens:** `src/design/tokens.css` (the only place where colours, sizes, shadows and durations are defined)
 - **Components:** `src/components/teahouse/` – import everything from `@/components/teahouse`
 - **Live preview (development only):** run `npm run dev` and open <http://localhost:3000/dev/design-system>. It answers 404 in production and is linked from nowhere.
-- **Status:** Phase 0. The system exists and is approved visually before screens are migrated. The existing main menu, game table and older dialogs have **not** been changed yet.
+- **Status:** Phase 0 plus the visual refinement 0.1 (see section 8). The look is approved before screens are migrated. The existing main menu, game table and older dialogs have **not** been changed yet.
 
 ## 1. Visual identity
 
@@ -28,21 +28,21 @@ All tokens are CSS variables with the prefix `--tea-` (`src/design/tokens.css`).
 
 | Group | Tokens | Notes |
 |---|---|---|
-| Wood | `--tea-wood-950 … 600` | 900 = page background `#2a130a` |
-| Gold | `--tea-gold-700 … 200` | 600 = standard border `#b98a43`, 400 = focus ring, 300 = numbers on wood |
-| Ivory / parchment | `--tea-ivory`, `-ivory-bright`, `-parchment-top/bottom`, `-ink`, `-ink-soft`, `-muted` | ink on parchment, ivory on wood |
-| Jade | `--tea-jade-900 … 400` | 500 = primary button, 800 = mat felt |
-| Cinnabar | `--tea-cinnabar-800 … 300` | 300 = error text on wood |
+| Wood | `--tea-wood-950 … 500` | warm reddish brown; 950 = recessed grooves, 500 = lit edge of a raised piece |
+| Gold | `--tea-gold-800 … 200`, `-edge-light`, `-edge-deep` | 600 = standard border `#a97f3d`, 400 = focus ring and the crown, 300 = numbers on wood. Metallic edges: `--tea-gold-metal` (strong, important actions and selection) and `--tea-gold-metal-quiet` (panels, dialogs) |
+| Ivory / parchment | `--tea-ivory`, `-ivory-bright`, `-parchment-top/bottom`, `-ink`, `-ink-soft`, `-ink-faint` (placeholders), `-muted` | ink on parchment, ivory on wood |
+| Jade | `--tea-jade-900 … 400`, `-glow` | richer polished jade: 500 = primary button, 800 = mat felt, 400 = the current user; `--tea-gloss` is the upper-edge reflection |
+| Cinnabar | `--tea-cinnabar-900 … 300`, `--tea-cinnabar-metal` | deep traditional red: 700 = destructive button, 400 = quiet outlines, 300 = error text on wood |
 | Typography | `--tea-font-serif`, `--tea-text-xs … display`, `--tea-weight-*`, `--tea-leading-*` | sizes 12 / 14 / 16 / 18 / 22 / 26 / 32 / 44 |
 | Spacing | `--tea-space-1 … 12` | 4 px grid (4, 8, 12, 16, 20, 24, 32, 48) |
 | Radii | `--tea-radius-sm 8`, `md 12`, `lg 16` (buttons, inputs), `xl 24` (panels, dialogs), `pill` | |
 | Gold borders | `--tea-border-gold` (2 px), `-gold-thick` (3 px), `-gold-thin` (1 px, translucent) | |
-| Surfaces | `--tea-surface-wood`, `-wood-panel`, `-wood-translucent`, `-parchment`, `-jade`, `-jade-raised`, `-cinnabar`, `-gold` | gradients, subtle |
-| Shadows | `--tea-shadow-raised`, `-pressed`, `-panel`, `-dialog`, `-inset`, `-groove`, `-gold-glow`, `-jade-trim` | soft depth |
+| Surfaces | `--tea-surface-wood`, `-wood-panel`, `-wood-translucent`, `-nameplate`, `-parchment`, `-jade`, `-jade-raised`, `-cinnabar`, `-gold`; fills `--tea-fill-gold/jade/cinnabar` | single-value gradients so they can be layered with the grain and a metal edge |
+| Shadows | `--tea-edge-lit`, `-edge-dark`, `--tea-shadow-wood-raised`, `-recessed`, `-panel`, `-dialog`, `-inset`, `-groove`, `-gold-glow`, `-jade-button`, `-cinnabar-button`, `-gold-button`, `-wood-button`, `-button-pressed` | raised pieces have a lit top edge, recessed ones a dark inner edge |
 | Control sizes | `--tea-button-h 56`, `-button-h-sm 46`, `-icon-button 44`, `-touch-min 44`, `-input-h 56` | nothing tappable is smaller than 44 px |
 | Motion | `--tea-duration-fast 150ms`, `-base 200ms`, `-slow 300ms`, `-tile 500ms`, `--tea-ease` | respect `prefers-reduced-motion` |
 | Breakpoints | `--tea-bp-phone-small 375`, `-phone 430`, `-tablet 768`, `-desktop 1280`, `--tea-content-max 34rem` | CSS variables cannot be used in `@media`, so write the number; short screens: `max-height: 620px` (portrait) |
-| Wood texture | `--wood-grain` (in `globals.css`) | |
+| Wood texture | `--tea-wood-grain-soft` (a softened version of the existing `--wood-grain` from `globals.css`) | procedural grain only; a real wood texture is a missing asset |
 | Layers | `--tea-z-chrome`, `--tea-z-dialog` | |
 
 The existing Tailwind colour names (`slate`, `emerald`, …) are re-tinted to the teahouse palette in `globals.css`. Do not rely on them for new work; use the components and tokens.
@@ -63,13 +63,13 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | **TeahouseInput** | Warm ivory field with gold focus ring, error state and room-code variant. IME-safe: `onEnter` ignores Enter while a Chinese candidate is being chosen; autocorrect off | `label`, `hint`, `error`, `variant="text\|code"`, `onEnter` (+ all input props, ref forwarded) |
 | **TeahouseDialog** | One modal for confirmations and information: dimmed scene, wooden frame, title, content, stacked actions. Focus trap, Escape, focus restore | `open`, `onClose`, `title`, `description`, `actions`, `tone="default\|danger"`, `placement="center\|bottom"`, `dismissible`; mark the safe default with `data-autofocus` |
 | **TeahouseNotification** | Inline notice with a round icon: jade success, cinnabar error, gold reward, neutral info. Errors use `role="alert"` | `tone`, `title`, children (detail), `onClose` |
-| **TeahousePlayerRow** | Wooden nameplate for one seat, with number, name, host tag, "you" dot, active highlight, optional avatar, empty seat | `index`, `name` (omit = empty seat), `host`, `isYou`, `active`, `out`, `avatarSrc`, `trailing` |
+| **TeahousePlayerRow** | Polished wooden nameplate for one seat: brass number disc, name (ellipsis for long names), gold crown for the host, jade highlight for the current user, gold edge for whose turn it is, optional avatar, understated dashed empty seat | `index`, `name` (omit = empty seat), `host`, `isYou`, `active`, `out`, `avatarSrc`, `trailing` |
 | **TeahouseStat** | Plaque with one statistic; lives as hearts | `label`, `value`, `lives={{current,max}}`, `tone`, `size` |
 | **TeahouseProgress** | Gold (or jade) inlay bar for timers and loading; cinnabar when low; endless when `value` is omitted | `value` 0–1, `tone`, `low`, `label` |
 | **TeahouseEmptyState** | Illustrated tile, one sentence, one action | `art`, `title`, children, `action` |
 | **TeahouseCheckbox** | Real checkbox, carved box with gold tick; whole row is the target | children = label (+ input props) |
 | **TeahouseToggle** | Switch for settings, `role="switch"` | `checked`, `onChange`, children = label |
-| **TeahouseIcon** | Line icons: back, close, check, cross, info, star, heart, heart-empty, plus, sound, sound-off | `name`, `size` |
+| **TeahouseIcon** | Line icons: back, close, check, cross, info, star, heart, heart-empty, plus, sound, sound-off, crown | `name`, `size` |
 
 ### Existing components that stay (reused, not duplicated)
 
@@ -129,10 +129,24 @@ Not yet available (needed by later phases, **not drawn by us**): a painted mat w
 9. **Add every new component to the preview page** (`src/app/dev/design-system/DesignSystemPreview.tsx`) in all its states, and to the catalogue above.
 10. **Keep game logic out of the design system.** Components render; screens decide.
 
-## 6. Product decision for V1 (already implemented)
+## 6. Gold, jade and red: how to use them
+
+- **Gold is a metal, not a colour.** Strong gold (`--tea-gold-metal`, lit top edge, dark lower edge) is for primary and reward buttons, the active player and selected items. Panels, dialogs and secondary elements use the quieter `--tea-gold-metal-quiet` or the thin translucent outline `--tea-border-gold-thin`. Never put strong gold on everything.
+- **Jade** marks the main action and "you". It stays a deep green, never a bright or neon green; the reflection (`--tea-gloss`) is a faint upper-edge band, not a gloss.
+- **Cinnabar** is deep and warm; it appears only for errors and destructive actions, with quiet outlines (`--tea-cinnabar-400` or the metal gradient), never as a bright red border.
+- **Raised and recessed:** buttons and nameplates are raised (lit top edge, dark lower edge, visible thickness that disappears when pressed); inputs, checkboxes, toggles and progress grooves are recessed (`--tea-shadow-recessed`, `--tea-shadow-groove`).
+- **No hard-coded hex colours in component CSS.** `tests/design-tokens.test.ts` fails if one appears.
+
+## 7. Product decision for V1 (already implemented)
 
 Learner and Advanced are hidden from every screen for the first release. `RULESET_CHOICE = false` in `src/lib/features.ts`; `effectiveChainMode()` forces the Standard ruleset in the client, the game page and the server, so old links, old clients and saved rooms get no Advanced bonuses. Advanced scoring and `ModeTiles` stay in the code for a later release. Play vs Computer and Pass & Play start directly from their tile.
 
-## 7. Migration plan (not started)
+## 8. Phase 0.1 refinement (visual)
 
-Phase 0 (this): tokens, components, preview. Next, after visual approval: dialogs and notifications first, then game over and review pages, then room name entry, loading and connection states, the lobby, vocabulary and flashcards, the 404 page. See `design-audit/UI-AUDIT.md`.
+Warmer reddish wood with a lit top edge and softened grain; richer polished jade buttons with an upper-edge reflection and a visible thickness that presses down; metallic gold edges used sparingly; nameplate player rows with a crown for the host and a jade highlight for the current user; deeper cinnabar. The 13 hard-coded hex values were replaced by tokens. Side-by-side comparisons: `design-audit/phase-0-refinement/before-after/`.
+
+**Missing assets that would materially improve the design:** a real tileable dark-wood texture (the grain is currently procedural), a hand-painted brass or gold rim for buttons and panel corners, a jade-stone texture for primary buttons, a small painted crown or seal for the host, plus the earlier list (mat, teacup, empty tile, game scene).
+
+## 9. Migration plan (not started)
+
+Phase 0 and 0.1: tokens, components, preview, visual refinement. Next, after visual approval: dialogs and notifications first, then game over and review pages, then room name entry, loading and connection states, the lobby, vocabulary and flashcards, the 404 page. See `design-audit/UI-AUDIT.md`.

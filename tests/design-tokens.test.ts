@@ -34,6 +34,9 @@ const TEXT_PAIRS: [string, string, number, string][] = [
   ['ivory-bright', 'cinnabar-700', 4.5, 'danger button label'],
   ['ink', 'gold-500', 4.5, 'reward button label'],
   ['ivory', 'jade-800', 4.5, 'text on the Mahjong mat'],
+  ['ink-faint', 'parchment-bottom', 4.5, 'placeholders in inputs'],
+  ['ivory-bright', 'jade-600', 4.5, 'selected jade labels'],
+  ['gold-400', 'wood-800', 4.5, 'gold crown and accents on wooden nameplates'],
 ];
 for (const [fg, bg, min, use] of TEXT_PAIRS) {
   test(`contrast ${fg} on ${bg} is at least ${min}:1 (${use})`, () => {
@@ -61,5 +64,6 @@ test('every component CSS module uses design tokens for colours it shares (no st
     const text = readFileSync(`src/components/teahouse/${name}.module.css`, 'utf-8');
     assert.ok(/var\(--tea-/.test(text), `${name}.module.css does not use any --tea-* token`);
     assert.ok(!/#(?:ff0000|0000ff|00ff00|ffff00|ff00ff|00ffff|dc2626|2563eb|f59e0b)\b/i.test(text), `${name}.module.css contains a bright primary colour`);
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(text), `${name}.module.css contains a hard-coded hex colour: use a --tea-* token`);
   }
 });

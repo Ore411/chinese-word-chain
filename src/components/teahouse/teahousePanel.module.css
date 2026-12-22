@@ -1,9 +1,27 @@
-/* Panels: polished dark wood with an antique gold border; parchment for reading; translucent wood over the scene */
+/* Panels: polished dark wood with a quiet antique gold edge; parchment for reading; translucent wood over the scene.
+   Raised pieces have a lit top edge; the wood grain is the existing texture, softened. */
 .panel { position: relative; min-width: 0; border-radius: var(--tea-radius-xl); color: var(--tea-ivory); font-family: var(--tea-font-serif); }
-.wood { border: var(--tea-border-gold-thick); background: var(--tea-surface-wood-panel); box-shadow: var(--tea-shadow-panel); }
-.translucent { border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-lg); background: var(--tea-surface-wood-translucent); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 150, 0.16); }
-.parchment { border: var(--tea-border-gold); background: var(--tea-surface-parchment); box-shadow: var(--tea-shadow-inset), 0 8px 18px rgba(0, 0, 0, 0.45); color: var(--tea-ink); }
-.parchment .muted { color: var(--tea-ink-soft); }
+.wood {
+  border: 3px solid transparent;
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-panel), var(--tea-gold-metal-quiet);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+  box-shadow: var(--tea-shadow-panel);
+}
+.translucent {
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-lg);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), var(--tea-edge-lit), var(--tea-edge-dark);
+}
+.parchment {
+  border: 2px solid transparent;
+  background-image: var(--tea-surface-parchment), var(--tea-gold-metal-quiet);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--tea-shadow-inset), 0 8px 18px rgba(0, 0, 0, 0.45);
+  color: var(--tea-ink);
+}
 
 .pad-none { padding: 0; }
 .pad-sm { padding: var(--tea-space-3); }
@@ -11,8 +29,8 @@
 .pad-lg { padding: var(--tea-space-5) var(--tea-space-4) var(--tea-space-6); }
 
 /* ornamental corner brackets, the same detail as the Mahjong mat */
-.corner { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(217, 171, 99, 0.8); pointer-events: none; }
-.parchment .corner { border-color: rgba(138, 106, 58, 0.75); }
+.corner { position: absolute; width: 16px; height: 16px; border: 0 solid color-mix(in srgb, var(--tea-gold-500) 75%, transparent); pointer-events: none; }
+.parchment .corner { border-color: color-mix(in srgb, var(--tea-gold-700) 80%, transparent); }
 .tl { top: 9px; left: 9px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
 .tr { top: 9px; right: 9px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
 .bl { bottom: 9px; left: 9px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
