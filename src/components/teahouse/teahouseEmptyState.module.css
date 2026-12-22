@@ -1,0 +1,5 @@
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--tea-space-3); padding: var(--tea-space-6) var(--tea-space-4); text-align: center; font-family: var(--tea-font-serif); color: var(--tea-ivory); }
+.art { display: block; width: auto; height: clamp(110px, 22dvh, 190px); filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.6)); }
+.title { margin: 0; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); color: var(--tea-ivory-bright); }
+.text { max-width: 26rem; margin: 0; font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-muted); }
+.action { margin-top: var(--tea-space-2); width: min(100%, 320px); }

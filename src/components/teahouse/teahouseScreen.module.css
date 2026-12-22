@@ -1,0 +1,32 @@
+/* The shared page shell: dusk scene or plain wood, hanging sign, round back and music buttons */
+.screen {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--app-top, 0px);
+  z-index: 0;
+  display: flex;
+  height: var(--app-height, 100dvh);
+  flex-direction: column;
+  overflow: hidden;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  color: var(--tea-ivory);
+  font-family: var(--tea-font-serif);
+}
+.dusk { background: var(--tea-wood-900) url('/art/menu-background.webp') center 30% / cover no-repeat; }
+.wood { background-color: var(--tea-wood-800); background-image: var(--wood-grain); }
+.dusk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 3, 0) 0%, rgba(20, 8, 3, 0) 45%, rgba(20, 8, 3, 0.5) 100%); pointer-events: none; }
+
+.chrome { position: relative; z-index: var(--tea-z-chrome); display: flex; flex: none; justify-content: center; padding: max(6px, env(safe-area-inset-top)) var(--tea-space-4) 0; min-height: var(--tea-icon-button); }
+.sign { width: min(70%, 300px, 30dvh); }
+.back, .music { position: absolute; top: max(8px, env(safe-area-inset-top)); }
+.back { left: var(--tea-space-4); }
+.music { right: var(--tea-space-4); }
+.withSign .back, .withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + min(70%, 300px, 30dvh) * 0.36); }
+
+.content { position: relative; z-index: 1; width: 100%; min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.inner { width: min(100%, var(--tea-content-max)); margin: 0 auto; padding: var(--tea-space-4) var(--tea-space-4) max(var(--tea-space-6), env(safe-area-inset-bottom)); }
+.wide .inner { width: min(100%, 64rem); }
+
+@media (max-height: 620px) and (orientation: portrait) { .sign { width: min(70%, 300px, 24dvh); } .withSign .back, .withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + min(70%, 300px, 24dvh) * 0.36); } }
+:global([data-typing]) .sign { display: none; }
+:global([data-typing]) .withSign .back, :global([data-typing]) .withSign .music { top: max(8px, env(safe-area-inset-top)); }

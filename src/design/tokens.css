@@ -1,0 +1,136 @@
+/*
+ * Teahouse design tokens: the single source of truth for the game's visual identity.
+ * Values are taken from the existing main menu and game table. Use these variables (var(--tea-…))
+ * in every component and CSS module; do not hard-code colours, radii, shadows or durations.
+ * Documented in DESIGN-SYSTEM.md. Colour pairs used for text are checked by tests/design-tokens.test.ts.
+ */
+:root {
+  /* ── Colour: polished dark reddish-brown wood ───────────── */
+  --tea-wood-950: #1d0d06;          /* deepest shade, overlays */
+  --tea-wood-900: #2a130a;          /* page background, behind everything */
+  --tea-wood-800: #32170c;          /* surfaces */
+  --tea-wood-700: #3d2317;
+  --tea-wood-600: #593a28;          /* hairlines on wood */
+
+  /* ── Colour: antique gold ───────────────────────────────── */
+  --tea-gold-700: #8a6a3a;          /* quiet borders */
+  --tea-gold-600: #b98a43;          /* the standard gold border */
+  --tea-gold-500: #d9ab63;          /* ornaments, active underline */
+  --tea-gold-400: #e0b36b;          /* focus ring, links, accents on wood */
+  --tea-gold-300: #efcd8e;          /* highlights, numbers on wood */
+  --tea-gold-200: #f3d79a;
+
+  /* ── Colour: ivory and parchment ────────────────────────── */
+  --tea-ivory: #f0e4cc;             /* body text on wood */
+  --tea-ivory-bright: #f7e9c6;      /* titles on wood */
+  --tea-parchment-top: #f8f0e0;     /* inputs, parchment panels */
+  --tea-parchment-bottom: #e1d2b6;
+  --tea-ink: #17120f;               /* text on ivory and parchment */
+  --tea-ink-soft: #5d5240;          /* secondary text on parchment */
+  --tea-muted: #cdbfa8;             /* secondary text on wood */
+
+  /* ── Colour: jade ───────────────────────────────────────── */
+  --tea-jade-900: #14281d;
+  --tea-jade-800: #1b3a2a;          /* mat felt, deep jade */
+  --tea-jade-700: #21362a;
+  --tea-jade-600: #2f5a43;          /* selected label */
+  --tea-jade-500: #35523f;          /* primary button */
+  --tea-jade-400: #4c7258;
+
+  /* ── Colour: cinnabar (errors, destructive actions) ─────── */
+  --tea-cinnabar-800: #5a1d14;
+  --tea-cinnabar-700: #8f2a1a;
+  --tea-cinnabar-600: #b5301f;
+  --tea-cinnabar-300: #f0a08f;      /* error text on wood */
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --tea-font-serif: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
+  --tea-text-xs: 12px;
+  --tea-text-sm: 14px;
+  --tea-text-md: 16px;
+  --tea-text-lg: 18px;
+  --tea-text-xl: 22px;
+  --tea-text-2xl: 26px;
+  --tea-text-3xl: 32px;
+  --tea-text-display: 44px;
+  --tea-weight-regular: 400;
+  --tea-weight-bold: 700;
+  --tea-weight-black: 900;
+  --tea-leading-tight: 1.15;
+  --tea-leading-normal: 1.45;
+  --tea-tracking-wide: 0.04em;
+
+  /* ── Spacing (4 px grid) ────────────────────────────────── */
+  --tea-space-1: 4px;
+  --tea-space-2: 8px;
+  --tea-space-3: 12px;
+  --tea-space-4: 16px;
+  --tea-space-5: 20px;
+  --tea-space-6: 24px;
+  --tea-space-8: 32px;
+  --tea-space-12: 48px;
+
+  /* ── Radii ──────────────────────────────────────────────── */
+  --tea-radius-sm: 8px;
+  --tea-radius-md: 12px;
+  --tea-radius-lg: 16px;            /* buttons, inputs */
+  --tea-radius-xl: 24px;            /* panels, dialogs */
+  --tea-radius-pill: 999px;
+
+  /* ── Gold borders ───────────────────────────────────────── */
+  --tea-border-gold: 2px solid var(--tea-gold-600);
+  --tea-border-gold-thick: 3px solid var(--tea-gold-600);
+  --tea-border-gold-thin: 1px solid rgba(185, 138, 67, 0.55);
+  --tea-border-wood: 1px solid rgba(239, 227, 204, 0.16);
+
+  /* ── Surfaces (gradients) ───────────────────────────────── */
+  --tea-surface-wood: linear-gradient(170deg, #4a2714, #2a130a);
+  --tea-surface-wood-panel: linear-gradient(170deg, rgba(58, 29, 14, 0.96), rgba(38, 18, 9, 0.97));
+  --tea-surface-wood-translucent: linear-gradient(180deg, rgba(58, 26, 12, 0.88), rgba(36, 15, 7, 0.92));
+  --tea-surface-parchment: linear-gradient(165deg, var(--tea-parchment-top), var(--tea-parchment-bottom));
+  --tea-surface-jade: linear-gradient(160deg, #35503d, #21362a);
+  --tea-surface-jade-raised: linear-gradient(165deg, #3d6a50 0%, #285038 55%, #1b3a2a 100%);
+  --tea-surface-cinnabar: linear-gradient(165deg, #b5301f 0%, #8f2a1a 100%);
+  --tea-surface-gold: linear-gradient(165deg, #f6dc9c 0%, #d9ab63 55%, #b88437 100%);
+  --tea-scrim: rgba(15, 6, 2, 0.72);
+
+  /* ── Shadows: soft depth, never neon ────────────────────── */
+  --tea-shadow-raised: 0 5px 12px rgba(0, 0, 0, 0.5);
+  --tea-shadow-pressed: 0 2px 5px rgba(0, 0, 0, 0.5);
+  --tea-shadow-panel: 0 14px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #2e160a;
+  --tea-shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --tea-shadow-inset: inset 0 -3px 0 rgba(150, 118, 72, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.8);
+  --tea-shadow-groove: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(217, 171, 99, 0.45);
+  --tea-shadow-gold-glow: 0 0 12px rgba(240, 190, 90, 0.55);
+  --tea-shadow-jade-trim: inset 0 0 0 2px #14281d, inset 0 0 0 3px rgba(217, 171, 99, 0.45), inset 0 3px 3px rgba(255, 255, 255, 0.2);
+
+  /* ── Control sizes ──────────────────────────────────────── */
+  --tea-button-h: 56px;             /* primary action */
+  --tea-button-h-sm: 46px;          /* secondary, compact */
+  --tea-icon-button: 44px;          /* circular icon button */
+  --tea-touch-min: 44px;            /* minimum touch target */
+  --tea-input-h: 56px;
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --tea-duration-fast: 150ms;       /* hover, press */
+  --tea-duration-base: 200ms;       /* state changes */
+  --tea-duration-slow: 300ms;       /* dialogs, panels */
+  --tea-duration-tile: 500ms;       /* a Mahjong tile sliding onto the table */
+  --tea-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+
+  /* ── Layers ─────────────────────────────────────────────── */
+  --tea-z-chrome: 10;
+  --tea-z-dialog: 60;
+
+  /* ── Breakpoints (CSS variables cannot be used inside @media; the same numbers are used there) ──
+     --tea-bp-phone-small: 375px   iPhone SE, mini
+     --tea-bp-phone:       430px   large phones
+     --tea-bp-tablet:      768px
+     --tea-bp-desktop:     1280px
+     Short screens: max-height 620px (portrait) and the landscape phone query (max-height 500px). */
+  --tea-bp-phone-small: 375px;
+  --tea-bp-phone: 430px;
+  --tea-bp-tablet: 768px;
+  --tea-bp-desktop: 1280px;
+  --tea-content-max: 34rem;         /* width of the central column on wide screens */
+}

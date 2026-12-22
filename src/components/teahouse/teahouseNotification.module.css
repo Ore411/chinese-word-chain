@@ -1,0 +1,21 @@
+.notice { display: flex; align-items: flex-start; gap: var(--tea-space-3); padding: var(--tea-space-3) var(--tea-space-4); border: 1px solid; border-radius: var(--tea-radius-md); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); font-family: var(--tea-font-serif); color: var(--tea-ivory); animation: pop var(--tea-duration-slow) ease-out both; }
+.seal { display: flex; flex: none; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid; }
+.text { min-width: 0; flex: 1; }
+.title { margin: 0; font-size: var(--tea-text-md); font-weight: var(--tea-weight-bold); line-height: var(--tea-leading-tight); }
+.detail { margin: 2px 0 0; font-size: var(--tea-text-sm); line-height: var(--tea-leading-normal); color: var(--tea-muted); }
+.close { display: flex; flex: none; align-items: center; justify-content: center; width: var(--tea-touch-min); height: var(--tea-touch-min); margin: -9px -12px -9px 0; border: 0; border-radius: 50%; background: transparent; color: var(--tea-muted); cursor: pointer; }
+.close:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 1px; }
+
+.success { background: rgba(20, 40, 29, 0.92); border-color: rgba(185, 138, 67, 0.7); }
+.success .seal { border-color: var(--tea-gold-500); color: var(--tea-gold-300); background: rgba(53, 82, 63, 0.7); }
+.error { background: rgba(58, 18, 12, 0.92); border-color: rgba(181, 48, 31, 0.85); }
+.error .seal { border-color: var(--tea-cinnabar-600); color: var(--tea-cinnabar-300); background: rgba(143, 42, 26, 0.45); }
+.error .title { color: var(--tea-cinnabar-300); }
+.reward { background: rgba(60, 40, 12, 0.92); border-color: var(--tea-gold-500); }
+.reward .seal { border-color: var(--tea-gold-300); color: var(--tea-gold-300); background: rgba(185, 138, 67, 0.3); }
+.reward .title { color: var(--tea-gold-300); }
+.info { background: rgba(42, 19, 10, 0.88); border-color: rgba(239, 227, 204, 0.25); }
+.info .seal { border-color: var(--tea-muted); color: var(--tea-muted); }
+
+@keyframes pop { 0% { transform: scale(0.94); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .notice { animation: none; } }

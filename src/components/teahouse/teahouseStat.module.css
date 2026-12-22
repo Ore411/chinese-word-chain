@@ -1,0 +1,8 @@
+.stat { display: flex; min-width: 5rem; flex-direction: column; align-items: center; gap: 2px; padding: var(--tea-space-3) var(--tea-space-4); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-surface-wood-translucent); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); font-family: var(--tea-font-serif); text-align: center; }
+.value { display: flex; min-height: 1.15em; align-items: center; font-size: var(--tea-text-2xl); line-height: var(--tea-leading-tight); color: var(--tea-gold-300); font-variant-numeric: tabular-nums; }
+.label { font-size: var(--tea-text-sm); color: var(--tea-muted); letter-spacing: var(--tea-tracking-wide); }
+.ivory .value { color: var(--tea-ivory-bright); }
+.cinnabar .value { color: var(--tea-cinnabar-300); }
+.hearts { display: flex; gap: 3px; color: var(--tea-cinnabar-300); }
+.hearts .lost { color: var(--tea-wood-600); }
+.large .value { font-size: var(--tea-text-display); }

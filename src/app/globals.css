@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
 
 /* Phones held sideways: very little height, plenty of width */
 @custom-variant short (@media (orientation: landscape) and (max-height: 500px));

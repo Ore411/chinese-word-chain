@@ -1,0 +1,52 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import HangingSign from '@/components/HangingSign';
+import MenuMusic from '@/components/MenuMusic';
+import TeahouseButton from './TeahouseButton';
+import TeahouseIcon from './icons';
+import styles from './teahouseScreen.module.css';
+
+export interface TeahouseScreenProps {
+  children: ReactNode;
+  /** Shows the hanging sign with this title (usually 茶馆接龙) */
+  title?: string;
+  /** Small second line on the sign: mode, round, lives… */
+  subtitle?: string;
+  /** dusk = the painted teahouse (default); wood = plain polished wood, for dense pages */
+  scene?: 'dusk' | 'wood';
+  /** Round back button. Give `backHref` for a link or `onBack` for an action. */
+  backHref?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  /** Round music button on the right (default true) */
+  music?: boolean;
+  /** Use a wider content column on tablets and desktops */
+  wide?: boolean;
+  className?: string;
+}
+
+/**
+ * The shell every screen sits in: the teahouse scene filling the visible area (keyboard aware through
+ * --app-height from ViewportHeight, safe areas respected), an optional hanging sign, round back and
+ * music buttons, and a centred, scrolling content column. Content scrolls inside the shell, never the page.
+ */
+export default function TeahouseScreen({ children, title, subtitle, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, className }: TeahouseScreenProps) {
+  const back = backHref ? { href: backHref } : onBack ? { onClick: onBack } : null;
+  return (
+    <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
+      <div className={styles.chrome}>
+        {title && <HangingSign className={styles.sign} title={title} subtitle={subtitle} />}
+        {back && (
+          <span className={styles.back}>
+            <TeahouseButton variant="icon" aria-label={backLabel} {...back}><TeahouseIcon name="back" /></TeahouseButton>
+          </span>
+        )}
+        {music && <span className={styles.music}><MenuMusic /></span>}
+      </div>
+      <div className={styles.content}>
+        <div className={styles.inner}>{children}</div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,19 @@
+// The Teahouse design system. Import from '@/components/teahouse'. See DESIGN-SYSTEM.md.
+export { default as TeahouseScreen } from './TeahouseScreen';
+export { default as TeahousePanel } from './TeahousePanel';
+export { default as TeahouseButton } from './TeahouseButton';
+export { default as TeahouseInput } from './TeahouseInput';
+export { default as TeahouseDialog } from './TeahouseDialog';
+export { default as TeahouseNotification } from './TeahouseNotification';
+export { default as TeahousePlayerRow } from './TeahousePlayerRow';
+export { default as TeahouseStat } from './TeahouseStat';
+export { default as TeahouseProgress } from './TeahouseProgress';
+export { default as TeahouseEmptyState } from './TeahouseEmptyState';
+export { default as TeahouseCheckbox } from './TeahouseCheckbox';
+export { default as TeahouseToggle } from './TeahouseToggle';
+export { default as TeahouseIcon } from './icons';
+
+// Existing game-table components, reused as they are
+export { default as HangingSign } from '../HangingSign';
+export { default as MahjongTile } from '../MahjongTile';
+export { default as MahjongMat } from '../MahjongMat';

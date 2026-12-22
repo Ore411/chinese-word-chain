@@ -1,0 +1,16 @@
+/* Checkbox and toggle: carved wood with antique gold and jade */
+.check { display: flex; min-height: var(--tea-touch-min); align-items: center; gap: var(--tea-space-3); font-family: var(--tea-font-serif); font-size: var(--tea-text-md); color: var(--tea-ivory); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.native { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.box { display: flex; flex: none; width: 26px; height: 26px; align-items: center; justify-content: center; border: 2px solid var(--tea-gold-700); border-radius: 7px; background: rgba(20, 8, 3, 0.7); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7); color: transparent; transition: background var(--tea-duration-fast) ease, border-color var(--tea-duration-fast) ease; }
+.native:checked + .box { border-color: var(--tea-gold-500); background: var(--tea-surface-jade-raised); color: var(--tea-gold-300); }
+.native:focus-visible + .box { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; }
+.native:disabled + .box, .native:disabled ~ .text { opacity: 0.5; }
+
+.toggle { display: flex; min-height: var(--tea-touch-min); width: 100%; align-items: center; justify-content: space-between; gap: var(--tea-space-4); padding: 0; border: 0; background: transparent; font-family: var(--tea-font-serif); font-size: var(--tea-text-lg); color: var(--tea-ivory); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.switch { position: relative; flex: none; width: 56px; height: 32px; border: 2px solid var(--tea-gold-700); border-radius: var(--tea-radius-pill); background: rgba(20, 8, 3, 0.8); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7); transition: background var(--tea-duration-base) ease, border-color var(--tea-duration-base) ease; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--tea-surface-gold); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); transition: transform var(--tea-duration-base) var(--tea-ease); }
+.toggle[aria-checked='true'] .switch { border-color: var(--tea-gold-500); background: var(--tea-surface-jade-raised); }
+.toggle[aria-checked='true'] .switch::after { transform: translateX(24px); }
+.toggle:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 3px; border-radius: var(--tea-radius-md); }
+.toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .box, .switch, .switch::after { transition: none; } }

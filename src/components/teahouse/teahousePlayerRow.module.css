@@ -1,0 +1,12 @@
+/* A wooden nameplate for one seat at the table */
+.row { display: flex; min-height: var(--tea-touch-min); align-items: center; gap: var(--tea-space-3); padding: var(--tea-space-2) var(--tea-space-4) var(--tea-space-2) var(--tea-space-2); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-surface-wood-translucent); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 214, 150, 0.14); font-family: var(--tea-font-serif); color: var(--tea-ivory); }
+.number { display: flex; flex: none; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1.5px solid var(--tea-gold-600); border-radius: 50%; background: rgba(20, 8, 3, 0.6); font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--tea-gold-600); object-fit: cover; }
+.name { min-width: 0; flex: 1; overflow: hidden; font-size: var(--tea-text-md); text-overflow: ellipsis; white-space: nowrap; }
+.tag { flex: none; padding: 1px var(--tea-space-2); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-pill); font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); color: var(--tea-gold-300); }
+.you { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #6fa57d; box-shadow: 0 0 6px rgba(111, 165, 125, 0.8); }
+.trailing { flex: none; font-size: var(--tea-text-lg); color: var(--tea-gold-300); font-variant-numeric: tabular-nums; }
+.active { border-color: var(--tea-gold-400); background: linear-gradient(180deg, rgba(74, 40, 18, 0.92), rgba(46, 22, 10, 0.95)); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(224, 179, 107, 0.4), var(--tea-shadow-gold-glow); }
+.out { opacity: 0.45; }
+.empty { border-style: dashed; background: transparent; box-shadow: none; color: var(--tea-muted); }
+.empty .number { border-style: dashed; background: transparent; color: var(--tea-muted); }

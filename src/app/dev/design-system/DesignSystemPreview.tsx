@@ -1,0 +1,248 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseDialog, TeahouseNotification, TeahousePlayerRow,
+  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
+} from '@/components/teahouse';
+import styles from './designSystemPreview.module.css';
+
+const COLOURS: { group: string; names: string[] }[] = [
+  { group: 'Wood', names: ['--tea-wood-950', '--tea-wood-900', '--tea-wood-800', '--tea-wood-700', '--tea-wood-600'] },
+  { group: 'Antique gold', names: ['--tea-gold-700', '--tea-gold-600', '--tea-gold-500', '--tea-gold-400', '--tea-gold-300', '--tea-gold-200'] },
+  { group: 'Ivory and parchment', names: ['--tea-ivory', '--tea-ivory-bright', '--tea-parchment-top', '--tea-parchment-bottom', '--tea-ink', '--tea-ink-soft', '--tea-muted'] },
+  { group: 'Jade', names: ['--tea-jade-900', '--tea-jade-800', '--tea-jade-700', '--tea-jade-600', '--tea-jade-500', '--tea-jade-400'] },
+  { group: 'Cinnabar', names: ['--tea-cinnabar-800', '--tea-cinnabar-700', '--tea-cinnabar-600', '--tea-cinnabar-300'] },
+];
+const TYPE = [
+  ['--tea-text-display', 'Display 44', '茶馆接龙'], ['--tea-text-3xl', 'Heading 32', 'Chinese Word Chain'], ['--tea-text-2xl', 'Title 26', 'Play vs Computer'],
+  ['--tea-text-xl', 'Section 22', 'Related initial · 火车'], ['--tea-text-lg', 'Large 18', 'Type a Chinese word…'], ['--tea-text-md', 'Body 16', 'Each word must start with a character that connects.'],
+  ['--tea-text-sm', 'Small 14', 'Hold the globe key to switch keyboards'], ['--tea-text-xs', 'Caption 12', 'host · you · 3 lives'],
+];
+const RADII = ['--tea-radius-sm', '--tea-radius-md', '--tea-radius-lg', '--tea-radius-xl'];
+const SHADOWS = ['--tea-shadow-raised', '--tea-shadow-panel', '--tea-shadow-dialog', '--tea-shadow-gold-glow'];
+
+function Swatch({ name }: { name: string }) {
+  return (
+    <div className={styles.swatch}>
+      <span className={styles.chip} style={{ background: `var(${name})` }} />
+      <span className={styles.swatchText}>
+        <b>{name.replace('--tea-', '')}</b>
+        {/* the resolved value is read from the live CSS variable, so this page can never disagree with tokens.css */}
+        <span ref={el => { if (el) el.textContent = getComputedStyle(el).getPropertyValue(name).trim(); }} />
+      </span>
+    </div>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <TeahousePanel variant="translucent" padding="lg">
+      <h2 className={styles.heading}>{title}</h2>
+      {note && <p className={styles.note}>{note}</p>}
+      {children}
+    </TeahousePanel>
+  );
+}
+
+export default function DesignSystemPreview() {
+  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet'>(null);
+  const [noticeKey, setNoticeKey] = useState(0);
+  const [seconds, setSeconds] = useState(30);
+  const [checked, setChecked] = useState({ a: true, b: false });
+  const [toggles, setToggles] = useState({ music: true, sound: false });
+  const [submitted, setSubmitted] = useState('');
+  const [typed, setTyped] = useState('');
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    timer.current = setInterval(() => setSeconds(s => (s <= 0 ? 30 : s - 1)), 700);
+    return () => { if (timer.current) clearInterval(timer.current); };
+  }, []);
+
+  return (
+    <TeahouseScreen title="茶馆接龙" subtitle="Design system · dev preview" backHref="/" backLabel="Back to the main menu" wide>
+      <div className={styles.stack}>
+        <Section title="Colour palette" note="Every swatch is a live CSS variable from src/design/tokens.css.">
+          {COLOURS.map(g => (
+            <div key={g.group}>
+              <h3 className={styles.sub}>{g.group}</h3>
+              <div className={styles.swatches}>{g.names.map(n => <Swatch key={n} name={n} />)}</div>
+            </div>
+          ))}
+        </Section>
+
+        <Section title="Typography" note="One serif stack: Songti SC, Noto Serif SC, STSong, Georgia. Chinese characters are never smaller than 16 px in gameplay.">
+          <div className={styles.type}>
+            {TYPE.map(([v, label, text]) => (
+              <div key={v} className={styles.sample}>
+                <span style={{ fontSize: `var(${v})`, lineHeight: 1.15 }} lang="zh-CN">{text}</span>
+                <small>{label}</small>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Radii, shadows, sizes">
+          <h3 className={styles.sub}>Radii</h3>
+          <div className={styles.row}>{RADII.map(r => <div key={r} className={styles.tokenBox}><div className={styles.radiusBox} style={{ borderRadius: `var(${r})` }} />{r.replace('--tea-radius-', '')}</div>)}</div>
+          <h3 className={styles.sub}>Shadows</h3>
+          <div className={styles.row}>{SHADOWS.map(s => <div key={s} className={styles.tokenBox}><div className={styles.shadowBox} style={{ boxShadow: `var(${s})` }} />{s.replace('--tea-shadow-', '')}</div>)}</div>
+          <h3 className={styles.sub}>Control sizes</h3>
+          <p className={styles.note}>Primary button 56 px · compact 46 px · icon button 44 px · minimum touch target 44 px · motion 150 / 200 / 300 / 500 ms.</p>
+        </Section>
+
+        <Section title="Buttons" note="Jade is the main action, wood is secondary, cinnabar only destroys, gold rewards.">
+          <h3 className={styles.sub}>Variants</h3>
+          <div className={styles.col}>
+            <TeahouseButton fullWidth>Start Game</TeahouseButton>
+            <TeahouseButton variant="secondary" fullWidth>Maybe later</TeahouseButton>
+            <TeahouseButton variant="danger" fullWidth>Quit game</TeahouseButton>
+            <TeahouseButton variant="reward" fullWidth>Claim reward</TeahouseButton>
+          </div>
+          <h3 className={styles.sub}>Compact and icon</h3>
+          <div className={styles.row}>
+            <TeahouseButton size="sm">Play Again</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary">Leave</TeahouseButton>
+            <TeahouseButton size="sm" variant="danger">Delete</TeahouseButton>
+            <TeahouseButton variant="icon" aria-label="Back"><TeahouseIcon name="back" /></TeahouseButton>
+            <TeahouseButton variant="icon" aria-label="Sound"><TeahouseIcon name="sound" /></TeahouseButton>
+            <TeahouseButton variant="icon" aria-label="Close"><TeahouseIcon name="close" /></TeahouseButton>
+          </div>
+          <h3 className={styles.sub}>Disabled</h3>
+          <div className={styles.row}>
+            <TeahouseButton disabled>Waiting for a second player…</TeahouseButton>
+            <TeahouseButton variant="secondary" disabled size="sm">Disabled</TeahouseButton>
+            <TeahouseButton variant="icon" disabled aria-label="Disabled"><TeahouseIcon name="plus" /></TeahouseButton>
+          </div>
+          <p className={styles.note} style={{ marginTop: 12 }}>Hover (desktop), pressed and the gold focus ring are live: try the keyboard (Tab).</p>
+        </Section>
+
+        <Section title="Panels" note="Wood for main surfaces, translucent wood over the scene (this very panel), parchment for dense reading.">
+          <div className={styles.col}>
+            <TeahousePanel variant="wood" ornaments padding="lg"><b>Wood panel</b> with ornamental corners. Thick antique gold border and a soft inner edge.</TeahousePanel>
+            <TeahousePanel variant="translucent" padding="md">Translucent wood: the score plank above the mat.</TeahousePanel>
+            <TeahousePanel variant="parchment" ornaments padding="lg">
+              <b>Parchment panel.</b> <span style={{ color: 'var(--tea-ink-soft)' }}>Warm ivory paper for rules, vocabulary lists and anything people read for longer. Text is dark ink.</span>
+            </TeahousePanel>
+          </div>
+        </Section>
+
+        <Section title="Text inputs" note="Chinese input is safe: Enter inside an IME composition does not submit.">
+          <div className={styles.col}>
+            <TeahouseInput label="Your name" placeholder="Your name" />
+            <TeahouseInput label="Filled" defaultValue="小林" />
+            <TeahouseInput label="With hint" placeholder="Type a Chinese word…" hint="Switch to the Pinyin keyboard first." />
+            <TeahouseInput label="Error" defaultValue="干杯干杯" error="Not found in the dictionary" />
+            <TeahouseInput label="Disabled" placeholder="Waiting for Mei Lin…" disabled />
+            <TeahouseInput label="Room code" variant="code" placeholder="XXXX" maxLength={4} />
+            <TeahouseInput
+              label="IME test: type with a Pinyin keyboard and press Enter"
+              placeholder="Type a Chinese word…"
+              value={typed}
+              onChange={e => setTyped(e.target.value)}
+              onEnter={() => setSubmitted(typed)}
+              hint={submitted ? `Submitted: ${submitted}` : 'Nothing submitted yet'}
+              lang="zh-CN"
+            />
+          </div>
+        </Section>
+
+        <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
+          <div className={styles.col} key={noticeKey}>
+            <TeahouseNotification tone="success" title="Same character +5">(5) × 2.6 speed = +13 pts</TeahouseNotification>
+            <TeahouseNotification tone="error" title="Doesn’t connect to the previous word">The word must start with rén, en or a related sound.</TeahouseNotification>
+            <TeahouseNotification tone="reward" title="New best word">丁丁炒面 +15</TeahouseNotification>
+            <TeahouseNotification tone="info" title="Mei Lin ran out of time">She loses 5 points and a life.</TeahouseNotification>
+            <TeahouseNotification tone="success" title="Saved 4 words to My Vocabulary" onClose={() => undefined} />
+          </div>
+          <div style={{ marginTop: 12 }}><TeahouseButton size="sm" variant="secondary" onClick={() => setNoticeKey(k => k + 1)}>Replay animation</TeahouseButton></div>
+        </Section>
+
+        <Section title="Dialogs" note="One structure for confirmations and information. Focus is trapped, Escape closes, focus returns.">
+          <div className={styles.row}>
+            <TeahouseButton size="sm" onClick={() => setDialog('confirm')}>Confirmation</TeahouseButton>
+            <TeahouseButton size="sm" variant="danger" onClick={() => setDialog('danger')}>Destructive</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('info')}>Information</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('sheet')}>Bottom sheet</TeahouseButton>
+          </div>
+        </Section>
+
+        <Section title="Player rows" note="One nameplate per seat. The gold edge marks whose turn it is.">
+          <div className={styles.col}>
+            <TeahousePlayerRow index={1} name="Xiaolin" host isYou trailing="43" />
+            <TeahousePlayerRow index={2} name="Mei Lin" active trailing="28" />
+            <TeahousePlayerRow index={3} name="Bao" avatarSrc="/art/tile-bamboo-panda.webp" trailing="13" />
+            <TeahousePlayerRow index={4} name="Eliminated player" out trailing="-15" />
+            <TeahousePlayerRow index={5} />
+          </div>
+        </Section>
+
+        <Section title="Statistics">
+          <div className={styles.row}>
+            <TeahouseStat label="Score" value={53} />
+            <TeahouseStat label="Words played" value={5} tone="ivory" />
+            <TeahouseStat label="Lives" lives={{ current: 2, max: 3 }} />
+            <TeahouseStat label="Longest word" value="丁丁炒面" tone="ivory" />
+            <TeahouseStat label="Penalty" value="−5" tone="cinnabar" />
+          </div>
+        </Section>
+
+        <Section title="Progress" note="Gold inlay for timers and loading; it turns cinnabar for the last seconds.">
+          <div className={styles.col}>
+            <TeahouseProgress label="Time left" value={seconds / 30} low={seconds <= 8} />
+            <TeahouseProgress label="Dictionary loading" />
+            <TeahouseProgress label="Quieter progress" value={0.6} tone="jade" />
+            <TeahouseProgress label="Almost out of time" value={0.2} low />
+          </div>
+        </Section>
+
+        <Section title="Checkbox and toggle">
+          <div className={styles.col}>
+            <TeahouseCheckbox checked={checked.a} onChange={e => setChecked(c => ({ ...c, a: e.target.checked }))}>Don’t show this again</TeahouseCheckbox>
+            <TeahouseCheckbox checked={checked.b} onChange={e => setChecked(c => ({ ...c, b: e.target.checked }))}>常人 · ordinary person</TeahouseCheckbox>
+            <TeahouseCheckbox disabled>Disabled</TeahouseCheckbox>
+            <TeahouseToggle checked={toggles.music} onChange={v => setToggles(t => ({ ...t, music: v }))}>Background music</TeahouseToggle>
+            <TeahouseToggle checked={toggles.sound} onChange={v => setToggles(t => ({ ...t, sound: v }))}>Sound effects</TeahouseToggle>
+          </div>
+        </Section>
+
+        <Section title="Empty state">
+          <TeahouseEmptyState art={{ src: '/art/tile-turtle.webp', width: 700, height: 944 }} title="No saved words yet" action={<TeahouseButton fullWidth>Start Solo Practice</TeahouseButton>}>
+            Play Solo Practice and save words from the review screen.
+          </TeahouseEmptyState>
+        </Section>
+
+        <Section title="Existing game components" note="Reused unchanged: HangingSign (the sign above), MahjongTile, MahjongMat, TeahouseTable, TileMenu.">
+          <div className={styles.row} style={{ marginBottom: 14 }}>
+            <div className={styles.tiles}><MahjongTile char="茶" /><MahjongTile char="馆" last /></div>
+            <div className={styles.tiles}><MahjongTile char="接" small /><MahjongTile char="龙" small /></div>
+          </div>
+          <MahjongMat className={styles.matBox}>
+            <div className={styles.demoTiles}><MahjongTile char="接" /><MahjongTile char="龙" last /></div>
+          </MahjongMat>
+        </Section>
+
+        <Section title="Icons" note="Line icons replace emoji everywhere in the interface.">
+          <div className={styles.row} style={{ color: 'var(--tea-gold-300)' }}>
+            {(['back', 'close', 'check', 'cross', 'info', 'star', 'heart', 'heart-empty', 'plus', 'sound', 'sound-off'] as const).map(n => <TeahouseIcon key={n} name={n} size={28} />)}
+          </div>
+        </Section>
+      </div>
+
+      <TeahouseDialog open={dialog === 'confirm'} onClose={() => setDialog(null)} title="Stop practice?" description="Are you sure you want to stop and review the vocabulary?"
+        actions={<><TeahouseButton data-autofocus onClick={() => setDialog(null)} fullWidth>Review vocabulary</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Cancel</TeahouseButton></>} />
+      <TeahouseDialog open={dialog === 'danger'} onClose={() => setDialog(null)} tone="danger" title="Quit game?" description="Your current progress will be lost."
+        actions={<><TeahouseButton variant="danger" onClick={() => setDialog(null)} fullWidth>Quit game</TeahouseButton><TeahouseButton variant="secondary" data-autofocus onClick={() => setDialog(null)} fullWidth>Cancel</TeahouseButton></>} />
+      <TeahouseDialog open={dialog === 'info'} onClose={() => setDialog(null)} title="Turn on your Pinyin keyboard"
+        actions={<TeahouseButton onClick={() => setDialog(null)} fullWidth>Got it</TeahouseButton>}>
+        <p className={styles.note} style={{ color: 'var(--tea-ivory)' }}>You type Chinese words with the Pinyin keyboard: type <i>zhong</i> and pick 中.</p>
+        <TeahouseCheckbox>Don’t show this again</TeahouseCheckbox>
+      </TeahouseDialog>
+      <TeahouseDialog open={dialog === 'sheet'} onClose={() => setDialog(null)} placement="bottom" title="Join Room" description="Enter the code from a friend."
+        actions={<><TeahouseButton disabled fullWidth>Join</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Back</TeahouseButton></>}>
+        <TeahouseInput label="Room code" variant="code" placeholder="XXXX" maxLength={4} />
+      </TeahouseDialog>
+    </TeahouseScreen>
+  );
+}

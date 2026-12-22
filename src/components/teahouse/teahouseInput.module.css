@@ -1,0 +1,25 @@
+.field { display: flex; flex-direction: column; gap: var(--tea-space-1); width: 100%; font-family: var(--tea-font-serif); }
+.label { font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); }
+.input {
+  width: 100%;
+  height: var(--tea-input-h);
+  padding: 0 var(--tea-space-5);
+  border: 1px solid rgba(150, 118, 72, 0.6);
+  border-radius: var(--tea-radius-lg);
+  background: var(--tea-surface-parchment);
+  box-shadow: var(--tea-shadow-inset), 0 5px 12px rgba(0, 0, 0, 0.5);
+  color: var(--tea-ink);
+  font: inherit;
+  font-size: var(--tea-text-lg);
+  transition: box-shadow var(--tea-duration-base) ease, border-color var(--tea-duration-base) ease;
+}
+.input::placeholder { color: #75664f; }
+.input:focus { outline: 2px solid var(--tea-gold-400); outline-offset: 2px; border-color: var(--tea-gold-600); }
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+.invalid { border-color: var(--tea-cinnabar-600); box-shadow: 0 0 0 3px rgba(181, 48, 31, 0.55), 0 5px 12px rgba(0, 0, 0, 0.5); }
+.invalid:focus { outline-color: var(--tea-cinnabar-600); }
+/* the room code: four wide capital letters */
+.code { height: var(--tea-input-h); font-size: 24px; letter-spacing: 0.4em; padding-left: calc(var(--tea-space-5) + 0.4em); text-align: center; text-transform: uppercase; }
+.message { margin: 0; font-size: var(--tea-text-sm); line-height: var(--tea-leading-normal); }
+.hint { color: var(--tea-muted); }
+.error { color: var(--tea-cinnabar-300); }
