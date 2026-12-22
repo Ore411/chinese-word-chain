@@ -29,6 +29,7 @@
 /* ── Hanging sign ───────────────────────────────────────── */
 .signWrap { position: relative; width: min(100%, 440px, 58dvh); flex: none; container-type: inline-size; transition: width 150ms ease; }
 .signCompact { width: min(66%, 270px, 58dvh); }
+.signTraining { width: min(66%, 270px, 38dvh); }
 .signImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 .signText {
   position: absolute;
@@ -190,4 +191,44 @@
   .setup .modeText { margin-top: 0; min-height: 0; text-align: left; font-size: 13px; }
   .setup .rulesLine { text-align: left; white-space: normal; font-size: 12px; }
   .setup .start { height: 46px; margin-top: 8px; font-size: 18px; }
+}
+
+/* ── Training menu: three Mahjong tiles, two on top and one centred below ── */
+.trainGrid {
+  display: grid;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(8px, 2dvh, 22px) clamp(8px, 3vw, 28px);
+}
+.trainCenter { grid-column: 1 / -1; }
+.trainTile {
+  --w: min(40vw, 230px, 19dvh);
+  width: auto;                                   /* the label may be wider than the tile */
+  transition: transform 0.17s ease, filter 0.17s ease;
+}
+.trainTile .tileImage { width: var(--w); transition: filter 0.17s ease; }
+.trainLabel { padding: 4px 11px 5px; font-size: clamp(13px, 2.1dvh, 20px); text-align: center; white-space: nowrap; }
+.trainTile:focus-visible { outline: none; }
+.trainTile:focus-visible .trainLabel { outline: 3px solid #e0b36b; outline-offset: 3px; }
+.trainTile:focus-visible .tileImage { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.7)) drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6)); }
+@media (hover: hover) {
+  .trainTile:hover { transform: translateY(-5px); }
+  .trainTile:hover .tileImage { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.7)) drop-shadow(0 20px 16px rgba(0, 0, 0, 0.55)); }
+}
+.trainTile:active { transform: scale(0.96); filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .trainTile, .trainTile .tileImage { transition: none; }
+  .trainTile:hover, .trainTile:active { transform: none; }
+}
+/* Phone held sideways: the three tiles sit in one row next to the sign */
+@media (orientation: landscape) and (max-height: 500px) {
+  .trainGrid { grid-template-columns: repeat(3, auto); }
+  .trainCenter { grid-column: auto; }
+  .trainTile { --w: min(15vw, 31dvh); }
+  .signTraining { width: 100%; }
 }

@@ -46,6 +46,13 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
 
 // ── Sheets ────────────────────────────────────────────────────────────────────
 
+/** The Training menu: three Mahjong tiles. Solo Practice starts right away, the others open their setup. */
+const TRAINING_TILES: ({ label: string; src: string; center?: boolean } & ({ view: View; href?: undefined } | { href: string; view?: undefined }))[] = [
+  { label: 'Play vs Computer', src: '/art/tile-tiger.webp', view: 'computer' },
+  { label: 'Solo Practice', src: '/art/tile-mouse.webp', href: '/game?mode=solo' },
+  { label: 'Pass & Play', src: '/art/tile-monkeys.webp', view: 'pass', center: true },
+];
+
 const CONNECTIONS = [
   { label: 'Same character', example: '中国 → 国家', points: '+5' },
   { label: 'Same pronunciation', example: '时间 → 坚强 (jiān → jiān)', points: '+4' },
@@ -170,7 +177,7 @@ export default function Home() {
           <MenuMusic />
         </div>
 
-        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : ''}`}>
+        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : view === 'training' ? styles.signTraining : ''}`}>
           <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
           <div className={styles.signText}>
             <h1 className={styles.signTitle}>茶馆接龙</h1>
@@ -236,23 +243,22 @@ export default function Home() {
           )}
 
           {view === 'training' && (
-            <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>Training</h2>
-              <p className={styles.panelHint}>Play offline, no connection needed.</p>
-              <div className={styles.rows}>
-                <button type="button" className={styles.row} onClick={() => go('computer')}>
-                  <RowIcon><rect x="5" y="8" width="14" height="10" rx="3" /><path d="M12 8V4M9 13h.01M15 13h.01" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Play vs Computer</span><span className={styles.rowText}>Take on the computer, 3 lives</span></span>
-                </button>
-                <Link href="/game?mode=solo" className={styles.row} onClick={() => { playTileClick(); playGameStart(); }}>
-                  <RowIcon><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-4 3-6 7-6s7 2 7 6" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Solo Practice</span><span className={styles.rowText}>Build the longest chain, no time limit</span></span>
-                </Link>
-                <button type="button" className={styles.row} onClick={() => go('pass')}>
-                  <RowIcon><circle cx="9" cy="9" r="3" /><circle cx="17" cy="10" r="2.4" /><path d="M3 19c0-3.5 3-5.5 6-5.5s6 2 6 5.5" /></RowIcon>
-                  <span><span className={styles.rowTitle}>Pass &amp; Play</span><span className={styles.rowText}>Two players, one device</span></span>
-                </button>
-              </div>
+            <div className={styles.trainGrid} role="group" aria-label="Training">
+              {TRAINING_TILES.map(t => {
+                const body = (
+                  <>
+                    <Image src={t.src} alt="" width={700} height={840} priority unoptimized className={styles.tileImage} />
+                    <span className={`${styles.plaque} ${styles.trainLabel}`}>{t.label}</span>
+                  </>
+                );
+                const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''}`;
+                if (t.href !== undefined) {
+                  const href = t.href;
+                  return <Link key={t.label} href={href} className={cls} onClick={e => startGame(e, href)}>{body}</Link>;
+                }
+                const target = t.view;
+                return <button key={t.label} type="button" className={cls} onClick={() => go(target)}>{body}</button>;
+              })}
             </div>
           )}
 
