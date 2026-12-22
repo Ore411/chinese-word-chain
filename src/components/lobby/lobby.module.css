@@ -1,0 +1,38 @@
+/* Online lobby: the room code on tiles, the players on wooden nameplates, one jade Start Game button */
+.stack {
+  display: grid; gap: var(--tea-space-4); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "code" "note" "players" "mode" "actions";
+}
+.areaCode { grid-area: code; } .areaNote { grid-area: note; } .areaPlayers { grid-area: players; } .areaMode { grid-area: mode; } .areaActions { grid-area: actions; }
+/* Tablets and desktops: the room code and the Start button on the left, the whole player list on the right */
+@media (min-width: 900px) {
+  .stack {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "code players" "note players" "mode players" "actions players";
+    column-gap: var(--tea-space-6);
+  }
+  .actions { position: static; margin-inline: 0; padding: 0; background: none; }
+}
+.codePanel { text-align: center; }
+.codeFooter { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-3); margin-top: var(--tea-space-4); font-size: var(--tea-text-sm); color: var(--tea-muted); }
+.count { font-variant-numeric: tabular-nums; }
+.listHeader { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 var(--tea-space-3); }
+.listTitle { margin: 0; font-size: var(--tea-text-lg); font-weight: var(--tea-weight-black); color: var(--tea-ivory-bright); }
+.list { display: flex; flex-direction: column; gap: var(--tea-space-3); margin: 0; padding: 0; list-style: none; }
+.rules { margin: var(--tea-space-3) 0 0; text-align: center; font-size: var(--tea-text-sm); color: var(--tea-muted); }
+/* the action bar stays on screen, also with ten players on a small phone */
+.actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--tea-space-2); margin-inline: calc(var(--tea-space-4) * -1); padding: var(--tea-space-4) var(--tea-space-4) 0; background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--tea-wood-950) 88%, transparent) 28%); }
+.center { text-align: center; }
+.entryForm { display: flex; flex-direction: column; gap: var(--tea-space-4); }
+.notes { display: flex; flex-direction: column; gap: var(--tea-space-3); }
+.connecting { display: flex; flex-direction: column; gap: var(--tea-space-4); text-align: center; }
+.connectingText { margin: 0; font-size: var(--tea-text-lg); color: var(--tea-ivory); }
+
+/* Short phones: the player list matters more than a roomy code panel */
+@media (max-height: 740px) {
+  .codePanel.codePanel { padding: var(--tea-space-3) var(--tea-space-4); }
+  .codeFooter { margin-top: var(--tea-space-3); }
+  .stack { gap: var(--tea-space-3); }
+}

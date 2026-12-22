@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { TeahouseDialog, TeahouseButton, TeahouseCheckbox } from '@/components/teahouse';
 import styles from './pinyinNotice.module.css';
 
 const KEY = 'pinyinNoticeHidden';
@@ -68,38 +69,32 @@ export function PinyinInstructions({ showDevice = true }: { showDevice?: boolean
 /**
  * Reminder shown when a game is about to begin: Chinese words are typed with a Pinyin keyboard
  * (type “zhong”, pick 中). `onCancel` adds a back button; without it the dialog only confirms.
+ * Built on the shared TeahouseDialog.
  */
 export default function PinyinNotice({ confirmLabel, onConfirm, onCancel }: {
   confirmLabel: string; onConfirm: () => void; onCancel?: () => void;
 }) {
   const [dontShow, setDontShow] = useState(false);
-  const confirmRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => { confirmRef.current?.focus(); }, []);
-  useEffect(() => {
-    if (!onCancel) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onCancel]);
-
   const confirm = () => { hidePinyinNotice(dontShow); onConfirm(); };
 
   return (
-    <div className={styles.overlay} onClick={onCancel}>
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="pinyin-title" onClick={e => e.stopPropagation()}>
-        <h2 id="pinyin-title" className={styles.title}>Turn on your Pinyin keyboard</h2>
-        <p className={styles.lead}>
-          You type Chinese words with the <b>Pinyin keyboard</b>: type <i>zhong</i> and pick <span lang="zh">中</span>. Switch it on before you start.
-        </p>
-        <PinyinInstructions />
-        <label className={styles.check}>
-          <input type="checkbox" checked={dontShow} onChange={e => setDontShow(e.target.checked)} />
-          <span>Don’t show this again</span>
-        </label>
-        <button ref={confirmRef} type="button" className={styles.confirm} onClick={confirm}>{confirmLabel}</button>
-        {onCancel && <button type="button" className={styles.cancel} onClick={onCancel}>Back</button>}
-      </div>
-    </div>
+    <TeahouseDialog
+      open
+      onClose={onCancel ?? (() => undefined)}
+      dismissible={onCancel !== undefined}
+      title="Turn on your Pinyin keyboard"
+      actions={(
+        <>
+          <TeahouseButton data-autofocus fullWidth onClick={confirm}>{confirmLabel}</TeahouseButton>
+          {onCancel && <TeahouseButton variant="secondary" size="sm" fullWidth onClick={onCancel}>Back</TeahouseButton>}
+        </>
+      )}
+    >
+      <p className={styles.lead}>
+        You type Chinese words with the <b>Pinyin keyboard</b>: type <i>zhong</i> and pick <span lang="zh">中</span>. Switch it on before you start.
+      </p>
+      <PinyinInstructions />
+      <TeahouseCheckbox checked={dontShow} onChange={e => setDontShow(e.target.checked)}>Don’t show this again</TeahouseCheckbox>
+    </TeahouseDialog>
   );
 }

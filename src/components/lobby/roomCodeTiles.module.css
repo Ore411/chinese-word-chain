@@ -1,0 +1,9 @@
+/* The room code as individual ivory Mahjong tiles */
+.tiles { display: flex; justify-content: center; gap: clamp(8px, 2.6vw, 14px); --w: clamp(52px, 17vw, 82px); }
+.caption { margin: 0 0 var(--tea-space-3); text-align: center; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); }
+.tiles > div { font-family: var(--tea-font-serif); }
+
+@media (max-height: 740px) {
+  .tiles { --w: clamp(44px, 13.5vw, 58px); gap: 8px; }
+  .caption { display: none; }
+}

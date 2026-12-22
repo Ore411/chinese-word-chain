@@ -1,0 +1,41 @@
+'use client';
+
+import { useRef } from 'react';
+import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput } from '@/components/teahouse';
+import RoomCodeTiles from '@/components/lobby/RoomCodeTiles';
+import { unlockGameAudio } from '@/lib/sound';
+import styles from './lobby.module.css';
+
+/** Asks for the player's name before joining a table. The name is remembered on this device. */
+export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string; onEnter: (name: string) => void; onBack: () => void }) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const submit = () => {
+    unlockGameAudio();
+    onEnter(inputRef.current?.value.trim() || 'Player');
+  };
+
+  return (
+    <TeahouseScreen title="茶馆接龙" subtitle="Join a table" onBack={onBack} backLabel="Back to the menu" music={false}>
+      <TeahousePanel variant="wood" ornaments padding="lg">
+        <form className={styles.entryForm} onSubmit={e => { e.preventDefault(); submit(); }}>
+          <RoomCodeTiles roomId={roomId} caption="You are joining table" />
+          <TeahouseInput
+            ref={el => {
+              inputRef.current = el;
+              // Fill in the remembered name once (an uncontrolled field avoids a state update in an effect)
+              if (el && !el.dataset.filled) { el.dataset.filled = '1'; el.value = localStorage.getItem('playerName') ?? ''; }
+            }}
+            label="Your name"
+            placeholder="Your name"
+            maxLength={20}
+            enterKeyHint="go"
+            onEnter={submit}
+          />
+          <TeahouseButton type="submit" fullWidth>Enter Room</TeahouseButton>
+          <TeahouseButton fullWidth variant="secondary" size="sm" onClick={onBack}>Back</TeahouseButton>
+        </form>
+      </TeahousePanel>
+    </TeahouseScreen>
+  );
+}

@@ -77,6 +77,10 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [myIndex, setMyIndex] = useState<number | null>(null);
+  // Connection status for the lobby: false while the socket is closed or reconnecting
+  const [connected, setConnected] = useState(false);
+  // Set when the server refuses us because the table has no free seat
+  const [roomFull, setRoomFull] = useState(false);
 
   // Sound effects: track chain growth so we only chime on our own accepted move.
   const prevChainLenRef = useRef(0);
@@ -87,8 +91,12 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     party: 'game-room',
     room: roomId,
     onOpen() {
+      setConnected(true);
       // Fires on first connect and every reconnect; the server matches us by clientId.
       ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
+    },
+    onClose() {
+      setConnected(false);
     },
     onMessage(e: MessageEvent) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
@@ -107,7 +115,8 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         setMyIndex(msg.you);
         setServerError(null);
       } else if (msg.type === 'error') {
-        // Server rejected our move (invalid word / connection / not your turn).
+        // Server rejected our move (invalid word / connection / not your turn), or the table is full.
+        if (/full/i.test(msg.message)) { setRoomFull(true); return; }
         playSound('wrong');
         setServerError(msg.message);
       }
@@ -134,5 +143,5 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const isMyTurn = myIndex !== null && roomState?.currentPlayerIndex === myIndex;
   const isHost = myPlayer !== undefined && roomState?.hostId === myPlayer.id;
 
-  return { roomState, myIndex, isMyTurn, isHost, serverError, submitWord, startGame, setChainMode, rematch };
+  return { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch };
 }
