@@ -1,0 +1,28 @@
+/* The rules on parchment, scrolling inside the dialog; Close stays below. 88dvh is the dialog's own limit; about 11rem go to the title, Close and the frame. */
+.scroll { max-height: max(9rem, calc(88dvh - 11rem)); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--tea-radius-lg); }
+.scroll:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; }
+.paper { font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); }
+.lead { margin: 0 0 var(--tea-space-3); color: var(--tea-ink); }
+.text { margin: 0 0 var(--tea-space-3); color: var(--tea-ink); }
+.note { margin: var(--tea-space-3) 0 0; font-size: var(--tea-text-sm); color: var(--tea-ink); }
+
+/* the idea, shown with real tiles: 中国 → 国家 (the gold edge marks the character the next word continues from) */
+.example { --w: 38px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tea-space-2) var(--tea-space-3); margin: 0 0 var(--tea-space-3); padding-bottom: var(--tea-space-2); }
+.pair { display: flex; gap: 4px; }
+.arrow { font-size: var(--tea-text-xl); color: var(--tea-gold-700); }
+
+.links { margin: var(--tea-space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); }
+.link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--tea-space-3); padding: var(--tea-space-2) 0; border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); }
+.linkText { display: flex; min-width: 0; flex-direction: column; }
+.linkName { font-size: var(--tea-text-lg); font-weight: var(--tea-weight-black); color: var(--tea-ink); }
+.linkExample { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); overflow-wrap: anywhere; }
+.points { display: flex; min-width: var(--tea-touch-min); height: 36px; padding: 0 var(--tea-space-2); align-items: center; justify-content: center; border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-pill); background-image: var(--tea-gloss), var(--tea-surface-jade-raised); box-shadow: var(--tea-shadow-wood-button); color: var(--tea-ivory-bright); font-size: var(--tea-text-lg); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 400px) { .example { --w: 34px; } }
+
+/* the keyboard steps sit on the paper as an ink-edged slip, not as the dark box they are on wood */
+.paper .steps { margin: 0 0 var(--tea-space-3); border: 1px solid color-mix(in srgb, var(--tea-ink) 35%, transparent); background: color-mix(in srgb, var(--tea-parchment-bottom) 75%, transparent); box-shadow: none; color: var(--tea-ink); }
+.paper .steps b { color: var(--tea-ink-soft); }
+
+/* a low screen (phone on its side): a slimmer Close and a little more room for the text */
+@media (max-height: 430px) { .close { --tea-button-h: 46px; } .scroll { max-height: max(7rem, calc(88dvh - 9.25rem)); } .paper { padding: var(--tea-space-3); } }

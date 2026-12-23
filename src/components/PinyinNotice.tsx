@@ -55,11 +55,11 @@ const STEPS: Record<Platform, { device: string; steps: string }> = {
 };
 
 /** Short how-to for turning on a Pinyin keyboard, tailored to the device it is shown on. */
-export function PinyinInstructions({ showDevice = true }: { showDevice?: boolean }) {
+export function PinyinInstructions({ showDevice = true, className }: { showDevice?: boolean; className?: string }) {
   const platform = useSyncExternalStore(noopSubscribe, detectPlatform, () => 'other' as Platform);
   const { device, steps } = STEPS[platform];
   return (
-    <div className={styles.steps}>
+    <div className={[styles.steps, className ?? ''].filter(Boolean).join(' ')}>
       {showDevice && <b className={styles.device}>{device}</b>}
       <p>{steps}</p>
     </div>

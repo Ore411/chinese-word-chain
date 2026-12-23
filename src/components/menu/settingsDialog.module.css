@@ -1,0 +1,18 @@
+.toggles { display: flex; flex-direction: column; }
+.toggles > button { padding: var(--tea-space-1) 0; border-bottom: 1px solid color-mix(in srgb, var(--tea-gold-700) 40%, transparent); }
+.toggles > button:last-child { border-bottom: 0; }
+.credits { margin-top: var(--tea-space-3); padding: var(--tea-space-3); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-wood-950) 60%, transparent); box-shadow: var(--tea-shadow-recessed); font-size: var(--tea-text-sm); line-height: var(--tea-leading-normal); color: var(--tea-muted); }
+.credits p { margin: 0; }
+.credits p + p { margin-top: var(--tea-space-2); }
+.credits a { color: var(--tea-gold-300); text-decoration: underline; text-underline-offset: 3px; }
+.credits a:hover { color: var(--tea-gold-200); }
+.credits a:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; border-radius: var(--tea-radius-sm); }
+
+/* a low screen (phone on its side): tighter rows so Close stays in view */
+@media (max-height: 430px) {
+  .toggles > button { padding-block: 0; }
+  .credits { margin-top: var(--tea-space-1); padding: var(--tea-space-2) var(--tea-space-3); font-size: 12.5px; line-height: 1.35; }
+  .credits p + p { margin-top: var(--tea-space-1); }
+}
+
+@media (max-height: 430px) { .close { --tea-button-h: 46px; } }

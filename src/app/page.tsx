@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import MenuMusic, { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
+import MenuMusic from '@/components/MenuMusic';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
-import PinyinNotice, { PinyinInstructions, isPinyinNoticeHidden } from '@/components/PinyinNotice';
+import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
+import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
+import SettingsDialog from '@/components/menu/SettingsDialog';
+import { TeahouseButton } from '@/components/teahouse';
 import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
@@ -103,88 +106,6 @@ function TileMenu({ label, tiles, main = false }: { label: string; tiles: MenuTi
   );
 }
 
-const CONNECTIONS = [
-  { label: 'Same character', example: '中国 → 国家', points: '+5' },
-  { label: 'Same pronunciation', example: '时间 → 坚强 (jiān → jiān)', points: '+4' },
-  { label: 'Different tone', example: '中国 → 过年 (guó → guò)', points: '+3' },
-  { label: 'Related initial', example: '中国 → 火车 (guó → huǒ)', points: '+2' },
-  { label: 'Same final', example: '中国 → 多谢 (guó → duō)', points: '+1' },
-];
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.sheet} role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
-        <h2 className={styles.panelTitle}>{title}</h2>
-        {children}
-        <button type="button" className={styles.start} onClick={() => { playTileClick(); onClose(); }}>Close</button>
-      </div>
-    </div>
-  );
-}
-
-function HowToPlaySheet({ onClose }: { onClose: () => void }) {
-  return (
-    <Sheet title="How to play" onClose={onClose}>
-      <p className={styles.panelHint} style={{ textAlign: 'left' }}>
-        Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.
-      </p>
-      <p className={styles.panelHint} style={{ textAlign: 'left' }}>Example: 中国 → 国家 → 家人 → 人口</p>
-      <p className={styles.panelHint} style={{ textAlign: 'left' }}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick 中.</p>
-      <PinyinInstructions />
-      {CONNECTIONS.map(c => (
-        <div key={c.label} className={styles.switchRow} style={{ fontSize: 15 }}>
-          <span>{c.label}<br /><small style={{ color: '#b9a588' }}>{c.example}</small></span>
-          <b style={{ color: '#e0b36b' }}>{c.points}</b>
-        </div>
-      ))}
-      <p className={styles.credit}>
-        Related initials sit in the same group: b p m · f · d t n l · g k h · j q x · zh ch sh r · z c s. For “same final”, the final must match (tones ignored) but the initials are in different groups; words that start with a vowel (like yi, wu, an) count as their own group.
-      </p>
-      <p className={styles.credit}>
-        <b>Speed:</b> your points are multiplied by the clock. 30 seconds left means 3.0×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.
-      </p>
-      <p className={styles.credit}>
-        {RULESET_CHOICE
-          ? <><b>Learner</b> scores only the links above. <b>Advanced</b> adds bonus points for longer words (3 characters +2, 4 characters +4, 5+ characters +6) and for chengyu idioms (+5, instead of the length bonus).</>
-          : <>Each link scores the points above, multiplied by the speed bonus.</>}
-      </p>
-      <p className={styles.credit}>Running out of time costs a life. You have 3 lives.</p>
-    </Sheet>
-  );
-}
-
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`${styles.switch} ${on ? styles.switchOn : ''}`} onClick={() => { playTileClick(); onChange(!on); }} />;
-}
-
-function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const musicMuted = useMusicMuted();
-  const [effectsOff, setEffectsOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem('soundMuted') === '1');
-  return (
-    <Sheet title="Settings" onClose={onClose}>
-      <div className={styles.switchRow}>
-        <span>Background music</span>
-        <Switch on={!musicMuted} onChange={on => setMusicMuted(!on)} label="Background music" />
-      </div>
-      <div className={styles.switchRow}>
-        <span>Sound effects</span>
-        <Switch on={!effectsOff} onChange={on => { setEffectsOff(!on); localStorage.setItem('soundMuted', on ? '0' : '1'); }} label="Sound effects" />
-      </div>
-      <p className={styles.credit}>
-        Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.
-      </p>
-      <p className={styles.credit}>
-        Gong sound “xiaoluo_65” by ajaysm (Queen Mary University of London), from{' '}
-        <a href="https://freesound.org/s/222361/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>Freesound</a>,{' '}
-        licensed{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>CC BY 4.0</a>.
-        Shortened and faded.
-      </p>
-    </Sheet>
-  );
-}
-
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Home() {
@@ -245,9 +166,9 @@ export default function Home() {
                 { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 957, onSelect: () => go('training') },
                 { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, center: true, href: '/vocabulary', onLink: () => playTileClick() },
               ]} />
-              <div className={styles.links}>
-                <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</button>
-                <button type="button" className={styles.link} onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</button>
+              <div className={styles.mainActions}>
+                <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</TeahouseButton>
+                <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</TeahouseButton>
               </div>
             </>
           )}
@@ -298,8 +219,8 @@ export default function Home() {
 
       {joining && <JoinDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
       {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
-      {sheet === 'howto' && <HowToPlaySheet onClose={() => setSheet(null)} />}
-      {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} />}
+      {sheet === 'settings' && <SettingsDialog onClose={() => setSheet(null)} />}
     </main>
   );
 }
