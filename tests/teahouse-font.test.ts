@@ -70,7 +70,7 @@ test('licence and provenance are kept next to the fonts', () => {
 test('the font is only used for the large vocabulary Hanzi and always has the serif fallback', () => {
   const tokens = read('src/design/tokens.css');
   assert.match(tokens, /--tea-font-hanzi:\s*'Teahouse Kai',\s*var\(--tea-font-serif\)/);
-  const users = ['src/components/teahouse/teahouseVocabularyRow.module.css', 'src/components/vocabulary/vocabularyScreen.module.css'];
+  const users = ['src/components/teahouse/teahouseVocabularyRow.module.css', 'src/components/vocabulary/vocabularyScreen.module.css', 'src/components/study/studyScreen.module.css'];
   for (const file of users) assert.match(read(file), /var\(--tea-font-hanzi\)/);
   // nothing else names the font or uses the token
   for (const file of ['src/components/teahouse/teahouseButton.module.css', 'src/components/teahouse/teahousePlayerRow.module.css', 'src/components/teahouse/teahouseDialog.module.css', 'src/components/teahouse/teahousePanel.module.css', 'src/app/globals.css', 'src/components/teahouse/teahouseWordReview.module.css']) {

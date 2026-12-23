@@ -1,0 +1,65 @@
+/* Study Flashcards: the hanging scroll of My Vocabulary with one word on the paper, the answer buttons underneath.
+   Portrait: progress, scroll, buttons stacked. Landscape phones: progress and buttons on the left, the scroll on the right. */
+.layout { display: contents; }   /* portrait: progress, scroll and buttons sit directly in the screen's column, in reading order */
+
+.progress { flex: none; margin: var(--tea-space-1) 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex: none; flex-direction: column; gap: var(--tea-space-2); width: min(100%, 31rem); margin: var(--tea-space-3) auto 0; }
+.actions:empty { display: none; }
+
+/* the card: the characters sit just above the middle of the paper, the answer hangs below them, so the word does not move when the answer appears */
+.card { display: flex; flex: 1; flex-direction: column; text-align: center; font-family: var(--tea-font-serif); color: var(--tea-ink); }
+.front { display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; padding: var(--tea-space-4) 0 var(--tea-space-3); }
+.answer { flex: 1 1 0; min-height: 8.5rem; padding: 0 0 var(--tea-space-3); }
+.hanzi { margin: 0; font-family: var(--tea-font-hanzi); font-weight: 500; line-height: 1.12; letter-spacing: 0.06em; color: var(--tea-ink); overflow-wrap: anywhere; text-wrap: balance; }
+.xl { font-size: clamp(56px, 22cqw, 104px); }
+.lg { font-size: clamp(48px, 18cqw, 88px); }
+.md { font-size: clamp(38px, 14cqw, 72px); }
+.sm { font-size: clamp(28px, 9.6cqw, 52px); }   /* five and six characters stay on one line on a phone */
+.xs { font-size: clamp(26px, 8.6cqw, 42px); }   /* seven or eight too; anything longer wraps in two even lines */
+.pinyin { margin: 0 0 var(--tea-space-2); font-size: var(--tea-text-xl); line-height: 1.25; color: var(--tea-ink-soft); animation: reveal var(--tea-duration-base) ease-out both; }
+.meaning { margin: 0; font-size: var(--tea-text-lg); line-height: var(--tea-leading-normal); color: var(--tea-ink); overflow-wrap: anywhere; animation: reveal var(--tea-duration-base) ease-out both; }
+@keyframes reveal { from { opacity: 0; } }
+
+/* the three answers: wood, jade and gold; the words and the intervals tell them apart, not the colour */
+.grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tea-space-2); }
+.grade { flex-direction: column; gap: 3px; min-height: 64px; padding: 0 var(--tea-space-1); font-size: var(--tea-text-lg); }
+.gradeLabel { line-height: 1.1; }
+.interval { font-size: var(--tea-text-sm); font-weight: var(--tea-weight-regular); line-height: 1.1; letter-spacing: var(--tea-tracking-wide); opacity: 0.92; }
+.grade:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 3px; }
+
+/* loading, nothing saved, nothing due: quiet, centred, on the paper */
+.quiet { margin: var(--tea-space-6) 0; text-align: center; color: var(--tea-ink-soft); font-family: var(--tea-font-serif); }
+.empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--tea-space-3); padding: var(--tea-space-3) 0 var(--tea-space-2); text-align: center; font-family: var(--tea-font-serif); }
+.turtle { width: min(46%, 150px); height: auto; filter: drop-shadow(0 8px 8px rgba(60, 30, 10, 0.4)); }
+.emptyTitle { margin: 0; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); color: var(--tea-ink); }
+.emptyText { margin: 0; font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ink-soft); }
+.seal { display: flex; width: 64px; height: 64px; align-items: center; justify-content: center; border: var(--tea-border-gold-thin); border-radius: 50%; background-image: var(--tea-gloss), var(--tea-surface-jade-raised); box-shadow: var(--tea-shadow-jade-button); color: var(--tea-ivory-bright); }
+
+/* the end of a session, in the manner of the results pages */
+.done { display: flex; flex: 1; flex-direction: column; align-items: stretch; justify-content: center; gap: var(--tea-space-4); width: min(100%, 28rem); min-height: 0; margin: 0 auto; }
+.done > :nth-child(2) { align-self: center; }
+.doneActions { margin-top: var(--tea-space-2); }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  /* landscape phones: progress and buttons on the left, the scroll on the right (placed on the grid; the reading order stays progress, card, buttons) */
+  .layout { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--tea-space-4); }
+  .progress { grid-column: 1; grid-row: 1; align-self: end; width: 100%; margin: 0 0 var(--tea-space-2); }
+  .actions { grid-column: 1; grid-row: 2; align-self: start; width: 100%; margin: 0; }
+  .layout .scrollSlot { grid-column: 2; grid-row: 1 / span 2; width: 100%; max-width: 21rem; min-height: 0; justify-self: center; }
+  .grade { min-height: 56px; }
+  /* a low paper: smaller characters, the answer right under them */
+  .xl { font-size: min(clamp(56px, 22cqw, 104px), 15dvh); }
+  .lg { font-size: min(clamp(48px, 18cqw, 88px), 13dvh); }
+  .md { font-size: min(clamp(38px, 14cqw, 72px), 11dvh); }
+  .sm { font-size: min(clamp(28px, 9.6cqw, 52px), 9dvh); }
+  .xs { font-size: min(clamp(26px, 8.6cqw, 42px), 8dvh); }
+  .front { padding: var(--tea-space-2) 0 var(--tea-space-1); }
+  .answer { min-height: 0; padding-bottom: var(--tea-space-2); }
+  .pinyin { margin-bottom: var(--tea-space-1); font-size: var(--tea-text-lg); }
+  .meaning { font-size: var(--tea-text-md); line-height: 1.3; }
+}
+/* short phones: every pixel goes to the paper */
+@media (max-height: 700px) and (orientation: portrait) { .actions { margin-top: var(--tea-space-2); } .answer { min-height: 6.5rem; } .turtle { width: min(34%, 110px); } }
+/* a wide window that is not very tall (a laptop): the paper is short, so the turtle is smaller and the text stays in view */
+@media (min-width: 700px) and (max-height: 900px) { .turtle { width: min(26%, 88px); } .empty { gap: var(--tea-space-2); } }
+@media (prefers-reduced-motion: reduce) { .pinyin, .meaning { animation: none; } }

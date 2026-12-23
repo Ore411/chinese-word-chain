@@ -12,6 +12,8 @@ export interface TeahouseScrollProps {
   viewportRef?: Ref<HTMLDivElement>;
   /** Unroll from the upper roller when the scroll first appears (default true; never with reduced motion) */
   unroll?: boolean;
+  /** The content is at least as tall as the paper (a column that can centre or space itself, like a flashcard). Lists leave it off. */
+  stretch?: boolean;
   className?: string;
 }
 
@@ -23,7 +25,7 @@ interface Thumb { visible: boolean; top: number; height: number }
  * natively inside the paper (touch, wheel and keyboard all work); a small jade thumb on a gold track shows
  * where the reader is, and only appears when there is more to read.
  */
-export default function TeahouseScroll({ children, label, viewportRef, unroll = true, className }: TeahouseScrollProps) {
+export default function TeahouseScroll({ children, label, viewportRef, unroll = true, stretch = false, className }: TeahouseScrollProps) {
   const viewport = useRef<HTMLDivElement | null>(null);
   const track = useRef<HTMLDivElement | null>(null);
   const [thumb, setThumb] = useState<Thumb>({ visible: false, top: 0, height: 0 });
@@ -79,7 +81,7 @@ export default function TeahouseScroll({ children, label, viewportRef, unroll = 
   };
 
   return (
-    <div className={[styles.scroll, unroll ? styles.unroll : '', className ?? ''].filter(Boolean).join(' ')}>
+    <div className={[styles.scroll, unroll ? styles.unroll : '', stretch ? styles.stretch : '', className ?? ''].filter(Boolean).join(' ')}>
       <div className={styles.frame}>
         <div ref={viewport} className={styles.viewport} role="region" aria-label={label} tabIndex={0} onScroll={measure}>
           <div className={styles.content}>{children}</div>
