@@ -1,0 +1,2 @@
+.loading { display: flex; flex-direction: column; gap: var(--tea-space-4); text-align: center; }
+.text { margin: 0; font-size: var(--tea-text-lg); color: var(--tea-ivory); }

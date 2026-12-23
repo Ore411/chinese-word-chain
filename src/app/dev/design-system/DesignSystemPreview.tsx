@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseDialog, TeahouseNotification, TeahousePlayerRow,
+  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
   TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
@@ -177,8 +177,8 @@ export default function DesignSystemPreview() {
 
         <Section title="Dialogs" note="One structure for confirmations and information. Focus is trapped, Escape closes, focus returns.">
           <div className={styles.row}>
-            <TeahouseButton size="sm" onClick={() => setDialog('confirm')}>Confirmation</TeahouseButton>
-            <TeahouseButton size="sm" variant="danger" onClick={() => setDialog('danger')}>Destructive</TeahouseButton>
+            <TeahouseButton size="sm" onClick={() => setDialog('confirm')}>Confirmation (jade)</TeahouseButton>
+            <TeahouseButton size="sm" variant="danger" onClick={() => setDialog('danger')}>Destructive (cinnabar)</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('info')}>Information</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('sheet')}>Bottom sheet</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('keep')}>Keep your words?</TeahouseButton>
@@ -267,10 +267,10 @@ export default function DesignSystemPreview() {
         onLeave={() => setDialog(null)}
         onStay={() => setDialog(null)}
       />
-      <TeahouseDialog open={dialog === 'confirm'} onClose={() => setDialog(null)} title="Stop practice?" description="Are you sure you want to stop and review the vocabulary?"
-        actions={<><TeahouseButton data-autofocus onClick={() => setDialog(null)} fullWidth>Review vocabulary</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Cancel</TeahouseButton></>} />
-      <TeahouseDialog open={dialog === 'danger'} onClose={() => setDialog(null)} tone="danger" title="Quit game?" description="Your current progress will be lost."
-        actions={<><TeahouseButton variant="danger" onClick={() => setDialog(null)} fullWidth>Quit game</TeahouseButton><TeahouseButton variant="secondary" data-autofocus onClick={() => setDialog(null)} fullWidth>Cancel</TeahouseButton></>} />
+      <TeahouseConfirmDialog open={dialog === 'confirm'} title="Stop practice?" message="Are you sure you want to stop and review the vocabulary?" confirmLabel="Review vocabulary" confirmTone="primary"
+        onConfirm={() => setDialog(null)} onCancel={() => setDialog(null)} />
+      <TeahouseConfirmDialog open={dialog === 'danger'} title="Quit game?" message="Are you sure you want to quit the game? Your current progress will be lost." confirmLabel="Quit game"
+        onConfirm={() => setDialog(null)} onCancel={() => setDialog(null)} />
       <TeahouseDialog open={dialog === 'info'} onClose={() => setDialog(null)} title="Turn on your Pinyin keyboard"
         actions={<TeahouseButton onClick={() => setDialog(null)} fullWidth>Got it</TeahouseButton>}>
         <p className={styles.note} style={{ color: 'var(--tea-ivory)' }}>You type Chinese words with the Pinyin keyboard: type <i>zhong</i> and pick 中.</p>

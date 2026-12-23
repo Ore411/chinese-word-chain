@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useMultiplayerGame } from '@/hooks/useMultiplayerGame';
 import MultiplayerBoard from '@/components/MultiplayerBoard';
-import ConfirmModal from '@/components/ConfirmModal';
+import { TeahouseConfirmDialog } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { wordsToOffer } from '@/lib/keepWords';
 import { effectiveChainMode } from '@/lib/features';
@@ -38,6 +38,13 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [offer, setOffer] = useState<ReviewWord[] | null>(null);   // words to keep when leaving a running game
   const leave = () => router.push('/');
+
+  // A question about leaving belongs to the game that is running. When it ends, the results page takes over and asks for itself.
+  const [seenStatus, setSeenStatus] = useState(roomState?.status);
+  if (roomState?.status !== seenStatus) {
+    setSeenStatus(roomState?.status);
+    if (roomState && roomState.status !== 'playing') { setConfirmLeave(false); setOffer(null); }
+  }
 
   if (roomFull) return <RoomFull onBack={leave} />;
   if (!roomState) return <RoomConnecting onRetry={onRetry} onBack={leave} />;
@@ -86,7 +93,7 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
         onLeave={leave}
         onStay={() => setOffer(null)}
       />
-      <ConfirmModal
+      <TeahouseConfirmDialog
         open={confirmLeave}
         title="Quit game?"
         message="Are you sure you want to quit the game? Your current progress will be lost."

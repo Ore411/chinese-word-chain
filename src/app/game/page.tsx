@@ -6,7 +6,8 @@ import { useGameState } from '@/hooks/useGameState';
 import { effectiveChainMode } from '@/lib/features';
 import type { GameMode, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import GameBoard from '@/components/GameBoard';
-import ConfirmModal from '@/components/ConfirmModal';
+import { TeahouseConfirmDialog } from '@/components/teahouse';
+import DictionaryLoading from '@/components/DictionaryLoading';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { wordsToOffer } from '@/lib/keepWords';
 import { getSavedWords, saveWords } from '@/lib/vocabulary';
@@ -35,23 +36,20 @@ function GameContent() {
     submitWord, startGame, resetGame, finishGame,
   } = useGameState();
 
+  // A question about leaving belongs to the game that is running. When the game ends, the results page takes over and asks for itself.
+  const [seenStatus, setSeenStatus] = useState(status);
+  if (status !== seenStatus) {
+    setSeenStatus(status);
+    if (status === 'game-over') setModal(null);
+  }
+
   useEffect(() => {
     if (status === 'ready') {
       startGame(mode, submode, computerLevel, initialTurnSeconds, chainMode);
     }
   }, [status, mode, submode, computerLevel, initialTurnSeconds, chainMode, startGame]);
 
-  if (dictionaryLoading || status === 'loading' || status === 'ready') {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-center">
-        <div className="text-4xl font-bold text-white">茶馆接龙</div>
-        <div className="text-slate-400">Loading dictionary…</div>
-        <div className="w-48 bg-slate-700 rounded-full h-1 overflow-hidden">
-          <div className="h-full bg-emerald-500 rounded-full animate-pulse w-3/4" />
-        </div>
-      </div>
-    );
-  }
+  if (dictionaryLoading || status === 'loading' || status === 'ready') return <DictionaryLoading />;
 
   const isSolo = mode === 'solo';
   const isPlaying = status === 'playing';
@@ -117,8 +115,8 @@ function GameContent() {
         />
       </div>
 
-      {/* Quit game modal (all modes) */}
-      <ConfirmModal
+      {/* Quit game (all modes). If the game has just ended, the results page takes over instead. */}
+      <TeahouseConfirmDialog
         open={modal === 'quit'}
         title="Quit game?"
         message="Are you sure you want to quit the game? Your current progress will be lost."
@@ -137,13 +135,13 @@ function GameContent() {
         onStay={() => setModal(null)}
       />
 
-      {/* Stop practice & review modal (solo only) */}
-      <ConfirmModal
+      {/* Stop practice & review (solo only) */}
+      <TeahouseConfirmDialog
         open={modal === 'review'}
         title="Stop practice?"
         message="Are you sure you want to stop and review the vocabulary?"
         confirmLabel="Review vocabulary"
-        confirmClassName="w-full py-3 rounded-xl font-semibold text-white transition-colors bg-amber-600 hover:bg-amber-500"
+        confirmTone="primary"
         onConfirm={() => { setModal(null); finishGame(); }}
         onCancel={() => setModal(null)}
       />
