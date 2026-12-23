@@ -37,6 +37,7 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   const { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [offer, setOffer] = useState<ReviewWord[] | null>(null);   // words to keep when leaving a running game
+  const [confirmLeaveTable, setConfirmLeaveTable] = useState(false);   // leaving the waiting room
   const leave = () => router.push('/');
 
   // A question about leaving belongs to the game that is running. When it ends, the results page takes over and asks for itself.
@@ -44,24 +45,36 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   if (roomState?.status !== seenStatus) {
     setSeenStatus(roomState?.status);
     if (roomState && roomState.status !== 'playing') { setConfirmLeave(false); setOffer(null); }
+    if (roomState && roomState.status !== 'waiting') setConfirmLeaveTable(false);
   }
 
   if (roomFull) return <RoomFull onBack={leave} />;
   if (!roomState) return <RoomConnecting onRetry={onRetry} onBack={leave} />;
 
-  // Waiting for players: the teahouse lobby
+  // Waiting for players: the teahouse lobby. Leaving the table asks first (the host role passes to the next player).
   if (roomState.status === 'waiting') {
+    const handsOver = isHost && roomState.players.length > 1;
     return (
-      <Lobby
-        roomId={roomId}
-        roomState={roomState}
-        myIndex={myIndex}
-        isHost={isHost}
-        connected={connected}
-        onStart={startGame}
-        onChainMode={setChainMode}
-        onLeave={leave}
-      />
+      <>
+        <Lobby
+          roomId={roomId}
+          roomState={roomState}
+          myIndex={myIndex}
+          isHost={isHost}
+          connected={connected}
+          onStart={startGame}
+          onChainMode={setChainMode}
+          onLeave={() => setConfirmLeaveTable(true)}
+        />
+        <TeahouseConfirmDialog
+          open={confirmLeaveTable}
+          title="Leave the table?"
+          message={`Are you sure you want to leave the table?${handsOver ? ' You are the host, so the host role passes to the next player.' : ''}`}
+          confirmLabel="Leave table"
+          onConfirm={leave}
+          onCancel={() => setConfirmLeaveTable(false)}
+        />
+      </>
     );
   }
 

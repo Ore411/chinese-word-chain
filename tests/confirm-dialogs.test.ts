@@ -52,3 +52,12 @@ test('the loading view: Teahouse scene, sign and wooden panel; an endless bar, n
 test('the new files use tokens only (no hard-coded colours)', () => {
   assert.doesNotMatch(read('src/components/dictionaryLoading.module.css'), /#[0-9a-fA-F]{3,8}\b/);
 });
+
+test('leaving the waiting room asks first; the question is closed when the game starts', () => {
+  const room = read('src/app/room/[roomId]/page.tsx');
+  assert.match(room, /onLeave=\{\(\) => setConfirmLeaveTable\(true\)\}/);                              // the lobby back button asks, it no longer leaves at once
+  assert.match(room, /title="Leave the table\?"[\s\S]*?confirmLabel="Leave table"[\s\S]*?onConfirm=\{leave\}[\s\S]*?onCancel=\{\(\) => setConfirmLeaveTable\(false\)\}/);
+  assert.match(room, /roomState\.status !== 'waiting'\) setConfirmLeaveTable\(false\)/);              // the game started: the question goes away
+  assert.match(room, /host role passes to the next player/);                                            // what really happens on the server
+  assert.match(read('party/src/game.ts'), /this\.state\.hostId = this\.state\.players\[0\]\?\.id \?\? null/);   // ...and this is the proof
+});
