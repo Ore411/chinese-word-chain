@@ -19,6 +19,8 @@ export interface TeahouseDialogProps {
   placement?: 'center' | 'bottom';
   /** Allow closing by tapping outside (default true; false for must-answer dialogs) */
   dismissible?: boolean;
+  /** Fine gold brackets in the four corners of the frame: for a dialog that is one task of its own (the room code) */
+  corners?: boolean;
 }
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -28,7 +30,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * Focus moves into the dialog (to the element marked `data-autofocus`, else the first control),
  * Tab stays inside, Escape closes, and focus returns to what opened it.
  */
-export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true }: TeahouseDialogProps) {
+export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true, corners = false }: TeahouseDialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +64,7 @@ export default function TeahouseDialog({ open, onClose, title, description, chil
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''}`}
+        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''} ${corners ? styles.corners : ''}`}
         onClick={e => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >

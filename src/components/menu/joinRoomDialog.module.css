@@ -1,0 +1,6 @@
+.actions { display: flex; flex-direction: column; gap: var(--tea-space-3); }
+/* a low screen (phone on its side, keyboard open): the two buttons sit side by side so code and actions stay in view */
+@media (max-height: 500px) {
+  .actions { flex-direction: row; gap: var(--tea-space-2); }
+  .actions > * { flex: 1 1 0; min-width: 0; --tea-button-h: 46px; }
+}

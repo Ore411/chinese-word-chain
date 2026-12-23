@@ -3,6 +3,7 @@ export { default as TeahouseScreen } from './TeahouseScreen';
 export { default as TeahousePanel } from './TeahousePanel';
 export { default as TeahouseButton } from './TeahouseButton';
 export { default as TeahouseInput } from './TeahouseInput';
+export { default as TeahouseCodeInput } from './TeahouseCodeInput';
 export { default as TeahouseDialog } from './TeahouseDialog';
 export { default as TeahouseConfirmDialog } from './TeahouseConfirmDialog';
 export { default as TeahouseNotification } from './TeahouseNotification';

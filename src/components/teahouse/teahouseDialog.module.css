@@ -18,6 +18,24 @@
   animation: rise var(--tea-duration-slow) ease-out;
 }
 .danger { background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood), var(--tea-cinnabar-metal); }
+/* gold corner brackets, drawn as thin lines in the four corners just inside the frame */
+.corners { padding-bottom: calc(var(--tea-space-4) + var(--tea-space-1)); }
+.corners .body { text-align: center; }
+.corners::after {
+  content: '';
+  position: absolute;
+  inset: var(--tea-space-3);
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--tea-gold-500), var(--tea-gold-500)), linear-gradient(var(--tea-gold-500), var(--tea-gold-500)),
+    linear-gradient(var(--tea-gold-500), var(--tea-gold-500)), linear-gradient(var(--tea-gold-500), var(--tea-gold-500)),
+    linear-gradient(var(--tea-gold-500), var(--tea-gold-500)), linear-gradient(var(--tea-gold-500), var(--tea-gold-500)),
+    linear-gradient(var(--tea-gold-500), var(--tea-gold-500)), linear-gradient(var(--tea-gold-500), var(--tea-gold-500));
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
 .title { margin: 0 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); color: var(--tea-ivory-bright); }
 .body { margin: 0 0 var(--tea-space-4); font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ivory); }
 .actions { display: flex; flex-direction: column; gap: var(--tea-space-2); margin-top: var(--tea-space-4); }

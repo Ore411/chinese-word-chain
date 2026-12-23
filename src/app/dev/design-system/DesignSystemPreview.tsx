@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
+  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
   TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
@@ -56,13 +56,14 @@ const KEEP_SAMPLE = [
 ];
 
 export default function DesignSystemPreview() {
-  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep'>(null);
+  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep' | 'code'>(null);
   const [noticeKey, setNoticeKey] = useState(0);
   const [seconds, setSeconds] = useState(30);
   const [checked, setChecked] = useState({ a: true, b: false });
   const [toggles, setToggles] = useState({ music: true, sound: false });
   const [submitted, setSubmitted] = useState('');
   const [typed, setTyped] = useState('');
+  const [code, setCode] = useState('cw');
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -164,6 +165,13 @@ export default function DesignSystemPreview() {
           </div>
         </Section>
 
+        <Section title="Room code tiles" note="Four Mahjong tiles, one real field underneath. Type, paste, delete: the golden tile is where the next character goes. Join stays off until all four are filled.">
+          <div className={styles.col}>
+            <TeahouseCodeInput label="Room code" value={code} onChange={raw => setCode(raw.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))} />
+            <TeahouseButton fullWidth disabled={code.length !== 4}>Join</TeahouseButton>
+          </div>
+        </Section>
+
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
           <div className={styles.col} key={noticeKey}>
             <TeahouseNotification tone="success" title="Same character +5">(5) × 2.6 speed = +13 pts</TeahouseNotification>
@@ -182,6 +190,7 @@ export default function DesignSystemPreview() {
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('info')}>Information</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('sheet')}>Bottom sheet</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('keep')}>Keep your words?</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('code')}>Join Room (code tiles)</TeahouseButton>
           </div>
         </Section>
 
@@ -279,6 +288,10 @@ export default function DesignSystemPreview() {
       <TeahouseDialog open={dialog === 'sheet'} onClose={() => setDialog(null)} placement="bottom" title="Join Room" description="Enter the code from a friend."
         actions={<><TeahouseButton disabled fullWidth>Join</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Back</TeahouseButton></>}>
         <TeahouseInput label="Room code" variant="code" placeholder="XXXX" maxLength={4} />
+      </TeahouseDialog>
+      <TeahouseDialog open={dialog === 'code'} corners onClose={() => setDialog(null)} title="Join Room" description="Enter the code from a friend."
+        actions={<><TeahouseButton fullWidth disabled={code.length !== 4} onClick={() => setDialog(null)}>Join</TeahouseButton><TeahouseButton variant="secondary" fullWidth onClick={() => setDialog(null)}>Back</TeahouseButton></>}>
+        <TeahouseCodeInput data-autofocus label="Room code" value={code} onChange={raw => setCode(raw.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))} />
       </TeahouseDialog>
     </TeahouseScreen>
   );

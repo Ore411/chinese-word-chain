@@ -9,7 +9,8 @@ import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
 import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
 import SettingsDialog from '@/components/menu/SettingsDialog';
-import { TeahouseButton } from '@/components/teahouse';
+import JoinRoomDialog from '@/components/menu/JoinRoomDialog';
+import { TeahouseButton, TeahouseIcon } from '@/components/teahouse';
 import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
@@ -36,39 +37,6 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
       <p className={styles.modeText} aria-live="polite">{chainModeDescription(chainMode)}</p>
       <p className={styles.rulesLine}>3 lives · 30 seconds per turn · all words</p>
       <Link className={styles.start} href={href} onClick={onStart}>Start Game</Link>
-    </div>
-  );
-}
-
-/** Asks for the 4-character room code of a friend's table. */
-function JoinDialog({ code, onCode, onSubmit, onClose }: {
-  code: string; onCode: (v: string) => void; onSubmit: (e: React.FormEvent) => void; onClose: () => void;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <form className={`${styles.sheet} ${styles.joinSheet}`} role="dialog" aria-modal="true" aria-label="Join Room" onClick={e => e.stopPropagation()} onSubmit={onSubmit}>
-        <h2 className={styles.panelTitle}>Join Room</h2>
-        <p className={styles.panelHint}>Enter the code from a friend.</p>
-        <input
-          className={styles.input}
-          value={code}
-          onChange={e => onCode(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))}
-          placeholder="XXXX"
-          maxLength={4}
-          inputMode="text"
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoFocus
-          aria-label="Room code"
-        />
-        <button type="submit" className={styles.start} style={{ marginTop: 0 }} disabled={code.length !== 4}>Join</button>
-        <button type="button" className={styles.cancel} onClick={() => { playTileClick(); onClose(); }}>Back</button>
-      </form>
     </div>
   );
 }
@@ -132,8 +100,7 @@ export default function Home() {
     router.push(pendingHref);
   };
 
-  const joinRoom = (e: React.FormEvent) => {
-    e.preventDefault();
+  const joinRoom = () => {
     if (joinCode.length === 4) { playTileClick(); router.push(`/room/${joinCode}`); }
   };
 
@@ -142,10 +109,10 @@ export default function Home() {
       <div className={`${styles.menu} ${view === 'main' ? styles.menuMain : ''}`}>
         <div className={styles.topbar}>
           {view === 'main' ? <span /> : (
-            <button type="button" className={styles.backButton} onClick={back} aria-label="Back">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+            <TeahouseButton variant="secondary" size="sm" className={styles.backPlaque} onClick={back}>
+              <TeahouseIcon name="back" size={20} />
               {view === 'computer' || view === 'pass' ? 'Training' : 'Main menu'}
-            </button>
+            </TeahouseButton>
           )}
           <MenuMusic />
         </div>
@@ -217,7 +184,7 @@ export default function Home() {
         </div>
       </div>
 
-      {joining && <JoinDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
+      {joining && <JoinRoomDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
       {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
       {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} />}
       {sheet === 'settings' && <SettingsDialog onClose={() => setSheet(null)} />}

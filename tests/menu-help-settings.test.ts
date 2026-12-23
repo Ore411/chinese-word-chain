@@ -95,5 +95,5 @@ test('main menu: two equal wooden buttons replace the small links; the tiles and
   assert.match(page, /\{sheet === 'settings' && <SettingsDialog/);
   const css = read('src/app/menu.module.css');
   assert.doesNotMatch(css, /\.switchRow|\.switchOn|\.credit \{|\.links \{|\.link \{/);    // the old styles are gone
-  assert.match(css, /\.joinSheet/);                                                       // the Join Room dialog keeps its own styles
+  assert.doesNotMatch(css, /\.joinSheet|\.overlay|\.sheet \{|\.cancel|\.backButton/);        // the hand-made Join Room overlay and the plain back link are gone
 });

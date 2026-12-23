@@ -110,17 +110,16 @@
 .panelTitle { margin: 0 0 4px; font-size: 26px; font-weight: 900; color: #f4e6c4; text-align: center; }
 .panelHint { margin: 0 0 16px; font-size: 14px; color: #d3c0a0; text-align: center; }
 .back { display: flex; width: 100%; max-width: 520px; align-items: center; }
-.backButton { display: flex; align-items: center; gap: 6px; height: 44px; border: 0; background: transparent; color: #f0e4cc; font: inherit; font-size: 16px; cursor: pointer; }
+/* "Main menu" / "Training": a compact wooden plaque with a thin gold edge, the same TeahouseButton (secondary) as How to Play and Settings.
+   Arrow and text are one button, 46 px high; no bottom margin, so its centre line is the music button's. */
+.topbar .backPlaque { min-width: var(--tea-touch-min); margin-bottom: 0; gap: var(--tea-space-1); padding: 0 var(--tea-space-4) 0 var(--tea-space-3); font-size: var(--tea-text-md); }
 .optionLabel { margin: 18px 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #cdb98f; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { height: 44px; padding: 0 16px; border: 1.5px solid #8a6a3a; border-radius: 12px; background: transparent; color: #f0e4cc; font: inherit; font-size: 15px; cursor: pointer; }
 .chipOn { background: #2f5a43; border-color: #e0b36b; color: #fff6df; }
 .start { width: 100%; height: 56px; margin-top: 22px; border: 2px solid #b98a43; border-radius: 16px; background: linear-gradient(160deg, #35503d, #21362a); color: #f6ecd8; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .start:disabled { opacity: 0.5; }
-.input { width: 100%; height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #b98a43; background: #f3e9d6; color: #17120f; font: inherit; font-size: 24px; letter-spacing: 0.4em; text-align: center; text-transform: uppercase; }
 
-.overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 6, 2, 0.72); animation: fade 0.2s ease-out; }
-.sheet { width: min(100%, 460px); max-height: 86dvh; overflow-y: auto; padding: 20px 18px; border: 3px solid #b98a43; border-radius: 24px; background: linear-gradient(170deg, #4a2714, #2a130a); animation: rise 0.25s ease-out; }
 
 .view { display: flex; width: 100%; flex: 1; min-height: 0; flex-direction: column; align-items: center; gap: inherit; animation: fade 0.3s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
@@ -129,7 +128,7 @@
 /* ── Phone held sideways: sign on the left, tiles or panel on the right ── */
 @media (orientation: landscape) and (max-height: 500px) {
   .menu { display: grid; max-width: none; grid-template-columns: 42% 1fr; align-items: center; column-gap: 18px; padding-inline: 24px; }
-  .topbar { position: absolute; top: 8px; right: 12px; left: 12px; width: auto; z-index: 3; }
+  .topbar { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: max(12px, env(safe-area-inset-left)); width: auto; z-index: 3; }
   .signWrap { grid-column: 1; grid-row: 1; width: 100%; }
   .view { grid-column: 2; grid-row: 1; height: 100%; min-width: 0; justify-content: center; }
   .mainActions { position: absolute; bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); left: 24px; width: calc(42% - 24px); min-width: 15rem; margin-bottom: 0; --tea-button-h: 44px; }
@@ -138,7 +137,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel, .sheet, .view, .overlay { animation: none; }
+  .panel, .view { animation: none; }
   .tile { transition: none; }
 }
 
@@ -209,8 +208,3 @@
 .trainDisabled:hover .tileImage { filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6)); }
 .soon { display: block; margin-top: 1px; font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; color: #d9bf8a; }
 @media (hover: hover) { .trainDisabled:hover { transform: none; } }
-
-/* Join Room dialog (code entry) */
-.joinSheet { width: min(100%, 360px); }
-.joinSheet .input { margin-bottom: 10px; }
-.cancel { display: block; width: 100%; margin-top: 6px; padding: 10px; border: 0; background: transparent; color: #e6d3ad; font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: rgba(185, 138, 67, 0.6); text-underline-offset: 5px; cursor: pointer; }
