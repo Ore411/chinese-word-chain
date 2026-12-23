@@ -71,3 +71,18 @@ test('landscape: remembered full height decides what counts as a keyboard', () =
   const l = computeViewportLayout({ focused: true, innerHeight: 390, fullHeight: 390, view: { height: 160, offsetTop: 0 } });
   assert.deepEqual(l, { typing: true, top: 0, height: 160 });
 });
+
+// ── With the keyboard open the countdown bar replaces the points banner ──
+import { readFileSync } from 'node:fs';
+
+test('keyboard layout: a countdown bar above the input, the points banner hidden, errors still shown', () => {
+  const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
+  assert.match(css, /\.typingTimer\s*\{\s*display:\s*none/);                       // hidden on the normal layout
+  assert.match(css, /:global\(\[data-typing\]\)\s+\.typingTimer\s*\{\s*display:\s*flex/); // shown while typing
+  const table = readFileSync('src/components/TeahouseTable.tsx', 'utf-8');
+  assert.ok(table.indexOf('styles.typingTimer') > table.indexOf('{notice}'), 'bar sits under the notice, above the input');
+  const board = readFileSync('src/components/GameBoard.tsx', 'utf-8');
+  const valid = board.slice(board.indexOf('if (result.valid)'), board.indexOf('const reason: InvalidReason'));
+  assert.match(valid, /typing:hidden/);                                              // points banner
+  assert.doesNotMatch(board.slice(board.indexOf('const reason: InvalidReason'), board.indexOf('const SUBMODE_LABELS')), /typing:hidden/); // error banner stays
+});

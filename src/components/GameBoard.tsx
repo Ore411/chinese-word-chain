@@ -27,7 +27,7 @@ function FeedbackBanner({ result }: { result: MoveResult }) {
     const ct = result.connectionType as ConnectionType;
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
     return (
-      <div className="animate-fb-pop mb-2 rounded-xl border border-[#b98a43]/70 bg-[#142a1f]/90 px-3 py-2 shadow-lg">
+      <div className="animate-fb-pop typing:hidden mb-2 rounded-xl border border-[#b98a43]/70 bg-[#142a1f]/90 px-3 py-2 shadow-lg">
         <div className="flex items-center justify-between gap-2">
           <span className={`text-sm font-semibold ${CONNECTION_COLORS[ct]}`}>✓ {CONNECTION_LABELS[ct]} +{result.baseScore}</span>
           <span className="text-emerald-300 font-bold text-lg leading-none">+{result.totalScore}</span>

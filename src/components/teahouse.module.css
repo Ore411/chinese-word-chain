@@ -95,6 +95,7 @@
   transition: width 1s linear;
 }
 .fillLow { background: linear-gradient(180deg, #e8806a 0%, #c0412c 60%, #8f2a1a 100%); box-shadow: 0 0 8px rgba(192, 65, 44, 0.6); }
+.typingTimer { display: none; margin-bottom: 8px; }
 .seconds { font-size: 17px; color: #efcd8e; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
 
 /* ── Previous word ──────────────────────────────────────── */
@@ -206,6 +207,7 @@
 }
 
 /* ── On-screen keyboard open: keep only what matters ────── */
+:global([data-typing]) .typingTimer { display: flex; }
 :global([data-typing]) .header,
 :global([data-typing]) .info { display: none; }
 :global([data-typing]) .table { gap: 8px; padding-block: 6px; }

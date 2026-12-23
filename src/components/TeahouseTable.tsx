@@ -143,6 +143,13 @@ export default function TeahouseTable({
 
           <div className={styles.entry}>
             {notice}
+            {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead */}
+            <div className={`${styles.timer} ${styles.typingTimer}`} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
+              <div className={styles.inlay}>
+                <div className={`${styles.fill} ${low ? styles.fillLow : ''}`} style={{ width: `${(timeRemaining / turnSeconds) * 100}%` }} />
+              </div>
+              <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
+            </div>
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
                 <input
