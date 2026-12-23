@@ -95,13 +95,15 @@ test('y and w are zero initials, so yi and wu do not count as the related initia
   assert.equal(scoreConnection(word('甲乙', 'jia3 wu1'), word('丙丁', 'wu3 ding1')).type, 'differentTone');
 });
 
-test('a zero-initial syllable is its own category and never "related" to a consonant', () => {
+test('a zero-initial syllable is its own category and never "related" to a consonant, except y, which is taught with j q x', () => {
   // yi (zero initial, final i) vs bi (b, final i): same final, different category → 1 point
   assert.equal(scoreConnection(word('甲乙', 'jia3 yi1'), word('丙丁', 'bi3 ding1')).type, 'sameFinal');
-  // you (iou) vs jiu (iou after j): same final after normalisation → 1 point
-  assert.equal(scoreConnection(word('甲乙', 'jia3 you3'), word('丙丁', 'jiu3 ding1')).type, 'sameFinal');
-  // yu (ü) vs ju (ü): same final
-  assert.equal(scoreConnection(word('甲乙', 'jia3 yu2'), word('丙丁', 'ju1 ding1')).type, 'sameFinal');
+  // you (iou) vs jiu (iou after j): same final after normalisation, and y is in the j q x group → related initial (was: same final)
+  assert.equal(scoreConnection(word('甲乙', 'jia3 you3'), word('丙丁', 'jiu3 ding1')).type, 'relatedInitial');
+  // yu (ü) vs ju (ü): the same
+  assert.equal(scoreConnection(word('甲乙', 'jia3 yu2'), word('丙丁', 'ju1 ding1')).type, 'relatedInitial');
+  // wu stays alone: w is not part of any group
+  assert.equal(scoreConnection(word('甲乙', 'jia3 wu3'), word('丙丁', 'bu4 ding1')).type, 'sameFinal');
 });
 
 test('ü and u are different finals (lü ≠ lu)', () => {

@@ -1,4 +1,4 @@
-import { firstSyllableOf, initialGroup, lastSyllableOf } from './pinyin';
+import { firstSyllableOf, lastSyllableOf, syllableGroup } from './pinyin';
 
 export interface WordEntry {
   simplified: string;
@@ -54,7 +54,7 @@ export const CONNECTION_POINTS: Record<ConnectionType, number> = {
   sameCharacter: 5,      // 中国 → 国家
   samePronunciation: 4,  // 时间 → 坚强   (jiān → jiān)
   differentTone: 3,      // 中国 → 过年   (guó → guò)
-  relatedInitial: 2,     // 中国 → 火车   (guó → huǒ, g/h share a group, same final)
+  relatedInitial: 2,     // 中国 → 火车   (guó → huǒ, g/h share a group, same final); 音乐 → 月亮 is y/y, 音乐 → 学习 is y/x
   sameFinal: 1,          // 中国 → 多谢   (guó → duō, g/d are in different groups, same final)
   invalid: 0,
 };
@@ -106,8 +106,9 @@ export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionSco
 
   if (a.initial === b.initial) return score(a.tone === b.tone ? 'samePronunciation' : 'differentTone');
 
-  // Zero-initial syllables are their own group (0) and only ever match each other, handled above.
-  return score(initialGroup(a.initial) === initialGroup(b.initial) ? 'relatedInitial' : 'sameFinal');
+  // Zero-initial syllables (a, e, wu …) are their own group (0) and only ever match each other, handled above.
+  // y-syllables (yue, yin …) sit in the j q x group, so yue ↔ jue ↔ que ↔ xue count as related initials.
+  return score(syllableGroup(a) === syllableGroup(b) ? 'relatedInitial' : 'sameFinal');
 }
 
 export function evaluateMove(

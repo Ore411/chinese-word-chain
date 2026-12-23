@@ -49,7 +49,7 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
           </ul>
 
           <p className={styles.note}>
-            Related initials sit in the same group: {INITIAL_GROUPS_TEXT}. For “same final”, the final must match (tones ignored) but the initials are in different groups; words that start with a vowel (like yi, wu, an) count as their own group.
+            Related initials sit in the same group: {INITIAL_GROUPS_TEXT}. For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue); words that start with a vowel or w (like wu, an) count as their own group.
           </p>
           <p className={styles.note}>
             <b>Speed:</b> your points are multiplied by the clock. 30 seconds left means {MAX_SPEED_TEXT}×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.

@@ -70,9 +70,9 @@
 .continue {
   display: flex;
   flex: none;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--tea-space-3);
+  gap: 6px;
   margin: 0 18px 14px;
   padding-top: 10px;
   border-top: 1px solid rgba(217, 171, 99, 0.45);
@@ -80,21 +80,42 @@
   color: var(--tea-muted);
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
 }
+.continueFrom { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-3); }
+.continueSyllable { font-size: var(--tea-text-xl); color: var(--tea-gold-300); }
 .continueTile { flex: none; text-shadow: none; }
-.rule { padding-left: 12px; border-left: 1px solid rgba(217, 171, 99, 0.4); }
+.rule { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.ruleLabel { font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); text-transform: uppercase; }
+.ruleLine { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; font-size: var(--tea-text-lg); letter-spacing: 0.06em; color: var(--tea-ivory); }
+.ruleSpellings { font-size: var(--tea-text-md); letter-spacing: 0.04em; color: var(--tea-gold-300); }
+.ruleNote { font-size: var(--tea-text-xs); color: var(--tea-muted); }
 
-/* A low mat keeps only the tiles, or tiles with a small gloss */
+/* A lower mat gives up the explanations first (label and note, then the spelled syllables), then the size of the tiles and the gloss */
+@container (max-height: 440px) {
+  .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 24cqh); }
+  .gloss { margin-top: 12px; }
+  .ruleLabel, .ruleNote { display: none; }
+  .continue { margin-bottom: 10px; }
+}
+@container (max-height: 340px) {
+  .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 20cqh); }
+  .gloss { margin-top: 8px; }
+  .pinyin { font-size: var(--tea-text-lg); }
+  .meaning { font-size: var(--tea-text-md); -webkit-line-clamp: 2; }
+  .ruleSpellings { display: none; }
+}
 @container (max-height: 270px) {
-  .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 30cqh); }
-  .gloss { margin-top: 10px; }
+  .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 20cqh); }
+  .gloss { margin-top: 6px; }
   .pinyin { font-size: var(--tea-text-md); }
   .meaning { font-size: var(--tea-text-sm); -webkit-line-clamp: 1; }
-  .continue { margin-bottom: 8px; padding-top: 6px; }
+  .continue { margin-bottom: 8px; padding-top: 6px; gap: 3px; }
   .continueTile { --small-tile-width: 24px; }
+  .continueSyllable { font-size: var(--tea-text-lg); }
+  .ruleLine { font-size: var(--tea-text-md); }
 }
-@container (max-height: 170px) {
+@container (max-height: 200px) {
   .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 36cqh); }
-  .gloss { display: none; }
+  .gloss, .rule { display: none; }
 }
 
 /* ── Input and the jade 落子 piece ───────────────────────── */

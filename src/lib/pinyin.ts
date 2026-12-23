@@ -55,6 +55,8 @@ export interface Syllable {
   initial: string;  // '' for zero-initial syllables
   final: string;
   tone: number;     // 1–4, or 5 for the neutral tone
+  /** Written with y (yi, yue, yuan …). The initial stays '' as before; the flag only lets the game group y with j, q, x. */
+  y?: true;
 }
 
 /** Written order matters: two-letter initials first. */
@@ -120,6 +122,7 @@ function parseUncached(raw: string): Syllable | null {
 
   let initial = '';
   let final: string;
+  let y = false;
 
   if (base === 'r') {
     final = 'er';                                  // erhua suffix 儿
@@ -127,6 +130,7 @@ function parseUncached(raw: string): Syllable | null {
     final = base;
   } else if (base[0] === 'y') {
     final = finalAfterY(base.slice(1));
+    y = true;
   } else if (base[0] === 'w') {
     final = finalAfterW(base.slice(1));
   } else {
@@ -142,7 +146,8 @@ function parseUncached(raw: string): Syllable | null {
     else if (final === 'i' && ['zh', 'ch', 'sh', 'r', 'z', 'c', 's'].includes(initial)) final = '-i';
   }
 
-  return FINALS.has(final) ? { initial, final, tone } : null;
+  if (!FINALS.has(final)) return null;
+  return y ? { initial, final, tone, y: true } : { initial, final, tone };
 }
 
 /** The first syllable of a word's pinyin (“zhong1 yao4” → zh + ong, tone 1). */
@@ -162,20 +167,32 @@ export function lastSyllableOf(pinyin: string): Syllable | null {
 // ── Initial groups ────────────────────────────────────────────────────────────
 // Initials in the same group sound alike enough to count as “related”.
 
+// y is not an initial in Mandarin phonology (yi, yue … are zero-initial syllables), but the game deliberately
+// teaches it together with j, q, x: yue ↔ jue ↔ que ↔ xue, yin ↔ jin ↔ qin ↔ xin. w is NOT part of any group.
 export const INITIAL_GROUPS: readonly (readonly string[])[] = [
   ['b', 'p', 'm'],
   ['f'],
   ['d', 't', 'n', 'l'],
   ['g', 'k', 'h'],
-  ['j', 'q', 'x'],
+  ['y', 'j', 'q', 'x'],
   ['zh', 'ch', 'sh', 'r'],
   ['z', 'c', 's'],
 ];
 
-/** Group number 1–7, or 0 for zero-initial syllables (their own category). */
+/** Group number 1–7, or 0 for zero-initial syllables (their own category). 'y' belongs to the j q x group. */
 export function initialGroup(initial: string): number {
   if (initial === '') return 0;
   return INITIAL_GROUPS.findIndex(g => g.includes(initial)) + 1;
+}
+
+/** The initial as the game groups it: the consonant, 'y' for y-syllables, '' for every other zero-initial syllable (a, e, wu …). */
+export function initialKey(s: Syllable): string {
+  return s.initial || (s.y ? 'y' : '');
+}
+
+/** Group of a whole syllable: like initialGroup, but y-syllables count as 'y' (group 5, with j q x). */
+export function syllableGroup(s: Syllable): number {
+  return initialGroup(initialKey(s));
 }
 
 /** The sounds that count as related to this initial (same group, itself included). */

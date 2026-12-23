@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { lastSyllableOf, relatedInitials, toToneMarks } from '@/lib/pinyin';
+import { toToneMarks } from '@/lib/pinyin';
+import { continuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import { setMuted } from '@/lib/sound';
 import HangingSign from '@/components/HangingSign';
@@ -77,13 +78,9 @@ export default function TeahouseTable({
   }, [soundOff]);
 
   const characters = [...current.simplified];
-  // What the next word may start with: the same character, or a syllable with this final
-  // (the initials listed score 2 points, other initials 1 point)
-  const last = lastSyllableOf(current.pinyin);
-  const rule = last
-    ? `${last.final}${relatedInitials(last.initial).length ? ` · ${relatedInitials(last.initial).join(' ')}` : ''}`
-    : '';
-  const lastSyllablePinyin = toToneMarks(current.pinyin).split(' ').at(-1);
+  // What the next word may start with: the same character, or a syllable with this final. The hint comes from the same
+  // phonetic rules that score the move (the initials listed score 2 points, other initials 1 point).
+  const hint = continuationHint(current.pinyin);
   const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
   const low = timeRemaining <= turnSeconds * 0.27;
 
@@ -135,11 +132,24 @@ export default function TeahouseTable({
               </div>
             </div>
             <div className={styles.continue}>
-              <span>Continue from</span>
-              <div className={styles.continueTile}>
-                <MahjongTile char={current.lastChar} small last />
+              <div className={styles.continueFrom}>
+                <span>Continue from</span>
+                <div className={styles.continueTile}>
+                  <MahjongTile char={current.lastChar} small last />
+                </div>
+                {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
               </div>
-              <span className={styles.rule}>{lastSyllablePinyin} · {rule}</span>
+              {hint && (
+                <div className={styles.rule}>
+                  <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Allowed: any initial + final'}</span>
+                  <span className={styles.ruleLine}>
+                    {hint.initials.length > 0 && <span>{hint.initials.join(' · ')}</span>}
+                    <span>{hint.initials.length > 0 ? '+ ' : ''}{hint.final}</span>
+                  </span>
+                  {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
+                  <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${hint.final} also links (1 point).` : `Any initial with ${hint.final} links (1 point).`}</span>
+                </div>
+              )}
             </div>
           </MahjongMat>
 
