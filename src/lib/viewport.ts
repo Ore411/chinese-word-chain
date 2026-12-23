@@ -32,12 +32,13 @@ export interface ViewportLayout {
 export const KEYBOARD_MIN_HEIGHT = 100;
 
 export function computeViewportLayout({ focused, innerHeight, fullHeight, view }: ViewportInput): ViewportLayout {
-  const typing = focused && !!view && view.height < fullHeight - KEYBOARD_MIN_HEIGHT;
   // While the keyboard slides up, iOS pans the view a moment before the visible height
-  // has shrunk. Follow the pan from the first frame, otherwise the screen is left
-  // above the visible area (only brown can be seen over the keyboard).
+  // has shrunk. That pan is already proof of a keyboard: follow it from the first frame
+  // (otherwise the screen is left above the visible area) and switch to the compact
+  // layout at once, so the green table is the first thing seen and not the header.
   // A pinch-zoomed page pans too, but that is not the keyboard: leave it alone.
   const panned = focused && !!view && view.offsetTop > 1 && (view.scale ?? 1) < 1.01;
-  if (view && (typing || panned)) return { typing, top: Math.max(0, view.offsetTop), height: view.height };
+  const typing = focused && !!view && (view.height < fullHeight - KEYBOARD_MIN_HEIGHT || panned);
+  if (view && typing) return { typing: true, top: Math.max(0, view.offsetTop), height: view.height };
   return { typing: false, top: 0, height: innerHeight };
 }

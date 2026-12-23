@@ -21,7 +21,7 @@ test('BUG-02: the pan arrives before the visible height has shrunk (first frames
   // Before the fix this returned top 0, which left the whole table above the visible area
   const early = layout(true, { height: FULL, offsetTop: 280 });
   assert.equal(early.top, 280);
-  assert.equal(early.typing, false); // the header is not hidden until the keyboard really is there
+  assert.equal(early.typing, true); // compact layout at once: the green table first, not the header and score panel
   const later = layout(true, { height: 330, offsetTop: 280 });
   assert.equal(later.top, 280);
   assert.equal(later.typing, true);
@@ -42,6 +42,13 @@ test('keyboard closed: back to the full window even while the view is still pann
   assert.deepEqual(layout(false, { height: 330, offsetTop: 280 }), { typing: false, top: 0, height: FULL });
 });
 
+test('BUG-02b: first thing seen with the keyboard is the table, never the full-height header layout', () => {
+  // Phone screenshot: header, score panel and feedback filled the space above the keyboard
+  for (const v of [{ height: FULL, offsetTop: 2 }, { height: FULL - 40, offsetTop: 150 }, { height: 420, offsetTop: 0 }]) {
+    assert.equal(layout(true, v).typing, true);
+  }
+});
+
 test('browser bars alone are not a keyboard', () => {
   assert.deepEqual(layout(true, { height: FULL - 60, offsetTop: 0 }), { typing: false, top: 0, height: FULL });
 });
@@ -49,6 +56,7 @@ test('browser bars alone are not a keyboard', () => {
 test('pinch zoom is not the keyboard', () => {
   assert.deepEqual(layout(true, { height: 300, offsetTop: 200, scale: 2.2 }).typing, true); // height rule is unchanged
   assert.deepEqual(layout(true, { height: FULL, offsetTop: 200, scale: 2 }), { typing: false, top: 0, height: FULL });
+  assert.equal(layout(false, { height: FULL, offsetTop: 200 }).typing, false); // no focus, no keyboard
 });
 
 test('a negative offset (overscroll bounce) never moves the screen above the page', () => {
