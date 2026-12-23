@@ -17,5 +17,12 @@
 .info { background: rgba(42, 19, 10, 0.88); border-color: rgba(239, 227, 204, 0.25); }
 .info .seal { border-color: var(--tea-muted); color: var(--tea-muted); }
 
+/* the game table: one tight row, text and symbol side by side; the value on the right is gold */
+.trailing { flex: none; align-self: center; font-size: var(--tea-text-xl); font-weight: var(--tea-weight-bold); line-height: 1; color: var(--tea-gold-300); font-variant-numeric: tabular-nums; }
+.compact { align-items: center; gap: var(--tea-space-2); padding: 6px var(--tea-space-3); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+.compact .seal { width: 22px; height: 22px; }
+.compact .title { font-size: var(--tea-text-md); }
+.compact .detail { margin-top: 0; font-size: var(--tea-text-xs); line-height: var(--tea-leading-tight); }
+
 @keyframes pop { 0% { transform: scale(0.94); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .notice { animation: none; } }

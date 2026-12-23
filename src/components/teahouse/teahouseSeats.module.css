@@ -1,0 +1,52 @@
+/* The seats of a game table: small wooden plates with a thin gold edge. Own seat jade, whose turn it is gold. */
+.seats { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--tea-space-2); margin: 0; padding: 0; list-style: none; font-family: var(--tea-font-serif); }
+.seat {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 6px 3px;
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-md);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);
+  box-shadow: var(--tea-edge-lit), 0 3px 6px rgba(0, 0, 0, 0.4);
+  color: var(--tea-ivory);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.line { display: flex; max-width: 100%; min-width: 0; flex-direction: column; align-items: center; }
+.who { display: flex; max-width: 100%; min-width: 0; align-items: center; gap: 6px; }
+.name { min-width: 0; overflow: hidden; font-size: var(--tea-text-sm); line-height: var(--tea-leading-tight); text-overflow: ellipsis; white-space: nowrap; }
+.score { font-size: var(--tea-text-xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.you { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tea-jade-glow); box-shadow: 0 0 6px color-mix(in srgb, var(--tea-jade-glow) 80%, transparent); }
+.state { display: flex; min-height: 16px; align-items: center; justify-content: center; gap: 4px; font-size: var(--tea-text-xs); line-height: 16px; }
+.hearts, .strikes { display: inline-flex; gap: 1px; color: var(--tea-cinnabar-300); }
+.strikes { color: var(--tea-muted); }
+.note { letter-spacing: 0.06em; color: var(--tea-cinnabar-300); }
+
+/* one or two seats: name and score on one line */
+[data-size='wide'] .line { flex-direction: row; align-items: baseline; justify-content: center; gap: var(--tea-space-3); }
+[data-size='wide'] .name { font-size: var(--tea-text-lg); }
+[data-size='wide'] .score { font-size: var(--tea-text-2xl); }
+/* five to ten seats: two rows of five */
+[data-size='compact'] .seat { padding: 5px 3px 2px; border-radius: var(--tea-radius-sm); }
+[data-size='compact'] .name { font-size: var(--tea-text-xs); }
+[data-size='compact'] .score { font-size: var(--tea-text-lg); }
+[data-size='compact'] .state { min-height: 14px; line-height: 14px; }
+
+/* you: jade */
+.mine {
+  border-color: color-mix(in srgb, var(--tea-jade-400) 75%, transparent);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--tea-jade-700) 80%, transparent), color-mix(in srgb, var(--tea-jade-900) 88%, transparent));
+}
+/* whose turn it is: a gold edge, a soft glow, a gold score, bolder name, and a pennant on the top edge */
+.active { border-color: var(--tea-gold-400); box-shadow: var(--tea-edge-lit), 0 0 0 1px var(--tea-gold-500), var(--tea-shadow-gold-glow), 0 3px 6px rgba(0, 0, 0, 0.4); }
+.active .score { color: var(--tea-gold-300); }
+.active .name { font-weight: var(--tea-weight-bold); }
+.pennant { position: absolute; top: -1px; left: 50%; width: 0; height: 0; border-top: 6px solid var(--tea-gold-400); border-right: 6px solid transparent; border-left: 6px solid transparent; transform: translateX(-50%); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+/* eliminated: the name and score are dimmed, the "out" tag stays readable */
+.out .line { opacity: 0.5; }
+.out { background-image: var(--tea-surface-wood-translucent); box-shadow: none; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

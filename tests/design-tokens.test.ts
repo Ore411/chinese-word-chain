@@ -44,6 +44,12 @@ const TEXT_PAIRS: [string, string, number, string][] = [
   ['medal-bronze', 'wood-950', 4.5, 'third place number'],
   ['ink', 'gold-400', 4.5, 'first place number on its gold disc'],
   ['cinnabar-300', 'wood-800', 4.5, '"out" tag on an eliminated player'],
+  ['ivory', 'jade-700', 4.5, 'name and score on your own seat at the game table'],
+  ['gold-300', 'jade-800', 4.5, 'pinyin on the mat'],
+  ['muted', 'jade-800', 4.5, '"Continue from" on the mat'],
+  ['cinnabar-300', 'cinnabar-900', 4.5, 'error message on its cinnabar plate'],
+  ['gold-300', 'jade-900', 4.5, 'points on the success message'],
+  ['muted', 'wood-800', 4.5, 'previous word and the waiting field at the game table'],
 ];
 for (const [fg, bg, min, use] of TEXT_PAIRS) {
   test(`contrast ${fg} on ${bg} is at least ${min}:1 (${use})`, () => {
@@ -65,7 +71,7 @@ test('the touch target token meets the 44 px guideline and the primary button is
 });
 
 test('every component CSS module uses design tokens for colours it shares (no stray bright primaries)', () => {
-  const files = ['TeahouseButton', 'TeahousePanel', 'TeahouseInput', 'TeahouseDialog', 'TeahouseNotification', 'TeahousePlayerRow', 'TeahouseStat', 'TeahouseProgress', 'TeahouseEmptyState', 'TeahouseControls', 'TeahouseScreen'];
+  const files = ['TeahouseButton', 'TeahousePanel', 'TeahouseInput', 'TeahouseDialog', 'TeahouseNotification', 'TeahousePlayerRow', 'TeahouseStat', 'TeahouseProgress', 'TeahouseEmptyState', 'TeahouseControls', 'TeahouseScreen', 'TeahouseSeats', 'TeahouseCodeInput'];
   for (const f of files) {
     const name = f.charAt(0).toLowerCase() + f.slice(1);
     const text = readFileSync(`src/components/teahouse/${name}.module.css`, 'utf-8');

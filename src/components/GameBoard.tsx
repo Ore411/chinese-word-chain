@@ -2,19 +2,11 @@
 
 import { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import TeahouseTable from '@/components/TeahouseTable';
+import { TeahouseButton, TeahouseNotification } from '@/components/teahouse';
 import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import { CONNECTION_LABELS, type MoveResult, type ConnectionType, type InvalidReason } from '@/lib/gameRules';
-
-const CONNECTION_COLORS: Record<ConnectionType, string> = {
-  sameCharacter: 'text-emerald-400',
-  samePronunciation: 'text-sky-400',
-  differentTone: 'text-sky-300',
-  relatedInitial: 'text-violet-400',
-  sameFinal: 'text-violet-300',
-  invalid: 'text-red-400',
-};
 
 const REASON_MESSAGES: Record<InvalidReason, string> = {
   'not-found': 'Not found in the dictionary',
@@ -22,28 +14,22 @@ const REASON_MESSAGES: Record<InvalidReason, string> = {
   'no-connection': 'Doesn’t connect to the previous word',
 };
 
+/** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
 function FeedbackBanner({ result }: { result: MoveResult }) {
   if (result.valid) {
     const ct = result.connectionType as ConnectionType;
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
+    // The wrapper hides the points while the keyboard is open (a utility class on the notification itself would lose against its own stylesheet)
     return (
-      <div className="animate-fb-pop typing:hidden mb-2 rounded-xl border border-[#b98a43]/70 bg-[#142a1f]/90 px-3 py-2 shadow-lg">
-        <div className="flex items-center justify-between gap-2">
-          <span className={`text-sm font-semibold ${CONNECTION_COLORS[ct]}`}>✓ {CONNECTION_LABELS[ct]} +{result.baseScore}</span>
-          <span className="text-emerald-300 font-bold text-lg leading-none">+{result.totalScore}</span>
-        </div>
-        <div className="text-[#d6c8ae] text-xs mt-1 font-mono">
+      <div className="typing:hidden mb-2">
+        <TeahouseNotification compact tone="success" title={`${CONNECTION_LABELS[ct]} +${result.baseScore}`} trailing={`+${result.totalScore}`}>
           ({result.baseScore}{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
-        </div>
+        </TeahouseNotification>
       </div>
     );
   }
   const reason: InvalidReason = result.reason ?? 'no-connection';
-  return (
-    <div className="animate-fb-shake mb-2 rounded-xl border border-[#b5301f]/80 bg-[#3a120c]/90 px-3 py-2 shadow-lg">
-      <span className="text-red-400 text-sm font-semibold">✗ {REASON_MESSAGES[reason]}</span>
-    </div>
-  );
+  return <div className="mb-2"><TeahouseNotification compact tone="error" title={REASON_MESSAGES[reason]} /></div>;
 }
 
 const SUBMODE_LABELS: Record<VsSubmode, string> = {
@@ -202,8 +188,9 @@ export default function GameBoard({
     score: scores[p],
     isMe: p === 0 && mode !== 'pass-and-play',
     active: mode === 'solo' || currentPlayer === p,
-    status: mode === 'pass-and-play' ? '♥'.repeat(Math.max(0, lives[p]))
-      : vsSubmode === 'lives' ? (p === 0 ? '♥'.repeat(Math.max(0, lives[0])) : '∞') : undefined,
+    lives: mode === 'pass-and-play' ? lives[p]
+      : vsSubmode === 'lives' && p === 0 ? lives[0] : undefined,
+    note: mode !== 'pass-and-play' && vsSubmode === 'lives' && p === 1 ? '∞' : undefined,   // against the computer only you have lives
   }));
 
   return (
@@ -228,14 +215,11 @@ export default function GameBoard({
       wrong={lastMoveResult && !lastMoveResult.valid ? feedbackKey : null}
       footer={
         <>
-          {imeHint && <div className="mt-2 text-center text-xs text-[#d6c8ae] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)] short:hidden typing:hidden">{imeHint}</div>}
+          {imeHint && <div className="mt-2 text-center text-xs text-[var(--tea-muted)] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)] short:hidden typing:hidden">{imeHint}</div>}
           {mode === 'solo' && onFinish && (
-            <button
-              onClick={onFinish}
-              className="typing:hidden short:mt-1 short:py-1 w-full mt-2 py-2 rounded-xl border border-[#b98a43]/70 bg-[#2a130a]/55 text-[#f0e4cc] hover:border-[#e0b36b] hover:text-[#f7e9c6] text-sm transition-colors"
-            >
-              Stop & Review Vocabulary
-            </button>
+            <div className="typing:hidden mt-2 short:mt-1 short:[--tea-button-h-sm:44px]">
+              <TeahouseButton variant="secondary" size="sm" fullWidth onClick={onFinish}>Stop & Review Vocabulary</TeahouseButton>
+            </div>
           )}
         </>
       }

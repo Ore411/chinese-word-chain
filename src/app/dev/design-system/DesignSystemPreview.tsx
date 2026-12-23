@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
+  TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseSeats, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
   TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
@@ -181,6 +181,19 @@ export default function DesignSystemPreview() {
             <TeahouseNotification tone="success" title="Saved 4 words to My Vocabulary" onClose={() => undefined} />
           </div>
           <div style={{ marginTop: 12 }}><TeahouseButton size="sm" variant="secondary" onClick={() => setNoticeKey(k => k + 1)}>Replay animation</TeahouseButton></div>
+        </Section>
+
+        <Section title="Game table: seats and compact messages" note="The seats of every mode (up to ten online) and the one-line messages above the input. The gold edge and pennant mark whose turn it is; you are jade.">
+          <div className={styles.col}>
+            <TeahouseSeats seats={[{ key: 'a', name: 'You', score: 14, isYou: true, active: true, lives: 3 }, { key: 'b', name: 'Computer', score: 8, note: '∞' }]} />
+            <TeahouseSeats seats={[
+              { key: 'a', name: 'Mei Lin', score: 6, lives: 2 }, { key: 'b', name: 'Tao', score: -5, out: true, note: 'out' },
+              { key: 'c', name: 'Wolfgang Amadeus Mozart', score: 0, active: true, note: 'offline' }, { key: 'd', name: 'You', score: 0, isYou: true, lives: 1 },
+            ]} />
+            <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
+            <TeahouseNotification compact tone="success" title="Same character +5" trailing="+14">(5) × 2.8 speed = +14 pts</TeahouseNotification>
+            <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
+          </div>
         </Section>
 
         <Section title="Dialogs" note="One structure for confirmations and information. Focus is trapped, Escape closes, focus returns.">

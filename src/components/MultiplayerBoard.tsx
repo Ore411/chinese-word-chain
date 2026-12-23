@@ -5,7 +5,9 @@ import type { RoomState } from '@/hooks/useMultiplayerGame';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
+import { TeahouseNotification } from '@/components/teahouse';
 import { effectiveChainMode } from '@/lib/features';
+import { onlineSeatState } from '@/lib/tableSeats';
 
 interface Props {
   roomState: RoomState;
@@ -94,10 +96,7 @@ export default function MultiplayerBoard({
         isMe: p.index === myIndex,
         active: p.index === currentPlayerIndex,
         out: p.eliminated,
-        status: p.eliminated ? 'out'
-          : !p.connected ? 'offline'
-          : livesMode ? '♥'.repeat(Math.max(0, p.lives))
-          : '✕'.repeat(Math.max(0, p.timeouts)),
+        ...onlineSeatState(p, livesMode),
       }))}
       timeRemaining={timeRemaining}
       turnSeconds={turnSeconds}
@@ -114,7 +113,7 @@ export default function MultiplayerBoard({
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
-      notice={error && <div className="mb-1 text-sm text-[#f0a08f] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)]" role="alert">✗ {error}</div>}
+      notice={error && <div className="mb-2"><TeahouseNotification compact tone="error" title={error} /></div>}
       wrong={error || null}
     />
   );

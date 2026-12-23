@@ -14,6 +14,10 @@ export interface TeahouseNotificationProps {
   children?: ReactNode;
   /** Adds a small close button */
   onClose?: () => void;
+  /** A short value on the right, for example the points of a move ("+14") */
+  trailing?: ReactNode;
+  /** One tight row for the game table: smaller seal and padding */
+  compact?: boolean;
   className?: string;
 }
 
@@ -22,14 +26,15 @@ export interface TeahouseNotificationProps {
  * (for example above the word input). Errors are announced to screen readers immediately.
  * Change the component's `key` to replay the entrance animation for a new message.
  */
-export default function TeahouseNotification({ tone = 'info', title, children, onClose, className }: TeahouseNotificationProps) {
+export default function TeahouseNotification({ tone = 'info', title, children, onClose, trailing, compact = false, className }: TeahouseNotificationProps) {
   return (
-    <div className={[styles.notice, styles[tone], className ?? ''].filter(Boolean).join(' ')} role={tone === 'error' ? 'alert' : 'status'}>
+    <div className={[styles.notice, styles[tone], compact ? styles.compact : '', className ?? ''].filter(Boolean).join(' ')} role={tone === 'error' ? 'alert' : 'status'}>
       <span className={styles.seal}><TeahouseIcon name={ICON[tone]} size={16} /></span>
       <div className={styles.text}>
         <p className={styles.title}>{title}</p>
         {children && <p className={styles.detail}>{children}</p>}
       </div>
+      {trailing !== undefined && <span className={styles.trailing}>{trailing}</span>}
       {onClose && <button type="button" className={styles.close} onClick={onClose} aria-label="Dismiss"><TeahouseIcon name="close" size={16} /></button>}
     </div>
   );

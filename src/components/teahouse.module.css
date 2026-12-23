@@ -1,105 +1,58 @@
-/* The game table: a teahouse at dusk, a jade felt mat with Mahjong tiles, a gold-inlaid timer */
+/* The game table: a teahouse at dusk, a jade felt mat with Mahjong tiles, a gold-inlaid timer.
+   One table for every mode (Solo Practice, Play vs Computer, Pass & Play, Online). Colours, sizes and shadows come from the Teahouse tokens. */
 
 /* The same painted teahouse as the main menu, softened towards the bottom so controls stay readable */
 .scene {
   height: 100%;
   background:
     linear-gradient(180deg, rgba(20, 8, 3, 0) 0%, rgba(20, 8, 3, 0) 45%, rgba(20, 8, 3, 0.5) 100%),
-    #2a130a url('/art/menu-background.webp') center 30% / cover no-repeat;
+    var(--tea-wood-900) url('/art/menu-background.webp') center 30% / cover no-repeat;
 }
 
 .table {
-  --ivory: #f0e4cc;
-  --gold: #d9ab63;
-  --ink: #17120f;
-  --muted: #d6c8ae;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   height: 100%;
   width: 100%;
-  max-width: 34rem;
+  max-width: var(--tea-content-max);
   margin: 0 auto;
-  padding: max(6px, env(safe-area-inset-top)) 16px 14px;
+  padding: max(6px, env(safe-area-inset-top)) var(--tea-space-4) 14px;
   overflow: hidden;
-  color: var(--ivory);
-  font-family: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
+  color: var(--tea-ivory);
+  font-family: var(--tea-font-serif);
 }
 .side { display: contents; }
 
-/* ── Header: hanging sign with round gold buttons ───────── */
+/* ── Header: hanging sign with the round back and sound buttons (the shared icon button) ── */
 .header { position: relative; display: flex; flex: none; justify-content: center; }
 .sign { width: min(70%, 300px, 30dvh); }
-.roundButton {
-  position: absolute;
-  top: 68%;
-  display: flex;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #b98a43;
-  border-radius: 50%;
-  background: rgba(42, 19, 10, 0.78);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(217, 171, 99, 0.25);
-  color: var(--ivory);
-  transform: translateY(-50%);
-  -webkit-tap-highlight-color: transparent;
-}
-.roundButton:active { transform: translateY(-50%) scale(0.95); }
-.roundButton:focus-visible { outline: 3px solid #e0b36b; outline-offset: 3px; }
-.backButton { left: 0; }
-.soundButton { right: 0; }
+.backSlot, .soundSlot { position: absolute; top: 68%; transform: translateY(-50%); }
+.backSlot { left: 0; }
+.soundSlot { right: 0; }
 
-/* The score, timer and last word sit on a wooden plank of the table */
+/* The seats, countdown and last word sit on a wooden plank of the table */
 .info {
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 14px 8px;
-  border: 1px solid rgba(185, 138, 67, 0.55);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(58, 26, 12, 0.88), rgba(36, 15, 7, 0.92));
+  padding: 8px 10px 8px;
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-lg);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 150, 0.16);
 }
 
-/* ── Scores ─────────────────────────────────────────────── */
-.scores { display: grid; flex: none; grid-auto-columns: minmax(104px, 1fr); grid-auto-flow: column; overflow-x: auto; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
-.player { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 6px; border-bottom: 2px solid transparent; }
-.player + .player { border-left: 1px solid rgba(239, 227, 204, 0.18); }
-.playerLine { display: flex; max-width: 100%; align-items: baseline; justify-content: center; gap: 10px; }
-.playerName { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
-.dot { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: #6fa57d; box-shadow: 0 0 6px rgba(111, 165, 125, 0.8); }
-.score { font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.status { min-height: 14px; font-size: 11px; line-height: 14px; color: #f0a08f; letter-spacing: 1px; }
-.active .score { color: #f3d79a; }
-.out { opacity: 0.4; }
-
-/* ── Timer: a gold inlay set into the wood ──────────────── */
-.timer { display: flex; flex: none; align-items: center; gap: 12px; }
-.inlay {
-  flex: 1;
-  height: 14px;
-  padding: 2px;
-  border-radius: 8px;
-  background: rgba(24, 9, 3, 0.78);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(217, 171, 99, 0.45), 0 0 0 1px rgba(150, 105, 45, 0.7);
-}
-.fill {
-  height: 100%;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #f6dc9c 0%, #d9ab63 55%, #b88437 100%);
-  box-shadow: 0 0 8px rgba(230, 188, 120, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: width 1s linear;
-}
-.fillLow { background: linear-gradient(180deg, #e8806a 0%, #c0412c 60%, #8f2a1a 100%); box-shadow: 0 0 8px rgba(192, 65, 44, 0.6); }
+/* ── Countdown: a gold inlay set into the wood ─────────── */
+.timer { display: flex; flex: none; align-items: center; gap: var(--tea-space-3); }
+.inlay { flex: 1; min-width: 0; }
 .typingTimer { display: none; margin-bottom: 8px; }
-.seconds { font-size: 17px; color: #efcd8e; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+.seconds { font-size: var(--tea-text-lg); color: var(--tea-gold-300); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
 
 /* ── Previous word ──────────────────────────────────────── */
-.previous { display: flex; flex: none; align-items: center; gap: 12px; min-height: 34px; font-size: 13px; color: var(--muted); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85); }
+.previous { display: flex; flex: none; align-items: center; gap: var(--tea-space-3); min-height: 34px; padding-inline: 4px; font-size: var(--tea-text-sm); color: var(--tea-muted); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85); }
 .smallTiles { display: flex; flex: none; gap: 4px; }
 .previousText { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
@@ -112,32 +65,32 @@
   gap: 10px;
 }
 .gloss { margin-top: 20px; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
-.pinyin { font-size: 22px; color: #efcd8e; }
-.meaning { font-size: 17px; line-height: 1.35; color: var(--ivory); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pinyin { font-size: var(--tea-text-xl); color: var(--tea-gold-300); }
+.meaning { font-size: var(--tea-text-lg); line-height: 1.35; color: var(--tea-ivory); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .continue {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--tea-space-3);
   margin: 0 18px 14px;
   padding-top: 10px;
   border-top: 1px solid rgba(217, 171, 99, 0.45);
-  font-size: 14px;
-  color: var(--muted);
+  font-size: var(--tea-text-sm);
+  color: var(--tea-muted);
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
 }
-.continueChar { font-size: 32px; font-weight: 900; line-height: 1; color: #efcd8e; }
+.continueTile { flex: none; text-shadow: none; }
 .rule { padding-left: 12px; border-left: 1px solid rgba(217, 171, 99, 0.4); }
 
 /* A low mat keeps only the tiles, or tiles with a small gloss */
 @container (max-height: 270px) {
   .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 30cqh); }
   .gloss { margin-top: 10px; }
-  .pinyin { font-size: 16px; }
-  .meaning { font-size: 13px; -webkit-line-clamp: 1; }
+  .pinyin { font-size: var(--tea-text-md); }
+  .meaning { font-size: var(--tea-text-sm); -webkit-line-clamp: 1; }
   .continue { margin-bottom: 8px; padding-top: 6px; }
-  .continueChar { font-size: 24px; }
+  .continueTile { --small-tile-width: 24px; }
 }
 @container (max-height: 170px) {
   .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 36cqh); }
@@ -146,52 +99,24 @@
 
 /* ── Input and the jade 落子 piece ───────────────────────── */
 .entry { flex: none; }
-.entryRow { display: flex; gap: 12px; }
+.entryRow { display: flex; align-items: flex-start; gap: var(--tea-space-3); }
 .inputWrap { position: relative; flex: 1; min-width: 0; }
-.input {
-  width: 100%;
-  height: 56px;
-  padding: 0 20px;
-  border: 1px solid rgba(150, 118, 72, 0.5);
-  border-radius: 16px;
-  background: linear-gradient(165deg, #f8f0e0, #eadcc2);
-  box-shadow: inset 0 -3px 0 rgba(150, 118, 72, 0.3), inset 0 2px 2px rgba(255, 255, 255, 0.8), 0 5px 12px rgba(0, 0, 0, 0.5);
-  color: var(--ink);
-  font-size: 18px;
-}
-.input::placeholder { color: #75664f; }
-.input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
-.input:disabled { opacity: 0.6; }
-.inputWrong { position: absolute; inset: 0; pointer-events: none; border-radius: 16px; animation: cinnabar 0.7s ease-out forwards; }
+/* waiting (someone else's turn, or the computer is thinking): calm wood instead of the ivory field */
+.inputWrap .input:disabled { border-color: color-mix(in srgb, var(--tea-gold-700) 70%, transparent); background: var(--tea-surface-wood-translucent); box-shadow: var(--tea-shadow-recessed); color: var(--tea-muted); opacity: 1; }
+.inputWrap .input:disabled::placeholder { color: var(--tea-muted); }
+.inputWrong { position: absolute; inset: 0; pointer-events: none; border-radius: var(--tea-radius-lg); animation: cinnabar 0.7s ease-out forwards; }
 @keyframes cinnabar {
   0% { box-shadow: 0 0 0 3px rgba(181, 48, 31, 0.95), 0 0 18px rgba(181, 48, 31, 0.7); }
   100% { box-shadow: 0 0 0 3px rgba(181, 48, 31, 0), 0 0 18px rgba(181, 48, 31, 0); }
 }
-.play {
-  position: relative;
-  width: 96px;
-  height: 56px;
-  border: 2px solid #c79a4d;
-  border-radius: 16px;
-  background: linear-gradient(165deg, #3d6a50 0%, #285038 55%, #1b3a2a 100%);
-  box-shadow: inset 0 0 0 2px #14281d, inset 0 0 0 3px rgba(217, 171, 99, 0.45), inset 0 3px 3px rgba(255, 255, 255, 0.22), 0 5px 12px rgba(0, 0, 0, 0.55);
-  color: #f6ecd8;
-  font-size: 23px;
-  font-weight: 900;
-  text-shadow: 0 0 10px rgba(236, 197, 122, 0.5), 0 2px 3px rgba(0, 0, 0, 0.6);
-  -webkit-tap-highlight-color: transparent;
-}
-.play:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
-.play:focus-visible { outline: 3px solid #e0b36b; outline-offset: 3px; }
-.play:disabled { opacity: 0.55; }
+.entryRow .play { flex: none; width: 96px; margin-bottom: 0; padding: 0; font-size: var(--tea-text-xl); }
 
 /* ── Short screens (small phone with the browser bars open): give the mat the room ── */
 @media (max-height: 620px) and (orientation: portrait) {
   .table { gap: 8px; padding-bottom: 10px; }
   .sign { width: min(70%, 300px, 24dvh); }
-  .info { gap: 4px; padding: 6px 12px; }
+  .info { gap: 4px; padding: 6px 10px; }
   .previous { display: none; }
-  .score { font-size: 26px; }
 }
 
 /* ── Phone held sideways: two columns ───────────────────── */
@@ -200,10 +125,9 @@
   .side { display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column; gap: 6px; }
   .info { padding: 6px 10px; gap: 4px; }
   .sign { width: min(70%, 44dvh); }
-  .score { font-size: 22px; }
-  .playerName { font-size: 13px; }
-  .input, .play { height: 46px; }
-  .continueChar { font-size: 24px; }
+  .inputWrap { --tea-input-h: 46px; }
+  .play { --tea-button-h: 46px; }
+  .continueTile { --small-tile-width: 24px; }
 }
 
 /* ── On-screen keyboard open: keep only what matters ────── */
@@ -211,10 +135,9 @@
 :global([data-typing]) .header,
 :global([data-typing]) .info { display: none; }
 :global([data-typing]) .table { gap: 8px; padding-block: 6px; }
-:global([data-typing]) .input,
-:global([data-typing]) .play { height: 46px; }
+:global([data-typing]) .inputWrap { --tea-input-h: 46px; }
+:global([data-typing]) .play { --tea-button-h: 46px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fill { transition: none; }
   .inputWrong { animation-duration: 0.01s; }
 }

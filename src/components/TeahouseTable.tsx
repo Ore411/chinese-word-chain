@@ -7,6 +7,7 @@ import { setMuted } from '@/lib/sound';
 import HangingSign from '@/components/HangingSign';
 import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
+import { TeahouseButton, TeahouseIcon, TeahouseInput, TeahouseProgress, TeahouseSeats } from '@/components/teahouse';
 import styles from './teahouse.module.css';
 
 export interface TableSeat {
@@ -16,8 +17,12 @@ export interface TableSeat {
   isMe: boolean;
   active: boolean;
   out?: boolean;
-  /** Short line under the score: missed turns, lives, "offline" */
-  status?: string;
+  /** Lives left (shown as hearts) */
+  lives?: number;
+  /** Missed turns (shown as crosses) */
+  strikes?: number;
+  /** A word under the score instead: "out", "offline", "∞" */
+  note?: string;
 }
 
 interface Props {
@@ -46,6 +51,18 @@ interface Props {
 }
 
 const MUTE_KEY = 'soundMuted';
+
+/** The turn countdown: a gold inlay bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
+function Countdown({ className, timeRemaining, turnSeconds, multiplier, low }: { className: string; timeRemaining: number; turnSeconds: number; multiplier: number; low: boolean }) {
+  return (
+    <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
+      <div className={styles.inlay} aria-hidden="true">
+        <TeahouseProgress value={timeRemaining / turnSeconds} low={low} label="Time left" />
+      </div>
+      <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
+    </div>
+  );
+}
 
 const shortMeaning = (english: string) => english.split(';').slice(0, 2).join(';').trim();
 
@@ -76,50 +93,33 @@ export default function TeahouseTable({
         <div className={styles.side}>
           <header className={styles.header}>
             <HangingSign className={styles.sign} title="茶馆接龙" subtitle={subtitle} />
-            <button type="button" className={`${styles.roundButton} ${styles.backButton}`} onClick={onLeave} aria-label="Back to menu">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
-            </button>
-            <button type="button" className={`${styles.roundButton} ${styles.soundButton}`} onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-                {soundOff ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M16 9a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12" />}
-              </svg>
-            </button>
+            <span className={styles.backSlot}>
+              <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
+            </span>
+            <span className={styles.soundSlot}>
+              <TeahouseButton variant="icon" onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}><TeahouseIcon name={soundOff ? 'sound-off' : 'sound'} size={24} /></TeahouseButton>
+            </span>
           </header>
 
           <div className={styles.info}>
-          <div className={styles.scores}>
-            {seats.map(seat => (
-              <div key={seat.key} className={`${styles.player} ${seat.active ? styles.active : ''} ${seat.out ? styles.out : ''}`}>
-                <div className={styles.playerLine}>
-                  {seat.isMe && <span className={styles.dot} />}
-                  <span className={styles.playerName}>{seat.name}</span>
-                  <span className={styles.score}>{seat.score}</span>
-                </div>
-                <div className={styles.status}>{seat.status}</div>
-              </div>
-            ))}
-          </div>
+            <TeahouseSeats
+              seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
+            />
 
-          <div className={styles.timer} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
-            <div className={styles.inlay}>
-              <div className={`${styles.fill} ${low ? styles.fillLow : ''}`} style={{ width: `${(timeRemaining / turnSeconds) * 100}%` }} />
+            <Countdown className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} low={low} />
+
+            <div className={styles.previous}>
+              {previous ? (
+                <>
+                  <div className={styles.smallTiles}>
+                    {[...previous.word.simplified].map((c, i) => <MahjongTile key={i} char={c} small />)}
+                  </div>
+                  <span className={styles.previousText}>
+                    {toToneMarks(previous.word.pinyin)} · {previous.word.english.split(';')[0]} · {previous.by}
+                  </span>
+                </>
+              ) : <span>Starting word on the table</span>}
             </div>
-            <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
-          </div>
-
-          <div className={styles.previous}>
-            {previous ? (
-              <>
-                <div className={styles.smallTiles}>
-                  {[...previous.word.simplified].map((c, i) => <MahjongTile key={i} char={c} small />)}
-                </div>
-                <span className={styles.previousText}>
-                  {toToneMarks(previous.word.pinyin)} · {previous.word.english.split(';')[0]} · {previous.by}
-                </span>
-              </>
-            ) : <span>Starting word on the table</span>}
-          </div>
           </div>
         </div>
 
@@ -136,23 +136,21 @@ export default function TeahouseTable({
             </div>
             <div className={styles.continue}>
               <span>Continue from</span>
-              <span className={styles.continueChar} lang="zh-CN">{current.lastChar}</span>
+              <div className={styles.continueTile}>
+                <MahjongTile char={current.lastChar} small last />
+              </div>
               <span className={styles.rule}>{lastSyllablePinyin} · {rule}</span>
             </div>
           </MahjongMat>
 
           <div className={styles.entry}>
             {notice}
-            {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead */}
-            <div className={`${styles.timer} ${styles.typingTimer}`} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
-              <div className={styles.inlay}>
-                <div className={`${styles.fill} ${low ? styles.fillLow : ''}`} style={{ width: `${(timeRemaining / turnSeconds) * 100}%` }} />
-              </div>
-              <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
-            </div>
+            {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead (the same countdown, shown in the other place) */}
+            <Countdown className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} low={low} />
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
-                <input
+                {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}
+                <TeahouseInput
                   ref={inputRef}
                   type="text"
                   value={input}
@@ -162,12 +160,14 @@ export default function TeahouseTable({
                   placeholder={placeholder}
                   disabled={inputDisabled}
                   className={styles.input}
+                  autoComplete={undefined}
+                  autoCorrect={undefined}
+                  autoCapitalize={undefined}
+                  spellCheck={undefined}
                 />
                 <span key={String(wrong ?? '')} className={wrong ? styles.inputWrong : undefined} aria-hidden="true" />
               </div>
-              <button type="button" className={styles.play} onClick={onPlay} disabled={inputDisabled || !input.trim()} aria-label="Play word">
-                <span>落子</span>
-              </button>
+              <TeahouseButton className={styles.play} onClick={onPlay} disabled={inputDisabled || !input.trim()} aria-label="Play word">落子</TeahouseButton>
             </div>
             {footer}
           </div>

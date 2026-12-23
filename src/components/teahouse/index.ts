@@ -7,6 +7,8 @@ export { default as TeahouseCodeInput } from './TeahouseCodeInput';
 export { default as TeahouseDialog } from './TeahouseDialog';
 export { default as TeahouseConfirmDialog } from './TeahouseConfirmDialog';
 export { default as TeahouseNotification } from './TeahouseNotification';
+export { default as TeahouseSeats } from './TeahouseSeats';
+export type { TeahouseSeat } from './TeahouseSeats';
 export { default as TeahousePlayerRow } from './TeahousePlayerRow';
 export { default as TeahouseStat } from './TeahouseStat';
 export { default as TeahouseProgress } from './TeahouseProgress';

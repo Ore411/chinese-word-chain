@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { onlineSeatState } from '../src/lib/tableSeats';
+
+const read = (p: string) => readFileSync(p, 'utf-8');
+const table = read('src/components/TeahouseTable.tsx');
+const tableCss = read('src/components/teahouse.module.css');
+const board = read('src/components/GameBoard.tsx');
+const online = read('src/components/MultiplayerBoard.tsx');
+
+const player = (over: Partial<{ eliminated: boolean; connected: boolean; lives: number; timeouts: number }> = {}) =>
+  ({ eliminated: false, connected: true, lives: 2, timeouts: 1, ...over });
+
+test('an online seat shows what it showed before: out, offline, lives (hearts) or missed turns', () => {
+  assert.deepEqual(onlineSeatState(player({ eliminated: true, connected: false }), 3), { note: 'out' });   // out wins over offline
+  assert.deepEqual(onlineSeatState(player({ connected: false }), 3), { note: 'offline' });
+  assert.deepEqual(onlineSeatState(player({ lives: 2 }), 3), { lives: 2 });
+  assert.deepEqual(onlineSeatState(player({ lives: -1 }), 3), { lives: 0 });
+  assert.deepEqual(onlineSeatState(player({ timeouts: 2 }), null), { strikes: 2 });
+});
+
+test('all four modes use the one table and the shared Teahouse pieces', () => {
+  assert.match(board, /<TeahouseTable/);
+  assert.match(online, /<TeahouseTable/);
+  assert.match(table, /<TeahouseSeats/);
+  assert.match(table, /<TeahouseProgress/);
+  assert.match(table, /<TeahouseInput/);
+  assert.match(table, /<TeahouseButton variant="icon"/);
+  assert.match(table, /<TeahouseButton className=\{styles\.play\}/);
+  assert.match(board, /<TeahouseButton variant="secondary" size="sm" fullWidth onClick=\{onFinish\}>Stop & Review Vocabulary</);
+  assert.match(board, /<TeahouseNotification compact tone="success"/);
+  assert.match(board, /<TeahouseNotification compact tone="error"/);
+  assert.match(online, /<TeahouseNotification compact tone="error" title=\{error\}/);
+  assert.doesNotMatch(board + online, /#[0-9a-fA-F]{6}\b/);                           // no inline colours left in the boards
+});
+
+test('the table styles use design tokens only and the unfinished continue-tile draft is still in place', () => {
+  assert.doesNotMatch(tableCss, /#[0-9a-fA-F]{3,8}\b/);
+  assert.match(tableCss, /var\(--tea-/);
+  assert.match(tableCss, /\.continueTile \{ flex: none; text-shadow: none; \}/);
+  assert.equal((tableCss.match(/\.continueTile \{ --small-tile-width: 24px; \}/g) ?? []).length, 2);
+  assert.doesNotMatch(tableCss, /continueChar/);
+  assert.match(table, /<MahjongTile char=\{current\.lastChar\} small last \/>/);
+  assert.match(read('src/components/mahjongTile.module.css'), /\.small \{ --w: var\(--small-tile-width, 30px\);/);
+});
+
+test('the keyboard layout is kept: countdown above the input, score panel and header hidden, one countdown per place', () => {
+  assert.match(tableCss, /:global\(\[data-typing\]\) \.typingTimer \{ display: flex; \}/);
+  assert.match(tableCss, /:global\(\[data-typing\]\) \.header,\s*:global\(\[data-typing\]\) \.info \{ display: none; \}/);
+  assert.match(tableCss, /\.typingTimer \{ display: none;/);
+  assert.equal((table.match(/<Countdown /g) ?? []).length, 2);                         // the same component in the two places
+  assert.equal((table.match(/role="timer"/g) ?? []).length, 1);
+  assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\.toFixed\(1\)\} times points`\}/);   // same announcement
+  assert.match(board, /className="typing:hidden mb-2"/);                                // the points banner is hidden while typing
+  assert.match(board, /typing:hidden/);
+});
+
+test('the input keeps its handlers, label and unset autofill attributes (Pinyin composition is not touched)', () => {
+  assert.match(table, /onChange=\{e => onInput\(e\.target\.value\)\}/);
+  assert.match(table, /onKeyDown=\{onKey\}/);
+  assert.match(table, /aria-label="Your word in Chinese"/);
+  for (const attr of ['autoComplete', 'autoCorrect', 'autoCapitalize', 'spellCheck']) assert.match(table, new RegExp(`${attr}=\\{undefined\\}`));
+  assert.doesNotMatch(table, /onEnter=/);                                              // Enter is still handled by the board
+  for (const file of ['src/components/ViewportHeight.tsx', 'src/lib/viewport.ts']) assert.ok(read(file).length > 0);
+});
+
+test('the messages and their wording are unchanged', () => {
+  assert.match(board, /'not-found': 'Not found in the dictionary'/);
+  assert.match(board, /'already-used': 'Already used in this chain'/);
+  assert.match(board, /'no-connection': 'Doesn’t connect to the previous word'/);
+  assert.match(board, /\{result\.speedMultiplier\.toFixed\(1\)\} speed = \+\{result\.totalScore\} pts/);
+  assert.match(board, /trailing=\{`\+\$\{result\.totalScore\}`\}/);
+});
+
+test('the seats show every player (up to ten) without scrolling, mark whose turn it is without colour, and name the state to screen readers', () => {
+  const seats = read('src/components/teahouse/TeahouseSeats.tsx');
+  const css = read('src/components/teahouse/teahouseSeats.module.css');
+  assert.match(seats, /Math\.min\(Math\.max\(seats\.length, 1\), 5\)/);                // at most five columns: ten seats make two rows
+  assert.match(seats, /seats\.length <= 2 \? 'wide' : seats\.length <= 4 \? 'stack' : 'compact'/);
+  assert.match(seats, /aria-current=\{seat\.active \? 'true' : undefined\}/);
+  assert.match(seats, /styles\.pennant/);                                              // a shape, not only a colour
+  assert.match(seats, /role="img" aria-label=\{count\(seat\.lives, 'life', 'lives'\)\}/);
+  assert.doesNotMatch(css, /overflow-x/);
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
+});
