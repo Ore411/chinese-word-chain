@@ -12,10 +12,10 @@ const TONE_MARKS: Record<string, string[]> = {
 
 // Tone placement rules: a/e always take the mark; ou → o; otherwise last vowel
 function applyTone(syllable: string, tone: number): string {
-  if (tone === 5 || tone === 0) return syllable; // neutral tone — no mark
-  const t = tone - 1;
-  // ü written as v or u: after j/q/x/y, u is actually ü
+  // ü may be written v (nv3)
   const s = syllable.replace(/v/g, 'ü');
+  if (tone === 5 || tone === 0) return s; // neutral tone — no mark
+  const t = tone - 1;
   if (/a|e/.test(s)) return s.replace(/[ae]/, m => TONE_MARKS[m][t]);
   if (s.includes('ou')) return s.replace('o', TONE_MARKS['o'][t]);
   // find last vowel
@@ -28,12 +28,17 @@ function applyTone(syllable: string, tone: number): string {
 }
 
 function convertSyllable(syl: string): string {
-  const match = syl.match(/^([a-züA-ZÜ]+)([1-5])$/);
-  if (!match) return syl;
+  // CC-CEDICT writes ü as “u:” (nu:3, lu:e4); some sources write “v” (nv3). Show all of them as ü.
+  const spelled = syl.replace(/u:/g, 'ü').replace(/U:/g, 'Ü');
+  const match = spelled.match(/^([a-züA-ZÜ]+)([1-5])$/);
+  if (!match) return spelled;
   return applyTone(match[1], parseInt(match[2]));
 }
 
-/** Convert numbered pinyin string to tone-marked. e.g. "gong1 zuo4" → "gōng zuò" */
+/**
+ * Convert numbered pinyin string to tone-marked. e.g. "gong1 zuo4" → "gōng zuò", "nu:3" → "nǚ".
+ * The one place where pinyin is prepared for display; text that is already tone-marked passes through unchanged.
+ */
 export function toToneMarks(pinyin: string): string {
   return pinyin.split(' ').map(convertSyllable).join(' ');
 }

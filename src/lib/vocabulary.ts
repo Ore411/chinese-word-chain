@@ -3,6 +3,7 @@
 // or unavailable store never throws.
 
 import { defaultSrs, schedule, isDue, type Srs, type Grade } from '@/lib/srs';
+import { toToneMarks } from '@/lib/pinyin';
 
 export interface SavedWord {
   hanzi: string;
@@ -26,11 +27,14 @@ export function getSavedWords(): SavedWord[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (w): w is SavedWord =>
-        w && typeof w.hanzi === 'string' && typeof w.pinyin === 'string' &&
-        typeof w.meaning === 'string' && typeof w.savedAt === 'string',
-    );
+    return parsed
+      .filter(
+        (w): w is SavedWord =>
+          w && typeof w.hanzi === 'string' && typeof w.pinyin === 'string' &&
+          typeof w.meaning === 'string' && typeof w.savedAt === 'string',
+      )
+      // Words saved before the ü fix may still hold the dictionary spelling "nu:3"; show them as "nǚ".
+      .map(w => ({ ...w, pinyin: toToneMarks(w.pinyin) }));
   } catch {
     return [];
   }
