@@ -172,6 +172,10 @@ export default function DesignSystemPreview() {
           </div>
         </Section>
 
+        <Section title="Vocabulary Review">
+          <TeahouseButton href="/dev/results?s=online-long" variant="secondary">Online results with vocabulary scroll</TeahouseButton>
+        </Section>
+
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
           <div className={styles.col} key={noticeKey}>
             <TeahouseNotification tone="success" title="Same character +5">(5) × 2.6 speed = +13 pts</TeahouseNotification>

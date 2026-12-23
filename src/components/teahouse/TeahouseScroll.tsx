@@ -6,6 +6,8 @@ import styles from './teahouseScroll.module.css';
 export interface TeahouseScrollProps {
   /** What is read on the scroll. Only this moves when the reader scrolls; the rollers, borders and mountains stay still. */
   children: ReactNode;
+  /** Fixed content above the reading area, inside the parchment frame. */
+  header?: ReactNode;
   /** Accessible name of the reading area, for example "Saved words" */
   label: string;
   /** The scrollable reading area (to scroll it to the top, restore a position …) */
@@ -25,7 +27,7 @@ interface Thumb { visible: boolean; top: number; height: number }
  * natively inside the paper (touch, wheel and keyboard all work); a small jade thumb on a gold track shows
  * where the reader is, and only appears when there is more to read.
  */
-export default function TeahouseScroll({ children, label, viewportRef, unroll = true, stretch = false, className }: TeahouseScrollProps) {
+export default function TeahouseScroll({ children, header, label, viewportRef, unroll = true, stretch = false, className }: TeahouseScrollProps) {
   const viewport = useRef<HTMLDivElement | null>(null);
   const track = useRef<HTMLDivElement | null>(null);
   const [thumb, setThumb] = useState<Thumb>({ visible: false, top: 0, height: 0 });
@@ -83,11 +85,14 @@ export default function TeahouseScroll({ children, label, viewportRef, unroll = 
   return (
     <div className={[styles.scroll, unroll ? styles.unroll : '', stretch ? styles.stretch : '', className ?? ''].filter(Boolean).join(' ')}>
       <div className={styles.frame}>
-        <div ref={viewport} className={styles.viewport} role="region" aria-label={label} tabIndex={0} onScroll={measure}>
-          <div className={styles.content}>{children}</div>
-        </div>
-        <div ref={track} className={styles.track} data-visible={thumb.visible} aria-hidden="true" onPointerDown={onTrackDown}>
-          <div className={styles.thumb} style={{ top: thumb.top, height: thumb.height }} onPointerDown={onThumbDown} onPointerMove={onThumbMove} onPointerUp={() => { dragFrom.current = null; }} onPointerCancel={() => { dragFrom.current = null; }} />
+        {header && <div className={styles.header}>{header}</div>}
+        <div className={styles.reading}>
+          <div ref={viewport} className={styles.viewport} role="region" aria-label={label} tabIndex={0} onScroll={measure}>
+            <div className={styles.content}>{children}</div>
+          </div>
+          <div ref={track} className={styles.track} data-visible={thumb.visible} aria-hidden="true" onPointerDown={onTrackDown}>
+            <div className={styles.thumb} style={{ top: thumb.top, height: thumb.height }} onPointerDown={onThumbDown} onPointerMove={onThumbMove} onPointerUp={() => { dragFrom.current = null; }} onPointerCancel={() => { dragFrom.current = null; }} />
+          </div>
         </div>
       </div>
       <span className={styles.roller} aria-hidden="true" />

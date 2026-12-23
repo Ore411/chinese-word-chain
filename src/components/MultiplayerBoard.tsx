@@ -65,6 +65,7 @@ export default function MultiplayerBoard({
     return (
       <GameResults
         kind="competitive"
+        reviewPresentation="scroll"
         tone={tone}
         title={title}
         detail={onlineReasonText(gameOverReason)}

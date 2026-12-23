@@ -17,6 +17,8 @@
   --b-bottom: calc(100cqw * 317 / 1122);
   position: relative;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   border-style: solid;
   border-color: transparent;
@@ -45,6 +47,13 @@
   background: linear-gradient(to bottom, transparent, var(--tea-scroll-paper) 38%, var(--tea-scroll-paper) 62%, transparent);
   pointer-events: none;
 }
+.header {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: var(--tea-space-2) 5.5cqw var(--tea-space-1) 2.4cqw;
+}
+.reading { position: relative; flex: 1; min-height: 0; }
 .viewport {
   position: relative;
   z-index: 1;

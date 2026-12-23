@@ -43,3 +43,33 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .review { animation: none; } .item { transition: none; } }
+
+/* Online results use the same hanging parchment as My Vocabulary. */
+.scrollReview { align-items: center; }
+.scrollReview .scroll { width: min(100%, 31rem); height: clamp(25rem, 66dvh, 36rem); flex: none; }
+.scrollReview .header { flex-wrap: wrap; gap: var(--tea-space-1) var(--tea-space-3); }
+.scrollReview .zh { font-size: var(--tea-text-sm); }
+.scrollReview .toolbar { margin-top: var(--tea-space-2); gap: var(--tea-space-1); }
+.scrollReview .toolbar button { padding-inline: var(--tea-space-2); white-space: normal; }
+.scrollReview .list { max-height: none; overflow: visible; gap: 0; padding: 0; }
+.scrollReview .item {
+  position: relative;
+  border: 0;
+  border-bottom: var(--tea-border-gold-thin);
+  border-radius: 0;
+  padding: var(--tea-space-1) 0;
+  background: transparent;
+}
+.scrollReview .item:has(input:checked) {
+  background: color-mix(in srgb, var(--tea-jade-500) 9%, transparent);
+}
+.scrollReview .start { padding-inline-start: calc(26px + var(--tea-space-3)); }
+.scrollReview .card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hanzi" "details" "tags";
+  gap: var(--tea-space-1);
+}
+.scrollReview .hanzi { font-family: var(--tea-font-hanzi); font-weight: 500; }
+.scrollReview .tags { flex-direction: row; justify-content: flex-start; }
+.scrollReview .tags:empty { display: none; }
+.scrollReview .save { width: min(100%, 27rem); }

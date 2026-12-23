@@ -14,7 +14,7 @@ type Scenario = { label: string; props: () => GameResultsProps };
 
 const noop = () => undefined;
 
-function online(players: { name: string; score: number; lives?: number; out?: boolean }[], myIndex: number, opts: { host?: boolean; reason?: string; target?: number } = {}): GameResultsProps {
+function online(players: { name: string; score: number; lives?: number; out?: boolean }[], myIndex: number, opts: { host?: boolean; reason?: string; target?: number; wordCount?: number } = {}): GameResultsProps {
   const list = players.map((p, i) => ({ id: `p${i}`, name: p.name, score: p.score, index: i, lives: p.lives ?? 3, eliminated: p.out ?? false }));
   const { ranked, winnerId } = rankPlayers(list);
   const winner = ranked.find(r => r.isWinner)?.player;
@@ -23,10 +23,10 @@ function online(players: { name: string; score: number; lives?: number; out?: bo
     lives: { current: r.player.lives, max: 3 }, eliminated: r.player.eliminated,
   }));
   return {
-    kind: 'competitive', tone: onlineTone(winnerId, `p${myIndex}`),
+    kind: 'competitive', reviewPresentation: 'scroll', tone: onlineTone(winnerId, `p${myIndex}`),
     title: winner === undefined ? "It's a draw" : winner.index === myIndex ? 'You win!' : `${winner.name} wins`,
     detail: opts.reason ?? 'Time ran out', meta: `Table K7M2 · ${opts.target ? `First to ${opts.target} · ` : ''}3 lives`,
-    entries, chain: makeChain(7, list.map(p => p.name)),
+    entries, chain: makeChain(opts.wordCount ?? 7, list.map(p => p.name)),
     playAgain: opts.host ? noop : undefined, waitingText: 'Waiting for the host to start again…', onMenu: noop,
   };
 }
@@ -35,6 +35,7 @@ const NAMES10 = ['Lin', '王小明', 'Wolfgang Amadeus Mozart the Third', 'Ana',
 
 const SCENARIOS: Record<string, Scenario> = {
   'online-victory': { label: 'Online: victory (host)', props: () => online([{ name: 'Lin', score: 24 }, { name: '小林', score: 41, lives: 2 }, { name: 'Ana', score: -5, lives: 0, out: true }], 1, { host: true, reason: '小林 is the last player standing!' }) },
+  'online-long': { label: 'Online: vocabulary scroll (22 words)', props: () => online([{ name: 'Lin', score: 32 }, { name: 'Ana', score: 49 }], 1, { host: true, wordCount: 22 }) },
   'online-defeat': { label: 'Online: defeat (guest)', props: () => online([{ name: 'Lin', score: 36 }, { name: '王小明', score: -15, lives: 0, out: true }, { name: '小林', score: -15, lives: 0, out: true }], 2, { reason: 'Lin is the last player standing!' }) },
   'online-draw': { label: 'Online: draw', props: () => online([{ name: 'Lin', score: 18, lives: 1 }, { name: '小林', score: 18, lives: 1 }], 1, { host: true, reason: 'Time ran out' }) },
   'online-ten': { label: 'Online: 10 players', props: () => online(NAMES10.map((name, i) => ({ name, score: 60 - i * 7, lives: Math.max(0, 3 - Math.floor(i / 3)), out: i > 7 })), 5, { host: true, target: 50, reason: 'Ana reached 50 points!' }) },

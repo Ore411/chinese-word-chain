@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import TeahousePanel from './TeahousePanel';
+import TeahouseScroll from './TeahouseScroll';
 import TeahouseButton from './TeahouseButton';
 import TeahouseCheckbox from './TeahouseCheckbox';
 import TeahouseNotification, { type TeahouseNotificationTone } from './TeahouseNotification';
@@ -29,6 +30,7 @@ export interface WordReviewNotice {
 
 export interface TeahouseWordReviewProps {
   words: ReviewWordItem[];
+  presentation?: 'panel' | 'scroll';
   /** The hanzi that are ticked */
   selected: ReadonlySet<string>;
   /** Words that are already in My Vocabulary get a small mark */
@@ -67,60 +69,89 @@ function WordCard({ word, saved }: { word: ReviewWordItem; saved?: boolean }) {
  * marks, the meaning and the HSK level. Words can be ticked and saved to My Vocabulary. The parent owns the
  * selection and the saving, so this component only draws and reports clicks.
  */
-export default function TeahouseWordReview({ words, selected, alreadySaved, onToggle, onToggleAll, onSave, notice, vocabularyHref, id, className }: TeahouseWordReviewProps) {
+export default function TeahouseWordReview({ words, presentation = 'panel', selected, alreadySaved, onToggle, onToggleAll, onSave, notice, vocabularyHref, id, className }: TeahouseWordReviewProps) {
   const savable = words.filter(w => !w.isStart);
   const selectedCount = savable.filter(w => selected.has(w.hanzi)).length;
   const allSelected = savable.length > 0 && selectedCount === savable.length;
 
-  return (
-    <TeahousePanel as="section" variant="parchment" padding="md" ornaments id={id} className={[styles.review, className ?? ''].filter(Boolean).join(' ')} aria-labelledby={id ? `${id}-title` : undefined} tabIndex={-1}>
-      <header className={styles.header}>
-        <h2 className={styles.title} id={id ? `${id}-title` : undefined}>Vocabulary Review</h2>
-        <span className={styles.zh} lang="zh-Hans" aria-hidden="true">词汇回顾</span>
-      </header>
+  const headingId = id ? `${id}-title` : undefined;
+  const heading = (
+    <header className={styles.header}>
+      <h2 className={styles.title} id={headingId}>Vocabulary Review</h2>
+      <span className={styles.zh} lang="zh-Hans" aria-hidden="true">词汇回顾</span>
+    </header>
+  );
 
-      {words.length === 0 ? (
-        <p className={styles.empty}>No words to review yet. The words you play will appear here.</p>
-      ) : (
-        <>
-          {savable.length > 0 ? (
-            <div className={styles.toolbar}>
-              <span className={styles.count} aria-live="polite">{selectedCount} of {savable.length} selected</span>
-              <TeahouseButton variant="secondary" size="sm" onClick={() => onToggleAll(!allSelected)}>{allSelected ? 'Deselect all' : 'Select all'}</TeahouseButton>
-            </div>
+  const toolbar = savable.length > 0 && (
+    <div className={styles.toolbar}>
+      <span className={styles.count} aria-live="polite">{selectedCount} of {savable.length} selected</span>
+      <TeahouseButton variant="secondary" size="sm" onClick={() => onToggleAll(!allSelected)}>
+        {allSelected ? 'Deselect all' : 'Select all'}
+      </TeahouseButton>
+    </div>
+  );
+
+  const list = (
+    <ul className={styles.list}>
+      {words.map(word => (
+        <li key={word.hanzi} className={[styles.item, word.isStart ? styles.start : ''].filter(Boolean).join(' ')}>
+          {word.isStart ? (
+            <WordCard word={word} />
           ) : (
-            <p className={styles.empty}>No words were played this round, so there is nothing to save.</p>
+            <TeahouseCheckbox className={styles.check} checked={selected.has(word.hanzi)} onChange={() => onToggle(word.hanzi)}>
+              <WordCard word={word} saved={alreadySaved?.has(word.hanzi)} />
+            </TeahouseCheckbox>
           )}
+        </li>
+      ))}
+    </ul>
+  );
 
-          <ul className={styles.list}>
-            {words.map(word => (
-              <li key={word.hanzi} className={[styles.item, word.isStart ? styles.start : ''].filter(Boolean).join(' ')}>
-                {word.isStart ? (
-                  <WordCard word={word} />
-                ) : (
-                  <TeahouseCheckbox className={styles.check} checked={selected.has(word.hanzi)} onChange={() => onToggle(word.hanzi)}>
-                    <WordCard word={word} saved={alreadySaved?.has(word.hanzi)} />
-                  </TeahouseCheckbox>
-                )}
-              </li>
-            ))}
-          </ul>
+  const empty = words.length === 0
+    ? 'No words to review yet. The words you play will appear here.'
+    : savable.length === 0 ? 'No words were played this round, so there is nothing to save.' : null;
 
-          {savable.length > 0 && (
-            <div className={styles.save}>
-              {notice && (
-                <TeahouseNotification key={notice.id} tone={notice.tone} title={notice.title}>
-                  {notice.detail}
-                  {notice.tone === 'success' && vocabularyHref && <> <Link className={styles.link} href={vocabularyHref}>View My Vocabulary</Link></>}
-                </TeahouseNotification>
-              )}
-              <TeahouseButton fullWidth disabled={selectedCount === 0} onClick={onSave}>
-                Save Selected Words{selectedCount > 0 ? ` (${selectedCount})` : ''}
-              </TeahouseButton>
-            </div>
-          )}
-        </>
+  const save = savable.length > 0 && (
+    <div className={styles.save}>
+      {notice && (
+        <TeahouseNotification key={notice.id} tone={notice.tone} title={notice.title}>
+          {notice.detail}
+          {notice.tone === 'success' && vocabularyHref && <> <Link className={styles.link} href={vocabularyHref}>View My Vocabulary</Link></>}
+        </TeahouseNotification>
       )}
+      <TeahouseButton fullWidth disabled={selectedCount === 0} onClick={onSave}>
+        Save Selected Words{selectedCount > 0 ? ` (${selectedCount})` : ''}
+      </TeahouseButton>
+    </div>
+  );
+
+  const reviewProps = { id, 'aria-labelledby': headingId, tabIndex: -1 };
+  const classes = [styles.review, className].filter(Boolean).join(' ');
+
+  if (presentation === 'scroll') {
+    return (
+      <section {...reviewProps} className={`${classes} ${styles.scrollReview}`}>
+        <TeahouseScroll
+          label="Words from this match"
+          className={styles.scroll}
+          unroll={false}
+          header={<>{heading}{toolbar}</>}
+        >
+          {empty && <p className={styles.empty}>{empty}</p>}
+          {words.length > 0 && list}
+        </TeahouseScroll>
+        {save}
+      </section>
+    );
+  }
+
+  return (
+    <TeahousePanel as="section" variant="parchment" padding="md" ornaments {...reviewProps} className={classes}>
+      {heading}
+      {toolbar}
+      {empty && <p className={styles.empty}>{empty}</p>}
+      {words.length > 0 && list}
+      {save}
     </TeahousePanel>
   );
 }

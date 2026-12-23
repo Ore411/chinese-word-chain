@@ -178,6 +178,8 @@ Warmer reddish wood with a lit top edge and softened grain; richer polished jade
 
 ## 9. Results screens (Phase 2)
 
+Online results use the same hanging parchment as My Vocabulary for the word review. The title and selection controls stay above its scrollable list and the Save button sits beneath the roller. Preview: `/dev/results?s=online-long`.
+
 Every game ends on one page, `GameResults` (`src/components/results/GameResults.tsx`), built from `TeahouseResultsScreen`, `TeahouseResultHeader`, `TeahouseLeaderboard`, `TeahouseResultStats` and `TeahouseWordReview`. `GameBoard` (vs Computer, Pass & Play, Solo Practice) and `MultiplayerBoard` (online) pass in what they know; the winner, ranking, statistics and save texts come from the pure, tested helpers in `src/lib/results.ts`.
 
 - **Outcome:** "You win!", "Computer wins", "{name} wins", "It's a draw", "Practice complete". Victory is the only tone with gold on the frame.

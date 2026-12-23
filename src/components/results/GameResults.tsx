@@ -16,6 +16,7 @@ const REVIEW_ID = 'vocabulary-review';
 
 export interface GameResultsProps {
   kind: 'competitive' | 'practice';
+  reviewPresentation?: 'panel' | 'scroll';
   tone: TeahouseResultTone;
   /** "You win!", "Computer wins", "It's a draw", "Practice complete" */
   title: string;
@@ -40,7 +41,7 @@ export interface GameResultsProps {
  * this component adds the statistics, the vocabulary review with saving, and the actions. It also asks before
  * leaving when words the player picked have not been saved.
  */
-export default function GameResults({ kind, tone, title, detail, meta, entries, practiceScore, chain, chainMode = 'learner', playAgain, waitingText, onMenu }: GameResultsProps) {
+export default function GameResults({ kind, reviewPresentation, tone, title, detail, meta, entries, practiceScore, chain, chainMode = 'learner', playAgain, waitingText, onMenu }: GameResultsProps) {
   const words = useMemo(() => reviewWords(chain, chainMode), [chain, chainMode]);
   const savable = useMemo(() => savableWords(words), [words]);
   const stats = useMemo(() => deriveResultStats(chain), [chain]);
@@ -120,6 +121,7 @@ export default function GameResults({ kind, tone, title, detail, meta, entries, 
         review={(
           <TeahouseWordReview
             id={REVIEW_ID}
+            presentation={reviewPresentation}
             words={words}
             selected={selected}
             alreadySaved={inVocabulary}
