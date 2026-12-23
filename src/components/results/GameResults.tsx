@@ -3,10 +3,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
   TeahouseResultsScreen, TeahouseResultHeader, TeahouseLeaderboard, TeahouseResultStats, TeahouseWordReview,
-  TeahouseButton, TeahouseDialog, TeahouseNotification,
+  TeahouseButton, TeahouseNotification,
   type LeaderboardEntry, type TeahouseResultTone, type WordReviewNotice,
 } from '@/components/teahouse';
 import styles from './gameResults.module.css';
+import KeepWordsDialog from './KeepWordsDialog';
 import { getSavedWords, saveWords } from '@/lib/vocabulary';
 import { deriveResultStats, reviewWords, saveNotice, savableWords, type ResultChainEntry } from '@/lib/results';
 import type { ChainMode } from '@/lib/gameRules';
@@ -52,9 +53,11 @@ export default function GameResults({ kind, tone, title, detail, meta, entries, 
   const [pending, setPending] = useState<(() => void) | null>(null);
 
   const selectedWords = savable.filter(w => selected.has(w.hanzi));
-  const unsaved = selectedWords.filter(w => !inVocabulary.has(w.hanzi));
-  // Practice exists to review words, so it always asks; in the other modes only when the player has picked words themselves
-  const guardActive = unsaved.length > 0 && (kind === 'practice' || touched);
+  // Before the player leaves, in every mode: "Keep your words?" for everything that is not in My Vocabulary yet.
+  // Once they have saved from the list or answered the question, they are not asked again.
+  const unsaved = savable.filter(w => !inVocabulary.has(w.hanzi));
+  const [answered, setAnswered] = useState(false);
+  const guardActive = unsaved.length > 0 && !answered;
 
   const toggle = useCallback((hanzi: string) => {
     setTouched(true);
@@ -72,6 +75,7 @@ export default function GameResults({ kind, tone, title, detail, meta, entries, 
     setInVocabulary(new Set(getSavedWords().map(w => w.hanzi)));
     const n = saveNotice(added, selectedWords.length);
     setNotice({ id: Date.now(), ...n });
+    setAnswered(true);
     return added;
   }, [selectedWords]);
 
@@ -139,20 +143,18 @@ export default function GameResults({ kind, tone, title, detail, meta, entries, 
         )}
       />
 
-      <TeahouseDialog
+      <KeepWordsDialog
         open={pending !== null}
-        onClose={() => setPending(null)}
-        title="Keep your words?"
-        description={`You picked ${unsaved.length} ${unsaved.length === 1 ? 'word' : 'words'} that ${unsaved.length === 1 ? 'is' : 'are'} not saved to My Vocabulary yet.`}
-        actions={(
-          <>
-            <TeahouseButton data-autofocus onClick={() => { save(); const go = pending; setPending(null); go?.(); }}>
-              Save {unsaved.length === 1 ? 'word' : `${unsaved.length} words`} and continue
-            </TeahouseButton>
-            <TeahouseButton variant="secondary" onClick={() => { const go = pending; setPending(null); go?.(); }}>Continue without saving</TeahouseButton>
-            <TeahouseButton variant="secondary" size="sm" onClick={() => setPending(null)}>Stay here</TeahouseButton>
-          </>
-        )}
+        words={unsaved}
+        leaveLabel="No, continue"
+        initialSelected={touched ? selected : undefined}
+        onSave={words => {
+          const added = saveWords(words.map(w => ({ hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning })));
+          setInVocabulary(new Set(getSavedWords().map(w => w.hanzi)));
+          return added;
+        }}
+        onLeave={() => { setAnswered(true); const go = pending; setPending(null); go?.(); }}
+        onStay={() => setPending(null)}
       />
     </>
   );

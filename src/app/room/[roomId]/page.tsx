@@ -6,6 +6,11 @@ import Link from 'next/link';
 import { useMultiplayerGame } from '@/hooks/useMultiplayerGame';
 import MultiplayerBoard from '@/components/MultiplayerBoard';
 import ConfirmModal from '@/components/ConfirmModal';
+import KeepWordsDialog from '@/components/results/KeepWordsDialog';
+import { wordsToOffer } from '@/lib/keepWords';
+import { effectiveChainMode } from '@/lib/features';
+import { getSavedWords, saveWords } from '@/lib/vocabulary';
+import type { ReviewWord } from '@/lib/results';
 import Lobby from '@/components/lobby/Lobby';
 import RoomEntry from '@/components/lobby/RoomEntry';
 import RoomConnecting from '@/components/lobby/RoomConnecting';
@@ -31,6 +36,7 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   const router = useRouter();
   const { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [offer, setOffer] = useState<ReviewWord[] | null>(null);   // words to keep when leaving a running game
   const leave = () => router.push('/');
 
   if (roomFull) return <RoomFull onBack={leave} />;
@@ -65,7 +71,20 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
         roomId={roomId}
         onSubmit={submitWord}
         onRematch={rematch}
-        onLeave={() => isPlaying ? setConfirmLeave(true) : leave()}
+        onLeave={() => {
+          if (!isPlaying) { leave(); return; }
+          // Leaving a running game: first ask whether to keep the words played so far (from every player), then the plain question
+          const words = wordsToOffer(roomState.chain, effectiveChainMode(roomState.chainMode), new Set(getSavedWords().map(w => w.hanzi)));
+          if (words.length > 0) setOffer(words); else setConfirmLeave(true);
+        }}
+      />
+      <KeepWordsDialog
+        open={offer !== null}
+        words={offer ?? []}
+        leavingMidGame
+        onSave={words => saveWords(words.map(w => ({ hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning })))}
+        onLeave={leave}
+        onStay={() => setOffer(null)}
       />
       <ConfirmModal
         open={confirmLeave}

@@ -7,6 +7,10 @@ import { effectiveChainMode } from '@/lib/features';
 import type { GameMode, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import GameBoard from '@/components/GameBoard';
 import ConfirmModal from '@/components/ConfirmModal';
+import KeepWordsDialog from '@/components/results/KeepWordsDialog';
+import { wordsToOffer } from '@/lib/keepWords';
+import { getSavedWords, saveWords } from '@/lib/vocabulary';
+import type { ReviewWord } from '@/lib/results';
 
 function GameContent() {
   const searchParams = useSearchParams();
@@ -20,7 +24,8 @@ function GameContent() {
   const chainModeParam = searchParams.get('chainMode');
   const chainMode: ChainMode = effectiveChainMode(chainModeParam === 'advanced' ? 'advanced' : 'learner');
 
-  const [modal, setModal] = useState<'quit' | 'review' | null>(null);
+  const [modal, setModal] = useState<'quit' | 'keep' | 'review' | null>(null);
+  const [offer, setOffer] = useState<ReviewWord[]>([]);
 
   const {
     dictionaryLoading, status, mode: activeMode, vsSubmode, computerLevel: activeComputerLevel,
@@ -54,9 +59,11 @@ function GameContent() {
   function handleMenuClick() {
     if (status === 'game-over') {
       router.push('/');
-    } else {
-      setModal('quit');
+      return;
     }
+    // Leaving a running game: first ask whether to keep the words played so far (that question also says the progress is lost)
+    const words = wordsToOffer(chain, activeChainMode, new Set(getSavedWords().map(w => w.hanzi)));
+    if (words.length > 0) { setOffer(words); setModal('keep'); } else { setModal('quit'); }
   }
 
   return (
@@ -118,6 +125,16 @@ function GameContent() {
         confirmLabel="Quit game"
         onConfirm={() => router.push('/')}
         onCancel={() => setModal(null)}
+      />
+
+      {/* Leaving with words played: keep them in My Vocabulary? (all modes) */}
+      <KeepWordsDialog
+        open={modal === 'keep'}
+        words={offer}
+        leavingMidGame
+        onSave={words => saveWords(words.map(w => ({ hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning })))}
+        onLeave={() => router.push('/')}
+        onStay={() => setModal(null)}
       />
 
       {/* Stop practice & review modal (solo only) */}

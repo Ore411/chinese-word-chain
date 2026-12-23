@@ -5,6 +5,7 @@ import {
   TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseDialog, TeahouseNotification, TeahousePlayerRow,
   TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
 } from '@/components/teahouse';
+import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import styles from './designSystemPreview.module.css';
 
 const COLOURS: { group: string; names: string[] }[] = [
@@ -45,8 +46,17 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
+const KEEP_SAMPLE = [
+  { hanzi: '网球', pinyin: 'wǎng qiú', meaning: 'tennis; tennis ball', hskLevel: null, isStart: false, connection: null },
+  { hanzi: '球场', pinyin: 'qiú chǎng', meaning: 'court; field; pitch', hskLevel: null, isStart: false, connection: null },
+  { hanzi: '场合', pinyin: 'chǎng hé', meaning: 'occasion; situation', hskLevel: null, isStart: false, connection: null },
+  { hanzi: '合理', pinyin: 'hé lǐ', meaning: 'rational; reasonable', hskLevel: null, isStart: false, connection: null },
+  { hanzi: '理解', pinyin: 'lǐ jiě', meaning: 'to comprehend; to understand', hskLevel: null, isStart: false, connection: null },
+  { hanzi: '解决', pinyin: 'jiě jué', meaning: 'to solve; to resolve', hskLevel: null, isStart: false, connection: null },
+];
+
 export default function DesignSystemPreview() {
-  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet'>(null);
+  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep'>(null);
   const [noticeKey, setNoticeKey] = useState(0);
   const [seconds, setSeconds] = useState(30);
   const [checked, setChecked] = useState({ a: true, b: false });
@@ -171,6 +181,7 @@ export default function DesignSystemPreview() {
             <TeahouseButton size="sm" variant="danger" onClick={() => setDialog('danger')}>Destructive</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('info')}>Information</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('sheet')}>Bottom sheet</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('keep')}>Keep your words?</TeahouseButton>
           </div>
         </Section>
 
@@ -248,6 +259,14 @@ export default function DesignSystemPreview() {
         </Section>
       </div>
 
+      <KeepWordsDialog
+        open={dialog === 'keep'}
+        leavingMidGame
+        words={KEEP_SAMPLE}
+        onSave={w => w.length}
+        onLeave={() => setDialog(null)}
+        onStay={() => setDialog(null)}
+      />
       <TeahouseDialog open={dialog === 'confirm'} onClose={() => setDialog(null)} title="Stop practice?" description="Are you sure you want to stop and review the vocabulary?"
         actions={<><TeahouseButton data-autofocus onClick={() => setDialog(null)} fullWidth>Review vocabulary</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Cancel</TeahouseButton></>} />
       <TeahouseDialog open={dialog === 'danger'} onClose={() => setDialog(null)} tone="danger" title="Quit game?" description="Your current progress will be lost."

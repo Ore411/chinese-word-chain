@@ -1,0 +1,15 @@
+/* "Keep your words?": the question, and the list to choose from */
+.hint { margin: 0 0 var(--tea-space-3); font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ivory); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-3); margin: 0 0 var(--tea-space-2); }
+.count { font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); font-variant-numeric: tabular-nums; }
+.list { margin: 0; padding: 0; list-style: none; max-height: min(44dvh, 22rem); overflow-y: auto; overscroll-behavior: contain; border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-wood-950); }
+.item { margin: 0; padding: 0 var(--tea-space-3); border-bottom: 1px solid color-mix(in srgb, var(--tea-gold-700) 35%, transparent); }
+.item:last-child { border-bottom: 0; }
+.row { padding: var(--tea-space-1) 0; }
+.card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--tea-space-3); text-align: left; }
+.hanzi { min-width: 2em; font-family: var(--tea-font-hanzi); font-weight: 400; font-size: 26px; line-height: 1.15; letter-spacing: 0.04em; color: var(--tea-gold-200); overflow-wrap: anywhere; }
+.details { display: flex; min-width: 0; flex-direction: column; }
+.pinyin { font-size: var(--tea-text-sm); color: var(--tea-muted); }
+.meaning { font-size: var(--tea-text-md); line-height: 1.3; color: var(--tea-ivory); overflow-wrap: anywhere; }
+@media (orientation: landscape) and (max-height: 520px) { .list { max-height: 36dvh; } }
+@media (max-height: 760px) and (orientation: portrait) { .list { max-height: 28dvh; } .hint { margin-bottom: var(--tea-space-2); } }
