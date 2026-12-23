@@ -16,10 +16,10 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
   };
 
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle="Join a table" onBack={onBack} backLabel="Back to the menu" music={false}>
+    <TeahouseScreen title="茶馆接龙" subtitle="Enter a table" onBack={onBack} backLabel="Back to the menu" music={false}>
       <TeahousePanel variant="wood" ornaments padding="lg">
         <form className={styles.entryForm} onSubmit={e => { e.preventDefault(); submit(); }}>
-          <RoomCodeTiles roomId={roomId} caption="You are joining table" />
+          <div className={styles.entryCode}><RoomCodeTiles roomId={roomId} caption="Table code" /></div>
           <TeahouseInput
             ref={el => {
               inputRef.current = el;
@@ -32,8 +32,10 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
             enterKeyHint="go"
             onEnter={submit}
           />
-          <TeahouseButton type="submit" fullWidth>Enter Room</TeahouseButton>
-          <TeahouseButton fullWidth variant="secondary" size="sm" onClick={onBack}>Back</TeahouseButton>
+          <div className={styles.entryActions}>
+            <TeahouseButton type="submit" fullWidth>Enter Room</TeahouseButton>
+            <TeahouseButton fullWidth variant="secondary" size="sm" onClick={onBack}>Back</TeahouseButton>
+          </div>
         </form>
       </TeahousePanel>
     </TeahouseScreen>

@@ -66,6 +66,7 @@ function Inner({ words, leavingMidGame = false, leaveLabel = 'No, leave', initia
       open
       onClose={onStay}
       title="Choose your words"
+      scrollContent
       actions={(
         <>
           <TeahouseButton data-autofocus disabled={chosen.length === 0} onClick={saveAndLeave}>
@@ -76,26 +77,27 @@ function Inner({ words, leavingMidGame = false, leaveLabel = 'No, leave', initia
         </>
       )}
     >
-      <p className={styles.hint}>Tick the words you want to add to My Vocabulary.</p>
-      <div className={styles.toolbar}>
-        <span className={styles.count} aria-live="polite">{chosen.length} of {words.length} selected</span>
-        <TeahouseButton variant="secondary" size="sm" onClick={() => setSelected(all ? new Set() : new Set(words.map(w => w.hanzi)))}>{all ? 'Deselect all' : 'Select all'}</TeahouseButton>
-      </div>
-      <ul className={styles.list} aria-label="Words from this game">
-        {words.map(w => (
-          <li key={w.hanzi} className={styles.item}>
-            <TeahouseCheckbox className={styles.row} checked={selected.has(w.hanzi)} onChange={() => toggle(w.hanzi)}>
-              <span className={styles.card}>
-                <span className={styles.hanzi} lang="zh-Hans">{w.hanzi}</span>
-                <span className={styles.details}>
-                  <span className={styles.pinyin}>{w.pinyin}</span>
-                  <span className={styles.meaning}>{w.meaning}</span>
+      <div className={styles.selection}>
+        <div className={styles.toolbar}>
+          <span className={styles.count} aria-live="polite">{chosen.length} of {words.length} selected</span>
+          <TeahouseButton variant="secondary" size="sm" onClick={() => setSelected(all ? new Set() : new Set(words.map(w => w.hanzi)))}>{all ? 'Deselect all' : 'Select all'}</TeahouseButton>
+        </div>
+        <ul className={styles.list} aria-label="Words from this game">
+          {words.map(w => (
+            <li key={w.hanzi} className={styles.item}>
+              <TeahouseCheckbox className={styles.row} checked={selected.has(w.hanzi)} onChange={() => toggle(w.hanzi)}>
+                <span className={`${styles.card} ${[...w.hanzi].length >= 4 ? styles.long : ''}`}>
+                  <span className={styles.hanzi} lang="zh-Hans">{w.hanzi}</span>
+                  <span className={styles.details}>
+                    <span className={styles.pinyin}>{w.pinyin}</span>
+                    <span className={styles.meaning}>{w.meaning}</span>
+                  </span>
                 </span>
-              </span>
-            </TeahouseCheckbox>
-          </li>
-        ))}
-      </ul>
+              </TeahouseCheckbox>
+            </li>
+          ))}
+        </ul>
+      </div>
     </TeahouseDialog>
   );
 }

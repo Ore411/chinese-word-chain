@@ -5,7 +5,8 @@ import type { RoomState } from '@/hooks/useMultiplayerGame';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
-import { TeahouseNotification } from '@/components/teahouse';
+import { CONNECTION_LABELS, type ConnectionType } from '@/lib/gameRules';
+import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
 
@@ -85,6 +86,9 @@ export default function MultiplayerBoard({
   const nameOf = (index: number) => (index === myIndex ? 'You' : players.find(p => p.index === index)?.name ?? '?');
   const turnPlayer = players.find(p => p.index === currentPlayerIndex);
   const error = lastMoveError ?? serverError;
+  const connection = current.connectionType;
+  const success = current.playedBy !== 'start' && current.playerIndex === myIndex &&
+    connection !== 'invalid' && Object.hasOwn(CONNECTION_LABELS, connection);
 
   return (
     <TeahouseTable
@@ -113,7 +117,12 @@ export default function MultiplayerBoard({
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
-      notice={error && <div className="mb-2"><TeahouseNotification compact tone="error" title={error} /></div>}
+      notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
+        : success && (
+          <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={current.score}>
+            {current.speedMultiplier.toFixed(1)}× speed
+          </MoveFeedback>
+        )}
       wrong={error || null}
     />
   );

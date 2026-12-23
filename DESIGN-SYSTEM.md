@@ -22,6 +22,8 @@ The visual foundation of 茶馆接龙 – Chinese Word Chain. Every screen, dial
 
 Avoid: generic grey cards, bright primary colours (pure red, blue, orange), neon glows, emoji icons, mixed button shapes, flat unrelated styles.
 
+Use the wooden “Main menu” plaque for links from the top-level mode menus and the round back control within a screen or game flow. Label the control for the screen or action it opens.
+
 ## 2. Design tokens
 
 All tokens are CSS variables with the prefix `--tea-` (`src/design/tokens.css`). Use `var(--tea-…)` in CSS modules; never hard-code a colour, radius, shadow or duration that has a token. The preview page shows every colour live. `tests/design-tokens.test.ts` checks the contrast of every text/background pair that the components use.

@@ -36,3 +36,26 @@
   .codeFooter { margin-top: var(--tea-space-3); }
   .stack { gap: var(--tea-space-3); }
 }
+
+.entryForm > * { min-width: 0; }
+.entryActions { display: flex; flex-direction: column; gap: var(--tea-space-2); }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .stack {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "code players" "note players" "mode players" "actions players";
+  }
+  .actions { position: static; margin-inline: 0; padding: 0; background: none; }
+  .entryForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--tea-space-3);
+  }
+  .entryCode { grid-row: span 2; }
+}
+
+@media (orientation: landscape) and (max-height: 240px) {
+  .entryForm { display: flex; }
+  .entryActions { flex-direction: row; }
+}

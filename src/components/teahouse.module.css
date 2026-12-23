@@ -141,3 +141,19 @@
 @media (prefers-reduced-motion: reduce) {
   .inputWrong { animation-duration: 0.01s; }
 }
+
+@media (min-width: 1200px) and (min-height: 650px) {
+  .table { max-width: 40rem; }
+  .pinyin { font-size: var(--tea-text-2xl); }
+  .meaning { font-size: var(--tea-text-xl); }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :global([data-typing]) .table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :global([data-typing]) .side { display: contents; }
+  :global([data-typing]) .entry { align-self: center; }
+}

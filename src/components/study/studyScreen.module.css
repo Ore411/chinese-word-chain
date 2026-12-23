@@ -2,7 +2,7 @@
    Portrait: progress, scroll, buttons stacked. Landscape phones: progress and buttons on the left, the scroll on the right. */
 .layout { display: contents; }   /* portrait: progress, scroll and buttons sit directly in the screen's column, in reading order */
 
-.progress { flex: none; margin: var(--tea-space-1) 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); font-variant-numeric: tabular-nums; }
+.progress { flex: none; margin: var(--tea-space-1) 0 var(--tea-space-2); text-align: center; font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); font-variant-numeric: tabular-nums; background: var(--tea-wood-950); border-radius: var(--tea-radius-sm); padding: var(--tea-space-1) var(--tea-space-2); }
 .actions { display: flex; flex: none; flex-direction: column; gap: var(--tea-space-2); width: min(100%, 31rem); margin: var(--tea-space-3) auto 0; }
 .actions:empty { display: none; }
 

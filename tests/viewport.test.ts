@@ -81,8 +81,6 @@ test('keyboard layout: a countdown bar above the input, the points banner hidden
   assert.match(css, /:global\(\[data-typing\]\)\s+\.typingTimer\s*\{\s*display:\s*flex/); // shown while typing
   const table = readFileSync('src/components/TeahouseTable.tsx', 'utf-8');
   assert.ok(table.indexOf('styles.typingTimer') > table.indexOf('{notice}'), 'bar sits under the notice, above the input');
-  const board = readFileSync('src/components/GameBoard.tsx', 'utf-8');
-  const valid = board.slice(board.indexOf('if (result.valid)'), board.indexOf('const reason: InvalidReason'));
-  assert.match(valid, /typing:hidden/);                                              // points banner
-  assert.doesNotMatch(board.slice(board.indexOf('const reason: InvalidReason'), board.indexOf('const SUBMODE_LABELS')), /typing:hidden/); // error banner stays
+  const feedback = readFileSync('src/components/MoveFeedback.tsx', 'utf-8');
+  assert.match(feedback, /score === undefined \? 'mb-2' : 'typing:hidden mb-2'/);
 });

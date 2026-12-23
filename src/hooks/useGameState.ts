@@ -117,6 +117,7 @@ export function useGameState() {
             timeoutFiredRef.current = true;
             setTimeout(() => {
               stopTimer();
+              setLastMoveResult(null);
               handleTimeoutRef.current();
             }, 0);
           }
@@ -284,8 +285,8 @@ export function useGameState() {
     const entry = lookupWord(simplified);
     if (!entry) {
       playSound('wrong');
-      setLastMoveResult({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
       if (isLivesMode) { stopTimer(); handleTimeoutRef.current(); }
+      setLastMoveResult({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
       return;
     }
 
@@ -294,13 +295,15 @@ export function useGameState() {
     const used = usedSet(prevChain);
     const result = evaluateMove(prevWord, entry, used, timeRemainingRef.current, turnSecondsRef.current, chainModeRef.current);
 
-    setLastMoveResult(result);
     if (!result.valid) {
       playSound('wrong');
       if (isLivesMode) { stopTimer(); handleTimeoutRef.current(); }
+      // Restarting a chain clears the last result, so publish the rejection after the restart.
+      setLastMoveResult(result);
       return;
     }
 
+    setLastMoveResult(result);
     playSound('correct');
     stopTimer();
 

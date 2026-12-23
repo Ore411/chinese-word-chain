@@ -2,34 +2,27 @@
 
 import { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import TeahouseTable from '@/components/TeahouseTable';
-import { TeahouseButton, TeahouseNotification } from '@/components/teahouse';
+import { TeahouseButton } from '@/components/teahouse';
+import MoveFeedback, { MOVE_ERROR_TEXT } from './MoveFeedback';
 import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
-import { CONNECTION_LABELS, type MoveResult, type ConnectionType, type InvalidReason } from '@/lib/gameRules';
-
-const REASON_MESSAGES: Record<InvalidReason, string> = {
-  'not-found': 'Not found in the dictionary',
-  'already-used': 'Already used in this chain',
-  'no-connection': 'Doesn’t connect to the previous word',
-};
+import { CONNECTION_LABELS, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
-function FeedbackBanner({ result }: { result: MoveResult }) {
+function FeedbackBanner({ result, lifeLost }: { result: MoveResult; lifeLost: boolean }) {
   if (result.valid) {
-    const ct = result.connectionType as ConnectionType;
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
-    // The wrapper hides the points while the keyboard is open (a utility class on the notification itself would lose against its own stylesheet)
     return (
-      <div className="typing:hidden mb-2">
-        <TeahouseNotification compact tone="success" title={`${CONNECTION_LABELS[ct]} +${result.baseScore}`} trailing={`+${result.totalScore}`}>
-          ({result.baseScore}{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
-        </TeahouseNotification>
-      </div>
+      <MoveFeedback title={`${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
+        ({result.baseScore}{bonusLabel ? ` + ${bonusLabel}` : ''}) × {result.speedMultiplier.toFixed(1)} speed = +{result.totalScore} pts
+      </MoveFeedback>
     );
   }
-  const reason: InvalidReason = result.reason ?? 'no-connection';
-  return <div className="mb-2"><TeahouseNotification compact tone="error" title={REASON_MESSAGES[reason]} /></div>;
+  const reason = MOVE_ERROR_TEXT[result.reason ?? 'no-connection'];
+  return lifeLost
+    ? <MoveFeedback title="Life lost">{reason}. A new chain has started.</MoveFeedback>
+    : <MoveFeedback title={reason} />;
 }
 
 const SUBMODE_LABELS: Record<VsSubmode, string> = {
@@ -70,16 +63,19 @@ export default function GameBoard({
   onSubmit, onReset, onFinish, onLeave,
 }: GameBoardProps) {
   const [input, setInput] = useState('');
+  const lifePenalty = mode === 'pass-and-play' || (mode === 'vs-computer' && vsSubmode === 'lives');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (status === 'playing' && !isComputerThinking) inputRef.current?.focus();
   }, [status, isComputerThinking, currentPlayer]);
-  useEffect(() => { if (lastMoveResult?.valid) setInput(''); }, [chain.length, lastMoveResult?.valid]);
-
   // Re-key the feedback banner on every new result so its animation replays.
-  const [feedbackKey, setFeedbackKey] = useState(0);
-  useEffect(() => { if (lastMoveResult) setFeedbackKey(k => k + 1); }, [lastMoveResult]);
+  const [feedback, setFeedback] = useState<{ result: MoveResult | null; key: number }>({ result: null, key: 0 });
+  if (feedback.result !== lastMoveResult) {
+    setFeedback({ result: lastMoveResult, key: feedback.key + 1 });
+    if (lastMoveResult?.valid) setInput('');
+  }
+  const feedbackKey = feedback.key;
 
   const imeHint = (() => {
     if (typeof navigator === 'undefined') return null;
@@ -97,6 +93,7 @@ export default function GameBoard({
   function handleSubmit() {
     if (!input.trim()) return;
     onSubmit(input.trim());
+    if (lifePenalty) setInput('');
   }
 
   function handleKey(e: KeyboardEvent<HTMLInputElement>) {
@@ -121,6 +118,10 @@ export default function GameBoard({
       : mode === 'vs-computer' ? (winner === 0 ? 'You win!' : 'Computer wins')
       : `${playerName(winner)} wins`;
     const showLives = mode === 'pass-and-play' || vsSubmode === 'lives';
+    const rejectedLastLife = lifePenalty && lastMoveResult && !lastMoveResult.valid;
+    const detail = mode === 'solo' ? undefined
+      : rejectedLastLife ? `Last life lost: ${MOVE_ERROR_TEXT[lastMoveResult.reason ?? 'no-connection']}.`
+      : offlineReasonText(mode, vsSubmode, gameOverReason);
 
     // Ranking: the winner first (a game decided by lives can be won with fewer points), a draw shares first place
     const { ranked } = rankPlayers(
@@ -153,7 +154,7 @@ export default function GameBoard({
         kind={mode === 'solo' ? 'practice' : 'competitive'}
         tone={tone}
         title={title}
-        detail={mode === 'solo' ? undefined : offlineReasonText(mode, vsSubmode, gameOverReason)}
+        detail={detail}
         meta={meta || undefined}
         entries={entries}
         practiceScore={scores[0]}
@@ -173,7 +174,7 @@ export default function GameBoard({
     entry.playedBy === 'start' ? 'starting word' : `${playerName(entry.playedBy)} +${entry.score}`;
 
   const subtitle = [
-    mode === 'solo' ? `Practice · ${chain.length} words`
+    mode === 'solo' ? `Practice · ${chain.length} ${chain.length === 1 ? 'word' : 'words'}`
       : vsSubmode === 'first-to-x' ? `First to ${firstToXTarget}`
       : vsSubmode === 'fixed-rounds' ? `Round ${Math.min(roundsPlayed + 1, roundsTotal)} of ${roundsTotal}`
       : vsSubmode === 'lives' ? '3 lives'
@@ -211,11 +212,11 @@ export default function GameBoard({
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
-      notice={lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} />}
+      notice={lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} lifeLost={lifePenalty} />}
       wrong={lastMoveResult && !lastMoveResult.valid ? feedbackKey : null}
       footer={
         <>
-          {imeHint && <div className="mt-2 text-center text-xs text-[var(--tea-muted)] [text-shadow:0_1px_5px_rgba(0,0,0,0.85)] short:hidden typing:hidden">{imeHint}</div>}
+          {imeHint && <div className="mt-2 text-center rounded-[var(--tea-radius-sm)] bg-[var(--tea-wood-950)] px-2 py-1 text-xs text-[var(--tea-muted)] short:hidden typing:hidden">{imeHint}</div>}
           {mode === 'solo' && onFinish && (
             <div className="typing:hidden mt-2 short:mt-1 short:[--tea-button-h-sm:44px]">
               <TeahouseButton variant="secondary" size="sm" fullWidth onClick={onFinish}>Stop & Review Vocabulary</TeahouseButton>

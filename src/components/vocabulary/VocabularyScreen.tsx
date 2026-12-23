@@ -208,7 +208,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         actions={dialog?.kind === 'menu' ? (
           <>
             <TeahouseButton data-autofocus variant="secondary" onClick={() => setDialog({ kind: 'details', word: dialog.word, now: Date.now() })}>View word details</TeahouseButton>
-            <TeahouseButton variant="secondary" onClick={() => setDialog({ kind: 'delete', word: dialog.word })}>Delete word</TeahouseButton>
+            <TeahouseButton variant="secondary" onClick={() => setDialog({ kind: 'delete', word: dialog.word })}>Remove word</TeahouseButton>
             <TeahouseButton variant="secondary" size="sm" onClick={() => setDialog(null)}>Close</TeahouseButton>
           </>
         ) : undefined}

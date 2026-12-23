@@ -4,7 +4,7 @@
 .credits { margin-top: var(--tea-space-3); padding: var(--tea-space-3); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-wood-950) 60%, transparent); box-shadow: var(--tea-shadow-recessed); font-size: var(--tea-text-sm); line-height: var(--tea-leading-normal); color: var(--tea-muted); }
 .credits p { margin: 0; }
 .credits p + p { margin-top: var(--tea-space-2); }
-.credits a { color: var(--tea-gold-300); text-decoration: underline; text-underline-offset: 3px; }
+.credits a { display: inline-flex; align-items: center; min-height: var(--tea-touch-min); min-width: var(--tea-touch-min); color: var(--tea-gold-300); text-decoration: underline; text-underline-offset: 3px; }
 .credits a:hover { color: var(--tea-gold-200); }
 .credits a:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; border-radius: var(--tea-radius-sm); }
 

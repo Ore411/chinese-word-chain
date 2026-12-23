@@ -1,0 +1,34 @@
+import type { ReactNode } from 'react';
+import { TeahouseNotification } from '@/components/teahouse';
+import type { InvalidReason } from '@/lib/gameRules';
+
+export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
+  'not-found': 'Not found in the dictionary',
+  'already-used': 'Already used in this chain',
+  'no-connection': 'Doesn’t connect to the previous word',
+};
+
+export function onlineMoveErrorText(message: string) {
+  switch (message) {
+    case 'Word not found in dictionary': return MOVE_ERROR_TEXT['not-found'];
+    case 'Word already used': return MOVE_ERROR_TEXT['already-used'];
+    case 'Invalid connection': return MOVE_ERROR_TEXT['no-connection'];
+    default: return message;
+  }
+}
+
+interface Props {
+  title: string;
+  score?: number;
+  children?: ReactNode;
+}
+
+export default function MoveFeedback({ title, score, children }: Props) {
+  return (
+    <div className={score === undefined ? 'mb-2' : 'typing:hidden mb-2'}>
+      <TeahouseNotification compact tone={score === undefined ? 'error' : 'success'} title={title} trailing={score === undefined ? undefined : `+${score}`}>
+        {children}
+      </TeahouseNotification>
+    </div>
+  );
+}

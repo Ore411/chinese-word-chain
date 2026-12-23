@@ -21,6 +21,8 @@ export interface TeahouseDialogProps {
   dismissible?: boolean;
   /** Fine gold brackets in the four corners of the frame: for a dialog that is one task of its own (the room code) */
   corners?: boolean;
+  /** Lets a dense list scroll independently of the title and actions. */
+  scrollContent?: boolean;
 }
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -30,18 +32,22 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * Focus moves into the dialog (to the element marked `data-autofocus`, else the first control),
  * Tab stays inside, Escape closes, and focus returns to what opened it.
  */
-export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true, corners = false }: TeahouseDialogProps) {
+export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true, corners = false, scrollContent = false }: TeahouseDialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
+    return () => opener?.focus?.();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const node = dialogRef.current;
     const target = node?.querySelector<HTMLElement>('[data-autofocus]') ?? node?.querySelector<HTMLElement>(FOCUSABLE) ?? node;
     target?.focus();
-    return () => opener?.focus?.();
-  }, [open]);
+  }, [open, title]);
 
   if (!open) return null;
 
@@ -64,7 +70,7 @@ export default function TeahouseDialog({ open, onClose, title, description, chil
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''} ${corners ? styles.corners : ''}`}
+        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''} ${corners ? styles.corners : ''} ${scrollContent ? styles.scrollContent : ''}`}
         onClick={e => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >

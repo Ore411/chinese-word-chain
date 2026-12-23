@@ -7,3 +7,7 @@
   .tiles { --w: clamp(44px, 13.5vw, 58px); gap: 8px; }
   .caption { display: none; }
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .tiles { --w: clamp(30px, 7vw, 52px); }
+}

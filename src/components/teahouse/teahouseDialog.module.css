@@ -42,3 +42,19 @@
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .overlay, .dialog { animation: none; } }
+
+.scrollContent { display: flex; flex-direction: column; max-height: calc(100dvh - 2 * var(--tea-space-4)); }
+.scrollContent .title, .scrollContent .actions { flex: none; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .scrollContent { width: min(100%, 640px); }
+  .scrollContent .actions { flex-direction: row; margin-top: var(--tea-space-2); }
+  .scrollContent .actions > * { flex: 1; min-width: 0; padding-inline: var(--tea-space-2); line-height: 1.15; white-space: normal; }
+}
+
+@media (orientation: landscape) and (max-height: 240px) {
+  .overlay:has(.scrollContent) { padding: var(--tea-space-1); }
+  .dialog.scrollContent { max-height: calc(100dvh - 2 * var(--tea-space-1)); padding-block: var(--tea-space-2); }
+  .dialog.scrollContent .title { font-size: var(--tea-text-lg); margin-bottom: var(--tea-space-1); }
+  .dialog.scrollContent .actions { margin-top: var(--tea-space-1); }
+}

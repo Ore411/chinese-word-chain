@@ -8,6 +8,7 @@ const table = read('src/components/TeahouseTable.tsx');
 const tableCss = read('src/components/teahouse.module.css');
 const board = read('src/components/GameBoard.tsx');
 const online = read('src/components/MultiplayerBoard.tsx');
+const feedback = read('src/components/MoveFeedback.tsx');
 
 const player = (over: Partial<{ eliminated: boolean; connected: boolean; lives: number; timeouts: number }> = {}) =>
   ({ eliminated: false, connected: true, lives: 2, timeouts: 1, ...over });
@@ -29,9 +30,9 @@ test('all four modes use the one table and the shared Teahouse pieces', () => {
   assert.match(table, /<TeahouseButton variant="icon"/);
   assert.match(table, /<TeahouseButton className=\{styles\.play\}/);
   assert.match(board, /<TeahouseButton variant="secondary" size="sm" fullWidth onClick=\{onFinish\}>Stop & Review Vocabulary</);
-  assert.match(board, /<TeahouseNotification compact tone="success"/);
-  assert.match(board, /<TeahouseNotification compact tone="error"/);
-  assert.match(online, /<TeahouseNotification compact tone="error" title=\{error\}/);
+  assert.match(board, /<MoveFeedback/);
+  assert.match(online, /<MoveFeedback/);
+  assert.match(feedback, /<TeahouseNotification compact tone=\{score === undefined \? 'error' : 'success'\}/);
   assert.doesNotMatch(board + online, /#[0-9a-fA-F]{6}\b/);                           // no inline colours left in the boards
 });
 
@@ -52,7 +53,7 @@ test('the keyboard layout is kept: countdown above the input, score panel and he
   assert.equal((table.match(/<Countdown /g) ?? []).length, 2);                         // the same component in the two places
   assert.equal((table.match(/role="timer"/g) ?? []).length, 1);
   assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\.toFixed\(1\)\} times points`\}/);   // same announcement
-  assert.match(board, /className="typing:hidden mb-2"/);                                // the points banner is hidden while typing
+  assert.match(feedback, /className=\{score === undefined \? 'mb-2' : 'typing:hidden mb-2'\}/);                                // the points banner is hidden while typing
   assert.match(board, /typing:hidden/);
 });
 
@@ -65,12 +66,14 @@ test('the input keeps its handlers, label and unset autofill attributes (Pinyin 
   for (const file of ['src/components/ViewportHeight.tsx', 'src/lib/viewport.ts']) assert.ok(read(file).length > 0);
 });
 
-test('the messages and their wording are unchanged', () => {
-  assert.match(board, /'not-found': 'Not found in the dictionary'/);
-  assert.match(board, /'already-used': 'Already used in this chain'/);
-  assert.match(board, /'no-connection': 'Doesn’t connect to the previous word'/);
+test('local and online moves share wording and show the authoritative points', () => {
+  assert.match(feedback, /'not-found': 'Not found in the dictionary'/);
+  assert.match(feedback, /'already-used': 'Already used in this chain'/);
+  assert.match(feedback, /'no-connection': 'Doesn’t connect to the previous word'/);
+  assert.match(online, /onlineMoveErrorText\(error\)/);
+  assert.match(online, /score=\{current.score\}/);
   assert.match(board, /\{result\.speedMultiplier\.toFixed\(1\)\} speed = \+\{result\.totalScore\} pts/);
-  assert.match(board, /trailing=\{`\+\$\{result\.totalScore\}`\}/);
+  assert.match(board, /score=\{result.totalScore\}/);
 });
 
 test('the seats show every player (up to ten) without scrolling, mark whose turn it is without colour, and name the state to screen readers', () => {
