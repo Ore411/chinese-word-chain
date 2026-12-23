@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { computeViewportLayout } from '@/lib/viewport';
 
 /**
  * Mobile Safari can keep a stale layout height after the phone is rotated, until
@@ -9,6 +10,11 @@ import { useEffect, useState } from 'react';
  *
  * While the on-screen keyboard is open it also shrinks the app to the space above
  * the keyboard (--app-height, --app-top) and sets data-typing on <html>.
+ *
+ * iPhones can pan the visible area without telling the page (no scroll event), and
+ * the screen is then left above it. So while a field has the focus, and shortly after,
+ * the values are also compared once per frame (two numbers; nothing is written unless
+ * they changed).
  *
  * Add ?debug to a page address to see the measured values on the device.
  */
@@ -29,25 +35,51 @@ export default function ViewportHeight() {
       const orientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
       if (!focused) fullHeight[orientation] = window.innerHeight;
       const full = fullHeight[orientation] ?? window.innerHeight;
-      const typing = focused && !!view && view.height < full - 100;
+      const layout = computeViewportLayout({
+        focused, innerHeight: window.innerHeight, fullHeight: full,
+        view: view ? { height: view.height, offsetTop: view.offsetTop, scale: view.scale } : null,
+      });
 
-      root.toggleAttribute('data-typing', typing);
-      root.style.setProperty('--app-height', `${typing ? view.height : window.innerHeight}px`);
-      root.style.setProperty('--app-top', `${typing ? view.offsetTop : 0}px`);
+      root.toggleAttribute('data-typing', layout.typing);
+      root.style.setProperty('--app-height', `${layout.height}px`);
+      root.style.setProperty('--app-top', `${layout.top}px`);
       // Reset a stale scroll offset only on pages that do not scroll (the game
       // screens). Never on a long page: Safari resizes while the user scrolls.
       const pageScrolls = root.scrollHeight > window.innerHeight + 2;
       if (!focused && !pageScrolls) window.scrollTo(0, 0);
       if (showDebug) {
         setDebug(
-          `inner ${window.innerWidth}x${window.innerHeight} · visual ${Math.round(window.visualViewport?.height ?? 0)}` +
-          ` · screen ${window.screen.width}x${window.screen.height} · scroll ${Math.round(window.scrollY)}`,
+          `vh ${window.innerHeight}/${Math.round(view?.height ?? 0)} · offTop ${Math.round(view?.offsetTop ?? 0)}` +
+          ` · pageTop ${Math.round(view?.pageTop ?? 0)} · scr ${Math.round(window.scrollY)}` +
+          ` · top ${Math.round(layout.top)} h ${Math.round(layout.height)} · ${layout.typing ? 'typing' : 'idle'}`,
         );
       }
     };
 
+    // The page is not told about every pan, so while a field has the focus (and for a
+    // moment after the keyboard has gone) look at the visible area once per frame.
+    let frame = 0;
+    let watchUntil = 0;
+    let seen = '';
+    const watch = () => {
+      frame = 0;
+      const view = window.visualViewport;
+      const focused = document.activeElement instanceof HTMLInputElement;
+      if (focused) watchUntil = performance.now() + 1500;
+      if (view) {
+        const now = `${view.height}|${view.offsetTop}|${window.scrollY}|${focused}`;
+        if (now !== seen) { seen = now; measure(); }
+      }
+      if (performance.now() < watchUntil) frame = requestAnimationFrame(watch);
+    };
+    const startWatching = () => {
+      watchUntil = performance.now() + 1500;
+      if (!frame) frame = requestAnimationFrame(watch);
+    };
+
     // Safari reports the new size late, so measure several times
     const remeasure = () => {
+      startWatching();
       timers.forEach(clearTimeout);
       timers = [0, 100, 300, 700, 1200].map(ms => window.setTimeout(measure, ms));
     };
@@ -57,14 +89,17 @@ export default function ViewportHeight() {
     window.addEventListener('orientationchange', remeasure);
     window.visualViewport?.addEventListener('resize', remeasure);
     window.visualViewport?.addEventListener('scroll', measure);
+    window.addEventListener('scroll', measure);
     document.addEventListener('focusin', remeasure);
     document.addEventListener('focusout', remeasure);
     return () => {
       timers.forEach(clearTimeout);
+      if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('resize', remeasure);
       window.removeEventListener('orientationchange', remeasure);
       window.visualViewport?.removeEventListener('resize', remeasure);
       window.visualViewport?.removeEventListener('scroll', measure);
+      window.removeEventListener('scroll', measure);
       document.removeEventListener('focusin', remeasure);
       document.removeEventListener('focusout', remeasure);
       root.removeAttribute('data-typing');
