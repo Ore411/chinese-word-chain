@@ -57,6 +57,8 @@ export interface Syllable {
   tone: number;     // 1–4, or 5 for the neutral tone
   /** Written with y (yi, yue, yuan …). The initial stays '' as before; the flag only lets the game group y with j, q, x. */
   y?: true;
+  /** Written with w (wu, wai, wei …). The initial stays ''; the flag only lets the game group w with g, k, h. */
+  w?: true;
 }
 
 /** Written order matters: two-letter initials first. */
@@ -123,6 +125,7 @@ function parseUncached(raw: string): Syllable | null {
   let initial = '';
   let final: string;
   let y = false;
+  let w = false;
 
   if (base === 'r') {
     final = 'er';                                  // erhua suffix 儿
@@ -133,6 +136,7 @@ function parseUncached(raw: string): Syllable | null {
     y = true;
   } else if (base[0] === 'w') {
     final = finalAfterW(base.slice(1));
+    w = true;
   } else {
     const found = INITIALS.find(i => base.startsWith(i));
     if (found) initial = found;
@@ -147,7 +151,8 @@ function parseUncached(raw: string): Syllable | null {
   }
 
   if (!FINALS.has(final)) return null;
-  return y ? { initial, final, tone, y: true } : { initial, final, tone };
+  if (y) return { initial, final, tone, y: true };
+  return w ? { initial, final, tone, w: true } : { initial, final, tone };
 }
 
 /** The first syllable of a word's pinyin (“zhong1 yao4” → zh + ong, tone 1). */
@@ -167,30 +172,34 @@ export function lastSyllableOf(pinyin: string): Syllable | null {
 // ── Initial groups ────────────────────────────────────────────────────────────
 // Initials in the same group sound alike enough to count as “related”.
 
-// y is not an initial in Mandarin phonology (yi, yue … are zero-initial syllables), but the game deliberately
-// teaches it together with j, q, x: yue ↔ jue ↔ que ↔ xue, yin ↔ jin ↔ qin ↔ xin. w is NOT part of any group.
+// y and w are not initials in Mandarin phonology (yi, yue, wu, wai … are zero-initial syllables written with a
+// spelling device), but the game deliberately teaches them together with the consonants that share their finals:
+//   y with j q x: yue ↔ jue ↔ que ↔ xue, yin ↔ jin ↔ qin ↔ xin
+//   w with g k h: wai ↔ guai ↔ kuai ↔ huai, wei ↔ gui ↔ kui ↔ hui (ui = uei), wen ↔ gun ↔ kun ↔ hun (un = uen)
+// This is a teaching convention of the game, not an official classification. weng (final ueng) has no partner:
+// hong, gong, kong have the final ong, which is a different final.
 export const INITIAL_GROUPS: readonly (readonly string[])[] = [
   ['b', 'p', 'm'],
   ['f'],
   ['d', 't', 'n', 'l'],
-  ['g', 'k', 'h'],
+  ['w', 'g', 'k', 'h'],
   ['y', 'j', 'q', 'x'],
   ['zh', 'ch', 'sh', 'r'],
   ['z', 'c', 's'],
 ];
 
-/** Group number 1–7, or 0 for zero-initial syllables (their own category). 'y' belongs to the j q x group. */
+/** Group number 1–7, or 0 for zero-initial syllables (their own category). 'y' belongs to the j q x group, 'w' to the g k h group. */
 export function initialGroup(initial: string): number {
   if (initial === '') return 0;
   return INITIAL_GROUPS.findIndex(g => g.includes(initial)) + 1;
 }
 
-/** The initial as the game groups it: the consonant, 'y' for y-syllables, '' for every other zero-initial syllable (a, e, wu …). */
+/** The initial as the game groups it: the consonant, 'y' / 'w' for y- and w-syllables, '' for every other zero-initial syllable (a, e, er …). */
 export function initialKey(s: Syllable): string {
-  return s.initial || (s.y ? 'y' : '');
+  return s.initial || (s.y ? 'y' : s.w ? 'w' : '');
 }
 
-/** Group of a whole syllable: like initialGroup, but y-syllables count as 'y' (group 5, with j q x). */
+/** Group of a whole syllable: like initialGroup, but y-syllables count as 'y' (with j q x) and w-syllables as 'w' (with g k h). */
 export function syllableGroup(s: Syllable): number {
   return initialGroup(initialKey(s));
 }

@@ -21,14 +21,14 @@ const FAMILIES: [string, string[]][] = [
   ['iou', ['you', 'jiu', 'qiu', 'xiu']], ['iong', ['yong', 'jiong', 'qiong', 'xiong']],
 ];
 
-test('y is grouped with j q x; w and the plain vowels stay in their own category', () => {
+test('y is grouped with j q x; the plain vowels stay in their own category', () => {
   assert.deepEqual(INITIAL_GROUPS[4], ['y', 'j', 'q', 'x']);
   assert.equal(syllableGroup(parseSyllable('yue4')!), 5);
   for (const s of ['jue2', 'que1', 'xue3']) assert.equal(syllableGroup(parseSyllable(s)!), 5);
   assert.equal(initialGroup('y'), 5);
-  for (const s of ['wu3', 'wo3', 'wei4', 'an1', 'er2', 'ai4', 'ou3']) assert.equal(syllableGroup(parseSyllable(s)!), 0, s);
+  for (const s of ['an1', 'er2', 'ai4', 'ou3', 'e2', 'en1']) assert.equal(syllableGroup(parseSyllable(s)!), 0, s);
   assert.equal(initialKey(parseSyllable('yue4')!), 'y');
-  assert.equal(initialKey(parseSyllable('wu3')!), '');
+  assert.equal(initialKey(parseSyllable('an1')!), '');
 });
 
 test('the y flag does not change how a y-syllable is split (the initial stays empty)', () => {
@@ -36,6 +36,7 @@ test('the y flag does not change how a y-syllable is split (the initial stays em
   assert.equal(s.initial, '');
   assert.equal(s.final, 'üe');
   assert.equal(parseSyllable('wu3')!.y, undefined);
+  assert.equal(parseSyllable('yue4')!.w, undefined);
 });
 
 test('every family: all twelve ordered pairs are valid, related and equal in points, in both directions', () => {
@@ -71,12 +72,7 @@ test('different finals still do not connect, and neither do the neighbouring gro
   assert.equal(link('yin1 yue4', 'lüe4').points, 1);
   assert.equal(link('wu3', 'yu3').type, 'invalid');                  // u vs ü
   assert.equal(link('yi1', 'wu3').type, 'invalid');
-});
-
-test('w is untouched: wu keeps its old scoring against every other initial', () => {
-  assert.equal(link('x wu3', 'bu4').type, 'sameFinal');
-  assert.equal(link('x wu3', 'wu4').type, 'differentTone');
-  assert.equal(link('x wei4', 'dui4').type, 'sameFinal');
+  assert.equal(link('yue4', 'wei4').type, 'invalid');                // the y group and the w group never meet
 });
 
 test('音乐 (yīn yuè): the six continuations of the specification, and 小学 → 月亮 in reverse', () => {
@@ -102,7 +98,7 @@ test('the hint for yuè is the example of the specification', () => {
   const h = continuationHint('yin1 yue4')!;
   assert.equal(h.syllable, 'yuè');
   assert.equal(h.final, 'üe');
-  assert.deepEqual(h.initials, ['Y', 'J', 'Q', 'X']);
+  assert.deepEqual(h.initials, ['y', 'j', 'q', 'x']);
   assert.deepEqual(h.spellings, ['yue', 'jue', 'que', 'xue']);
 });
 
@@ -112,7 +108,7 @@ test('the hint accepts numbered and tone-marked pinyin and shows the usual final
   assert.equal(continuationHint('hao3 you3')!.spellings.join(' '), 'you jiu qiu xiu');
   assert.equal(continuationHint('xing2 wei2')!.final, 'ui');
   assert.equal(continuationHint('lu:4')!.syllable, 'lǜ');
-  assert.equal(continuationHint('wu3')!.initials.length, 0);         // w and bare vowels: final only, as before
+  assert.equal(continuationHint('er2')!.initials.length, 0);        // bare vowels: final only, as before
   assert.equal(continuationHint('wu3')!.final, 'u');
 });
 
@@ -194,11 +190,13 @@ test('the table shows the hint from continuationHint (same functions as the scor
   assert.doesNotMatch(table, /relatedInitials|lastSyllableOf/);
   assert.match(table, /Allowed initials \+ final/);
   assert.match(table, /hint\.spellings\.join\(' · '\)/);
+  assert.match(table, /<MahjongTile key=\{i\} char=\{i\} small letters \/>/);                 // the initials are tiles
+  assert.match(table, /<MahjongTile char=\{hint\.final\} small letters last \/>/);              // the final is a tile of its own
 });
 
 test('small phones lose the explanations before the tiles overlap: label and note first, then the spelled syllables, then the whole rule', () => {
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
   assert.match(css, /@container \(max-height: 440px\) \{[\s\S]*?\.ruleLabel, \.ruleNote \{ display: none; \}/);
-  assert.match(css, /@container \(max-height: 340px\) \{[\s\S]*?\.ruleSpellings \{ display: none; \}/);
+  assert.match(css, /@container \(max-height: 270px\) {[\s\S]*?\.ruleSpellings { display: none; }/);
   assert.match(css, /@container \(max-height: 200px\) \{[\s\S]*?\.gloss, \.rule \{ display: none; \}/);
 });

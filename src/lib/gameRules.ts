@@ -106,8 +106,9 @@ export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionSco
 
   if (a.initial === b.initial) return score(a.tone === b.tone ? 'samePronunciation' : 'differentTone');
 
-  // Zero-initial syllables (a, e, wu …) are their own group (0) and only ever match each other, handled above.
-  // y-syllables (yue, yin …) sit in the j q x group, so yue ↔ jue ↔ que ↔ xue count as related initials.
+  // Zero-initial syllables (a, e, er …) are their own group (0) and only ever match each other, handled above.
+  // y-syllables (yue, yin …) sit in the j q x group and w-syllables (wai, wei …) in the g k h group,
+  // so yue ↔ jue ↔ que ↔ xue and wai ↔ guai ↔ kuai ↔ huai count as related initials.
   return score(syllableGroup(a) === syllableGroup(b) ? 'relatedInitial' : 'sameFinal');
 }
 

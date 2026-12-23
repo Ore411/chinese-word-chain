@@ -11,7 +11,7 @@ export interface ContinuationHint {
   syllable: string;
   /** The final in the usual spelling, as a learner writes it: “üe”, “iu”, “uo” */
   final: string;
-  /** Initials of the same group that exist with this final, upper case: ["Y", "J", "Q", "X"]. Empty when the syllable has no group (a, e, wu …). */
+  /** Initials of the same group that exist with this final, as written: ["y", "j", "q", "x"]. Empty when the syllable has no group (a, e, er …). */
   initials: string[];
   /** The syllables those initials make with this final, toneless: ["yue", "jue", "que", "xue"] */
   spellings: string[];
@@ -48,7 +48,7 @@ export function continuationHint(pinyin: string): ContinuationHint | null {
   for (const key of members) {
     const hit = entries.find(e => e.key === key && e.final === last.final);
     if (!hit) continue;
-    initials.push(key.toUpperCase());
+    initials.push(key);
     spellings.push(hit.spelling);
   }
 

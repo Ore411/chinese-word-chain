@@ -112,8 +112,8 @@ test('first and last syllable of a word', () => {
   assert.deepEqual(firstSyllableOf('yi1'), lastSyllableOf('yi1'));
 });
 
-test('initial groups follow the specification (y joins j q x) and zero initial is its own category', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm'], ['f'], ['d', 't', 'n', 'l'], ['g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']]);
+test('initial groups follow the specification (y joins j q x, w joins g k h) and zero initial is its own category', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm'], ['f'], ['d', 't', 'n', 'l'], ['w', 'g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']]);
   assert.equal(initialGroup('p'), 1);
   assert.equal(initialGroup('f'), 2);
   assert.equal(initialGroup('l'), 3);

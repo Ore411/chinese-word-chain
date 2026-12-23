@@ -134,18 +134,19 @@ export default function TeahouseTable({
             <div className={styles.continue}>
               <div className={styles.continueFrom}>
                 <span>Continue from</span>
-                <div className={styles.continueTile}>
+                {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
+                <div className={styles.continueTile} aria-hidden="true">
                   <MahjongTile char={current.lastChar} small last />
                 </div>
-                {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
               </div>
               {hint && (
                 <div className={styles.rule}>
                   <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Allowed: any initial + final'}</span>
-                  <span className={styles.ruleLine}>
-                    {hint.initials.length > 0 && <span>{hint.initials.join(' · ')}</span>}
-                    <span>{hint.initials.length > 0 ? '+ ' : ''}{hint.final}</span>
-                  </span>
+                  <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Any initial plus '}${hint.final}`}>
+                    {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
+                    <span className={styles.rulePlus} aria-hidden="true">+</span>
+                    <MahjongTile char={hint.final} small letters last />
+                  </div>
                   {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
                   <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${hint.final} also links (1 point).` : `Any initial with ${hint.final} links (1 point).`}</span>
                 </div>

@@ -33,7 +33,7 @@ test('every example in the help really is that kind of link (checked with the re
 });
 
 test('the help text about initial groups, speed and bonuses comes from the rules, so it cannot drift', () => {
-  assert.equal(INITIAL_GROUPS_TEXT, 'b p m · f · d t n l · g k h · y j q x · zh ch sh r · z c s');
+  assert.equal(INITIAL_GROUPS_TEXT, 'b p m · f · d t n l · w g k h · y j q x · zh ch sh r · z c s');
   assert.equal(INITIAL_GROUPS_TEXT, INITIAL_GROUPS.map(g => g.join(' ')).join(' · '));
   assert.equal(MAX_SPEED_TEXT, MAX_SPEED_MULTIPLIER.toFixed(1));
   assert.deepEqual(ADVANCED_TEXT, { three: 2, four: 4, fiveUp: 6, chengyu: 5 });
@@ -49,7 +49,7 @@ test('How to play: shared dialog, parchment, the example, every old sentence, Cl
     'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
     'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
     '<b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.',
-    'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue); words that start with a vowel or w (like wu, an) count as their own group.',
+    'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.',
     'your points are multiplied by the clock. 30 seconds left means',
     'so answer within the first two seconds for triple points.',
     'Each link scores the points above, multiplied by the speed bonus.',

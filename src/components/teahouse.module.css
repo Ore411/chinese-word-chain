@@ -85,7 +85,8 @@
 .continueTile { flex: none; text-shadow: none; }
 .rule { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .ruleLabel { font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); text-transform: uppercase; }
-.ruleLine { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; font-size: var(--tea-text-lg); letter-spacing: 0.06em; color: var(--tea-ivory); }
+.ruleTiles { --small-tile-width: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; padding-bottom: 4px; }
+.rulePlus { margin-inline: 2px; font-size: var(--tea-text-2xl); font-weight: 700; line-height: 1; color: var(--tea-gold-300); }
 .ruleSpellings { font-size: var(--tea-text-md); letter-spacing: 0.04em; color: var(--tea-gold-300); }
 .ruleNote { font-size: var(--tea-text-xs); color: var(--tea-muted); }
 
@@ -101,7 +102,8 @@
   .gloss { margin-top: 8px; }
   .pinyin { font-size: var(--tea-text-lg); }
   .meaning { font-size: var(--tea-text-md); -webkit-line-clamp: 2; }
-  .ruleSpellings { display: none; }
+  .ruleTiles { --small-tile-width: 26px; padding-bottom: 2px; }
+  .continue { gap: 4px; padding-top: 8px; }
 }
 @container (max-height: 270px) {
   .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 20cqh); }
@@ -111,7 +113,9 @@
   .continue { margin-bottom: 8px; padding-top: 6px; gap: 3px; }
   .continueTile { --small-tile-width: 24px; }
   .continueSyllable { font-size: var(--tea-text-lg); }
-  .ruleLine { font-size: var(--tea-text-md); }
+  .ruleSpellings { display: none; }
+  .ruleTiles { --small-tile-width: 24px; gap: 5px; }
+  .rulePlus { font-size: var(--tea-text-xl); }
 }
 @container (max-height: 200px) {
   .tiles { --w: min(112px, calc((100cqw - 44px - (var(--n) - 1) * 10px) / var(--n)), 36cqh); }

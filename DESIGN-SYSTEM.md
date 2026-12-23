@@ -232,6 +232,10 @@ One table (`components/TeahouseTable.tsx`, styles in `components/teahouse.module
 - **Messages** (`GameBoard`, `MultiplayerBoard`): `TeahouseNotification compact`. A valid word: jade with a gold seal and the points on the right in gold, the breakdown below ("(5) × 2.8 speed = +14 pts"). A rejected word (offline and online alike): cinnabar with a cross seal and the same sentences as before. Text and symbol carry the meaning without colour. The wrong-word glow on the mat and the field is unchanged.
 - The unfinished "Continue from" Mahjong tile (a small `MahjongTile` instead of the single character, in `TeahouseTable.tsx`, `teahouse.module.css`, `mahjongTile.module.css`) was found in the working tree, kept as it was and not finished.
 
+### 10.8 Continuation hint (Y and W groups)
+
+The line under the word on the mat (`TeahouseTable.tsx`, `teahouse.module.css`, data from `src/lib/continuation.ts`). Order: **Continue from** + the Pinyin of the last syllable in gold (large) + the small last-character tile; then the related initials as small ivory `MahjongTile letters` tiles, a gold **+**, and the final on a tile of its own (gold edge); then the resulting syllables ("wai · guai · kuai · huai") and, when there is room, a note that other initials with the same final also link for 1 point. `MahjongTile` got the prop `letters` (Latin letters, the tile widens with the number of letters). On a lower mat the hint gives way in steps by container height: label and note (≤ 440 px), tile size (≤ 340 px), spelled syllables (≤ 270 px), the whole hint (≤ 200 px). Rules and normalisation: `PINYIN-RULES.md`.
+
 ## 11. Migration plan
 
 Done: Phase 0 and 0.1 (tokens, components, visual refinement), Phase 1 (online lobby), Phase 2 (results and vocabulary review), the artwork integration, Phase 3 (My Vocabulary). Next, after approval: the flashcard screen (Phase 4), then name entry and loading states in the other modes, the 404 page. See `design-audit/UI-AUDIT.md`.
