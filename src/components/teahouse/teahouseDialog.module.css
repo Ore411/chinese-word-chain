@@ -57,4 +57,5 @@
   .dialog.scrollContent { max-height: calc(100dvh - 2 * var(--tea-space-1)); padding-block: var(--tea-space-2); }
   .dialog.scrollContent .title { font-size: var(--tea-text-lg); margin-bottom: var(--tea-space-1); }
   .dialog.scrollContent .actions { margin-top: var(--tea-space-1); }
+  .dialog.scrollContent { --tea-button-h: var(--tea-touch-min); --tea-button-h-sm: var(--tea-touch-min); }
 }

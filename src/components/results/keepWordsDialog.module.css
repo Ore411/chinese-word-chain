@@ -1,4 +1,5 @@
 /* "Keep your words?": the question, and the list to choose from */
+.hint { flex: none; margin: 0 0 var(--tea-space-3); font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ivory); }
 .selection { min-height: 0; display: flex; flex-direction: column; }
 .toolbar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--tea-space-3); margin: 0 0 var(--tea-space-2); }
 .count { font-size: var(--tea-text-sm); letter-spacing: var(--tea-tracking-wide); color: var(--tea-muted); font-variant-numeric: tabular-nums; }
@@ -13,6 +14,15 @@
 .details { display: flex; min-width: 0; flex-direction: column; }
 .pinyin { font-size: var(--tea-text-sm); color: var(--tea-muted); }
 .meaning { font-size: var(--tea-text-md); line-height: 1.3; color: var(--tea-ivory); overflow-wrap: break-word; }
+
+@media (orientation: landscape) and (max-height: 520px), (max-height: 760px) and (orientation: portrait) {
+  .hint { margin-bottom: var(--tea-space-2); }
+}
+
+/* Landscape phones: the actions are explained by their labels, the space goes to the list */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hint { display: none; }
+}
 
 @media (orientation: landscape) and (max-height: 240px) {
   .toolbar { margin-bottom: 0; }

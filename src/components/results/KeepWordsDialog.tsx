@@ -77,6 +77,7 @@ function Inner({ words, leavingMidGame = false, leaveLabel = 'No, leave', initia
         </>
       )}
     >
+      <p className={styles.hint}>Tick the words you want to add to My Vocabulary.</p>
       <div className={styles.selection}>
         <div className={styles.toolbar}>
           <span className={styles.count} aria-live="polite">{chosen.length} of {words.length} selected</span>

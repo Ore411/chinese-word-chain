@@ -1,11 +1,11 @@
-/* Phone: one column — outcome, ranking, actions, statistics and vocabulary.
+/* Phone: one column — outcome, actions (so the next game is always in view), ranking, statistics and vocabulary.
    Wide screens: outcome, ranking and actions on the left; statistics and vocabulary review on the right. */
 .layout {
   display: grid;
   align-items: start;
   gap: var(--tea-space-4);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "header" "board" "actions" "stats" "review";
+  grid-template-areas: "header" "actions" "board" "stats" "review";
 }
 .header { grid-area: header; }
 .board { grid-area: board; }
