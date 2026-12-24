@@ -73,7 +73,6 @@ export default function GameBoard({
   const [feedback, setFeedback] = useState<{ result: MoveResult | null; key: number }>({ result: null, key: 0 });
   if (feedback.result !== lastMoveResult) {
     setFeedback({ result: lastMoveResult, key: feedback.key + 1 });
-    if (lastMoveResult?.valid) setInput('');
   }
   const feedbackKey = feedback.key;
 
@@ -93,11 +92,12 @@ export default function GameBoard({
   function handleSubmit() {
     if (!input.trim()) return;
     onSubmit(input.trim());
-    if (lifePenalty) setInput('');
+    setInput('');
+    inputRef.current?.focus();
   }
 
   function handleKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') handleSubmit();
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) handleSubmit();
   }
 
   const currentWord = chain[chain.length - 1];

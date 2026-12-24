@@ -33,9 +33,10 @@ export default function MultiplayerBoard({
     if (!input.trim()) return;
     onSubmit(input.trim());
     setInput('');
+    inputRef.current?.focus();
   }
   function handleKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') handleSubmit();
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) handleSubmit();
   }
 
   const { players, chain, currentPlayerIndex, turnSeconds, timeRemaining, targetScore, livesMode, chainMode, status, gameOverReason, lastMoveError } = roomState;
