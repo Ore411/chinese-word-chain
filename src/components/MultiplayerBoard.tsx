@@ -5,7 +5,8 @@ import type { RoomState } from '@/hooks/useMultiplayerGame';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
-import { wordLengthBonus, moveBreakdown, CONNECTION_LABELS, linkPoints, type ConnectionType } from '@/lib/gameRules';
+import NewChainNotice from '@/components/NewChainNotice';
+import { moveBreakdown, CONNECTION_LABELS, linkPoints, type ConnectionType } from '@/lib/gameRules';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
@@ -84,13 +85,16 @@ export default function MultiplayerBoard({
   // ── Playing ───────────────────────────────────────────────────────────────
   const current = chain[chain.length - 1];
   if (!current) return null;
-  const previous = chain.length > 1 ? chain[chain.length - 2] : null;
+  // A starting word (the first one, or the one a New Chain brought) has nothing before it on the table
+  const previous = chain.length > 1 && current.playedBy !== 'start' ? chain[chain.length - 2] : null;
   const nameOf = (index: number) => (index === myIndex ? 'You' : players.find(p => p.index === index)?.name ?? '?');
   const turnPlayer = players.find(p => p.index === currentPlayerIndex);
   const error = lastMoveError ?? serverError;
-  const connection = current.connectionType;
-  const bonus = wordLengthBonus(current.word.wordLength);
-  const success = current.playedBy !== 'start' && current.playerIndex === myIndex &&
+  // The word that was just scored: the current one, or (when it ended the chain and a New Chain began) the one before it
+  const scored = current.playedBy !== 'start' ? current : current.newChain === 'dead-end' ? chain[chain.length - 2] : undefined;
+  const connection = scored?.connectionType ?? '';
+  const points = scored ? linkPoints(connection as ConnectionType, scored.word.wordLength) : 0;
+  const success = scored !== undefined && scored.playedBy !== 'start' && scored.playerIndex === myIndex &&
     connection !== 'invalid' && Object.hasOwn(CONNECTION_LABELS, connection);
 
   return (
@@ -121,9 +125,13 @@ export default function MultiplayerBoard({
       onPlay={handleSubmit}
       onLeave={onLeave}
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
-        : success && (
-          <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={current.score}>
-            {moveBreakdown(linkPoints(connection as ConnectionType, current.word.wordLength), bonus, current.speedMultiplier, current.score)}
+        : current.newChain ? (
+          // One message: a New Chain, with the points of your own move that ended the chain
+          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored ? { label: `${CONNECTION_LABELS[connection as ConnectionType]} +${points}`, breakdown: moveBreakdown(points, scored.speedMultiplier, scored.score), points: scored.score } : null} />
+        )
+        : success && scored && (
+          <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={scored.score}>
+            {moveBreakdown(points, scored.speedMultiplier, scored.score)}
           </MoveFeedback>
         )}
       wrong={error || null}

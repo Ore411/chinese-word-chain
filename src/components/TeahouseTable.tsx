@@ -81,10 +81,9 @@ export default function TeahouseTable({
   }, [soundOff]);
 
   const characters = [...current.simplified];
-  // What the next word may start with: the same character, or a syllable with this final. The hint comes from the same
-  // phonetic rules that score the move.
-  const hint = continuationHint(current.pinyin);
-  const finals = hint ? (hint.alsoFinal ? `${hint.final} or ${hint.alsoFinal}` : hint.final) : '';
+  // What the next word may start with: the same character, or a syllable of the same group with this final (or a directly similar one).
+  // The hint comes from the same phonetic rules that score the move.
+  const hint = continuationHint(current.pinyin, current.lastChar);
   const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
 
   return (
@@ -146,14 +145,16 @@ export default function TeahouseTable({
                 </div>
                 {hint && (
                   <div className={styles.rule}>
-                    <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Matching final'}</span>
+                    <span className={styles.ruleLabel}>{hint.group ?? 'Matching final'}</span>
                     <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Matching final '}${hint.final}`}>
                       {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
                       {hint.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
                       <MahjongTile char={hint.final} small letters last />
                     </div>
                     {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
-                    <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${finals} also links (1 point).` : `Any initial with ${finals} links (1 point).`}</span>
+                    {hint.additional && <span className={styles.otherSpellings}>Also · {hint.additional.join(' · ')}</span>}
+                    {hint.alsoFinal && <span className={styles.ruleNote}>Both {hint.final} and {hint.alsoFinal} match.</span>}
+                    {hint.note && <span className={styles.ruleNote}>{hint.note}</span>}
                   </div>
                 )}
               </div>

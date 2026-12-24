@@ -20,7 +20,7 @@ test('Standard and Advanced score exactly the same: the mode is not an input of 
   const prev = word('中国', 'zhong1 guo2');
   const idiom = word('国泰民安', 'guo2 tai4 min2 an1', { isChengyu: true });
   const move = evaluateMove(prev, idiom, new Set(), 30, 30);
-  assert.equal(move.lengthBonus, 2);
+  assert.equal('lengthBonus' in move, false);
   assert.equal('chengyuBonus' in move, false);
-  assert.equal(move.totalScore, 15);   // (3 + 2) × 3
+  assert.equal(move.totalScore, 12);   // 4 × 3: no bonus for the idiom or for its length
 });

@@ -4,7 +4,7 @@
 
 import { formatDefinition } from './definition';
 import { toToneMarks } from './pinyin';
-import { CONNECTION_LABELS, linkPoints, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
+import { CONNECTION_LABELS, linkPoints, type ChainMode, type ConnectionType } from './gameRules';
 
 export type ResultTone = 'victory' | 'defeat' | 'draw' | 'practice';
 
@@ -17,6 +17,8 @@ export interface ResultChainEntry {
   connectionType: string;
   /** The time factor the move was scored with (1, 2 or 3). Optional: older chains do not have it. */
   speedMultiplier?: number;
+  /** Set on a starting word the game chose after the first one (a New Chain): 'dead-end' or 'all-failed' */
+  newChain?: string;
 }
 
 export interface RankInput {
@@ -67,7 +69,7 @@ export function onlineTone(winnerId: string | null, myId: string | null): Result
 }
 
 export type OfflineMode = 'vs-computer' | 'pass-and-play' | 'solo';
-export type OfflineReason = 'timeout' | 'no-valid-moves' | 'target-reached' | 'rounds-complete' | null;
+export type OfflineReason = 'timeout' | 'no-valid-moves' | 'target-reached' | 'rounds-complete' | 'exhausted' | null;
 
 /**
  * The winner of an offline game: 0 or 1, or null for a draw (and for practice, which has none).
@@ -75,7 +77,8 @@ export type OfflineReason = 'timeout' | 'no-valid-moves' | 'target-reached' | 'r
  */
 export function offlineWinner(mode: OfflineMode, currentPlayer: 0 | 1, reason: OfflineReason, scores: [number, number]): 0 | 1 | null {
   if (mode === 'solo') return null;
-  if (reason === 'target-reached' || reason === 'rounds-complete') {
+  // A game that ends because no fresh chain is left is decided on points, like a target or the rounds
+  if (reason === 'target-reached' || reason === 'rounds-complete' || reason === 'exhausted') {
     return scores[0] > scores[1] ? 0 : scores[1] > scores[0] ? 1 : null;
   }
   return currentPlayer === 0 ? 1 : 0;   // the player whose turn it was lost
@@ -93,6 +96,7 @@ export function offlineReasonText(mode: OfflineMode, submode: string | null | un
   if (reason === 'target-reached') return 'Target reached';
   if (reason === 'rounds-complete') return 'Rounds complete';
   if (reason === 'no-valid-moves') return 'No valid moves';
+  if (reason === 'exhausted') return 'Every chain is used up';
   if (mode === 'solo' && reason === null) return 'Practice session complete';
   if (submode === 'lives' || mode === 'pass-and-play') return 'Out of lives';
   return 'Time ran out';
@@ -139,6 +143,8 @@ export interface ReviewWord {
   hskLevel: number | null;
   /** The starting word is shown for context but is not offered for saving (as before) */
   isStart: boolean;
+  /** A starting word the game chose after the first one: the history marks it as a New Chain */
+  newChain?: boolean;
   /** Why this word scored, for example "Same character +3" */
   connection: string | null;
 }
@@ -147,14 +153,12 @@ export function shortMeaning(english: string, n = 2): string {
   return formatDefinition(english, n);
 }
 
-/** How a word scored, in the order of the rule: link, length bonus, then the time factor ("Same character +3 · length +1 · ×2"). */
+/** How a word scored, in the order of the rule: the link, then the time factor ("Same character +4 · ×2"). */
 export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
   void _chainMode;
   const type = entry.connectionType as ConnectionType;
   if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
-  const bonus = wordLengthBonus(entry.word.wordLength);
   let text = `${CONNECTION_LABELS[type]} +${linkPoints(type, entry.word.wordLength)}`;
-  if (bonus) text += ` · length +${bonus}`;
   if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;
   return text;
 }
@@ -167,6 +171,7 @@ export function reviewWords(chain: ResultChainEntry[], chainMode: ChainMode = 'l
     meaning: shortMeaning(e.word.english),
     hskLevel: e.word.hskLevel,
     isStart: e.playedBy === 'start',
+    ...(e.newChain ? { newChain: true } : {}),
     connection: e.playedBy === 'start' ? null : connectionCaption(e, chainMode),
   }));
 }

@@ -22,6 +22,8 @@ export interface ChainEntry {
   score: number;
   connectionType: string;
   speedMultiplier: number;
+  /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain) */
+  newChain?: 'dead-end' | 'all-failed';
 }
 
 export interface PlayerInfo {
@@ -51,6 +53,10 @@ export interface RoomState {
   chainMode: ChainMode;
   gameOverReason: string | null;
   lastMoveError: string | null;
+  /** Who ran out of time on the word on the table, one after the other (cleared by a word in time and by a New Chain) */
+  failedPlayers?: number[];
+  /** Which turn it is; a word is sent with it, so the server can tell a word for an earlier turn */
+  turnId?: number;
 }
 
 type ServerMsg =
@@ -105,10 +111,10 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         // The bell rings once, for everyone, when a lobby becomes a game: never on joining or reconnecting
         if (prevStatusRef.current === 'waiting' && msg.state.status === 'playing' && chain.length <= 1) ringGameStart();
         prevStatusRef.current = msg.state.status;
-        // Chime when a new word was added and it was our own move.
-        if (chain.length > prevChainLenRef.current) {
-          const last = chain[chain.length - 1];
-          if (msg.you !== null && last.playerIndex === msg.you) playSound('correct');
+        // Chime when a word was added and it was our own move (a New Chain adds a starting word after a move: look at all that is new).
+        if (chain.length > prevChainLenRef.current && prevChainLenRef.current > 0 && msg.you !== null) {
+          const added = chain.slice(prevChainLenRef.current);
+          if (added.some(e => e.playedBy !== 'start' && e.playerIndex === msg.you)) playSound('correct');
         }
         prevChainLenRef.current = chain.length;
         setRoomState(msg.state);
@@ -123,9 +129,10 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     },
   });
 
+  const turnId = roomState?.turnId;
   const submitWord = useCallback((word: string) => {
-    ws?.send(JSON.stringify({ type: 'play', word }));
-  }, [ws]);
+    ws?.send(JSON.stringify({ type: 'play', word, turnId }));
+  }, [ws, turnId]);
 
   const startGame = useCallback((turnSeconds: 15 | 30 | 60, targetScore: number | null, livesMode: number | null, chainMode: ChainMode = 'learner') => {
     ws?.send(JSON.stringify({ type: 'start', turnSeconds, targetScore, livesMode, chainMode }));

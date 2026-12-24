@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BLOCKED_WORDS, BLOCKED_WORD_MESSAGE, evaluateMove, findValidMoves, isPlayableWord, scoreConnection, type WordEntry } from '../src/lib/gameRules';
 import { pickComputerMove } from '../src/lib/computerPlayer';
+import { pickNewChainWord, pickOpeningWord } from '../src/lib/newChain';
 import { parseDictionary } from '../party/src/dictionary';
 
 const words: WordEntry[] = JSON.parse(readFileSync('public/dictionary.json', 'utf8'));
@@ -13,7 +14,9 @@ const BLOCKED = ['哎唷', '哎哟', '啊哟'];
 test('exactly 哎唷, 哎哟 and 啊哟 are blocked, nothing else', () => {
   assert.deepEqual([...BLOCKED_WORDS].sort(), [...BLOCKED].sort());
   for (const w of BLOCKED) assert.equal(isPlayableWord(w), false);
-  for (const w of ['哎', '哎呀', '唷', '啊', '哟', '你好', '中国', '建立']) assert.equal(isPlayableWord(w), true, w);
+  for (const w of ['哎呀', '啊', '你好', '中国', '建立']) assert.equal(isPlayableWord(w), true, w);
+  // a one-character word that is not on the whitelist is not a game word either, but that is the whitelist, not this block
+  for (const w of ['唷', '哟', '林']) assert.equal(isPlayableWord(w), false, w);
   assert.equal(words.filter(w => !isPlayableWord(w.simplified)).length, BLOCKED.length);
 });
 
@@ -50,18 +53,18 @@ test('a blocked word is refused as a move, whatever the previous word and the ti
   }
 });
 
-test('the same links to other words still score exactly as before (no points or sound rule changed)', () => {
+test('the same links to other words score as the rules say (the block changes nothing else)', () => {
   const r = evaluateMove(get('可爱'), get('爱'), new Set(['可爱']), 30, 30);
   assert.equal(r.reason, 'copied-character');
-  // the same sound to an allowed word: 可爱 → 爱好 (same character) 3 × 3 = 9 at 30 s
+  // the same sound to an allowed word: 可爱 → 爱好 (same character) 4 × 3 = 12 at 30 s
   const same = evaluateMove(get('可爱'), get('爱好'), new Set(['可爱']), 30, 30);
-  assert.deepEqual([same.valid, same.connectionType, same.totalScore], [true, 'sameCharacter', 9]);
+  assert.deepEqual([same.valid, same.connectionType, same.totalScore], [true, 'sameCharacter', 12]);
   // and a blocked word is not "not found": a word that really is missing keeps its own reason
   assert.equal(evaluateMove(get('可爱'), { ...get('爱好'), simplified: '爱好好' }, new Set(), 30, 30).reason, undefined);
   const ok = evaluateMove(get('中国'), get('国家'), new Set(['中国']), 30, 30);
-  assert.deepEqual([ok.valid, ok.connectionType, ok.baseScore, ok.lengthBonus, ok.speedMultiplier, ok.totalScore], [true, 'sameCharacter', 3, 0, 3, 9]);
-  const fin = evaluateMove(get('中国'), get('多谢'), new Set(['中国']), 15, 30);
-  assert.deepEqual([fin.valid, fin.connectionType, fin.totalScore], [true, 'sameFinal', 2]);
+  assert.deepEqual([ok.valid, ok.connectionType, ok.baseScore, ok.speedMultiplier, ok.totalScore], [true, 'sameCharacter', 4, 3, 12]);
+  const fin = evaluateMove(get('中国'), get('火车'), new Set(['中国']), 15, 30);
+  assert.deepEqual([fin.valid, fin.connectionType, fin.totalScore], [true, 'relatedInitial', 4]);
 });
 
 test('findValidMoves never offers a blocked word, even where it would link', () => {
@@ -75,9 +78,9 @@ test('findValidMoves never offers a blocked word, even where it would link', () 
 });
 
 test('the computer never plays a blocked word (small fixed pool: the three blocked words plus control words)', () => {
-  // 可爱 (ai4) is followed by 爱好 (same character) and 哎呀 (ai1); 妈妈 (ma5) by 阿姨 (a1) and, without the block, 啊哟 (a1)
+  // 可爱 (ai4) is followed by 爱好 (same character) and 哎呀 (ai1); 啊 (a5) by 阿姨 (a1) and, without the block, 啊哟 (a1)
   const pool = ['哎唷', '哎哟', '啊哟', '爱好', '哎呀', '阿姨', '好人'].map(get);
-  const cases: [string, string[]][] = [['可爱', ['爱好', '哎呀']], ['妈妈', ['阿姨']]];
+  const cases: [string, string[]][] = [['可爱', ['爱好', '哎呀']], ['啊', ['阿姨']]];
   for (const [prevWord, expected] of cases) {
     const prev = get(prevWord);
     const used = new Set([prevWord]);
@@ -103,20 +106,26 @@ test('the computer never plays a blocked word (small fixed pool: the three block
     }
   }
   // a chain that can only continue into a blocked word is a dead end for the computer
-  assert.equal(pickComputerMove(get('妈妈'), ['啊哟'].map(get), new Set(['妈妈'])), null);
+  assert.equal(pickComputerMove(get('啊'), ['啊哟'].map(get), new Set(['啊'])), null);
   // with the blocked words removed from the pool the result is the same (the block changes nothing else)
   const clean = pool.filter(w => !BLOCKED_WORDS.has(w.simplified));
   assert.deepEqual(findValidMoves(get('可爱'), clean, new Set(['可爱'])), findValidMoves(get('可爱'), pool, new Set(['可爱'])));
 });
 
-test('start words: neither the browser nor the Worker picks a blocked word, even when it is the only choice left', () => {
-  for (const file of ['src/hooks/useGameState.ts', 'party/src/game.ts']) {
-    const src = readFileSync(file, 'utf8');
-    const body = src.slice(src.indexOf('function pickStartingWord'), src.indexOf('}', src.indexOf('return source[')) + 1);
-    assert.match(body, /isPlayableWord\(e\.simplified\)/, file);
-    assert.equal((body.match(/isPlayableWord/g) ?? []).length, 2, `${file}: both the HSK pool and the fallback`);
-    assert.match(src, /isPlayableWord/, file);
+test('start words: neither the opening word nor a New Chain ever picks a blocked word, even when it is the only choice left', () => {
+  const blocked = BLOCKED.map(get);
+  assert.equal(pickOpeningWord(blocked), null);
+  assert.equal(pickNewChainWord(blocked, new Set()), null);
+  const used = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    const w = pickNewChainWord(words, used)!;
+    assert.ok(w && isPlayableWord(w.simplified) && !BLOCKED_WORDS.has(w.simplified));
+    used.add(w.simplified);
   }
+  for (let i = 0; i < 60; i++) assert.ok(!BLOCKED_WORDS.has(pickOpeningWord(words)!.simplified));
+  const chain = readFileSync('src/lib/newChain.ts', 'utf8');
+  assert.ok(chain.includes('isPlayableWord(w.simplified)') && chain.match(/isPlayableWord/g)!.length >= 3);
+  for (const file of ['src/hooks/useGameState.ts', 'party/src/game.ts']) assert.match(readFileSync(file, 'utf8'), /pickOpeningWord|pickNewChainWord/, file);
 });
 
 test('the Worker uses the shared rule and answers a blocked word like an unknown one', () => {

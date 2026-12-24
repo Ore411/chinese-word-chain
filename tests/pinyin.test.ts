@@ -96,10 +96,20 @@ test('numbered and tone-marked pinyin parse the same', () => {
   assert.deepEqual(parse('Zhong1'), parse('zhong1'));   // proper nouns are capitalised in CC-CEDICT
 });
 
-test('erhua suffix and syllabic consonants', () => {
-  assert.equal(sound('r5'), '∅|er|5');
+test('syllabic consonants; the erhua r and yo are no syllables of the game', () => {
   assert.equal(sound('m2'), '∅|m|2');
   assert.equal(sound('ng2'), '∅|ng|2');
+  assert.equal(parse('r5'), null);                       // the erhua r belongs to the syllable before it, it is not er
+  assert.equal(sound('er2'), '∅|er|2');                  // a real er stays er
+  assert.equal(parse('yo1'), null);                      // yo is excluded: no word starts with it, so it never links
+  assert.equal(parse('yo5'), null);
+});
+
+test('an erhua r at the end is ignored when a word is read: 一下儿 ends in xià, 花儿 (hua1 er2) in ér', () => {
+  assert.deepEqual(lastSyllableOf('yi1 xia4 r5'), parse('xia4'));
+  assert.deepEqual(lastSyllableOf('yi1 xia4 r'), parse('xia4'));
+  assert.deepEqual(lastSyllableOf('hua1 er2'), parse('er2'));
+  assert.deepEqual(firstSyllableOf('yi1 xia4 r5'), parse('yi1'));
 });
 
 test('rejects things that are not Mandarin syllables', () => {
@@ -112,17 +122,14 @@ test('first and last syllable of a word', () => {
   assert.deepEqual(firstSyllableOf('yi1'), lastSyllableOf('yi1'));
 });
 
-test('the six initial groups follow the specification (f joins b p m, y joins j q x, w joins g k h) and zero initial is its own category', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f'], ['d', 't', 'n', 'l'], ['w', 'g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']]);
-  assert.equal(initialGroup('p'), 1);
-  assert.equal(initialGroup('f'), 1);
-  assert.equal(initialGroup('l'), 2);
-  assert.equal(initialGroup('h'), 3);
-  assert.equal(initialGroup('x'), 4);
-  assert.equal(initialGroup('r'), 5);
-  assert.equal(initialGroup('s'), 6);
+test('the three groups: Labial b p m f w, Tongue Tip d t n l z c s zh ch sh r, Tongue Body j q x g k h y; no initial is its own category', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']]);
+  for (const i of 'bpmfw') assert.equal(initialGroup(i), 1, i);
+  for (const i of ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r']) assert.equal(initialGroup(i), 2, i);
+  for (const i of 'jqxgkhy') assert.equal(initialGroup(i), 3, i);
   assert.equal(initialGroup(''), 0);
-  assert.deepEqual(relatedInitials('zh'), ['zh', 'ch', 'sh', 'r']);
+  assert.deepEqual(relatedInitials('zh'), INITIAL_GROUPS[1]);
+  assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f', 'w']);
   assert.deepEqual(relatedInitials(''), []);
 });
 
@@ -130,5 +137,6 @@ test('every syllable in the dictionary parses', () => {
   const dict: { pinyin: string }[] = JSON.parse(readFileSync('public/dictionary.json', 'utf-8'));
   const failures = new Set<string>();
   for (const { pinyin } of dict) for (const syl of pinyin.split(' ')) if (!parseSyllable(syl)) failures.add(syl);
-  assert.deepEqual([...failures], []);
+  // The only syllables the game does not read: a separate erhua r (it belongs to the syllable before it) and yo (no word starts with it)
+  assert.deepEqual([...failures].sort(), ['r5', 'yo1', 'yo5']);
 });

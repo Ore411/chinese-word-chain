@@ -16,6 +16,8 @@ export interface ReviewWordItem {
   hskLevel?: number | null;
   /** The starting word is shown for context and cannot be selected */
   isStart?: boolean;
+  /** A starting word the game chose after the first one (a New Chain) */
+  newChain?: boolean;
   /** Why it scored, for example "Same character +3" */
   connection?: string | null;
 }
@@ -58,7 +60,7 @@ function WordCard({ word, saved }: { word: ReviewWordItem; saved?: boolean }) {
       <span className={styles.tags}>
         {word.hskLevel ? <span className={styles.hsk}>HSK {word.hskLevel}</span> : null}
         {saved && <span className={styles.savedTag}>Saved</span>}
-        {word.isStart && <span className={styles.startTag}>Starting word</span>}
+        {word.isStart && <span className={styles.startTag}>{word.newChain ? 'New chain' : 'Starting word'}</span>}
       </span>
     </span>
   );

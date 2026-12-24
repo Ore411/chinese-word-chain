@@ -1,5 +1,8 @@
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
-import { BLOCKED_WORD_MESSAGE, evaluateMove, findValidMoves, isPlayableWord, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { BLOCKED_WORD_MESSAGE, evaluateMove, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
+import { isPastDeadline, secondsLeft, tickLeft } from '../../src/lib/turnClock';
+import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type NewChainReason } from '../../src/lib/newChain';
 import { effectiveChainMode } from '../../src/lib/features';
 import { parseDictionary } from './dictionary';
 
@@ -17,6 +20,8 @@ interface ChainEntry {
   score: number;
   connectionType: string;
   speedMultiplier: number;
+  /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain). Scores nothing. */
+  newChain?: NewChainReason;
 }
 
 type RoomStatus = 'waiting' | 'playing' | 'game-over';
@@ -46,6 +51,12 @@ export interface RoomState {
   chainMode: ChainMode;        // 'learner' | 'advanced'
   gameOverReason: string | null;
   lastMoveError: string | null;
+  /** Who ran out of time on the word on the table, one after the other. A word played in time clears it; a New Chain clears it. */
+  failedPlayers: number[];
+  /** Counts the turns, and is saved with the room: a timer, a word or a restart that belongs to an earlier turn is ignored (no double timeout, no double New Chain) */
+  turnId: number;
+  /** When the turn on the table ends, in milliseconds since 1970. A room that is woken up again resumes its clock from this. */
+  turnDeadline: number | null;
 }
 
 type PublicState = Omit<RoomState, 'players'> & { players: Omit<PlayerInfo, 'clientId'>[] };
@@ -61,7 +72,7 @@ type ClientMsg =
   | { type: 'start'; turnSeconds: number; targetScore: number | null; livesMode: number | null; chainMode: ChainMode }
   | { type: 'setMode'; chainMode: ChainMode }
   | { type: 'rematch' }
-  | { type: 'play'; word: string };
+  | { type: 'play'; word: string; turnId?: number };
 
 // ── Dictionary ───────────────────────────────────────────────────────────────
 
@@ -77,12 +88,6 @@ function getDictionary(env: Env): Promise<Map<string, WordEntry>> {
   return cachedDict;
 }
 
-function pickStartingWord(dict: WordEntry[]): WordEntry {
-  const pool = dict.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4 && isPlayableWord(e.simplified));
-  const source = pool.length > 0 ? pool : dict.filter(e => e.wordLength === 2 && isPlayableWord(e.simplified));
-  return source[Math.floor(Math.random() * source.length)];
-}
-
 function clientIdOf(conn: Connection): string | undefined {
   return (conn.state as { clientId?: string } | null)?.clientId;
 }
@@ -91,8 +96,6 @@ function clientIdOf(conn: Connection): string | undefined {
 
 const TURN_SECONDS = 30;
 const MAX_PLAYERS = 10;
-const MAX_TIMEOUTS = 3;
-const TIMEOUT_PENALTY = 5;
 
 // ── Room server ──────────────────────────────────────────────────────────────
 
@@ -110,6 +113,9 @@ export class GameRoom extends Server<Env> {
     chainMode: 'learner',
     gameOverReason: null,
     lastMoveError: null,
+    failedPlayers: [],
+    turnId: 0,
+    turnDeadline: null,
   };
 
   private words = new Map<string, WordEntry>();
@@ -120,10 +126,36 @@ export class GameRoom extends Server<Env> {
   async onStart() {
     this.words = await getDictionary(this.env);
     this.dict = [...this.words.values()];
-    const saved = await this.ctx.storage.get<RoomState>('state');
-    if (saved) this.state = saved;
-    const savedUsed = await this.ctx.storage.get<string[]>('usedWords');
+    // One read for both keys, so the state and its used words always belong together
+    const saved = await this.ctx.storage.get<RoomState | string[]>(['state', 'usedWords']);
+    const savedState = saved.get('state') as RoomState | undefined;
+    if (savedState) {
+      this.state = { ...savedState, failedPlayers: savedState.failedPlayers ?? [], turnId: savedState.turnId ?? 0, turnDeadline: savedState.turnDeadline ?? null };
+    }
+    const savedUsed = saved.get('usedWords') as string[] | undefined;
     if (savedUsed) this.usedWords = new Set(savedUsed);
+    await this.resumeTurn();
+  }
+
+  /** A room that was running when the Worker stopped goes on with the time that was left: the clock restarts from the deadline, or the turn ends at once when it has passed. */
+  private async resumeTurn() {
+    if (this.state.status !== 'playing') return;
+    const deadline = this.state.turnDeadline ?? Date.now() + this.state.timeRemaining * 1000;
+    const left = secondsLeft(deadline, Date.now());
+    if (left <= 0) {
+      this.state.timeRemaining = 0;
+      await this.handleTurnTimeout(this.state.turnId);
+    } else {
+      this.startTimer(left, deadline);
+    }
+  }
+
+  /** The deadline decides, not the counter: when it has passed, the turn ends now (exactly once, the turn id is checked) and the caller must not score anything. */
+  private expireIfDue(): boolean {
+    if (this.state.status !== 'playing' || !isPastDeadline(this.state.turnDeadline, Date.now())) return false;
+    this.stopTimer();
+    this.state.timeRemaining = 0;
+    return this.applyTurnTimeout(this.state.turnId);
   }
 
   onConnect(conn: Connection) {
@@ -139,7 +171,7 @@ export class GameRoom extends Server<Env> {
     else if (msg.type === 'start') await this.handleStart(sender, msg.turnSeconds, msg.targetScore, msg.livesMode, msg.chainMode);
     else if (msg.type === 'setMode') await this.handleSetMode(sender, msg.chainMode);
     else if (msg.type === 'rematch') await this.handleRematch(sender);
-    else if (msg.type === 'play') await this.handlePlay(sender, msg.word);
+    else if (msg.type === 'play') await this.handlePlay(sender, msg.word, msg.turnId);
   }
 
   async onClose(conn: Connection) {
@@ -228,12 +260,17 @@ export class GameRoom extends Server<Env> {
       this.send(conn, { type: 'error', message: 'Need at least 2 players to start' });
       return;
     }
+    const startWord = pickOpeningWord(this.dict);
+    if (!startWord) {
+      this.send(conn, { type: 'error', message: 'No starting word available' });
+      return;
+    }
     const validSeconds = [15, 30, 60].includes(turnSeconds) ? turnSeconds : TURN_SECONDS;
     const validTarget = targetScore && [100, 200, 500].includes(targetScore) ? targetScore : null;
     const validLives = livesMode && [1, 2, 3].includes(livesMode) ? livesMode : null;
     const validChainMode: ChainMode = effectiveChainMode(chainMode);
     // Only one mode at a time — lives takes priority if both sent
-    await this.startGame(validSeconds, validLives ? null : validTarget, validLives, validChainMode);
+    await this.startGame(startWord, validSeconds, validLives ? null : validTarget, validLives, validChainMode);
   }
 
   /** The host picks Learner or Advanced in the lobby; everyone in the room sees it at once. */
@@ -260,6 +297,7 @@ export class GameRoom extends Server<Env> {
     this.state.chainMode = 'learner';
     this.state.gameOverReason = null;
     this.state.lastMoveError = null;
+    this.state.failedPlayers = [];
     this.state.currentPlayerIndex = 0;
     this.state.players.forEach(p => {
       p.score = 0;
@@ -271,7 +309,7 @@ export class GameRoom extends Server<Env> {
     await this.saveState();
   }
 
-  private async handlePlay(conn: Connection, simplified: string) {
+  private async handlePlay(conn: Connection, simplified: string, turnId?: number) {
     if (this.state.status !== 'playing') return;
 
     const player = this.playerFor(conn);
@@ -280,6 +318,16 @@ export class GameRoom extends Server<Env> {
       this.send(conn, { type: 'error', message: 'Not your turn' });
       return;
     }
+    // A word typed for an earlier turn (the clock ran out, or the chain was replaced meanwhile) is never scored against the word on the table now,
+    // and neither is one that arrives after the deadline, even when the clock has not ticked yet
+    const stale = (turnId !== undefined && turnId !== this.state.turnId) || this.state.timeRemaining <= 0;
+    const expired = this.expireIfDue();
+    if (stale || expired) {
+      this.send(conn, { type: 'error', message: 'That turn is already over' });
+      if (expired) await this.saveState();
+      return;
+    }
+    // From here until the move is applied nothing waits, so a second word cannot be checked against the same turn
 
     const entry = this.words.get(simplified);
     if (!entry) {
@@ -289,7 +337,9 @@ export class GameRoom extends Server<Env> {
     }
 
     const prevWord = this.state.chain[this.state.chain.length - 1].word;
-    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds);
+    // The speed comes from the time that is really left, so a tick that came late does not give a faster factor than the deadline allows
+    const timeLeft = this.state.turnDeadline === null ? this.state.timeRemaining : Math.min(this.state.timeRemaining, secondsLeft(this.state.turnDeadline, Date.now()));
+    const result = evaluateMove(prevWord, entry, this.usedWords, timeLeft, this.state.turnSeconds);
     if (!result.valid) {
       this.state.lastMoveError =
         result.reason === 'blocked' ? BLOCKED_WORD_MESSAGE :
@@ -302,6 +352,7 @@ export class GameRoom extends Server<Env> {
 
     this.stopTimer();
     this.state.lastMoveError = null;
+    this.state.failedPlayers = [];   // a word in time clears the series of failures
     player.connected = true;
 
     const score = result.totalScore;
@@ -321,25 +372,20 @@ export class GameRoom extends Server<Env> {
       return;
     }
 
-    // Check if the chain is now stuck (no valid moves from this new word)
-    if (findValidMoves(entry, this.dict, this.usedWords).length === 0) {
-      this.state.status = 'game-over';
-      this.state.gameOverReason = 'No valid moves left — chain complete!';
-      this.broadcastState();
-      await this.saveState();
-      return;
+    // Nothing can follow this word: a New Chain at once, nobody loses anything. Otherwise the next player is up.
+    if (isDeadEnd(this.dict, entry, this.usedWords)) {
+      this.beginNewChain('dead-end', player.index);
+    } else {
+      this.advanceToNextPlayer();
+      this.startTimer();
     }
-
-    this.advanceToNextPlayer();
-    this.startTimer();
     this.broadcastState();
     await this.saveState();
   }
 
   // ── Game flow ──────────────────────────────────────────────────────────────
 
-  private async startGame(turnSeconds: number = TURN_SECONDS, targetScore: number | null = null, livesMode: number | null = null, chainMode: ChainMode = 'learner') {
-    const startWord = pickStartingWord(this.dict);
+  private async startGame(startWord: WordEntry, turnSeconds: number = TURN_SECONDS, targetScore: number | null = null, livesMode: number | null = null, chainMode: ChainMode = 'learner') {
     this.usedWords = new Set([startWord.simplified]);
 
     const firstPlayer = Math.floor(Math.random() * this.state.players.length);
@@ -356,6 +402,7 @@ export class GameRoom extends Server<Env> {
     this.state.timeRemaining = turnSeconds;
     this.state.gameOverReason = null;
     this.state.lastMoveError = null;
+    this.state.failedPlayers = [];
     this.state.players.forEach(p => { p.score = 0; p.timeouts = 0; p.lives = livesMode ?? 0; p.eliminated = false; });
 
     this.startTimer();
@@ -363,20 +410,32 @@ export class GameRoom extends Server<Env> {
     await this.saveState();
   }
 
-  private startTimer() {
+  /** Starts the clock of a new turn (a fresh turn id, the full time), or, with `seconds` and `deadline`, takes up the turn that was running. */
+  private startTimer(seconds?: number, deadline?: number) {
     this.stopTimer();
-    this.state.timeRemaining = this.state.turnSeconds;
+    if (seconds === undefined) this.state.turnId += 1;
+    const serial = this.state.turnId;
+    this.state.timeRemaining = seconds ?? this.state.turnSeconds;
+    this.state.turnDeadline = deadline ?? Date.now() + this.state.timeRemaining * 1000;
     this.timerInterval = setInterval(async () => {
-      this.state.timeRemaining -= 1;
+      if (serial !== this.state.turnId || this.state.status !== 'playing') return;
+      // One second less than shown, or what the deadline allows when this tick is late
+      this.state.timeRemaining = tickLeft(this.state.turnDeadline ?? Date.now(), Date.now());
       this.broadcastState();
       if (this.state.timeRemaining <= 0) {
         this.stopTimer();
-        await this.handleTurnTimeout();
+        await this.handleTurnTimeout(serial);
       }
     }, 1000);
   }
 
-  private async handleTurnTimeout() {
+  private async handleTurnTimeout(serial: number) {
+    if (this.applyTurnTimeout(serial)) await this.saveState();
+  }
+
+  /** The time-out itself, in one synchronous step (nothing waits in between, so no word or second time-out can slip in): true when it ended the turn. */
+  private applyTurnTimeout(serial: number): boolean {
+    if (serial !== this.state.turnId || this.state.status !== 'playing') return false;
     const player = this.state.players[this.state.currentPlayerIndex];
     player.score -= TIMEOUT_PENALTY;
 
@@ -401,15 +460,42 @@ export class GameRoom extends Server<Env> {
         this.state.gameOverReason =
           active.length === 1 ? `${active[0].name} is the last player standing!` : 'All players eliminated';
         this.broadcastState();
-        await this.saveState();
-        return;
+        return true;
       }
     }
 
-    this.advanceToNextPlayer();
-    this.startTimer();
+    // The word goes to the next player; only when every player who is still in the game has failed on it, one after the other, the chain is replaced
+    const { series, allFailed } = registerFailure(this.state.failedPlayers, player.index, this.state.players);
+    this.state.failedPlayers = series;
+    if (allFailed) {
+      this.beginNewChain('all-failed', player.index);
+    } else {
+      this.advanceToNextPlayer();
+      this.startTimer();
+    }
     this.broadcastState();
-    await this.saveState();
+    return true;
+  }
+
+  /**
+   * Replaces the chain by a fresh starting word that is unused, playable and has as many follow-ups as possible. Scores, lives, strikes,
+   * used words and the history stay; the player after `lastActor` is up, with a new clock. When every chain is used up, the game ends in order.
+   */
+  private beginNewChain(reason: NewChainReason, lastActor: number) {
+    const word = pickNewChainWord(this.dict, this.usedWords);
+    if (!word) {
+      this.stopTimer();
+      this.state.status = 'game-over';
+      this.state.gameOverReason = 'Every chain is used up — the game ends here.';
+      return;
+    }
+    const next = nextActivePlayer(lastActor, this.state.players);
+    this.usedWords.add(word.simplified);
+    this.state.chain.push({ word, playedBy: 'start', playerIndex: next, score: 0, connectionType: '', speedMultiplier: 1, newChain: reason });
+    this.state.failedPlayers = [];
+    this.state.lastMoveError = null;
+    this.state.currentPlayerIndex = next;
+    this.startTimer();
   }
 
   private advanceToNextPlayer() {
@@ -426,9 +512,9 @@ export class GameRoom extends Server<Env> {
     if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
   }
 
+  /** One write for the state and its used words, so a restart can never find one without the other. */
   private async saveState() {
-    await this.ctx.storage.put('state', this.state);
-    await this.ctx.storage.put('usedWords', [...this.usedWords]);
+    await this.ctx.storage.put({ state: this.state, usedWords: [...this.usedWords] });
   }
 }
 

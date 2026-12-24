@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { parseSyllable, initialGroup, initialKey, syllableGroup, INITIAL_GROUPS, relatedInitials, toToneMarks, normalizeUmlaut } from '../src/lib/pinyin';
 import { SYLLABLES } from '../src/lib/syllables';
 import { scoreConnection, findValidMoves, type WordEntry } from '../src/lib/gameRules';
+import { countFollowers } from '../src/lib/newChain';
 import { continuationHint } from '../src/lib/continuation';
 import { pickComputerMove } from '../src/lib/computerPlayer';
 import { parseDictionary } from '../party/src/dictionary';
 import { normalizePinyin } from '../src/lib/vocabularyView';
 
-// Phonetic Engine v1.0 (GAME-05, phase B). Approved changes: f joins b p m (six groups), o ↔ uo, hint wording.
-// Everything else must behave exactly as before; the frozen copy of the old rules below proves it syllable by syllable.
+// The phonetic engine under the final rules (GAME-09): three groups, similar finals, one special case (么), and one parser for the browser, the hint and the Worker.
 
 const dict: WordEntry[] = JSON.parse(readFileSync('public/dictionary.json', 'utf-8'));
 const byWord = new Map(dict.map(w => [w.simplified, w]));
@@ -21,48 +21,49 @@ const entry = (pinyin: string): WordEntry => {
 };
 const link = (a: string, b: string) => scoreConnection(entry(`x1 ${a}1`), entry(`${b}1 x1`));
 
-// ── the six groups ───────────────────────────────────────────────────────────────────────────────
+// ── the three groups ─────────────────────────────────────────────────────────────────────────────
 
-test('six groups: b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => g.join(' ')), ['b p m f', 'd t n l', 'w g k h', 'y j q x', 'zh ch sh r', 'z c s']);
-  assert.equal(INITIAL_GROUPS.length, 6);
-  assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f']);
+test('three groups: Labial b p m f w · Tongue Tip d t n l z c s zh ch sh r · Tongue Body j q x g k h y', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => g.join(' ')), ['b p m f w', 'd t n l z c s zh ch sh r', 'j q x g k h y']);
+  assert.equal(INITIAL_GROUPS.length, 3);
+  assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f', 'w']);
 });
 
-test('every group links in both directions, for the finals they share (related initials, 1 point)', () => {
-  const finalsOf = (spellings: string[][]) => spellings;
+test('every group links in both directions, for the finals they share (same group + final, 2 points)', () => {
   const cases: string[][] = [
-    ['ba', 'pa', 'ma', 'fa'], ['bu', 'pu', 'mu', 'fu'], ['ban', 'pan', 'man', 'fan'], ['ben', 'pen', 'men', 'fen'], ['bang', 'pang', 'mang', 'fang'], ['bei', 'pei', 'mei', 'fei'],
-    ['da', 'ta', 'na', 'la'], ['dao', 'tao', 'nao', 'lao'],
-    ['wu', 'gu', 'ku', 'hu'], ['wai', 'guai', 'kuai', 'huai'], ['wei', 'gui', 'kui', 'hui'],
+    ['ba', 'pa', 'ma', 'fa'], ['bu', 'pu', 'mu', 'fu', 'wu'], ['ban', 'pan', 'man', 'fan'], ['ben', 'pen', 'men', 'fen'], ['bang', 'pang', 'mang', 'fang'], ['bei', 'pei', 'mei', 'fei'],
+    ['da', 'ta', 'na', 'la', 'za', 'ca', 'sa', 'zha', 'cha', 'sha'], ['dao', 'tao', 'nao', 'lao', 'zao', 'cao', 'sao', 'zhao', 'chao', 'shao', 'rao'],
+    ['gu', 'ku', 'hu', 'ju'.replace('ju', 'gu')], ['guai', 'kuai', 'huai'], ['gui', 'kui', 'hui'],
     ['yi', 'ji', 'qi', 'xi'], ['yue', 'jue', 'que', 'xue'], ['yan', 'jian', 'qian', 'xian'],
-    ['zha', 'cha', 'sha'], ['zhi', 'chi', 'shi', 'ri'], ['za', 'ca', 'sa'], ['zi', 'ci', 'si'],
+    ['di', 'ti', 'ni', 'li'], ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si'],
   ];
-  for (const family of finalsOf(cases)) {
+  for (const family of cases) {
     for (const a of family) for (const b of family) {
       if (a === b) continue;
       const r = link(a, b);
       assert.equal(r.type, 'relatedInitial', `${a} → ${b}`);
-      assert.equal(r.points, 1);
+      assert.equal(r.points, 2);
     }
   }
 });
 
-test('f is related to b p m (and only to them) from both sides', () => {
+test('f is related to b p m and w (and only to them) from both sides', () => {
   for (const x of ['b', 'p', 'm']) {
     assert.equal(link(`${x}a`, 'fa').type, 'relatedInitial');
     assert.equal(link('fa', `${x}a`).type, 'relatedInitial');
   }
-  assert.equal(link('fa', 'da').type, 'sameFinal');
-  assert.equal(link('fa', 'ga').type, 'sameFinal');
-  assert.equal(link('fa', 'za').type, 'sameFinal');
+  assert.equal(link('fa', 'da').type, 'invalid');
+  assert.equal(link('fa', 'ga').type, 'invalid');
+  assert.equal(link('fa', 'za').type, 'invalid');
 });
 
-test('groups never decide whether a move is legal: the same final is enough', () => {
-  assert.equal(link('guo', 'duo').type, 'sameFinal');     // g and d are in different groups
-  assert.equal(link('ban', 'zhan').type, 'sameFinal');
+test('groups decide whether a move is legal: the same final across groups is not enough', () => {
+  assert.equal(link('guo', 'duo').type, 'invalid');       // g is Tongue Body, d is Tongue Tip
+  assert.equal(link('ban', 'zhan').type, 'invalid');
   assert.equal(link('ban', 'ban').type, 'samePronunciation');
   assert.equal(link('ban', 'ben').type, 'invalid');
+  assert.equal(link('ban', 'bang').type, 'relatedInitial');   // an–ang is a directly similar final
+  assert.equal(link('ban', 'beng').type, 'invalid');          // and the pairs are not chained
 });
 
 // ── spelling and normalisation (specification 4.1 to 4.4) ───────────────────────────────────────
@@ -127,120 +128,57 @@ test('invalid syllables return null and never produce a hint', () => {
   assert.equal(continuationHint('xyz1'), null);
 });
 
-// ── frozen copy of the rules before the phonetic engine, compared syllable by syllable ──────────
-
-const OLD_INITIALS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's'];
-const OLD_FINALS = new Set(['a', 'o', 'e', 'ê', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'ang', 'eng', 'ong', 'er', 'ia', 'io', 'ie', 'iao', 'iou', 'ian', 'in', 'iang', 'ing', 'iong', 'ua', 'uo', 'uai', 'uei', 'uan', 'uen', 'uang', 'ueng', 'üe', 'üan', 'ün', '-i', 'm', 'n', 'ng', 'hm', 'hng']);
-const OLD_GROUPS = [['b', 'p', 'm'], ['f'], ['d', 't', 'n', 'l'], ['w', 'g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']];
-function oldParse(raw: string) {
-  const base = raw.toLowerCase().replace(/u:/g, 'ü').replace(/v/g, 'ü');
-  let initial = ''; let final: string; let key = '';
-  if (base === 'r') final = 'er';
-  else if (['m', 'n', 'ng', 'hm', 'hng', 'ê'].includes(base)) final = base;
-  else if (base[0] === 'y') { const rest = base.slice(1); key = 'y'; final = rest.startsWith('i') || rest.startsWith('ü') ? rest : rest.startsWith('u') ? 'ü' + rest.slice(1) : rest === 'ong' ? 'iong' : rest === 'ou' ? 'iou' : 'i' + rest; }
-  else if (base[0] === 'w') { const rest = base.slice(1); key = 'w'; final = rest.startsWith('u') ? rest : 'u' + rest; }
-  else {
-    initial = OLD_INITIALS.find(i => base.startsWith(i)) ?? ''; key = initial;
-    final = base.slice(initial.length);
-    if (initial && 'jqx'.includes(initial) && final.startsWith('u')) final = 'ü' + final.slice(1);
-    if (final === 'iu') final = 'iou'; else if (final === 'ui') final = 'uei'; else if (final === 'un') final = 'uen';
-    else if (final === 'i' && ['zh', 'ch', 'sh', 'r', 'z', 'c', 's'].includes(initial)) final = '-i';
-  }
-  return OLD_FINALS.has(final) ? { initial, key, final } : null;
-}
-const oldGroup = (key: string) => key === '' ? 0 : OLD_GROUPS.findIndex(g => g.includes(key)) + 1;
-function oldPoints(a: string, b: string): number {
-  const A = oldParse(a)!, B = oldParse(b)!;
-  if (A.final !== B.final) return 0;
-  if (A.initial === B.initial) return 4;
-  return oldGroup(A.key) === oldGroup(B.key) && oldGroup(A.key) !== 0 ? 2 : 1;
-}
-
-test('new scoring preserves the phonetic links, including f ↔ b p m and the o ↔ uo family', () => {
-  const dictSyllables = new Set<string>();
-  for (const w of dict) for (const t of w.pinyin.split(' ')) dictSyllables.add(t.toLowerCase().replace(/[0-5]$/, ''));
-  const all = [...new Set([...dictSyllables, ...SYLLABLES])].filter(s => oldParse(s));
-  assert.ok(all.length > 400);
-  let gainedLinks = 0; let raisedF = 0;
-  for (const a of all) for (const b of all) {
-    const before = oldPoints(a, b);
-    const after = link(a, b);
-    if (before > 0) {
-      assert.equal(after.points, before === 4 ? 2 : 1, `${a} → ${b}`);
-      if (before === 1 && after.type === 'relatedInitial') {
-        const A = oldParse(a)!.key, B = oldParse(b)!.key;
-        assert.ok([A, B].includes('f') && [A, B].some(k => ['b', 'p', 'm'].includes(k)));
-        raisedF++;
-      }
-      if (before === 2) assert.equal(after.type, 'relatedInitial');
-    } else if (after.points > 0) {
-      const A = oldParse(a)!.final, B = oldParse(b)!.final;
-      assert.ok((A === 'o' && B === 'uo') || (A === 'uo' && B === 'o'), `${a} → ${b}: new link outside the o ↔ uo family`);
-      gainedLinks++;
-    }
-  }
-  assert.ok(raisedF > 0 && gainedLinks > 0);
-});
-
 // ── o ↔ uo ───────────────────────────────────────────────────────────────────────────────────
 
-test('bo po mo fo have the final uo (as in guo, wo, duo); bare o too', () => {
-  for (const s of ['bo', 'po', 'mo', 'fo', 'o', 'wo', 'guo', 'kuo', 'huo', 'duo', 'zhuo', 'suo']) assert.equal(finalOf(s), 'uo', s);
-  assert.equal(finalOf('yo'), 'io');          // yo is its own final
-  assert.equal(link('bo', 'guo').type, 'sameFinal');
+test('bo po mo fo (and a bare o) have the final o, wo guo duo the final uo; o and uo are a pair', () => {
+  for (const s of ['bo', 'po', 'mo', 'fo', 'o']) assert.equal(finalOf(s), 'o', s);
+  for (const s of ['wo', 'guo', 'kuo', 'huo', 'duo', 'zhuo', 'suo']) assert.equal(finalOf(s), 'uo', s);
+  assert.equal(parseSyllable('yo1'), null);          // yo is excluded
+  assert.equal(link('bo', 'wo').type, 'relatedInitial');      // Labial: o–uo
+  assert.equal(link('bo', 'guo').type, 'invalid');            // b against g
+  assert.equal(link('guo', 'duo').type, 'invalid');
   assert.equal(link('bo', 'po').type, 'relatedInitial');
   assert.equal(link('guo', 'huo').type, 'relatedInitial');
-  assert.equal(link('o', 'wo').type, 'sameFinal', 'a bare o is not the initial w');
+  assert.equal(link('o', 'wo').type, 'invalid', 'a bare o is not the initial w');
+  assert.equal(link('duo', 'zuo').type, 'relatedInitial');
 });
 
-test('广播 → 国家 is a legal move now; the connection existing before stays', () => {
-  assert.equal(scoreConnection(real('广播'), real('国家')).type, 'sameFinal');
+test('广播 → 国家 is no longer a move (b against g); the other connections are checked against the groups', () => {
+  assert.equal(scoreConnection(real('广播'), real('国家')).type, 'invalid');
   assert.equal(scoreConnection(real('中国'), real('火车')).type, 'relatedInitial');
-  assert.equal(scoreConnection(real('中国'), real('多谢')).type, 'sameFinal');
+  assert.equal(scoreConnection(real('中国'), real('多谢')).type, 'invalid');
+  assert.equal(scoreConnection(real('广播'), real('我们')).type, 'relatedInitial');      // b → w, o–uo
 });
 
 // ── zero-initial syllables ───────────────────────────────────────────────────────────────────
 
-test('words that end in a bare vowel connect to the same final: 答案 → 安全 / 办法 / 南方 / 感觉', () => {
+test('words that end in a bare vowel connect to syllables without an initial: 答案 → 安全 / 昂贵 (an–ang), not to ban, nan, gan', () => {
   const prev = real('答案');
   assert.equal(scoreConnection(prev, real('安全')).type, 'differentTone');
-  for (const w of ['办法', '南方', '感觉']) assert.equal(scoreConnection(prev, real(w)).type, 'sameFinal', w);
-  assert.equal(scoreConnection(prev, real('帮助')).type, 'invalid', 'ang is not an');
+  assert.equal(scoreConnection(prev, real('昂贵')).type, 'relatedInitial');
+  for (const w of ['办法', '南方', '感觉', '帮助']) assert.equal(scoreConnection(prev, real(w)).type, 'invalid', w);
 });
 
 test('the only words without any continuation are the three yo interjections', () => {
-  const firstFinals = new Map<string, number>();
-  const firstByChar = new Map<string, Map<string, number>>();
-  for (const w of dict) {
-    const f = parseSyllable(w.pinyin.split(' ')[0])!.final;
-    firstFinals.set(f, (firstFinals.get(f) ?? 0) + 1);
-    const m = firstByChar.get(w.firstChar) ?? new Map<string, number>();
-    m.set(f, (m.get(f) ?? 0) + 1); firstByChar.set(w.firstChar, m);
-  }
-  const dead: string[] = [];
-  for (const w of dict) {
-    const last = parseSyllable(w.pinyin.split(' ').at(-1)!)!;
-    let n = firstFinals.get(last.final) ?? 0;
-    for (const [f, c] of firstByChar.get(w.lastChar) ?? []) if (f !== last.final) n += c;
-    const first = parseSyllable(w.pinyin.split(' ')[0])!;
-    if (first.final === last.final || w.firstChar === w.lastChar) n -= 1;    // the word itself
-    // A single-character reply copying the last tile is illegal even when its reading differs.
-    if (w.wordLength > 1 && byWord.has(w.lastChar)) n -= 1;
-    if (n === 0) dead.push(w.simplified);
-  }
-  assert.deepEqual(dead.sort(), ['哎唷', '哎哟', '啊哟'].sort());
+  const dead = dict.filter(w => countFollowers(dict, w, new Set([w.simplified])) === 0);
+  assert.deepEqual(dead.map(w => w.simplified).sort(), ['哎唷', '哎哟', '啊哟'].sort());
+  // the count is the real one: the brute-force list for a few of them
+  for (const w of ['哎唷', '广播', '答案']) assert.equal(countFollowers(dict, real(w), new Set([w])), findValidMoves(real(w), dict, new Set([w])).length, w);
 });
 
 // ── er and erhua, neutral tones, polyphonic words ────────────────────────────────────────────
 
-test('erhua r is the syllable er, not the initial r; independent er stays er', () => {
-  assert.deepEqual(parseSyllable('r5'), { initial: '', final: 'er', tone: 5 });
+test('an erhua r is no syllable of its own: it belongs to the syllable before it; an independent er stays er', () => {
+  assert.equal(parseSyllable('r5'), null);
   assert.deepEqual(parseSyllable('er2'), { initial: '', final: 'er', tone: 2 });
   assert.equal(parseSyllable('ri4')!.initial, 'r');
   assert.equal(real('一下儿').pinyin, 'yi1 xia4 r5');
   assert.equal(scoreConnection(real('一下儿'), real('儿童')).type, 'sameCharacter');
-  assert.equal(link('er', 'r').type, 'samePronunciation', 'r and er are the same syllable');
-  assert.equal(link('er', 'ri').type, 'invalid', 'the suffix is not the initial r');
+  assert.equal(link('er', 'er').type, 'samePronunciation');
+  assert.equal(link('er', 'ri').type, 'invalid', 'er is not the initial r');
+  assert.equal(link('er', 'e').type, 'invalid', 'er stands alone');
+  assert.equal(scoreConnection(real('一下儿'), real('夏天')).type, 'samePronunciation');   // 一下儿 ends in xià
+  assert.equal(scoreConnection(real('一下儿'), real('耳朵')).type, 'invalid');            // and not in er
 });
 
 test('each word is read as a whole: the reading of the word decides, not the character', () => {
@@ -256,39 +194,64 @@ test('each word is read as a whole: the reading of the word decides, not the cha
 
 // ── hints ────────────────────────────────────────────────────────────────────────────────────
 
-test('hints: 音乐 yuè and 意外 wài keep their groups and spellings', () => {
-  assert.deepEqual(continuationHint(real('音乐').pinyin), { syllable: 'yuè', final: 'üe', initials: ['y', 'j', 'q', 'x'], spellings: ['yue', 'jue', 'que', 'xue'] });
-  assert.deepEqual(continuationHint(real('意外').pinyin), { syllable: 'wài', final: 'uai', initials: ['w', 'g', 'k', 'h'], spellings: ['wai', 'guai', 'kuai', 'huai'] });
+// Keep the original tile-group expectations separate from the full list below.
+function primaryHint(pinyin: string) {
+  const { syllable, final, initials, spellings } = continuationHint(pinyin)!;
+  return { syllable, final, initials, spellings };
+}
+
+test('hints: 音乐 yuè and 意外 wài name their group and spellings', () => {
+  assert.deepEqual(primaryHint(real('音乐').pinyin), { syllable: 'yuè', final: 'üe', initials: ['j', 'q', 'x', 'y'], spellings: ['jue', 'que', 'xue', 'yue'] });
+  assert.deepEqual(primaryHint(real('意外').pinyin), { syllable: 'wài', final: 'uai', initials: ['w'], spellings: ['wai'] });
+  assert.equal(continuationHint(real('音乐').pinyin)!.group, 'Tongue Body / 舌面音');
+  assert.equal(continuationHint(real('意外').pinyin)!.group, 'Labial / 唇音');
 });
 
-test('hints: f shows the labial group; bo says o with uo as the other spelling, guo says uo with o', () => {
-  assert.deepEqual(continuationHint('ban4 fa3'), { syllable: 'fǎ', final: 'a', initials: ['b', 'p', 'm', 'f'], spellings: ['ba', 'pa', 'ma', 'fa'] });
+test('hints: f shows the Labial group; bo (o) names uo as the similar final with wo, guo (uo) has no syllable with o in its group', () => {
+  assert.deepEqual(primaryHint('ban4 fa3'), { syllable: 'fǎ', final: 'a', initials: ['b', 'p', 'm', 'f'], spellings: ['ba', 'pa', 'ma', 'fa'] });
   const bo = continuationHint('guang3 bo1')!;
   assert.equal(bo.syllable, 'bō'); assert.equal(bo.final, 'o'); assert.equal(bo.alsoFinal, 'uo');
   assert.deepEqual(bo.initials, ['b', 'p', 'm', 'f']); assert.deepEqual(bo.spellings, ['bo', 'po', 'mo', 'fo']);
+  assert.deepEqual(bo.additional, ['wo']);
   const guo = continuationHint('zhong1 guo2')!;
-  assert.equal(guo.final, 'uo'); assert.equal(guo.alsoFinal, 'o');
-  assert.deepEqual(guo.spellings, ['wo', 'guo', 'kuo', 'huo']);
+  assert.equal(guo.final, 'uo'); assert.equal(guo.alsoFinal, undefined);
+  assert.deepEqual(guo.spellings, ['guo', 'kuo', 'huo']);
 });
 
-test('hints: a word that ends in a bare vowel names the matching final, without initials', () => {
-  assert.deepEqual(continuationHint(real('答案').pinyin), { syllable: 'àn', final: 'an', initials: [], spellings: [] });
+test('hints: the neutral 么 shows as me and lists bo po mo fo wo, with the one-sentence note; other words do not', () => {
+  const me = continuationHint(real('什么').pinyin, '么')!;
+  assert.equal(me.syllable, 'me');
+  assert.equal(me.group, 'Labial / 唇音');
+  assert.deepEqual(me.additional, ['bo', 'po', 'mo', 'fo', 'wo']);
+  assert.ok(me.note);
+  assert.equal(continuationHint(real('什么').pinyin, '')!.additional, undefined);          // without the character it is just me
+  assert.equal(continuationHint('ke3 me1', '么')!.additional, undefined);                  // not neutral
+  assert.equal(continuationHint('ge4 ge5', '个')!.note, undefined);                        // no general e–o
+});
+
+test('hints: a word that ends in a bare vowel names the matching final, without initials, and the similar one under Also', () => {
+  assert.deepEqual(primaryHint(real('答案').pinyin), { syllable: 'àn', final: 'an', initials: [], spellings: [] });
+  assert.deepEqual(continuationHint(real('答案').pinyin)!.additional, ['ang']);
   const table = readFileSync('src/components/TeahouseTable.tsx', 'utf-8');
   assert.match(table, /'Matching final'/);
   assert.match(table, /hint\.initials\.length > 0 && <span className=\{styles\.rulePlus\}/, 'no plus sign without initials');
   assert.doesNotMatch(table, /Allowed: any initial/);
 });
 
-test('hints: the erhua suffix is shown as er', () => {
+test('hints: the erhua suffix is not shown as er: 一下儿 shows xià, a real 儿 shows er', () => {
   const h = continuationHint(real('一下儿').pinyin)!;
-  assert.equal(h.syllable, 'er'); assert.equal(h.final, 'er'); assert.deepEqual(h.initials, []);
+  assert.equal(h.syllable, 'xià'); assert.equal(h.final, 'ia'); assert.deepEqual(h.initials, ['j', 'q', 'x', 'y']);
+  const er = continuationHint(real('女儿').pinyin)!;
+  assert.equal(er.syllable, 'ér'); assert.equal(er.final, 'er'); assert.deepEqual(er.initials, []); assert.equal(er.additional, undefined);
 });
 
-test('every hint lists only initials whose group shares the final, and every spelling parses to that final', () => {
+test('every spelling in a hint has the final or the similar final of the word, and the group of its last syllable', () => {
   for (const w of dict.slice(0, 4000)) {
-    const h = continuationHint(w.pinyin);
-    assert.ok(h, w.simplified);
-    for (const sp of h!.spellings) assert.equal(parseSyllable(sp + '1')!.final, parseSyllable(w.pinyin.split(' ').at(-1)!)!.final, `${w.simplified} ${sp}`);
+    const h = continuationHint(w.pinyin, w.lastChar);
+    if (!h) { assert.ok(/yo[1-5]$/.test(w.pinyin), w.simplified); continue; }
+    const last = parseSyllable(w.pinyin.replace(/\s+r[05]?$/, '').split(' ').at(-1)!)!;
+    for (const sp of h.spellings) assert.equal(parseSyllable(sp + '1')!.final, last.final, `${w.simplified} ${sp}`);
+    for (const sp of h.spellings) assert.equal(syllableGroup(parseSyllable(sp + '1')!), syllableGroup(last), `${w.simplified} ${sp}`);
   }
 });
 
@@ -344,8 +307,39 @@ test('the computer only answers with legal moves, also after the new links', () 
 test('group numbers: zero initial is 0, y and w follow their groups', () => {
   assert.equal(initialGroup(''), 0);
   assert.equal(syllableGroup(parseSyllable('an1')!), 0);
-  assert.equal(syllableGroup(parseSyllable('yue4')!), 4);
-  assert.equal(syllableGroup(parseSyllable('wai4')!), 3);
+  assert.equal(syllableGroup(parseSyllable('yue4')!), 3);
+  assert.equal(syllableGroup(parseSyllable('wai4')!), 1);
   assert.equal(initialKey(parseSyllable('wai4')!), 'w');
   assert.equal(initialKey(parseSyllable('an1')!), '');
+});
+
+
+test('租赁 and 您 show the Tongue Tip syllables with in, and ing under Also; min and bin are another group', () => {
+  for (const pinyin of [real('租赁').pinyin, 'zū lìn', 'nin2']) {
+    const hint = continuationHint(pinyin)!;
+    assert.equal(hint.final, 'in');
+    assert.equal(hint.alsoFinal, 'ing');
+    assert.deepEqual(hint.initials, ['n', 'l']);
+    assert.deepEqual(hint.spellings, ['nin', 'lin']);
+    assert.deepEqual(hint.additional, ['ding', 'ting', 'ning', 'ling']);       // in–ing, same group
+  }
+  assert.equal(scoreConnection(real('租赁'), real('民族')).type, 'invalid');
+});
+
+test('each hint covers precisely the syllables accepted by the phonetic link rule (every syllable as the last one, with and without 么)', () => {
+  const syllables = SYLLABLES.filter(sp => parseSyllable(sp + '1'));
+  const candidates = syllables.map(sp => entry(`x1 ${sp}1`));
+  const firsts = syllables.map(sp => entry(`${sp}1 x1`));
+  for (const [i, last] of candidates.entries()) {
+    const hint = continuationHint(last.pinyin)!;
+    const shown = [...hint.spellings, ...(hint.additional ?? [])];
+    if (!hint.initials.length) shown.push(hint.final);
+    const valid = syllables.filter((_, j) => scoreConnection(last, firsts[j]).type !== 'invalid');
+    assert.deepEqual(shown.sort(), [...valid].sort(), syllables[i]);
+  }
+  // the neutral 么: me5 as the last syllable, the character 么 as the last character
+  const me = { ...entry('shen2 me5'), lastChar: '么' };
+  const hint = continuationHint(me.pinyin, '么')!;
+  const valid = syllables.filter((_, j) => scoreConnection(me, firsts[j]).type !== 'invalid');
+  assert.deepEqual([...hint.spellings, ...(hint.additional ?? [])].sort(), [...valid].sort());
 });

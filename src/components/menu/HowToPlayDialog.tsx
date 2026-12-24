@@ -3,7 +3,8 @@
 import { TeahouseDialog, TeahouseButton, TeahousePanel, MahjongTile } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { SINGLE_WORD_POINTS } from '@/lib/gameRules';
-import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, LENGTH_POINTS, MAX_SPEED_TEXT, SINGLE_SPEED_POINTS } from '@/lib/howToPlay';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS } from '@/lib/howToPlay';
+import { MAX_TIMEOUTS, STARTING_LIVES, TIMEOUT_PENALTY } from '@/lib/timeoutRules';
 import { playTileClick } from '@/lib/sound';
 import styles from './howToPlay.module.css';
 
@@ -36,9 +37,6 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
           <p className={styles.text}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.</p>
           <PinyinInstructions className={styles.steps} />
 
-          <p className={styles.text}>
-            <b>One-character words</b> are worth {SINGLE_WORD_POINTS} points, multiplied by the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points), with no length bonus. Match the sound without copying the last character. Try <span lang="zh-CN">文化 → 话 → 话题</span>. The first move works because <span lang="zh-CN">化</span> and <span lang="zh-CN">话</span> both sound like huà.
-          </p>
           <ul className={styles.links} aria-label="Links and points">
             {HOW_TO_PLAY_CONNECTIONS.map(c => (
               <li key={c.type} className={styles.link}>
@@ -49,21 +47,39 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
                 <b className={styles.points} aria-label={`${c.points} points`}>{c.points}</b>
               </li>
             ))}
+            <li className={styles.link}>
+              <span className={styles.linkText}>
+                <span className={styles.linkName}>One-character word</span>
+                <span className={styles.linkExample} lang="zh-CN">森林 → 您 → 您好 (lín → nín)</span>
+              </span>
+              <b className={styles.points} aria-label={`+${SINGLE_WORD_POINTS} point`}>+{SINGLE_WORD_POINTS}</b>
+            </li>
           </ul>
 
           <p className={styles.note}>
-            Related initials sit in the same group: {INITIAL_GROUPS_TEXT}. For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.
+            Only the highest link counts, and there is no bonus for length. <b>Same character</b> works for any word with two or more syllables, whatever the reading or tone of the character. <b>Same pronunciation</b> means the same syllable, with or without the same tone.
           </p>
           <p className={styles.note}>
-            <b>Length</b> adds one point per syllable after the second. Words with 3, 4, 5 or 6 syllables earn {LENGTH_POINTS.map(n => `+${n}`).join(', ')} respectively. The same rule applies to idioms.
+            <b>Same group + final:</b> the first sound of the new word must be in the same group as the last sound of the previous word, and the final must be the same or a close one. The groups are {GROUPS_TEXT.join(' · ')}. Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng. Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).
           </p>
           <p className={styles.note}>
-            <b>Speed</b> multiplies the link and length points together. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red). On a 30-second clock the multiplier changes at 20 and 10 seconds left.
+            The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.
           </p>
           <p className={styles.note}>
-            <span lang="zh-CN">中国 → 火车站</span> in the first third earns (1 + 1) × 3 = 6 points.
+            <b>One-character words</b> must be on the list of everyday words and connect by sound; they are worth {SINGLE_WORD_POINTS} point, times the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points). Copying the last character is never allowed.
           </p>
-          <p className={styles.note}>Running out of time costs a life. You have 3 lives.</p>
+          <p className={styles.note}>
+            <b>Speed</b> multiplies the points of the link. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red). On a 30-second clock the multiplier changes at 20 and 10 seconds left. A same-character link in the first third earns {MOST_POINTS} points.
+          </p>
+          <p className={styles.note}>
+            <b>New Chain – 新的接龙:</b> when no unused word can follow the last one, or when every player runs out of time on the same word, the table starts a fresh chain. Nobody loses a life for a dead end, and points, lives and the words already played stay.
+          </p>
+          <p className={styles.note}>
+            <b>A word that is not accepted</b> (not in the dictionary, already used, no connection, a copy of the last character) never ends your turn. The message says why, nothing is lost, and the clock keeps running: you can type another word in the same turn until time is up.
+          </p>
+          <p className={styles.note}>
+            <b>Running out of time</b> depends on the game. Practice: no life is lost, and a New Chain starts. Play vs Computer: in First to 50 and 10 Rounds the game ends; in the 3 Lives game you lose a life and the computer answers the word. Pass &amp; Play: you lose a life of your {STARTING_LIVES} and the other player gets the same word; the game ends when someone has none left. Online: you lose {TIMEOUT_PENALTY} points, plus a life in a lives game, or a strike in the other games ({MAX_TIMEOUTS} strikes put you out), and the word goes to the next player.
+          </p>
         </TeahousePanel>
       </div>
     </TeahouseDialog>

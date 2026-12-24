@@ -31,7 +31,7 @@ const TONE_MARKED: Record<string, [string, number]> = {
 export function splitTone(raw: string): { base: string; tone: number } {
   let tone = 5;
   let base = '';
-  for (const ch of normalizeUmlaut(raw.trim().toLowerCase()).replace(/['’]/g, '')) {
+  for (const ch of normalizeUmlaut(raw.normalize('NFC').trim().toLowerCase()).replace(/['’]/g, '')) {
     const marked = TONE_MARKED[ch];
     if (marked) { base += marked[0]; tone = marked[1]; }
     else if (ch >= '0' && ch <= '5') tone = ch === '0' ? 5 : Number(ch);

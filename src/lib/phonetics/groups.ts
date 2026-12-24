@@ -1,25 +1,56 @@
-// Initial groups: which initials sound alike enough to count as “related”.
-// Groups describe the link in the hint. Matching finals across groups are also valid.
 import type { Syllable } from './syllable';
 
-// The six groups of the game. y and w are not initials in Mandarin phonology (yi, yue, wu, wai … are zero-initial
-// syllables written with a spelling device), but the game deliberately teaches them together with the consonants that
-// share their finals:
-//   y with j q x: yue ↔ jue ↔ que ↔ xue, yin ↔ jin ↔ qin ↔ xin
-//   w with g k h: wai ↔ guai ↔ kuai ↔ huai, wei ↔ gui ↔ kui ↔ hui (ui = uei), wen ↔ gun ↔ kun ↔ hun (un = uen)
-// This is a teaching convention of the game, not an official classification. weng (final ueng) has no partner:
-// hong, gong, kong have the final ong, which is a different final.
-// f belongs with b p m (the labials): fa ↔ ba ↔ pa ↔ ma, fu ↔ bu ↔ pu ↔ mu.
+// The three groups of the game, by where the sound is made. The names are what a learner sees; the letters are the initials
+// as they are written in Pinyin. w and y are written as initials in yi, yue, wu, wai … and sit with their groups
+// (w with the labials, y with the tongue body); they stay separate from a real initial in one rule: tier 3 (the same
+// syllable) needs the very same initial, so yue and jue are tier 2, never tier 3.
+// The syllables that are written without any consonant (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a special case:
+// they are a group of their own (0) and link only to each other. There is no sound relation across groups.
+export const GROUP_NAMES = ['Labial / 唇音', 'Tongue Tip / 舌尖音', 'Tongue Body / 舌面音'] as const;
 export const INITIAL_GROUPS: readonly (readonly string[])[] = [
-  ['b', 'p', 'm', 'f'],
-  ['d', 't', 'n', 'l'],
-  ['w', 'g', 'k', 'h'],
-  ['y', 'j', 'q', 'x'],
-  ['zh', 'ch', 'sh', 'r'],
-  ['z', 'c', 's'],
+  ['b', 'p', 'm', 'f', 'w'],
+  ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r'],
+  ['j', 'q', 'x', 'g', 'k', 'h', 'y'],
 ];
 
-/** Group number 1–6, or 0 for zero-initial syllables (their own category). 'y' belongs to the j q x group, 'w' to the g k h group. */
+/** Finals that count as directly similar. The pairs are symmetric and not transitive: an–ang, but nothing links an to eng. er stands alone. */
+export const FINAL_PAIRS = [
+  ['an', 'ang'], ['en', 'eng'], ['in', 'ing'], ['ian', 'iang'],
+  ['uan', 'uang'], ['uen', 'ueng'], ['o', 'uo'], ['iong', 'ong'],
+] as const;
+
+const partners = new Map<string, string>();
+for (const [a, b] of FINAL_PAIRS) {
+  partners.set(a, b);
+  partners.set(b, a);
+}
+
+/** The partner of a final in FINAL_PAIRS (an → ang), or undefined. */
+export function similarFinal(final: string): string | undefined {
+  return partners.get(final);
+}
+
+/** The labial syllables with the final o or uo that the neutral 么 (me) may be followed by: bo po mo fo wo. */
+function isLabialO(b: Syllable): boolean {
+  return (b.final === 'o' || b.final === 'uo') && initialGroup(initialKey(b)) === 1;
+}
+
+/** Only the neutral 么 me: the one special connection beyond the pairs (no general e–o rule). */
+export function isNeutralMe(s: Syllable, char: string): boolean {
+  return char === '么' && s.initial === 'm' && s.final === 'e' && s.tone === 5;
+}
+
+/**
+ * Tier 2: the two syllables are in the same group and have the same final or a directly similar one (FINAL_PAIRS),
+ * or the first one is the neutral 么 me and the second a labial o/uo syllable. Tones and the particular initial do not matter.
+ * `left` is the last character of the previous word (the special case belongs to one character, not to a sound).
+ */
+export function compatible(a: Syllable, b: Syllable, left: string): boolean {
+  if (isNeutralMe(a, left) && isLabialO(b)) return true;
+  if (syllableGroup(a) !== syllableGroup(b)) return false;
+  return a.final === b.final || partners.get(a.final) === b.final;
+}
+
 export function initialGroup(initial: string): number {
   if (initial === '') return 0;
   return INITIAL_GROUPS.findIndex(g => g.includes(initial)) + 1;
@@ -30,7 +61,7 @@ export function initialKey(s: Syllable): string {
   return s.initial || (s.y ? 'y' : s.w ? 'w' : '');
 }
 
-/** Group of a whole syllable: like initialGroup, but y-syllables count as 'y' (with j q x) and w-syllables as 'w' (with g k h). */
+/** Group number 1–3 (Labial, Tongue Tip, Tongue Body), or 0 for the syllables without an initial. */
 export function syllableGroup(s: Syllable): number {
   return initialGroup(initialKey(s));
 }

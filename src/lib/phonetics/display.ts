@@ -18,7 +18,7 @@ function applyTone(syllable: string, tone: number): string {
 
 function convertSyllable(syl: string): string {
   const spelled = normalizeUmlaut(syl);
-  const match = spelled.match(/^([a-züA-ZÜ]+)([1-5])$/);
+  const match = spelled.match(/^([a-züA-ZÜ]+)([0-5])$/);
   if (!match) return spelled;
   return applyTone(match[1], parseInt(match[2]));
 }
@@ -28,5 +28,5 @@ function convertSyllable(syl: string): string {
  * The one place where pinyin is prepared for display; text that is already tone-marked passes through unchanged.
  */
 export function toToneMarks(pinyin: string): string {
-  return pinyin.split(' ').map(convertSyllable).join(' ');
+  return pinyin.split(' ').map(convertSyllable).join(' ').replace(/ r(?= |$)/gi, 'r');
 }

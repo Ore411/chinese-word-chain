@@ -71,8 +71,8 @@ test('local and online moves share wording and show the authoritative points', (
   assert.match(feedback, /'already-used': 'Already used in this chain'/);
   assert.match(feedback, /'no-connection': 'Doesn’t connect to the previous word'/);
   assert.match(online, /onlineMoveErrorText\(error\)/);
-  assert.match(online, /score=\{current.score\}/);
-  assert.match(board, /moveBreakdown\(result\.baseScore, result\.lengthBonus, result\.speedMultiplier, result\.totalScore\)/);
+  assert.match(online, /score=\{scored\.score\}/);
+  assert.match(board, /moveBreakdown\(result\.baseScore, result\.speedMultiplier, result\.totalScore\)/);
   assert.match(board, /score=\{result.totalScore\}/);
 });
 

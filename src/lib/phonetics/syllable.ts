@@ -11,16 +11,15 @@ import { splitTone } from './spelling';
 //   • Contracted spellings are expanded: iu → iou, ui → uei, un → uen.
 //   • “ü” may be written ü, u: or v (CC-CEDICT uses u:).
 //   • The vowel in zhi chi shi ri zi ci si is its own final “-i”, distinct from the i of bi, yi …
-//   • The o of bo po mo fo (and of a bare o) is pronounced uo, so it has the final uo, the same as wo guo kuo huo duo …
-//   • The erhua suffix “r” (儿) is read as the syllable er; neutral tone is tone 5.
+//   • A separate erhua r attaches to the preceding syllable. Independent er remains er.
 
 export interface Syllable {
   initial: string;  // '' for zero-initial syllables
   final: string;
   tone: number;     // 1–4, or 5 for the neutral tone
-  /** Written with y (yi, yue, yuan …). The initial stays '' as before; the flag only lets the game group y with j, q, x. */
+  /** Written with y (yi, yue, yuan …). The initial stays '' as before; the flag only lets the game group y. */
   y?: true;
-  /** Written with w (wu, wai, wei …). The initial stays ''; the flag only lets the game group w with g, k, h. */
+  /** Written with w (wu, wai, wei …). The initial stays ''; the flag only lets the game group w. */
   w?: true;
 }
 
@@ -67,9 +66,8 @@ function parseUncached(raw: string): Syllable | null {
   let y = false;
   let w = false;
 
-  if (base === 'r') {
-    final = 'er';                                  // erhua suffix 儿
-  } else if (base === 'm' || base === 'n' || base === 'ng' || base === 'hm' || base === 'hng' || base === 'ê') {
+  if (base === 'r' || base === 'yo') return null;
+  if (base === 'm' || base === 'n' || base === 'ng' || base === 'hm' || base === 'hng' || base === 'ê') {
     final = base;
   } else if (base[0] === 'y') {
     final = finalAfterY(base.slice(1));
@@ -91,8 +89,6 @@ function parseUncached(raw: string): Syllable | null {
   }
 
   if (!FINALS.has(final)) return null;
-  // bo po mo fo (written o, said uo) and a bare o share the final uo with wo, guo, kuo, huo, duo …
-  if (final === 'o' && (initial === '' || 'bpmf'.includes(initial))) final = 'uo';
   if (y) return { initial, final, tone, y: true };
   return w ? { initial, final, tone, w: true } : { initial, final, tone };
 }
@@ -104,9 +100,13 @@ export function firstSyllableOf(pinyin: string): Syllable | null {
   return parseSyllable(cut === -1 ? p : p.slice(0, cut));
 }
 
+/** The text of the last syllable of a word's pinyin, without a trailing erhua r: “hua1 r5” → “hua1” (the r belongs to the syllable before it). */
+export function lastSyllableToken(pinyin: string): string {
+  const stem = pinyin.trim().replace(/\s+r[05]?$/i, '');
+  return stem.slice(stem.lastIndexOf(' ') + 1);
+}
+
 /** The last syllable of a word's pinyin (“zhong1 yao4” → y→zero initial + iao, tone 4). */
 export function lastSyllableOf(pinyin: string): Syllable | null {
-  const p = pinyin.trim();
-  const cut = p.lastIndexOf(' ');
-  return parseSyllable(cut === -1 ? p : p.slice(cut + 1));
+  return parseSyllable(lastSyllableToken(pinyin));
 }

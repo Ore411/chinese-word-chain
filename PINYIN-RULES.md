@@ -1,63 +1,72 @@
 # Pinyin rules of the game
 
-Where the connection between two words is decided: `src/lib/gameRules.ts` (`scoreConnection`, `evaluateMove`, `findValidMoves`), with the sound rules in `src/lib/phonetics/` (re-exported by `src/lib/pinyin.ts`: `spelling`, `display`, `syllable`, `groups`). The browser and the Cloudflare Worker use the same files, so a rule change reaches players only when **both** Vercel and the Worker (`npm run server:deploy`) are deployed.
+Where the connection between two words is decided: `src/lib/gameRules.ts` (`scoreConnection`, `evaluateMove`, `findValidMoves`), with the sound rules in `src/lib/phonetics/` (re-exported by `src/lib/pinyin.ts`: `spelling`, `display`, `syllable`, `groups`). The hint at the table is `src/lib/continuation.ts`, New Chain is `src/lib/newChain.ts`. The browser (every mode) and the Cloudflare Worker use the same files, so a rule change reaches players only when **both** Vercel and the Worker (`npm run server:deploy`) are deployed.
 
-## When a word is a legal move
-The last character of the previous word equals the first character of the next word, **or** the last syllable of the previous word and the first syllable of the next word have the same normalised **final** (tone ignored). Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Initial groups never decide legality; they only decide the points.
+These are the final rules (GAME-09, 25.12.2026). They replace the earlier point tables, the older initial groups and the length bonus.
 
-## One-character words (#002, 24.12.2026)
-345 hand-picked standalone characters (`scripts/single-words.json`: one reading and a short gloss each, such as 话 hua4 "speech; words") are legal words in every mode. The same sound rules apply, but a single character **may not copy the last character** of the previous word (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Every legal single-character move is worth **0.5 base points** (whatever the link), without length bonus, **times the normal time factor**: 1.5 / 1 / 0.5 on a 30 s turn (30–21 s, 20–11 s, 10–1 s); the single character becomes the new link (文化 → 话 → 话题). Words are still used once per game. The server answers a copy with "Copied character".
+## How two words connect
+The last character of the previous word is compared with the first character of the new word. Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Only the **highest** tier that applies counts, never a sum, and there is **no length bonus**.
 
-## Points (new scoring, 24.12.2026)
-Only the **best** matching link counts, never a sum. The last character of the previous word is compared with the first character of the new word:
+| Tier | Points | Rule | Example |
+| --- | --- | --- | --- |
+| Same character | **4** | The last character is the first character of a word with two or more syllables, whatever its reading or tone | 音乐 → 乐器 (yuè → yuè), 快乐 → 乐器 (lè → yuè) |
+| Same syllable | **3** | The same normalised syllable, tone ignored | 森林 → 临时 (lín → lín), 女儿 → 耳机 (ér → ěr) |
+| Same group + final | **2** | Initials in the same group, and the same final or a directly similar one | 森林 → 您好 · 灵活 (lín → nín · líng), 周末 → 我们 (mò → wǒ), 使用 → 工作 (yòng → gōng) |
+| One-character word | **1** | A whitelisted one-character word whose sound connects by the same syllable or the same group + final; copying the last character is never valid | 森林 → 您 (lín → nín) |
+| Nothing | 0 | Not valid | 森林 → 民族 (l is Tongue Tip, m is Labial), 广播 → 国家 (b is Labial, g is Tongue Body), 女儿 → 医院 (er has no initial, yi is written with y) |
 
-| Link | Link points | Example |
-| --- | --- | --- |
-| Same character | 3 | 中国 → 国家 |
-| Same pronunciation, same or different tone | 2 | 时间 → 坚信 (jiān → jiān), 时间 → 见到 (jiān → jiàn) |
-| Related initial with the same final | 1 | 时间 → 前世 (j and q share a group) |
-| Same final alone | 1 | 时间 → 年下 (j and n do not) |
+Then the **time factor**: the turn is split into thirds. On a 30 s turn, 30–21 s left → ×3, 20–11 s → ×2, 10–1 s → ×1 (15 s and 60 s turns use the same thirds). The number is the whole second shown on the clock; the Worker and the browser both start at the full time and tick once per second. The factor also applies to a one-character word (1 × 3 / 2 / 1).
 
-**Length bonus** (words of 2 to 6 syllables, one syllable per character): +0, +1, +2, +3, +4. Idioms get the same bonus; there is no separate chengyu bonus.
+**Total = points × time factor**, always a whole number between 1 and 12. 音乐 → 乐器 at 25 s: 4 × 3 = 12; 森林 → 您好 at 15 s: 2 × 2 = 4. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
 
-**Time factor:** the turn is split into thirds. On a 30 s turn, 30–21 s left → ×3, 20–11 s → ×2, 10–1 s → ×1 (15 s and 60 s turns use the same thirds). The number is the whole second shown on the clock; the Worker and the browser both start at the full time and tick once per second.
+## Groups (initials)
+| Group | Initials |
+| --- | --- |
+| Labial / 唇音 | b p m f w |
+| Tongue Tip / 舌尖音 | d t n l z c s zh ch sh r |
+| Tongue Body / 舌面音 | j q x g k h y |
 
-**Total = (link points + length bonus) × time factor.** 中国 → 国家图书馆 with 25 s left: (3 + 3) × 3 = 18. One-character words are worth 0.5 instead of the link value, with no length bonus, and take the same time factor: 文化 → 话 at 25 s = 0.5 × 3 = 1.5, at 15 s = 1, at 5 s = 0.5. A copy of the last character is invalid. Totals are whole numbers or end in .5. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
+There is no sound relation across groups: b never links to g, and l never links to m. **y and w** are written as initials in yi, yue, wu, wai … and sit with their groups (w with the labials, y with the tongue body), but they stay orthographically separate: tier 3 needs the very same letters, so yue → jue is tier 2, yue → yue tier 3. The syllables that are written with no consonant at all (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a **special case**: they are a group of their own and link only to each other, under the same final rules.
 
-## Initial groups
-| Group | Members | Note |
-| --- | --- | --- |
-| 1 | b p m **f** | labials; f added by decision (GAME-05, 24.12.2026) |
-| 2 | d t n l | |
-| 3 | **w** g k h | w added by decision (teaching convention) |
-| 4 | **y** j q x | y added by decision (teaching convention) |
-| 5 | zh ch sh r | |
-| 6 | z c s | |
-| 0 | bare vowels (a, e, er, ai, an …) | their own category, never related to a consonant |
+## Finals
+The same final, or a **directly similar** one. The pairs are symmetric and are not chained:
 
-Six groups (until GAME-05 f stood alone and there were seven). y and w are spelling devices, not consonants: the parser keeps them as a zero initial (`initial === ''`) and only sets a flag (`Syllable.y`, `Syllable.w`); `initialKey` / `syllableGroup` read the flag. These groupings are a teaching convention of the game, not an official classification. Groups only change the points (related initial 2 instead of same final 1), never whether a move is legal.
+an–ang · en–eng · in–ing · ian–iang · uan–uang · uen–ueng · o–uo · iong–ong
 
-## Normalisation of finals
-- y- and w- are expanded to the full final: yi → i, ya → ia, you → iou, yu → ü, yue → üe, yuan → üan, yun → ün, wu → u, wa → ua, wo → uo, wai → uai, wei → uei, wan → uan, wen → uen, wang → uang, weng → ueng.
-- After j q x, written u is ü (ju, que, xuan, jun). Contracted spellings are expanded: iu → iou, ui → uei, un → uen. ü may be written ü, u: or v.
-- **o and uo are one final.** The o of bo po mo fo (and of a bare o) is pronounced uo, so it has the final `uo`, like wo guo kuo huo duo …; 广播 → 国家 is a legal move (same final, 1 point). yo is a final of its own (io).
-- u and ü are different finals (wu/gu/ku/hu never connect with yu/ju/lü). The apical vowel of zhi chi shi ri zi ci si is its own final `-i`.
-- **weng** (ueng) is not equated with ong: hong, gong, kong have a different final, so weng connects only with weng.
+an–ang does not make an–eng, there is no general e–o, ai–ei and ui–ei are not similar, **er** stands alone, and u and ü are different finals (lu / lü).
 
-## Families that now count as related initials
-`w g k h`: u, ua, uo, uai, uei (wei gui kui hui), uan, uen (wen gun kun hun), uang. `y j q x`: i, in, ing, ia, ie, iao, ian, iang, iou (you jiu qiu xiu), iong, ü, üe, üan, ün.
+**One special connection:** only the neutral **么 (me)**, as the last character of a word, also links to the labial o syllables **bo po mo fo wo** (什么 → 模型, 怎么 → 播放, 为什么 → 破坏, 那么 → 我们), for 2 points at most (1 for a one-character word). The hint shows it as "me". It does not work for any other character or tone, and not in the other direction. There are no further exceptions.
 
-## Syllables without an initial, erhua, neutral tone
-- A word that ends in a bare vowel syllable (a, e, er, an, ang …) links to every word whose first syllable has the same final (1 point; the same syllable 2 points, the same character 3). Example: 答案 (àn) → 安全, 办法, 南方, 感觉. There is no wildcard initial; the final must match.
-- The erhua suffix written `r` (一下儿 yi1 xia4 r5) is read as the syllable `er`, never as the initial r. Independent 儿 (er2) is the same final.
-- Neutral tone is tone 5 and is shown without a tone mark (fú qi). Tones are the dictionary tones; no tone sandhi is applied.
-- The apical vowel of zhi chi shi ri and zi ci si is one final (`-i`), so the two families link (1 point). It is not the same final as the i of yi, ji, qi, xi, mi, ni, li.
+## Spelling is normalised first
+- Tone marks and tone numbers give the same result; the neutral tone is tone 5.
+- iu = iou, ui = uei, un = uen. After j q x, written u is ü (ju, que, xuan, jun). ü may be written ü, u: or v.
+- y- and w- are expanded to the full final: yi → i, ya → ia, you → iou, yu → ü, yue → üe, yuan → üan, yun → ün, wu → u, wa → ua, wo → uo, wai → uai, wei → uei, wan → uan, wen → uen, wang → uang, weng → ueng. So bo (final o) and wo (final uo) are the o–uo pair.
+- The apical vowel of zhi chi shi ri zi ci si is its own final `-i`, not the i of bi, yi, li.
+- Polyphonic characters use the reading of the word they stand in (银行 ends in háng, 步行 in xíng).
+- **Erhua:** a separate r (一下儿 yi1 xia4 r5) is not a syllable: the word ends in xià, never in er. A real 儿 (er2, as in 女儿) is er. The character itself still counts as a character for tier 4.
+- **yo** is not a game syllable: nothing links to or from it (only the same character does). The three words that end in it, 哎唷 哎哟 啊哟, are blocked (GAME-08).
+
+## One-character words
+1,120 standalone characters (`scripts/single-words.json`, one reading and a gloss each; this file is the whitelist in the browser and the Worker) are legal words in every mode. A one-character word needs a sound connection (same syllable, or same group + final) and **may not copy the last character** (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). It is worth **1 point**, times the time factor: 3 / 2 / 1 on a 30 s turn. Words are used once per game; the server answers a copy with "Copied character". A character that is not on the whitelist (林) is not a word of the game.
+
+## When a word is refused
+Not in the dictionary · blocked (哎唷 哎哟 啊哟: "Word not allowed: no possible follow-up") · already used · no connection · a copy of the last character. A refused word **never ends the turn**: the message says why, nothing is lost, the clock keeps running, and you can type another word in the same turn.
+
+## New Chain – 新的接龙
+When a chain cannot go on, the game starts a fresh one in **every mode** (Practice, Play vs Computer, Pass & Play, online):
+
+- **A. Dead end:** the word that was just played has no unused follow-up (decided with the real dictionary, the whitelist, the engine and the used words). The New Chain starts at once and nobody loses a life or a point.
+- **B. Everybody failed:** every player still in the game ran out of time on the same word, one after the other, with the time-out and life rules of the mode. A word played in time clears the series; players who are out are not counted; the end of the game comes first. A refused word never counts as a failure.
+
+Points, remaining lives, strikes, used words and the history stay, the turn order continues with the next player, the clock starts again, and the new starting word is shown as an ordinary tile without points. It is unused and has as many legal follow-ups as possible, with the answers of HSK 1–4 weighing first (`pickNewChainWord`). In the history and in the vocabulary review it is marked "New chain". When no unused word has a follow-up, the game ends in order ("Every chain is used up"). The Worker decides everything online: one turn id per turn (a stale clock, word or restart is ignored), the state and the used words are saved in one write, and a room that is woken up again resumes its clock from the saved deadline.
+
+What running out of time costs: Practice nothing (and, as the only player, a New Chain); Play vs Computer: First to 50 and 10 Rounds end the game, 3 Lives takes a life and the computer answers the word; Pass & Play takes a life and the other player gets the same word; online −5 points plus a life (lives game) or a strike (3 strikes put a player out).
 
 ## The hint at the table
-`src/lib/continuation.ts` builds it from the same functions: the last syllable of the current word, its final, the initials of its group that really exist with that final (checked against the table of the 404 syllables in `src/lib/syllables.ts`, which `tests/y-jqx-group.test.ts` compares with the dictionary), and the resulting syllables. Other initials with the same final stay legal (1 point); the hint says so. Words ending in a bare vowel show "Matching final" without initials; bo po mo fo name both spellings (o and uo).
+`src/lib/continuation.ts` builds it with the same function that scores a move (`compatible`): the last syllable, its group (Labial / Tongue Tip / Tongue Body), the initials of the group that really exist with that final, the resulting syllables, and the syllables with the similar final or after 么 under "Also". Syllables without an initial show "Matching final". It names exactly the syllables the rules accept, and the same character always connects as well.
 
 ## Tests
-`tests/pinyin.test.ts`, `tests/scoring.test.ts`, `tests/y-jqx-group.test.ts`, `tests/w-gkh-group.test.ts`, `tests/pinyin-display.test.ts`, `tests/phonetic-engine.test.ts` (compares the rules syllable by syllable with a frozen copy of the rules before GAME-05).
+`tests/scoring.test.ts` (tiers, groups, finals, every pair of syllables against the specification, the base points of the rules sheet), `tests/new-scoring.test.ts` (time factor, totals, display, online = offline), `tests/new-chain.test.ts` (follow-up counting, start words, failures and turn order), `tests/pinyin.test.ts`, `tests/phonetic-engine.test.ts`, `tests/y-jqx-group.test.ts`, `tests/w-gkh-group.test.ts`, `tests/single-words.test.ts`, `tests/blocked-words.test.ts`, `tests/pinyin-display.test.ts`.
 
 ## Dictionary
-`public/dictionary.json` is written by `scripts/preprocess-dictionary.ts` from `cedict-json` 1.2.0: 106,144 words: 345 one-character words (see above) and 105,799 words of 2 to 6 characters, each with one syllable per character, the first usable entry of a word wins, HSK tags from `scripts/hsk-vocab.json`. It carries no phonetic fields; every sound is read from the numbered `pinyin` by the shared parser. The server file `party/public/dictionary.tsv` has five columns: simplified, pinyin, english, chengyu, HSK level.
+`public/dictionary.json` is written by `scripts/preprocess-dictionary.ts` from `cedict-json` 1.2.0: 106,919 words (1,120 one-character words and 105,799 words of 2 to 6 characters, each with one syllable per character), the first usable entry of a word wins, HSK tags from `scripts/hsk-vocab.json`. It carries no phonetic fields; every sound is read from the numbered `pinyin` by the shared parser. The server file `party/public/dictionary.tsv` has five columns: simplified, pinyin, english, chengyu, HSK level.

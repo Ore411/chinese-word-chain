@@ -7,21 +7,20 @@ import MoveFeedback, { MOVE_ERROR_TEXT } from './MoveFeedback';
 import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
+import NewChainNotice from '@/components/NewChainNotice';
 import { CONNECTION_LABELS, moveBreakdown, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
-function FeedbackBanner({ result, lifeLost }: { result: MoveResult; lifeLost: boolean }) {
+function FeedbackBanner({ result }: { result: MoveResult }) {
   if (result.valid) {
     return (
       <MoveFeedback title={`${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
-        {moveBreakdown(result.baseScore, result.lengthBonus, result.speedMultiplier, result.totalScore)}
+        {moveBreakdown(result.baseScore, result.speedMultiplier, result.totalScore)}
       </MoveFeedback>
     );
   }
-  const reason = MOVE_ERROR_TEXT[result.reason ?? 'no-connection'];
-  return lifeLost
-    ? <MoveFeedback title="Life lost">{reason}. A new chain has started.</MoveFeedback>
-    : <MoveFeedback title={reason} />;
+  // A rejected word only says why: the clock keeps running, nothing is lost
+  return <MoveFeedback title={MOVE_ERROR_TEXT[result.reason ?? 'no-connection']} />;
 }
 
 const SUBMODE_LABELS: Record<VsSubmode, string> = {
@@ -62,7 +61,6 @@ export default function GameBoard({
   onSubmit, onReset, onFinish, onLeave,
 }: GameBoardProps) {
   const [input, setInput] = useState('');
-  const lifePenalty = mode === 'pass-and-play' || (mode === 'vs-computer' && vsSubmode === 'lives');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -117,10 +115,7 @@ export default function GameBoard({
       : mode === 'vs-computer' ? (winner === 0 ? 'You win!' : 'Computer wins')
       : `${playerName(winner)} wins`;
     const showLives = mode === 'pass-and-play' || vsSubmode === 'lives';
-    const rejectedLastLife = lifePenalty && lastMoveResult && !lastMoveResult.valid;
-    const detail = mode === 'solo' ? undefined
-      : rejectedLastLife ? `Last life lost: ${MOVE_ERROR_TEXT[lastMoveResult.reason ?? 'no-connection']}.`
-      : offlineReasonText(mode, vsSubmode, gameOverReason);
+    const detail = mode === 'solo' ? undefined : offlineReasonText(mode, vsSubmode, gameOverReason);
 
     // Ranking: the winner first (a game decided by lives can be won with fewer points), a draw shares first place
     const { ranked } = rankPlayers(
@@ -167,7 +162,8 @@ export default function GameBoard({
 
   // ── Playing ───────────────────────────────────────────────────────────────
   if (!currentWord) return null;
-  const previous = chain.length > 1 ? chain[chain.length - 2] : null;
+  // A starting word (the first one, or the one a New Chain brought) has nothing before it on the table
+  const previous = chain.length > 1 && currentWord.playedBy !== 'start' ? chain[chain.length - 2] : null;
   const roundsPlayed = roundsTotal - playerTurnsLeft;
   const byLabel = (entry: ChainEntry) =>
     entry.playedBy === 'start' ? 'starting word' : `${playerName(entry.playedBy)} +${entry.score}`;
@@ -181,6 +177,14 @@ export default function GameBoard({
     chainMode === 'advanced' ? 'Advanced' : null,
     computerLevel != null ? `HSK ≤${computerLevel}` : null,
   ].filter(Boolean).join(' · ');
+
+  // One message at a time. A New Chain is told once (after a dead end it carries the points of the move that caused it, when that was yours);
+  // a word that was refused after it replaces the message, because that one needs an answer.
+  const ender = currentWord.newChain === 'dead-end' ? chain[chain.length - 2] : undefined;
+  const ownMove = ender && ender.playedBy !== 'start' && (mode !== 'vs-computer' || ender.playedBy === 0) && lastMoveResult?.valid ? lastMoveResult : null;
+  const notice = currentWord.newChain && !(lastMoveResult && !lastMoveResult.valid)
+    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${CONNECTION_LABELS[ownMove.connectionType]} +${ownMove.baseScore}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore), points: ownMove.totalScore }} />
+    : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} />;
 
   const seats = (mode === 'solo' ? [0] as const : [0, 1] as const).map(p => ({
     key: String(p),
@@ -212,7 +216,7 @@ export default function GameBoard({
       onKey={handleKey}
       onPlay={handleSubmit}
       onLeave={onLeave}
-      notice={lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} lifeLost={lifePenalty} />}
+      notice={notice}
       wrong={lastMoveResult && !lastMoveResult.valid ? feedbackKey : null}
       footer={
         <>

@@ -29,18 +29,20 @@ test('single words have one selected reading and the same online representation'
   assert.ok(!lookup.has('们'));
 });
 
-test('all phonetic links give half a point times the time factor: 1.5 / 1 / 0.5', () => {
+test('every phonetic link of a whitelisted one-character word gives 1 point times the time factor: 3 / 2 / 1', () => {
   for (const [a, b, kind] of [
     ['文化', '话', 'samePronunciation'], ['中国', '过', 'differentTone'],
-    ['中国', '火', 'relatedInitial'], ['中国', '多', 'sameFinal'],
+    ['中国', '火', 'relatedInitial'], ['森林', '您', 'relatedInitial'],
   ]) {
     for (const [time, factor] of [[1, 1], [10, 1], [11, 2], [20, 2], [21, 3], [30, 3]]) {
       assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30), {
-        valid: true, connectionType: kind, baseScore: 0.5, totalScore: 0.5 * factor,
-        speedMultiplier: factor, lengthBonus: 0,
+        valid: true, connectionType: kind, baseScore: 1, totalScore: factor,
+        speedMultiplier: factor,
       });
     }
   }
+  // the sound alone is not enough across groups: 中国 → 多 (d is Tongue Tip) and 中国 → 他 are refused
+  assert.equal(evaluateMove(get('中国'), get('多'), new Set()).reason, 'no-connection');
 });
 
 test('human and computer moves exclude copies, repeats and unrelated sounds', () => {
@@ -52,14 +54,14 @@ test('human and computer moves exclude copies, repeats and unrelated sounds', ()
   const pool = [...'化画水话'].map(get);
   assert.deepEqual(findValidMoves(prev, pool, used), [get('话')]);
   assert.equal(pickComputerMove(prev, pool, used), get('话'));
-  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 9);
-  assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 1.5);
+  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 12);   // the same character, 4 × 3
+  assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 3);      // huà → huā, a one-character word: 1 × 3
 });
 
-test('half points survive results, review and ranking', () => {
-  const chain = [{ word: get('话'), playedBy: 0, score: 0.5, connectionType: 'samePronunciation' }];
-  assert.equal(deriveResultStats(chain).chainScore, 0.5);
-  assert.equal(reviewWords(chain)[0].connection, 'Same pronunciation +0.5');
+test('one-character points survive results, review and ranking', () => {
+  const chain = [{ word: get('话'), playedBy: 0, score: 1, connectionType: 'samePronunciation' }];
+  assert.equal(deriveResultStats(chain).chainScore, 1);
+  assert.equal(reviewWords(chain)[0].connection, 'Same pronunciation +1');
   assert.equal(rankPlayers([{ id: 'a', name: 'A', score: 10 }, { id: 'b', name: 'B', score: 10.5 }]).winnerId, 'b');
 });
 
@@ -74,9 +76,19 @@ test('expanded single-word list uses the selected everyday readings', () => {
 test('new singles connect by sound and can lead into longer words', () => {
   const used = new Set(['中国']);
   const move = evaluateMove(get('中国'), get('锅'), used);
-  assert.equal(move.totalScore, 1.5);
-  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 9);
+  assert.equal(move.totalScore, 3);                                          // guó → guō, one-character word: 1 × 3
+  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 12);   // the same character: 4 × 3
   assert.equal(evaluateMove(get('火锅'), get('锅'), used).reason, 'copied-character');
   used.add('锅');
   assert.equal(evaluateMove(get('中国'), get('锅'), used).reason, 'already-used');
+});
+
+test('the whitelist exists once: the game reads the key set of scripts/single-words.json, in the browser and in the Worker', async () => {
+  const { SINGLE_WORDS } = await import('../src/lib/singleWords');
+  const keys = Object.keys(JSON.parse(readFileSync('scripts/single-words.json', 'utf8')));
+  assert.deepEqual([...SINGLE_WORDS].sort(), [...keys].sort());
+  assert.equal(SINGLE_WORDS.size, 1120);
+  assert.deepEqual([...SINGLE_WORDS].sort(), words.filter(w => w.wordLength === 1).map(w => w.simplified).sort());
+  assert.match(readFileSync('src/lib/singleWords.ts', 'utf8'), /from '\.\.\/\.\.\/scripts\/single-words\.json'/);
+  assert.match(readFileSync('party/tsconfig.json', 'utf8'), /"resolveJsonModule": true/);
 });

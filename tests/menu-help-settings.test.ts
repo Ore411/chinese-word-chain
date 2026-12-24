@@ -1,42 +1,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreConnection, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER, type WordEntry } from '../src/lib/gameRules';
-import { INITIAL_GROUPS } from '../src/lib/pinyin';
-import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, LENGTH_POINTS, MAX_SPEED_TEXT } from '../src/lib/howToPlay';
+import { scoreConnection, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS } from '../src/lib/howToPlay';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
-const word = (simplified: string, pinyin: string): WordEntry => {
-  const chars = [...simplified];
-  return { simplified, pinyin, english: 'x', firstChar: chars[0], lastChar: chars.at(-1)!, wordLength: chars.length, isChengyu: false, hskLevel: null };
-};
 
-test('the help lists the five links with exactly the points the game scores', () => {
-  assert.equal(HOW_TO_PLAY_CONNECTIONS.length, 5);
+test('the help lists the four links and the one-character word with exactly the points the game scores', () => {
+  assert.equal(HOW_TO_PLAY_CONNECTIONS.length, 4);
   for (const c of HOW_TO_PLAY_CONNECTIONS) assert.equal(c.points, `+${CONNECTION_POINTS[c.type]}`, c.type);
-  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.points), ['+3', '+2', '+2', '+1', '+1']);
+  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.points), ['+4', '+3', '+3', '+2']);
+  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.type), ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial']);
+  assert.equal(SINGLE_WORD_POINTS, 1);
 });
 
-test('every example in the help really is that kind of link (checked with the real scoring function)', () => {
-  const pairs: [string, WordEntry, WordEntry][] = [
-    ['sameCharacter', word('中国', 'zhong1 guo2'), word('国家', 'guo2 jia1')],
-    ['samePronunciation', word('时间', 'shi2 jian1'), word('坚强', 'jian1 qiang2')],
-    ['differentTone', word('中国', 'zhong1 guo2'), word('过年', 'guo4 nian2')],
-    ['relatedInitial', word('中国', 'zhong1 guo2'), word('火车', 'huo3 che1')],
-    ['sameFinal', word('中国', 'zhong1 guo2'), word('多谢', 'duo1 xie4')],
+test('every example in the help really is that kind of link (checked with the real scoring function and the dictionary)', () => {
+  const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
+  const get = (w: string) => { const e = dictionary.get(w); assert.ok(e, w); return e; };
+  const pairs: [string, string, string][] = [
+    ['sameCharacter', '音乐', '乐器'], ['sameCharacter', '快乐', '乐器'],
+    ['samePronunciation', '森林', '临时'],
+    ['differentTone', '女儿', '耳机'],
+    ['relatedInitial', '森林', '您好'], ['relatedInitial', '周末', '我们'],
   ];
   for (const [type, a, b] of pairs) {
-    assert.equal(scoreConnection(a, b).type, type, `${a.simplified} → ${b.simplified}`);
+    assert.equal(scoreConnection(get(a), get(b)).type, type, `${a} → ${b}`);
     const row = HOW_TO_PLAY_CONNECTIONS.find(c => c.type === type)!;
-    assert.ok(row.example.startsWith(`${a.simplified} → ${b.simplified}`), `${type} example`);
+    assert.ok(row.example.includes(`${a} → ${b}`), `${type} example ${a} → ${b}`);
   }
+  // the one-character example and the 么 example of the dialog
+  assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
+  assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
+  assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
+  assert.ok(read('src/components/menu/HowToPlayDialog.tsx').includes('森林 → 您 → 您好'));
+  assert.ok(read('src/components/menu/HowToPlayDialog.tsx').includes('什么 → 模型'));
 });
 
-test('the help text about initial groups, speed and bonuses comes from the rules, so it cannot drift', () => {
-  assert.equal(INITIAL_GROUPS_TEXT, 'b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s');
-  assert.equal(INITIAL_GROUPS_TEXT, INITIAL_GROUPS.map(g => g.join(' ')).join(' · '));
+test('the help text about groups, finals, speed and one-character words comes from the rules, so it cannot drift', () => {
+  assert.deepEqual(GROUPS_TEXT, ['Labial / 唇音: b p m f w', 'Tongue Tip / 舌尖音: d t n l z c s zh ch sh r', 'Tongue Body / 舌面音: j q x g k h y']);
+  assert.equal(FINAL_PAIRS_TEXT, 'an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong');
   assert.equal(MAX_SPEED_TEXT, String(MAX_SPEED_MULTIPLIER));
-  assert.deepEqual(LENGTH_POINTS, [1, 2, 3, 4]);
+  assert.deepEqual(SINGLE_SPEED_POINTS, [3, 2, 1]);
+  assert.equal(MOST_POINTS, 12);
 });
 
 test('How to play: shared dialog, parchment, the example, new scoring rules, Close in jade and in view', () => {
@@ -48,15 +53,22 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
     'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
     '<b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.',
-    'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.',
+    'there is no bonus for length',
+    '<b>Same group + final:</b>',
+    'Syllables without an initial (a, an, e, er …) only link to each other',
+    'The neutral <span lang="zh-CN">么</span> (me) is the one special case',
+    '<b>One-character words</b> must be on the list of everyday words and connect by sound',
     'the middle third ×2 (gold) and the last third ×1 (red)',
     'at 20 and 10 seconds left',
-    'One-character words</b> are worth {SINGLE_WORD_POINTS} points, multiplied by the speed bonus ({SINGLE_SPEED_POINTS.join(\' / \')} points), with no length bonus.',
-    'without copying the last character',
-    '文化 → 话 → 话题',
-    'adds one point per syllable after the second',
-    'Running out of time costs a life. You have 3 lives.',
-    'The same rule applies to idioms',
+    '森林 → 您 → 您好 (lín → nín)',
+    '<b>New Chain – 新的接龙:</b>',
+    'Nobody loses a life for a dead end, and points, lives and the words already played stay.',
+    '<b>A word that is not accepted</b>',
+    'you can type another word in the same turn until time is up',
+    '<b>Running out of time</b> depends on the game. Practice: no life is lost, and a New Chain starts.',
+    'in First to 50 and 10 Rounds the game ends; in the 3 Lives game you lose a life and the computer answers the word.',
+    'Pass &amp; Play: you lose a life of your {STARTING_LIVES}',
+    'Online: you lose {TIMEOUT_PENALTY} points, plus a life in a lives game, or a strike in the other games ({MAX_TIMEOUTS} strikes put you out)',
   ]) assert.ok(dlg.includes(sentence), sentence);
   assert.match(dlg, /<PinyinInstructions/);                              // the device-specific keyboard steps are kept
   assert.match(dlg, /data-autofocus className=\{styles\.close\} onClick=\{close\}>Close/);   // Close: the primary (jade) button

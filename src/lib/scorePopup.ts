@@ -44,10 +44,15 @@ export function popupLabel(points: number): string {
   return `+${points}`;
 }
 
-/** Ignore snapshots on mount, repeated clock updates, chain resets and other players' scores. */
+/**
+ * Ignore snapshots on mount, repeated clock updates, other players' scores and a chain that did not grow by a move.
+ * A move that ends the chain arrives together with the new starting word (two entries at once): the move still pops.
+ */
 export function popupPoints(previousLength: number, chain: readonly Move[], mode: GameMode | 'online', myIndex?: number | null) {
-  const move = chain.at(-1);
-  if (!move || chain.length !== previousLength + 1 || move.playedBy === 'start' || move.score <= 0) return null;
+  const last = chain.at(-1);
+  const grown = chain.length - previousLength;
+  const move = grown === 1 ? last : grown === 2 && last?.playedBy === 'start' ? chain.at(-2) : undefined;
+  if (!move || move.playedBy === 'start' || move.score <= 0) return null;
   if (mode === 'online' && (myIndex == null || move.playerIndex !== myIndex)) return null;
   if (mode === 'vs-computer' && move.playedBy !== 0) return null;
   return move.score;
