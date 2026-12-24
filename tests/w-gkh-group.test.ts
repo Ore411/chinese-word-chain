@@ -117,7 +117,7 @@ test('the dictionary entries behave the same as the hand-written ones', () => {
   assert.equal(scoreConnection(get('阳光'), get('忘记')).type, 'relatedInitial');
 });
 
-test('the grouping changes points, never validity: a word is a legal move exactly when the character or the final matches', () => {
+test('matching characters connect longer words only, otherwise the final must match', () => {
   const dict = dictionary();
   const prevs = [...dict.filter(e => /\b(wu|wai|wei|wen|wan|wang|wa|wo|gu|ku|hu|gui|hui|kui)[0-5]$/.test(e.pinyin)).slice(0, 250), ...dict.slice(0, 100)];
   for (const prev of prevs) {
@@ -125,7 +125,7 @@ test('the grouping changes points, never validity: a word is a legal move exactl
     for (const e of dict) {
       if (e === prev) continue;
       const first = firstSyllableOf(e.pinyin);
-      const expected = prev.lastChar === e.firstChar || (!!first && first.final === last.final);
+      const expected = prev.lastChar === e.firstChar ? e.wordLength > 1 : !!first && first.final === last.final;
       assert.equal(scoreConnection(prev, e).type !== 'invalid', expected, `${prev.simplified} → ${e.simplified}`);
     }
   }

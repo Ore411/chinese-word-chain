@@ -7,11 +7,14 @@ import MoveFeedback, { MOVE_ERROR_TEXT } from './MoveFeedback';
 import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
-import { CONNECTION_LABELS, type MoveResult } from '@/lib/gameRules';
+import { SINGLE_WORD_POINTS, CONNECTION_LABELS, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
 function FeedbackBanner({ result, lifeLost }: { result: MoveResult; lifeLost: boolean }) {
   if (result.valid) {
+    if (result.baseScore === SINGLE_WORD_POINTS) {
+      return <MoveFeedback title={CONNECTION_LABELS[result.connectionType]} score={result.totalScore}>One-character word</MoveFeedback>;
+    }
     const bonusLabel = result.chengyuBonus ? `成语 +${result.chengyuBonus}` : result.lengthBonus ? `length +${result.lengthBonus}` : null;
     return (
       <MoveFeedback title={`${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>

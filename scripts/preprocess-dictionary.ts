@@ -18,16 +18,23 @@ const CHINESE_ONLY = /^[一-鿿]+$/;
 const hskVocabPath = join(process.cwd(), 'scripts', 'hsk-vocab.json');
 const HSK_VOCAB: Record<string, number> = JSON.parse(readFileSync(hskVocabPath, 'utf-8'));
 
+// One standalone reading and a short learner gloss per character. Require
+// an exact CC-CEDICT reading, avoiding surnames and unrelated senses.
+const singles = new Map<string, [string, string]>(Object.entries(
+  JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'single-words.json'), 'utf8'))
+));
 const results: WordEntry[] = [];
 const seen = new Set<string>();
 
 for (const entry of cedict as { traditional: string; simplified: string; pinyin: string; english: string[] }[]) {
-  const { simplified, traditional, pinyin, english } = entry;
+  const { simplified, pinyin, english } = entry;
 
   if (!CHINESE_ONLY.test(simplified)) continue;
 
   const wordLength = [...simplified].length;
-  if (wordLength < 2 || wordLength > 6) continue;
+  if (wordLength > 6) continue;
+  const single = singles.get(simplified);
+  if (wordLength === 1 && single?.[0] !== pinyin) continue;
 
   // Skip duplicates (keep the first usable entry). A word is only marked as seen once it has passed the syllable check:
   // an earlier entry with the wrong number of syllables must not hide a later, correct one (中意, 中欧).
@@ -37,7 +44,7 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   if (syllables.length !== wordLength) continue;
   seen.add(simplified);
 
-  const englishFull = Array.isArray(english) ? english.join('; ') : String(english);
+  const englishFull = single?.[1] ?? (Array.isArray(english) ? english.join('; ') : String(english));
   const englishStr = englishFull.length > 100 ? englishFull.slice(0, 97) + '…' : englishFull;
   const isChengyu = wordLength === 4 &&
     englishFull.toLowerCase().split(/[/;,]/).some(d => /\bidiom\b|\bchengyu\b|\bset phrase\b/i.test(d));
@@ -54,10 +61,14 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   });
 }
 
+for (const word of singles.keys()) {
+  if (word.length !== 1 || !seen.has(word)) throw new Error(`Check single word and reading: ${word}`);
+}
+
 const outPath = join(process.cwd(), 'public', 'dictionary.json');
 writeFileSync(outPath, JSON.stringify(results));
 
 console.log(`Wrote ${results.length} entries to ${outPath}`);
 console.log(`Chengyu: ${results.filter(e => e.isChengyu).length}`);
-console.log(`By length: ${[2,3,4,5,6].map(n => `${n}-char: ${results.filter(e => e.wordLength === n).length}`).join(', ')}`);
+console.log(`By length: ${[1,2,3,4,5,6].map(n => `${n}-char: ${results.filter(e => e.wordLength === n).length}`).join(', ')}`);
 console.log(`HSK coverage: ${[1,2,3,4,5,6].map(l => `L${l}: ${results.filter(e => e.hskLevel === l).length}`).join(', ')}, untagged: ${results.filter(e => e.hskLevel === null).length}`);

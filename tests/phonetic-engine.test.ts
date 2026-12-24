@@ -223,6 +223,8 @@ test('the only words without any continuation are the three yo interjections', (
     for (const [f, c] of firstByChar.get(w.lastChar) ?? []) if (f !== last.final) n += c;
     const first = parseSyllable(w.pinyin.split(' ')[0])!;
     if (first.final === last.final || w.firstChar === w.lastChar) n -= 1;    // the word itself
+    // A single-character reply copying the last tile is illegal even when its reading differs.
+    if (w.wordLength > 1 && byWord.has(w.lastChar)) n -= 1;
     if (n === 0) dead.push(w.simplified);
   }
   assert.deepEqual(dead.sort(), ['哎唷', '哎哟', '啊哟'].sort());
@@ -291,12 +293,12 @@ test('every hint lists only initials whose group shares the final, and every spe
 
 // ── dictionary data and the shared code of client, server and computer ─────────────────────────
 
-test('the dictionary has 105,799 words, each once, and no second pinyin parse in the data', () => {
-  assert.equal(dict.length, 105799);
+test('the dictionary retains 105,799 multi-character words, each once, and no second pinyin parse in the data', () => {
+  assert.equal(dict.filter(w => w.wordLength > 1).length, 105799);
   assert.equal(new Set(dict.map(w => w.simplified)).size, dict.length);
   for (const w of ['中意', '中欧']) assert.ok(byWord.has(w), `${w} is in the dictionary`);
   assert.deepEqual(Object.keys(dict[0]).sort(), ['english', 'firstChar', 'hskLevel', 'isChengyu', 'lastChar', 'pinyin', 'simplified', 'wordLength']);
-  assert.equal(dict.filter(w => w.hskLevel !== null).length, 1085);
+  assert.equal(dict.filter(w => w.wordLength > 1 && w.hskLevel !== null).length, 1085);
 });
 
 test('preprocessing marks a word as seen only after its syllable count is right, and writes no legacy syllable fields', () => {

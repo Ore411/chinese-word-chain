@@ -15,9 +15,10 @@ export function useCountUp(target: number, ms = 900): number {
     if (instant) return;
     let frame = 0;
     const start = performance.now();
+    const step = Number.isInteger(target) ? 1 : 0.5;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / ms);
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      setValue(Math.round(target * (1 - Math.pow(1 - t, 3)) / step) * step);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

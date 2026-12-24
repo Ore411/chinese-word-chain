@@ -2,6 +2,7 @@
 
 import { TeahouseDialog, TeahouseButton, TeahousePanel, MahjongTile } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
+import { SINGLE_WORD_POINTS } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, ADVANCED_TEXT, MAX_SPEED_TEXT } from '@/lib/howToPlay';
 import { playTileClick } from '@/lib/sound';
@@ -36,6 +37,9 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
           <p className={styles.text}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.</p>
           <PinyinInstructions className={styles.steps} />
 
+          <p className={styles.text}>
+            <b>One-character words</b> earn exactly {SINGLE_WORD_POINTS} points, with no bonuses. Match the sound without copying the last character. Try <span lang="zh-CN">文化 → 话 → 话题</span>. The first move works because <span lang="zh-CN">化</span> and <span lang="zh-CN">话</span> both sound like huà.
+          </p>
           <ul className={styles.links} aria-label="Links and points">
             {HOW_TO_PLAY_CONNECTIONS.map(c => (
               <li key={c.type} className={styles.link}>
@@ -52,12 +56,12 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
             Related initials sit in the same group: {INITIAL_GROUPS_TEXT}. For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.
           </p>
           <p className={styles.note}>
-            <b>Speed:</b> your points are multiplied by the clock. 30 seconds left means {MAX_SPEED_TEXT}×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.
+            <b>Speed:</b> for longer words, your points are multiplied by the clock. 30 seconds left means {MAX_SPEED_TEXT}×, 29 seconds 2.9×, and so on, so answer within the first two seconds for triple points.
           </p>
           <p className={styles.note}>
             {RULESET_CHOICE
               ? <><b>Learner</b> scores only the links above. <b>Advanced</b> adds bonus points for longer words (3 characters +{ADVANCED_TEXT.three}, 4 characters +{ADVANCED_TEXT.four}, 5+ characters +{ADVANCED_TEXT.fiveUp}) and for chengyu idioms (+{ADVANCED_TEXT.chengyu}, instead of the length bonus).</>
-              : <>Each link scores the points above, multiplied by the speed bonus.</>}
+              : <>For longer words, each link scores the points above, multiplied by the speed bonus.</>}
           </p>
           <p className={styles.note}>Running out of time costs a life. You have 3 lives.</p>
         </TeahousePanel>

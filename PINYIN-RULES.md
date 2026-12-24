@@ -5,6 +5,9 @@ Where the connection between two words is decided: `src/lib/gameRules.ts` (`scor
 ## When a word is a legal move
 The last character of the previous word equals the first character of the next word, **or** the last syllable of the previous word and the first syllable of the next word have the same normalised **final** (tone ignored). Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Initial groups never decide legality; they only decide the points.
 
+## One-character words (#002, 24.12.2026)
+345 hand-picked standalone characters (`scripts/single-words.json`: one reading and a short gloss each, such as 话 hua4 "speech; words") are legal words in every mode. The same sound rules apply, but a single character **may not copy the last character** of the previous word (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Every legal single-character move scores exactly **0.5 points**, without word-length or chengyu bonus and without the speed multiplier, in the Standard and the Advanced ruleset; the single character becomes the new link (文化 → 话 → 话题). Longer words score as before. Words are still used once per game. The server answers a copy with "Copied character".
+
 ## Points (unchanged)
 5 same character · 4 same pronunciation · 3 different tone · 2 related initial · 1 same final. A connection counts as *related initial* when the final matches and both initials belong to the same group.
 
@@ -44,4 +47,4 @@ Six groups (until GAME-05 f stood alone and there were seven). y and w are spell
 `tests/pinyin.test.ts`, `tests/scoring.test.ts`, `tests/y-jqx-group.test.ts`, `tests/w-gkh-group.test.ts`, `tests/pinyin-display.test.ts`, `tests/phonetic-engine.test.ts` (compares the rules syllable by syllable with a frozen copy of the rules before GAME-05).
 
 ## Dictionary
-`public/dictionary.json` is written by `scripts/preprocess-dictionary.ts` from `cedict-json` 1.2.0: 105,799 words of 2 to 6 characters with one syllable per character, the first usable entry of a word wins, HSK tags from `scripts/hsk-vocab.json`. It carries no phonetic fields; every sound is read from the numbered `pinyin` by the shared parser. The server file `party/public/dictionary.tsv` has five columns: simplified, pinyin, english, chengyu, HSK level.
+`public/dictionary.json` is written by `scripts/preprocess-dictionary.ts` from `cedict-json` 1.2.0: 106,144 words: 345 one-character words (see above) and 105,799 words of 2 to 6 characters, each with one syllable per character, the first usable entry of a word wins, HSK tags from `scripts/hsk-vocab.json`. It carries no phonetic fields; every sound is read from the numbered `pinyin` by the shared parser. The server file `party/public/dictionary.tsv` has five columns: simplified, pinyin, english, chengyu, HSK level.

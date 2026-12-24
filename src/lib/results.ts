@@ -148,6 +148,7 @@ export function shortMeaning(english: string, n = 2): string {
 export function connectionCaption(entry: ResultChainEntry, chainMode: ChainMode = 'learner'): string | null {
   const type = entry.connectionType as ConnectionType;
   if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
+  if (entry.word.wordLength === 1) return `${CONNECTION_LABELS[type]} +${entry.score}`;
   let text = `${CONNECTION_LABELS[type]} +${CONNECTION_POINTS[type]}`;
   if (chainMode === 'advanced') {
     if (entry.word.isChengyu) text += ` · 成语 +${ADVANCED_BONUSES.chengyu}`;

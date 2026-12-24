@@ -122,7 +122,7 @@ export default function MultiplayerBoard({
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : success && (
           <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={current.score}>
-            {current.speedMultiplier.toFixed(1)}× speed
+            {current.word.wordLength === 1 ? 'One-character word' : `${current.speedMultiplier.toFixed(1)}× speed`}
           </MoveFeedback>
         )}
       wrong={error || null}

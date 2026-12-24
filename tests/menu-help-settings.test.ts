@@ -52,7 +52,10 @@ test('How to play: shared dialog, parchment, the example, every old sentence, Cl
     'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.',
     'your points are multiplied by the clock. 30 seconds left means',
     'so answer within the first two seconds for triple points.',
-    'Each link scores the points above, multiplied by the speed bonus.',
+    'One-character words</b> earn exactly {SINGLE_WORD_POINTS} points',
+    'without copying the last character',
+    '文化 → 话 → 话题',
+    'For longer words, each link scores the points above, multiplied by the speed bonus.',
     'Running out of time costs a life. You have 3 lives.',
     'for chengyu idioms',
   ]) assert.ok(dlg.includes(sentence), sentence);

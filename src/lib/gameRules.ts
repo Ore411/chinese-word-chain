@@ -26,12 +26,12 @@ export type ConnectionType =
   | 'sameFinal'
   | 'invalid';
 
-export type InvalidReason = 'not-found' | 'already-used' | 'no-connection';
+export type InvalidReason = 'not-found' | 'already-used' | 'no-connection' | 'copied-character';
 
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** Connection points (1–5), before bonuses and the speed multiplier. */
+  /** Base points (0.5 for single words, otherwise 1–5), before bonuses and the speed multiplier. */
   baseScore: number;
   lengthBonus: number;
   chengyuBonus: number;
@@ -48,6 +48,8 @@ export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number):
   const left = Math.min(Math.max(timeRemaining, 0), turnSeconds);
   return Math.max(0.1, Math.round((left / turnSeconds) * MAX_SPEED_MULTIPLIER * 10) / 10);
 }
+
+export const SINGLE_WORD_POINTS = 0.5;
 
 /** Points for each connection type. Only the highest applicable one is awarded. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
@@ -98,7 +100,7 @@ const score = (type: ConnectionType): ConnectionScore => ({ type, points: CONNEC
  * Pronunciation comes from each word's own pinyin, so polyphonic characters use their reading in that word.
  */
 export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionScore {
-  if (prev.lastChar === next.firstChar) return score('sameCharacter');
+  if (prev.lastChar === next.firstChar) return next.wordLength === 1 ? NO_CONNECTION : score('sameCharacter');
 
   const a = lastSyllableOf(prev.pinyin);
   const b = firstSyllableOf(next.pinyin);
@@ -127,7 +129,17 @@ export function evaluateMove(
   if (usedWords.has(next.simplified)) return invalid('already-used');
 
   const connection = scoreConnection(prev, next);
-  if (connection.type === 'invalid') return invalid('no-connection');
+  if (connection.type === 'invalid') {
+    return invalid(prev.lastChar === next.firstChar ? 'copied-character' : 'no-connection');
+  }
+
+  // Preserve the phonetic category for feedback, but award a fixed half point.
+  if (next.wordLength === 1) {
+    return {
+      valid: true, connectionType: connection.type, baseScore: SINGLE_WORD_POINTS,
+      lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: SINGLE_WORD_POINTS,
+    };
+  }
 
   // Advanced ruleset only: chengyu bonus replaces the word-length bonus
   const advanced = chainMode === 'advanced';

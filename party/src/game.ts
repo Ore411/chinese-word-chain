@@ -293,6 +293,7 @@ export class GameRoom extends Server<Env> {
     if (!result.valid) {
       this.state.lastMoveError =
         result.reason === 'already-used' ? 'Word already used' :
+        result.reason === 'copied-character' ? 'Copied character' :
         'Invalid connection';
       this.broadcastState();
       return;
