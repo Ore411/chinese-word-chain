@@ -64,7 +64,7 @@ function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }
         <TeahouseProgress value={timeRemaining / turnSeconds} tone="timer" durationSeconds={paused ? undefined : turnSeconds} label="Time left" />
       </div>
       <span className={styles.seconds}>
-        <span>{timeRemaining}</span>s · <span>{multiplier}</span>×
+        <span>{timeRemaining}</span>s · ×<span>{multiplier}</span>
       </span>
     </div>
   );

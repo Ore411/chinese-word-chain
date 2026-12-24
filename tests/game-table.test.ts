@@ -91,7 +91,7 @@ test('the seats show every player (up to ten) without scrolling, mark whose turn
 test('the countdown reserves a fixed readout including two seconds digits and the multiplier', () => {
   assert.match(tableCss, /\.seconds \{ flex: 0 0 [\d.]+em;/);
   assert.match(tableCss, /\.seconds > span:first-child \{ width: 2ch;/);
-  assert.match(table, /<span>\{timeRemaining\}<\/span>s · <span>\{multiplier\}<\/span>×/);
+  assert.match(table, /<span>\{timeRemaining\}<\/span>s · ×<span>\{multiplier\}<\/span>/);
 });
 
 test('both clocks restart on a new word, interpolate between ticks and stop for the computer', () => {
