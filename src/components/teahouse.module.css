@@ -45,7 +45,7 @@
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 150, 0.16);
 }
 
-/* ── Countdown: a gold inlay set into the wood ─────────── */
+/* ── Countdown: three scoring tiers ─────────── */
 .timer { display: flex; flex: none; align-items: center; gap: var(--tea-space-3); }
 .inlay { flex: 1; min-width: 0; }
 .typingTimer { display: none; margin-bottom: 8px; }

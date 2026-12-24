@@ -5,7 +5,7 @@ import type { RoomState } from '@/hooks/useMultiplayerGame';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
-import { CONNECTION_LABELS, type ConnectionType } from '@/lib/gameRules';
+import { wordLengthBonus, moveBreakdown, CONNECTION_LABELS, CONNECTION_POINTS, type ConnectionType } from '@/lib/gameRules';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
@@ -89,6 +89,7 @@ export default function MultiplayerBoard({
   const turnPlayer = players.find(p => p.index === currentPlayerIndex);
   const error = lastMoveError ?? serverError;
   const connection = current.connectionType;
+  const bonus = wordLengthBonus(current.word.wordLength);
   const success = current.playedBy !== 'start' && current.playerIndex === myIndex &&
     connection !== 'invalid' && Object.hasOwn(CONNECTION_LABELS, connection);
 
@@ -122,7 +123,7 @@ export default function MultiplayerBoard({
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : success && (
           <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={current.score}>
-            {current.word.wordLength === 1 ? 'One-character word' : `${current.speedMultiplier.toFixed(1)}× speed`}
+            {current.word.wordLength === 1 ? 'One-character word' : moveBreakdown(CONNECTION_POINTS[connection as ConnectionType], bonus, current.speedMultiplier, current.score)}
           </MoveFeedback>
         )}
       wrong={error || null}

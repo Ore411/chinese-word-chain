@@ -8,8 +8,8 @@ import menu from '@/app/menu.module.css';
 import styles from './modeTiles.module.css';
 
 const OPTIONS: { value: ChainMode; label: string; src: string; description: string }[] = [
-  { value: 'learner', label: 'Learner', src: '/art/tile-crane.webp', description: 'Link words by character or sound for 1–5 points each.' },
-  { value: 'advanced', label: 'Advanced', src: '/art/tile-phoenix.webp', description: 'Same 1–5 point links, plus bonus points for long words and 成语 idioms.' },
+  { value: 'learner', label: 'Learner', src: '/art/tile-crane.webp', description: 'Link words by character or sound. Longer words and a quick answer earn more.' },
+  { value: 'advanced', label: 'Advanced', src: '/art/tile-phoenix.webp', description: 'The same rules and the same points as Learner.' },
 ];
 
 export function chainModeDescription(mode: ChainMode): string {

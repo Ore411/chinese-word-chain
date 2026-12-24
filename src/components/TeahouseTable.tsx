@@ -54,14 +54,14 @@ interface Props {
 
 const MUTE_KEY = 'soundMuted';
 
-/** The turn countdown: a gold inlay bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
-function Countdown({ className, timeRemaining, turnSeconds, multiplier, low }: { className: string; timeRemaining: number; turnSeconds: number; multiplier: number; low: boolean }) {
+/** The turn countdown: a three-stage bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
+function Countdown({ className, timeRemaining, turnSeconds, multiplier }: { className: string; timeRemaining: number; turnSeconds: number; multiplier: number }) {
   return (
-    <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier.toFixed(1)} times points`}>
+    <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier} times points`}>
       <div className={styles.inlay} aria-hidden="true">
-        <TeahouseProgress value={timeRemaining / turnSeconds} low={low} label="Time left" />
+        <TeahouseProgress value={timeRemaining / turnSeconds} tone="timer" label="Time left" />
       </div>
-      <span className={styles.seconds}>{timeRemaining}s · {multiplier.toFixed(1)}×</span>
+      <span className={styles.seconds}>{timeRemaining}s · {multiplier}×</span>
     </div>
   );
 }
@@ -80,11 +80,10 @@ export default function TeahouseTable({
 
   const characters = [...current.simplified];
   // What the next word may start with: the same character, or a syllable with this final. The hint comes from the same
-  // phonetic rules that score the move (the initials listed score 2 points, other initials 1 point).
+  // phonetic rules that score the move.
   const hint = continuationHint(current.pinyin);
   const finals = hint ? (hint.alsoFinal ? `${hint.final} or ${hint.alsoFinal}` : hint.final) : '';
   const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
-  const low = timeRemaining <= turnSeconds * 0.27;
 
   return (
     <div className={styles.scene} data-teahouse>
@@ -105,7 +104,7 @@ export default function TeahouseTable({
               seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
             />
 
-            <Countdown className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} low={low} />
+            <Countdown className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
 
             <div className={styles.previous}>
               {previous ? (
@@ -159,7 +158,7 @@ export default function TeahouseTable({
           <div className={styles.entry}>
             {notice}
             {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead (the same countdown, shown in the other place) */}
-            <Countdown className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} low={low} />
+            <Countdown className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   scoreConnection, evaluateMove, findValidMoves, calcSpeedMultiplier, wordLengthBonus,
-  CONNECTION_POINTS, ADVANCED_BONUSES, type WordEntry,
+  CONNECTION_POINTS, type WordEntry,
 } from '../src/lib/gameRules';
 
 /** Builds a dictionary-like entry; pinyin is numbered with one syllable per character. */
@@ -23,30 +23,30 @@ const connect = (a: string, b: string) => scoreConnection(real(a), real(b));
 
 // ── The five connection categories (examples from the rules) ──────────────────
 
-test('5 points: same character (中国 → 国家)', () => {
-  assert.deepEqual(connect('中国', '国家'), { type: 'sameCharacter', points: 5 });
+test('3 points: same character (中国 → 国家)', () => {
+  assert.deepEqual(connect('中国', '国家'), { type: 'sameCharacter', points: 3 });
 });
 
-test('4 points: same pronunciation, different character (时间 → 坚强, jiān → jiān)', () => {
-  assert.deepEqual(connect('时间', '坚强'), { type: 'samePronunciation', points: 4 });
+test('2 points: same pronunciation, different character (时间 → 坚强, jiān → jiān)', () => {
+  assert.deepEqual(connect('时间', '坚强'), { type: 'samePronunciation', points: 2 });
 });
 
-test('3 points: different tone (中国 → 过年, guó → guò)', () => {
-  assert.deepEqual(connect('中国', '过年'), { type: 'differentTone', points: 3 });
+test('2 points: different tone (中国 → 过年, guó → guò)', () => {
+  assert.deepEqual(connect('中国', '过年'), { type: 'differentTone', points: 2 });
 });
 
-test('2 points: related initial, same final (中国 → 火车, guó → huǒ)', () => {
-  assert.deepEqual(connect('中国', '火车'), { type: 'relatedInitial', points: 2 });
+test('1 point: related initial, same final (中国 → 火车, guó → huǒ)', () => {
+  assert.deepEqual(connect('中国', '火车'), { type: 'relatedInitial', points: 1 });
 });
 
 test('1 point: same final, unrelated initial (中国 → 多谢, guó → duō)', () => {
   assert.deepEqual(connect('中国', '多谢'), { type: 'sameFinal', points: 1 });
 });
 
-test('point values are 5, 4, 3, 2, 1', () => {
+test('point values are 3, 2, 2, 1, 1', () => {
   assert.deepEqual(
     [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.differentTone, CONNECTION_POINTS.relatedInitial, CONNECTION_POINTS.sameFinal],
-    [5, 4, 3, 2, 1],
+    [3, 2, 2, 1, 1],
   );
 });
 
@@ -65,14 +65,14 @@ test('similar finals no longer connect (an ↔ ang, in ↔ ing, ui ↔ ei, e ↔
 });
 
 test('only the highest applicable score is awarded, and same character beats a matching sound', () => {
-  // 国 → 国: identical characters (5) even though the sound also matches
-  assert.equal(scoreConnection(word('中国', 'zhong1 guo2'), word('国家', 'guo2 jia1')).points, 5);
-  // identical initial+final+tone is 4, never 4 + 3 + ...
-  assert.equal(connect('时间', '坚强').points, 4);
+  // 国 → 国: identical characters (3) even though the sound also matches
+  assert.equal(scoreConnection(word('中国', 'zhong1 guo2'), word('国家', 'guo2 jia1')).points, 3);
+  // same sound earns two points regardless of tone
+  assert.equal(connect('时间', '坚强').points, 2);
 });
 
-test('same character scores 5 even when the two words read it differently', () => {
-  assert.equal(scoreConnection(word('银行', 'yin2 hang2'), word('行走', 'xing2 zou3')).points, 5);
+test('same character scores 3 even when the two words read it differently', () => {
+  assert.equal(scoreConnection(word('银行', 'yin2 hang2'), word('行走', 'xing2 zou3')).points, 3);
 });
 
 test('related initials are only those within a group', () => {
@@ -167,44 +167,37 @@ test('an invalid connection is rejected with no score', () => {
   assert.equal(result.totalScore, 0);
 });
 
-test('Standard ruleset: connection points only, no word-length or chengyu bonus', () => {
-  const next = word('国家大事', 'guo2 jia1 da4 shi4', { isChengyu: true });
-  const r = evaluateMove(real('中国'), next, new Set(), 30, 30, 'learner');
-  assert.equal(r.valid, true);
-  assert.equal(r.baseScore, 5);
-  assert.equal(r.lengthBonus, 0);
-  assert.equal(r.chengyuBonus, 0);
-  assert.equal(r.totalScore, 15);   // 5 × 3.0 speed
-});
-
-test('Advanced ruleset: same connection points plus length and chengyu bonuses', () => {
-  const prev = real('中国');
-  const three = word('国务院', 'guo2 wu4 yuan4');
-  const four = word('国泰民安', 'guo2 tai4 min2 an1');
+test('the bonus is one per syllable after two, including idioms', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(wordLengthBonus), [0, 0, 1, 2, 3, 4]);
   const idiom = word('国泰民安', 'guo2 tai4 min2 an1', { isChengyu: true });
-  const five = word('国家公务员', 'guo2 jia1 gong1 wu4 yuan2');
-  const total = (n: WordEntry) => evaluateMove(prev, n, new Set(), 30, 30, 'advanced');
-  assert.deepEqual([total(three).baseScore, total(three).lengthBonus, total(three).totalScore], [5, 2, 21]);
-  assert.deepEqual([total(four).lengthBonus, total(four).totalScore], [4, 27]);
-  assert.deepEqual([total(idiom).lengthBonus, total(idiom).chengyuBonus, total(idiom).totalScore], [0, 5, 30]);   // chengyu replaces length bonus
-  assert.deepEqual([total(five).lengthBonus, total(five).totalScore], [6, 33]);
-  assert.equal(total(real('国家')).lengthBonus, 0);
+  const r = evaluateMove(real('中国'), idiom, new Set(), 30, 30);
+  assert.deepEqual([r.baseScore, r.lengthBonus, r.totalScore], [3, 2, 15]);
 });
 
-test('bonus values are configurable in one place', () => {
-  assert.equal(wordLengthBonus(2), ADVANCED_BONUSES.wordLength[2]);
-  assert.equal(wordLengthBonus(3), 2);
-  assert.equal(wordLengthBonus(4), 4);
-  assert.equal(wordLengthBonus(5), 6);
-  assert.equal(wordLengthBonus(6), 6);
+test('each timer spends exactly one third of its seconds in each tier', () => {
+  for (const seconds of [15, 30, 60]) {
+    const third = seconds / 3;
+    for (let left = seconds; left > 0; left--) {
+      assert.equal(calcSpeedMultiplier(left, seconds), left > 2 * third ? 3 : left > third ? 2 : 1);
+    }
+  }
+  assert.equal(calcSpeedMultiplier(0, 30), 1);
+  assert.equal(calcSpeedMultiplier(31, 30), 3);
 });
 
-test('the speed multiplier still follows the clock and multiplies the whole score', () => {
-  assert.equal(calcSpeedMultiplier(30, 30), 3);
-  assert.equal(calcSpeedMultiplier(29, 30), 2.9);
-  assert.equal(calcSpeedMultiplier(15, 30), 1.5);
-  const r = evaluateMove(real('中国'), real('国家'), new Set(), 20, 30, 'learner');
-  assert.equal(r.totalScore, Math.round(5 * 2.0));
+test('the first syllable sets the link, then speed multiplies the entire sum', () => {
+  const examples: [string, number][] = [
+    ['国家', 3], ['过年', 2], ['火车', 1], ['多谢', 1], ['火车站', 2], ['国际化', 4],
+  ];
+  for (const [name, points] of examples) {
+    const scores = [30, 21, 20, 11, 10, 1].map(t => evaluateMove(real('中国'), real(name), new Set(), t, 30).totalScore);
+    assert.deepEqual(scores, [3, 3, 2, 2, 1, 1].map(m => m * points), name);
+  }
+});
+
+test('a six-syllable exact link can score 21 points', () => {
+  const next = word('国际货币基金', 'guo2 ji4 huo4 bi4 ji1 jin1');
+  assert.equal(evaluateMove(real('中国'), next, new Set()).totalScore, 21);
 });
 
 test('findValidMoves returns exactly the unused words that connect (computer opponent)', () => {

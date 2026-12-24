@@ -16,7 +16,7 @@ export interface ReviewWordItem {
   hskLevel?: number | null;
   /** The starting word is shown for context and cannot be selected */
   isStart?: boolean;
-  /** Why it scored, for example "Same character +5" */
+  /** Why it scored, for example "Same character +3" */
   connection?: string | null;
 }
 

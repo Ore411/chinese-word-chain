@@ -1,7 +1,7 @@
 // What the "How to play" dialog says about the links and their points. The numbers are not typed twice: they come from the
-// rules (CONNECTION_POINTS, ADVANCED_BONUSES), so the help text can never drift away from what the game really scores.
+// rules (CONNECTION_POINTS, wordLengthBonus), so the help text can never drift away from what the game really scores.
 
-import { CONNECTION_LABELS, CONNECTION_POINTS, ADVANCED_BONUSES, MAX_SPEED_MULTIPLIER, type ConnectionType } from '@/lib/gameRules';
+import { CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, MAX_SPEED_MULTIPLIER, type ConnectionType } from '@/lib/gameRules';
 import { INITIAL_GROUPS } from '@/lib/pinyin';
 
 export interface HowToConnection {
@@ -30,12 +30,5 @@ export const HOW_TO_PLAY_CONNECTIONS: HowToConnection[] = ROWS.map(r => ({
 /** "b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s" */
 export const INITIAL_GROUPS_TEXT = INITIAL_GROUPS.map(g => g.join(' ')).join(' · ');
 
-/** The Advanced ruleset's bonuses as the help sentence names them */
-export const ADVANCED_TEXT = {
-  three: ADVANCED_BONUSES.wordLength[3],
-  four: ADVANCED_BONUSES.wordLength[4],
-  fiveUp: ADVANCED_BONUSES.wordLength[5],
-  chengyu: ADVANCED_BONUSES.chengyu,
-};
-
-export const MAX_SPEED_TEXT = MAX_SPEED_MULTIPLIER.toFixed(1);
+export const LENGTH_POINTS = [3, 4, 5, 6].map(wordLengthBonus);
+export const MAX_SPEED_TEXT = String(MAX_SPEED_MULTIPLIER);

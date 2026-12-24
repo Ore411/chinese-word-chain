@@ -52,7 +52,7 @@ test('the keyboard layout is kept: countdown above the input, score panel and he
   assert.match(tableCss, /\.typingTimer \{ display: none;/);
   assert.equal((table.match(/<Countdown /g) ?? []).length, 2);                         // the same component in the two places
   assert.equal((table.match(/role="timer"/g) ?? []).length, 1);
-  assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\.toFixed\(1\)\} times points`\}/);   // same announcement
+  assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\} times points`\}/);   // same announcement
   assert.match(feedback, /className=\{score === undefined \? 'mb-2' : 'typing:hidden mb-2'\}/);                                // the points banner is hidden while typing
   assert.match(board, /typing:hidden/);
 });
@@ -72,7 +72,7 @@ test('local and online moves share wording and show the authoritative points', (
   assert.match(feedback, /'no-connection': 'Doesn’t connect to the previous word'/);
   assert.match(online, /onlineMoveErrorText\(error\)/);
   assert.match(online, /score=\{current.score\}/);
-  assert.match(board, /\{result\.speedMultiplier\.toFixed\(1\)\} speed = \+\{result\.totalScore\} pts/);
+  assert.match(board, /moveBreakdown\(result\.baseScore, result\.lengthBonus, result\.speedMultiplier, result\.totalScore\)/);
   assert.match(board, /score=\{result.totalScore\}/);
 });
 

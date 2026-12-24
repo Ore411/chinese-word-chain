@@ -29,7 +29,7 @@ test('six groups: b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c 
   assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f']);
 });
 
-test('every group links in both directions, for the finals they share (related initials, 2 points)', () => {
+test('every group links in both directions, for the finals they share (related initials, 1 point)', () => {
   const finalsOf = (spellings: string[][]) => spellings;
   const cases: string[][] = [
     ['ba', 'pa', 'ma', 'fa'], ['bu', 'pu', 'mu', 'fu'], ['ban', 'pan', 'man', 'fan'], ['ben', 'pen', 'men', 'fen'], ['bang', 'pang', 'mang', 'fang'], ['bei', 'pei', 'mei', 'fei'],
@@ -43,7 +43,7 @@ test('every group links in both directions, for the finals they share (related i
       if (a === b) continue;
       const r = link(a, b);
       assert.equal(r.type, 'relatedInitial', `${a} → ${b}`);
-      assert.equal(r.points, 2);
+      assert.equal(r.points, 1);
     }
   }
 });
@@ -156,7 +156,7 @@ function oldPoints(a: string, b: string): number {
   return oldGroup(A.key) === oldGroup(B.key) && oldGroup(A.key) !== 0 ? 2 : 1;
 }
 
-test('nothing that was legal is lost, and points change only for f ↔ b p m (1 → 2) and the o ↔ uo family (new links)', () => {
+test('new scoring preserves the phonetic links, including f ↔ b p m and the o ↔ uo family', () => {
   const dictSyllables = new Set<string>();
   for (const w of dict) for (const t of w.pinyin.split(' ')) dictSyllables.add(t.toLowerCase().replace(/[0-5]$/, ''));
   const all = [...new Set([...dictSyllables, ...SYLLABLES])].filter(s => oldParse(s));
@@ -164,15 +164,16 @@ test('nothing that was legal is lost, and points change only for f ↔ b p m (1 
   let gainedLinks = 0; let raisedF = 0;
   for (const a of all) for (const b of all) {
     const before = oldPoints(a, b);
-    const after = link(a, b).points;
+    const after = link(a, b);
     if (before > 0) {
-      assert.ok(after >= before, `${a} → ${b} lost points: ${before} → ${after}`);
-      if (after > before) {
+      assert.equal(after.points, before === 4 ? 2 : 1, `${a} → ${b}`);
+      if (before === 1 && after.type === 'relatedInitial') {
         const A = oldParse(a)!.key, B = oldParse(b)!.key;
-        assert.ok(([A, B].includes('f') && [A, B].some(k => ['b', 'p', 'm'].includes(k))) && before === 1 && after === 2, `${a} → ${b}: unexpected rise ${before} → ${after}`);
+        assert.ok([A, B].includes('f') && [A, B].some(k => ['b', 'p', 'm'].includes(k)));
         raisedF++;
       }
-    } else if (after > 0) {
+      if (before === 2) assert.equal(after.type, 'relatedInitial');
+    } else if (after.points > 0) {
       const A = oldParse(a)!.final, B = oldParse(b)!.final;
       assert.ok((A === 'o' && B === 'uo') || (A === 'uo' && B === 'o'), `${a} → ${b}: new link outside the o ↔ uo family`);
       gainedLinks++;

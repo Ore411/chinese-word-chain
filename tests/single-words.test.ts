@@ -29,15 +29,15 @@ test('single words have one selected reading and the same online representation'
   assert.ok(!lookup.has('们'));
 });
 
-test('all phonetic links give a fixed half point at any speed in both rulesets', () => {
+test('all phonetic links give a fixed half point at any speed', () => {
   for (const [a, b, kind] of [
     ['文化', '话', 'samePronunciation'], ['中国', '过', 'differentTone'],
     ['中国', '火', 'relatedInitial'], ['中国', '多', 'sameFinal'],
   ]) {
-    for (const mode of ['learner', 'advanced'] as const) for (const time of [1, 15, 30]) {
-      assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30, mode), {
+    for (const time of [1, 10, 11, 20, 21, 30]) {
+      assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30), {
         valid: true, connectionType: kind, baseScore: 0.5, totalScore: 0.5,
-        speedMultiplier: 1, chengyuBonus: 0, lengthBonus: 0,
+        speedMultiplier: 1, lengthBonus: 0,
       });
     }
   }
@@ -52,7 +52,7 @@ test('human and computer moves exclude copies, repeats and unrelated sounds', ()
   const pool = [...'化画水话'].map(get);
   assert.deepEqual(findValidMoves(prev, pool, used), [get('话')]);
   assert.equal(pickComputerMove(prev, pool, used), get('话'));
-  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 15);
+  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 9);
   assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 0.5);
 });
 
@@ -75,7 +75,7 @@ test('new singles connect by sound and can lead into longer words', () => {
   const used = new Set(['中国']);
   const move = evaluateMove(get('中国'), get('锅'), used);
   assert.equal(move.totalScore, 0.5);
-  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 15);
+  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 9);
   assert.equal(evaluateMove(get('火锅'), get('锅'), used).reason, 'copied-character');
   used.add('锅');
   assert.equal(evaluateMove(get('中国'), get('锅'), used).reason, 'already-used');

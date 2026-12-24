@@ -6,3 +6,9 @@
 .indeterminate .fill { width: 40%; transition: none; animation: slide 1.3s ease-in-out infinite; }
 @keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } .indeterminate .fill { animation: none; width: 100%; opacity: 0.6; } }
+
+/* Elapsed time clears from the left, leaving the current tier at the leading edge. */
+.thirds { display: flex; height: 100%; gap: 2px; }
+.thirds > span { flex: 1; border-radius: 3px; background: var(--tea-fill-gold); }
+.thirds > span:first-child { background: var(--tea-fill-jade); }
+.thirds > span:last-child { background: var(--tea-fill-cinnabar); }

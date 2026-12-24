@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreConnection, CONNECTION_POINTS, ADVANCED_BONUSES, MAX_SPEED_MULTIPLIER, type WordEntry } from '../src/lib/gameRules';
+import { scoreConnection, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER, type WordEntry } from '../src/lib/gameRules';
 import { INITIAL_GROUPS } from '../src/lib/pinyin';
-import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, ADVANCED_TEXT, MAX_SPEED_TEXT } from '../src/lib/howToPlay';
+import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, LENGTH_POINTS, MAX_SPEED_TEXT } from '../src/lib/howToPlay';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const word = (simplified: string, pinyin: string): WordEntry => {
@@ -14,7 +14,7 @@ const word = (simplified: string, pinyin: string): WordEntry => {
 test('the help lists the five links with exactly the points the game scores', () => {
   assert.equal(HOW_TO_PLAY_CONNECTIONS.length, 5);
   for (const c of HOW_TO_PLAY_CONNECTIONS) assert.equal(c.points, `+${CONNECTION_POINTS[c.type]}`, c.type);
-  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.points), ['+5', '+4', '+3', '+2', '+1']);
+  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.points), ['+3', '+2', '+2', '+1', '+1']);
 });
 
 test('every example in the help really is that kind of link (checked with the real scoring function)', () => {
@@ -35,12 +35,11 @@ test('every example in the help really is that kind of link (checked with the re
 test('the help text about initial groups, speed and bonuses comes from the rules, so it cannot drift', () => {
   assert.equal(INITIAL_GROUPS_TEXT, 'b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s');
   assert.equal(INITIAL_GROUPS_TEXT, INITIAL_GROUPS.map(g => g.join(' ')).join(' · '));
-  assert.equal(MAX_SPEED_TEXT, MAX_SPEED_MULTIPLIER.toFixed(1));
-  assert.deepEqual(ADVANCED_TEXT, { three: 2, four: 4, fiveUp: 6, chengyu: 5 });
-  assert.equal(ADVANCED_BONUSES.wordLength[3], ADVANCED_TEXT.three);
+  assert.equal(MAX_SPEED_TEXT, String(MAX_SPEED_MULTIPLIER));
+  assert.deepEqual(LENGTH_POINTS, [1, 2, 3, 4]);
 });
 
-test('How to play: shared dialog, parchment, the example, every old sentence, Close in jade and in view', () => {
+test('How to play: shared dialog, parchment, the example, new scoring rules, Close in jade and in view', () => {
   const dlg = read('src/components/menu/HowToPlayDialog.tsx');
   assert.match(dlg, /<TeahouseDialog/);
   assert.match(dlg, /<TeahousePanel variant="parchment"/);
@@ -50,16 +49,15 @@ test('How to play: shared dialog, parchment, the example, every old sentence, Cl
     'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
     '<b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.',
     'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.',
-    'your points are multiplied by the clock. 30 seconds left means',
-    'so answer within the first two seconds for triple points.',
+    'the middle third ×2 (gold) and the last third ×1 (red)',
+    'at 20 and 10 seconds left',
     'One-character words</b> earn exactly {SINGLE_WORD_POINTS} points',
     'without copying the last character',
     '文化 → 话 → 话题',
-    'For longer words, each link scores the points above, multiplied by the speed bonus.',
+    'adds one point per syllable after the second',
     'Running out of time costs a life. You have 3 lives.',
-    'for chengyu idioms',
+    'The same rule applies to idioms',
   ]) assert.ok(dlg.includes(sentence), sentence);
-  assert.match(dlg, /RULESET_CHOICE/);                                   // the conditional text is kept
   assert.match(dlg, /<PinyinInstructions/);                              // the device-specific keyboard steps are kept
   assert.match(dlg, /data-autofocus className=\{styles\.close\} onClick=\{close\}>Close/);   // Close: the primary (jade) button
   const css = read('src/components/menu/howToPlay.module.css');

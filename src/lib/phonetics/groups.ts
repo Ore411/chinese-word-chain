@@ -1,5 +1,5 @@
-// Initial groups: which initials sound alike enough to count as “related” (2 points instead of 1).
-// Only the points depend on this; whether a move is legal never does (that is decided by the final alone).
+// Initial groups: which initials sound alike enough to count as “related”.
+// Groups describe the link in the hint. Matching finals across groups are also valid.
 import type { Syllable } from './syllable';
 
 // The six groups of the game. y and w are not initials in Mandarin phonology (yi, yue, wu, wai … are zero-initial

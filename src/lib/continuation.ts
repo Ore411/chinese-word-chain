@@ -3,7 +3,7 @@ import { SYLLABLES } from './syllables';
 
 /**
  * What the table tells a learner about the next word: the syllable the last character is read as, the final it needs,
- * and the initials that give the best link (2 points). It is built from the same functions that score a move
+ * and the related initials for that final. It is built from the same functions that score a move
  * (parseSyllable, syllableGroup), so it can never name a connection the rules would refuse.
  */
 export interface ContinuationHint {

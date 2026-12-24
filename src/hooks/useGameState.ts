@@ -50,8 +50,7 @@ export function useGameState() {
   const [currentPlayer, setCurrentPlayer] = useState<0 | 1>(0);
   const [timeRemaining, setTimeRemaining] = useState(TURN_SECONDS);
   const timeRemainingRef = useRef(TURN_SECONDS);
-  const holdFirstTickRef = useRef(false);
-  timeRemainingRef.current = timeRemaining;
+  const [turnSeconds, setTurnSeconds] = useState(TURN_SECONDS);
   const [chainMode, setChainMode] = useState<ChainMode>('learner');
   const [isComputerThinking, setIsComputerThinking] = useState(false);
   const [gameOverReason, setGameOverReason] = useState<GameOverReason | null>(null);
@@ -72,8 +71,6 @@ export function useGameState() {
   const currentPlayerRef = useRef<0 | 1>(0);
   const livesRef = useRef<[number, number]>([STARTING_LIVES, STARTING_LIVES]);
   const playerTurnsLeftRef = useRef(ROUNDS_TOTAL);
-  // Prevents double-fire of timeout in React Strict Mode
-  const timeoutFiredRef = useRef(false);
 
   useEffect(() => { chainRef.current = chain; }, [chain]);
   useEffect(() => { scoresRef.current = scores; }, [scores]);
@@ -105,28 +102,20 @@ export function useGameState() {
 
   const startTimer = useCallback(() => {
     stopTimer();
-    setTimeRemaining(turnSecondsRef.current);
-    timeoutFiredRef.current = false;
-    holdFirstTickRef.current = true;
+    timeRemainingRef.current = turnSecondsRef.current;
+    setTimeRemaining(timeRemainingRef.current);
     timerRef.current = setInterval(() => {
-      // Hold the full time for one extra second so the first two seconds are worth 3.0×
-      if (holdFirstTickRef.current) { holdFirstTickRef.current = false; return; }
-      setTimeRemaining(t => {
-        if (t <= 1) {
-          if (!timeoutFiredRef.current) {
-            timeoutFiredRef.current = true;
-            setTimeout(() => {
-              stopTimer();
-              setLastMoveResult(null);
-              handleTimeoutRef.current();
-            }, 0);
-          }
-          return 0;
-        }
-        return t - 1;
-      });
+      timeRemainingRef.current -= 1;
+      setTimeRemaining(timeRemainingRef.current);
+      if (timeRemainingRef.current <= 0) {
+        stopTimer();
+        setLastMoveResult(null);
+        handleTimeoutRef.current();
+      }
     }, 1000);
   }, [stopTimer]);
+
+  useEffect(() => stopTimer, [stopTimer]);
 
   // Restart the chain with a new random word (used in lives mode after losing a life)
   const newChainSegment = useCallback((nextPlayer: 0 | 1 = 0) => {
@@ -170,10 +159,11 @@ export function useGameState() {
         setGameOverReason('timeout');
       }
     };
-  }, [newChainSegment]);
+  }, [newChainSegment, startTimer]);
 
   const startGame = useCallback((selectedMode: GameMode, selectedVsSubmode?: VsSubmode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
     turnSecondsRef.current = selectedTurnSeconds ?? TURN_SECONDS;
+    setTurnSeconds(turnSecondsRef.current);
     playGameStartIfNew();
     const cm = effectiveChainMode(selectedChainMode);
     setChainMode(cm);
@@ -253,10 +243,10 @@ export function useGameState() {
       return;
     }
 
-    // Computer always "answers" within the grace period — give it a mid-range time
+    // The computer always answers two seconds into the turn, so it always scores in the first third (×3).
     const ts = turnSecondsRef.current;
     const computerTimeRemaining = ts - 2;
-    const result = evaluateMove(afterWord, move, afterUsed, computerTimeRemaining, ts, chainModeRef.current);
+    const result = evaluateMove(afterWord, move, afterUsed, computerTimeRemaining, ts);
     const entry: ChainEntry = {
       word: move, playedBy: 1,
       score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
@@ -286,14 +276,14 @@ export function useGameState() {
     if (!entry) {
       playSound('wrong');
       if (isLivesMode) { stopTimer(); handleTimeoutRef.current(); }
-      setLastMoveResult({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, chengyuBonus: 0, speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
+      setLastMoveResult({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
       return;
     }
 
     const prevChain = chainRef.current;
     const prevWord = prevChain[prevChain.length - 1].word;
     const used = usedSet(prevChain);
-    const result = evaluateMove(prevWord, entry, used, timeRemainingRef.current, turnSecondsRef.current, chainModeRef.current);
+    const result = evaluateMove(prevWord, entry, used, timeRemainingRef.current, turnSecondsRef.current);
 
     if (!result.valid) {
       playSound('wrong');
@@ -396,7 +386,7 @@ export function useGameState() {
     lives, playerTurnsLeft,
     firstToXTarget: FIRST_TO_X_TARGET,
     roundsTotal: ROUNDS_TOTAL,
-    turnSeconds: turnSecondsRef.current,
+    turnSeconds,
     submitWord, startGame, resetGame, finishGame,
   };
 }

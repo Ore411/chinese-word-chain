@@ -3,7 +3,7 @@
 // Scoring, ranking and winner rules are the ones the old results screens already used; nothing is changed here.
 
 import { toToneMarks } from './pinyin';
-import { ADVANCED_BONUSES, CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
+import { CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
 
 export type ResultTone = 'victory' | 'defeat' | 'draw' | 'practice';
 
@@ -14,6 +14,8 @@ export interface ResultChainEntry {
   playedBy: string | number;
   score: number;
   connectionType: string;
+  /** The time factor the move was scored with (1, 2 or 3). Optional: older chains do not have it. */
+  speedMultiplier?: number;
 }
 
 export interface RankInput {
@@ -136,7 +138,7 @@ export interface ReviewWord {
   hskLevel: number | null;
   /** The starting word is shown for context but is not offered for saving (as before) */
   isStart: boolean;
-  /** Why this word scored, for example "Same character +5" */
+  /** Why this word scored, for example "Same character +3" */
   connection: string | null;
 }
 
@@ -144,20 +146,16 @@ export function shortMeaning(english: string, n = 2): string {
   return english.split(';').slice(0, n).join(';').trim();
 }
 
-/** The caption under a reviewed word: how it connected, plus the Advanced bonuses when that ruleset is on */
-export function connectionCaption(entry: ResultChainEntry, chainMode: ChainMode = 'learner'): string | null {
+/** How a word scored, in the order of the rule: link, length bonus, then the time factor ("Same character +3 · length +1 · ×2"). */
+export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
+  void _chainMode;
   const type = entry.connectionType as ConnectionType;
   if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
   if (entry.word.wordLength === 1) return `${CONNECTION_LABELS[type]} +${entry.score}`;
+  const bonus = wordLengthBonus(entry.word.wordLength);
   let text = `${CONNECTION_LABELS[type]} +${CONNECTION_POINTS[type]}`;
-  if (chainMode === 'advanced') {
-    if (entry.word.isChengyu) text += ` · 成语 +${ADVANCED_BONUSES.chengyu}`;
-    else {
-      const n = [...entry.word.simplified].length;
-      const bonus = wordLengthBonus(n);
-      if (bonus > 0) text += ` · ${n}字 +${bonus}`;
-    }
-  }
+  if (bonus) text += ` · length +${bonus}`;
+  if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;
   return text;
 }
 

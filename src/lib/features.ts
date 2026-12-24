@@ -1,21 +1,13 @@
 import type { ChainMode } from './gameRules';
 
 /**
- * Feature switches for the first release.
- *
- * RULESET_CHOICE: show the Learner / Advanced choice (crane and phoenix tiles) in the setup
- * screens and the online lobby. While it is off, every game in every mode uses the Standard
- * ruleset ('learner': connection points only, no word-length or chengyu bonuses), and Play vs
- * Computer and Pass & Play start straight from their tile. Switch it on to bring the choice back;
- * the Advanced scoring, the selector and its artwork are all still in place.
+ * The Learner / Advanced selector (crane and phoenix tiles) stays hidden. Since the new scoring both names mean the same
+ * rules: the points never depend on the mode (evaluateMove has no mode argument any more). Only the label is still carried
+ * through links and saved rooms so that nothing old breaks.
  */
 export const RULESET_CHOICE = false;
 
-/**
- * The ruleset a game really uses. With the choice switched off this is always Standard, even if
- * an old link, an old client or a room saved before this change asks for Advanced, so no hidden
- * Advanced bonus can reach a game. Every place that starts or scores a game goes through this.
- */
+/** The mode label a game carries. With the choice switched off it is always 'learner', also for old links and saved rooms. */
 export function effectiveChainMode(requested: ChainMode | undefined | null): ChainMode {
   return RULESET_CHOICE && requested === 'advanced' ? 'advanced' : 'learner';
 }

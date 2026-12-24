@@ -16,19 +16,11 @@ test('Standard is always used while the ruleset choice is off', () => {
   assert.equal(effectiveChainMode(null), 'learner');
 });
 
-test('a game that asks for Advanced scores exactly like Standard when it goes through effectiveChainMode', () => {
+test('Standard and Advanced score exactly the same: the mode is not an input of the scoring any more', () => {
   const prev = word('中国', 'zhong1 guo2');
   const idiom = word('国泰民安', 'guo2 tai4 min2 an1', { isChengyu: true });
-  const asked = evaluateMove(prev, idiom, new Set(), 30, 30, effectiveChainMode('advanced'));
-  const standard = evaluateMove(prev, idiom, new Set(), 30, 30, 'learner');
-  assert.deepEqual(asked, standard);
-  assert.equal(asked.lengthBonus, 0);
-  assert.equal(asked.chengyuBonus, 0);
-  assert.equal(asked.totalScore, 15);   // 5 points × 3.0 speed
-});
-
-test('the Advanced bonuses are still implemented for a future release', () => {
-  const prev = word('中国', 'zhong1 guo2');
-  const idiom = word('国泰民安', 'guo2 tai4 min2 an1', { isChengyu: true });
-  assert.equal(evaluateMove(prev, idiom, new Set(), 30, 30, 'advanced').totalScore, 30);   // (5 + 5) × 3.0
+  const move = evaluateMove(prev, idiom, new Set(), 30, 30);
+  assert.equal(move.lengthBonus, 2);
+  assert.equal('chengyuBonus' in move, false);
+  assert.equal(move.totalScore, 15);   // (3 + 2) × 3
 });

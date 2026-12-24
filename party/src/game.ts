@@ -289,7 +289,7 @@ export class GameRoom extends Server<Env> {
     }
 
     const prevWord = this.state.chain[this.state.chain.length - 1].word;
-    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds, effectiveChainMode(this.state.chainMode));
+    const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds);
     if (!result.valid) {
       this.state.lastMoveError =
         result.reason === 'already-used' ? 'Word already used' :
@@ -330,9 +330,9 @@ export class GameRoom extends Server<Env> {
     }
 
     this.advanceToNextPlayer();
+    this.startTimer();
     this.broadcastState();
     await this.saveState();
-    this.startTimer();
   }
 
   // ── Game flow ──────────────────────────────────────────────────────────────
@@ -357,18 +357,15 @@ export class GameRoom extends Server<Env> {
     this.state.lastMoveError = null;
     this.state.players.forEach(p => { p.score = 0; p.timeouts = 0; p.lives = livesMode ?? 0; p.eliminated = false; });
 
+    this.startTimer();
     this.broadcastState();
     await this.saveState();
-    this.startTimer();
   }
 
   private startTimer() {
     this.stopTimer();
     this.state.timeRemaining = this.state.turnSeconds;
-    // Hold the full time for one extra second so the first two seconds are worth 3.0×
-    let holdFirstTick = true;
     this.timerInterval = setInterval(async () => {
-      if (holdFirstTick) { holdFirstTick = false; return; }
       this.state.timeRemaining -= 1;
       this.broadcastState();
       if (this.state.timeRemaining <= 0) {
@@ -409,9 +406,9 @@ export class GameRoom extends Server<Env> {
     }
 
     this.advanceToNextPlayer();
+    this.startTimer();
     this.broadcastState();
     await this.saveState();
-    this.startTimer();
   }
 
   private advanceToNextPlayer() {

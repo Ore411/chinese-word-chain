@@ -46,7 +46,7 @@ test('every family: all twelve ordered pairs are valid, related and equal in poi
       if (a === b) continue;
       const forward = link(`x ${a}1`, `${b}4 x`);                  // tones differ
       assert.equal(forward.type, 'relatedInitial', `${a} → ${b}`);
-      assert.equal(forward.points, 2);
+      assert.equal(forward.points, 1);
     }
   }
 });
@@ -67,7 +67,7 @@ test('the same initial keeps its tone-based scores (yue → yue)', () => {
 test('different finals still do not connect, and neither do the neighbouring groups', () => {
   assert.equal(link('yin1 yue4', 'ji1 e2').type, 'invalid');         // üe vs i
   assert.equal(link('yin1 yue4', 'yuan2 x').type, 'invalid');        // üe vs üan
-  assert.equal(link('yin1 yue4', 'jue2').points, 2);
+  assert.equal(link('yin1 yue4', 'jue2').points, 1);
   assert.equal(link('yin1 yue4', 'lüe4').type, 'sameFinal');          // l is in another group: still valid, one point as before
   assert.equal(link('yin1 yue4', 'lüe4').points, 1);
   assert.equal(link('wu3', 'yu3').type, 'invalid');                  // u vs ü
@@ -112,7 +112,7 @@ test('the hint accepts numbered and tone-marked pinyin and shows the usual final
   assert.equal(continuationHint('wu3')!.final, 'u');
 });
 
-test('hint and validation agree: every syllable the hint names connects, with 2 points, and no listed initial is missing a real syllable', () => {
+test('hint and validation agree: every syllable the hint names connects, with matching finals, and no listed initial is missing a real syllable', () => {
   const dict = SYLLABLES;
   for (const last of dict) {
     for (const tone of [1, 3]) {
@@ -121,9 +121,9 @@ test('hint and validation agree: every syllable the hint names connects, with 2 
       for (const sp of h.spellings) {
         for (const t2 of [1, 2, 3, 4]) {
           const r = scoreConnection(word('甲', `x ${last}${tone}`), word('乙', `${sp}${t2} x`));
-          assert.ok(r.points >= 2, `${last} → ${sp}${t2} must connect as related (got ${r.type})`);
+          assert.ok(['relatedInitial', 'samePronunciation', 'differentTone'].includes(r.type), `${last} → ${sp}${t2} must connect as related (got ${r.type})`);
           const back = scoreConnection(word('乙', `x ${sp}${t2}`), word('甲', `${last}${tone} x`));
-          assert.ok(back.points >= 2, `${sp}${t2} → ${last} (reverse)`);
+          assert.ok(['relatedInitial', 'samePronunciation', 'differentTone'].includes(back.type), `${sp}${t2} → ${last} (reverse)`);
         }
       }
       assert.equal(h.initials.length, h.spellings.length);
@@ -131,7 +131,7 @@ test('hint and validation agree: every syllable the hint names connects, with 2 
   }
 });
 
-test('hint and validation agree on the whole dictionary: a word the hint calls related scores exactly 2 or more', () => {
+test('hint and validation agree on the whole dictionary: a word the hint calls related has a matching or related initial', () => {
   const dict: WordEntry[] = JSON.parse(readFileSync('public/dictionary.json', 'utf-8'));
   const prev = word('音乐', 'yin1 yue4');
   const hint = continuationHint(prev.pinyin)!;
@@ -141,7 +141,7 @@ test('hint and validation agree on the whole dictionary: a word the hint calls r
     const r = scoreConnection(prev, e);
     const first = e.pinyin.split(' ')[0].toLowerCase().replace(/[0-5]$/, '').replace(/u:/g, 'ü');
     if (listed.has(first) && e.simplified[0] !== '乐') {
-      assert.ok(r.points >= 2, `${e.simplified} ${e.pinyin}`);
+      assert.ok(['relatedInitial', 'samePronunciation', 'differentTone'].includes(r.type), `${e.simplified} ${e.pinyin}`);
       related++;
     }
     if (r.type === 'relatedInitial') assert.ok(listed.has(first), `${e.simplified} is related but not in the hint`);

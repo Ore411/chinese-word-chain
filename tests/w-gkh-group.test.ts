@@ -41,12 +41,12 @@ test('the finals of the specification table normalise to the same final (ui = ue
   for (const [final, spellings] of FAMILIES) for (const sp of spellings) assert.equal(parseSyllable(sp + '1')!.final, final, `${sp} → ${final}`);
 });
 
-test('every family: all twelve ordered pairs are related initials worth 2 points, in both directions', () => {
+test('every family: all twelve ordered pairs are related initials worth 1 point, in both directions', () => {
   for (const [, spellings] of FAMILIES) for (const a of spellings) for (const b of spellings) {
     if (a === b) continue;
     const r = link(`${a}1`, `${b}4`);
     assert.equal(r.type, 'relatedInitial', `${a} → ${b}`);
-    assert.equal(r.points, 2);
+    assert.equal(r.points, 1);
   }
 });
 
@@ -143,8 +143,8 @@ test('hint and validation agree for w: every syllable the hint names connects as
       assert.deepEqual(hint.spellings, spellings, a);
       assert.equal(hint.final, ({ uei: 'ui', uen: 'un' } as Record<string, string>)[final] ?? final);
       for (const sp of hint.spellings) {
-        assert.ok(link(`${a}1`, `${sp}2`).points >= 2, `${a} → ${sp}`);
-        assert.ok(link(`${sp}2`, `${a}1`).points >= 2, `${sp} → ${a}`);
+        assert.ok(['relatedInitial', 'samePronunciation', 'differentTone'].includes(link(`${a}1`, `${sp}2`).type), `${a} → ${sp}`);
+        assert.ok(['relatedInitial', 'samePronunciation', 'differentTone'].includes(link(`${sp}2`, `${a}1`).type), `${sp} → ${a}`);
       }
     }
   }
