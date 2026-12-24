@@ -200,6 +200,7 @@ export default function GameBoard({
     <TeahouseTable
       subtitle={subtitle}
       seats={seats}
+      timerPaused={isComputerThinking}
       timeRemaining={timeRemaining}
       turnSeconds={turnSeconds}
       current={currentWord.word}

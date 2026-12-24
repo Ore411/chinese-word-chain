@@ -31,6 +31,7 @@ interface Props {
   subtitle: string;
   seats: TableSeat[];
   timeRemaining: number;
+  timerPaused?: boolean;
   turnSeconds: number;
   current: WordEntry;
   previous: { word: WordEntry; by: string } | null;
@@ -55,13 +56,15 @@ interface Props {
 const MUTE_KEY = 'soundMuted';
 
 /** The turn countdown: a three-stage bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
-function Countdown({ className, timeRemaining, turnSeconds, multiplier }: { className: string; timeRemaining: number; turnSeconds: number; multiplier: number }) {
+function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }: { className: string; paused: boolean; timeRemaining: number; turnSeconds: number; multiplier: number }) {
   return (
     <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier} times points`}>
       <div className={styles.inlay} aria-hidden="true">
-        <TeahouseProgress value={timeRemaining / turnSeconds} tone="timer" label="Time left" />
+        <TeahouseProgress value={timeRemaining / turnSeconds} tone="timer" durationSeconds={paused ? undefined : turnSeconds} label="Time left" />
       </div>
-      <span className={styles.seconds}>{timeRemaining}s · {multiplier}×</span>
+      <span className={styles.seconds}>
+        <span>{timeRemaining}</span>s · <span>{multiplier}</span>×
+      </span>
     </div>
   );
 }
@@ -69,7 +72,7 @@ function Countdown({ className, timeRemaining, turnSeconds, multiplier }: { clas
 const shortMeaning = (english: string) => english.split(';').slice(0, 2).join(';').trim();
 
 export default function TeahouseTable({
-  subtitle, seats, timeRemaining, turnSeconds, current, previous,
+  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, previous,
   input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, wrong, matArt,
 }: Props) {
   const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
@@ -104,7 +107,7 @@ export default function TeahouseTable({
               seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
             />
 
-            <Countdown className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
+            <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
 
             <div className={styles.previous}>
               {previous ? (
@@ -158,7 +161,7 @@ export default function TeahouseTable({
           <div className={styles.entry} data-score-anchor="entry">
             {notice}
             {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead (the same countdown, shown in the other place) */}
-            <Countdown className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
+            <Countdown key={current.simplified} paused={timerPaused} className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}

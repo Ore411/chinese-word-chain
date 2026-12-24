@@ -49,7 +49,16 @@
 .timer { display: flex; flex: none; align-items: center; gap: var(--tea-space-3); }
 .inlay { flex: 1; min-width: 0; }
 .typingTimer { display: none; margin-bottom: 8px; }
-.seconds { font-size: var(--tea-text-lg); color: var(--tea-gold-300); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+/* A fixed readout keeps the track independent of digit widths, including 10s → 9s. */
+.seconds { flex: 0 0 4.35em; text-align: right; font-size: var(--tea-text-lg); color: var(--tea-gold-300); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+
+.seconds > span {
+  display: inline-block;
+  font-family: system-ui, sans-serif;
+  width: 1ch;
+  text-align: right;
+}
+.seconds > span:first-child { width: 2ch; }
 
 /* ── Previous word ──────────────────────────────────────── */
 .previous { display: flex; flex: none; align-items: center; gap: var(--tea-space-3); min-height: 34px; padding-inline: 4px; font-size: var(--tea-text-sm); color: var(--tea-muted); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85); }

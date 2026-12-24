@@ -87,3 +87,19 @@ test('the seats show every player (up to ten) without scrolling, mark whose turn
   assert.doesNotMatch(css, /overflow-x/);
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
 });
+
+test('the countdown reserves a fixed readout including two seconds digits and the multiplier', () => {
+  assert.match(tableCss, /\.seconds \{ flex: 0 0 [\d.]+em;/);
+  assert.match(tableCss, /\.seconds > span:first-child \{ width: 2ch;/);
+  assert.match(table, /<span>\{timeRemaining\}<\/span>s · <span>\{multiplier\}<\/span>×/);
+});
+
+test('both clocks restart on a new word, interpolate between ticks and stop for the computer', () => {
+  const progress = read('src/components/teahouse/TeahouseProgress.tsx');
+  assert.equal(table.match(/<Countdown key=\{current\.simplified\} paused=\{timerPaused\}/g)?.length, 2);
+  assert.match(board, /timerPaused=\{isComputerThinking\}/);
+  assert.match(table, /durationSeconds=\{paused \? undefined : turnSeconds\}/);
+  assert.match(progress, /easing: 'linear'/);
+  assert.match(progress, /animation\.cancel\(\)/);
+  assert.match(progress, /animation\.currentTime = elapsed/);
+});
