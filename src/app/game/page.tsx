@@ -1,5 +1,6 @@
 'use client';
 
+import ScorePopup from '@/components/ScorePopup';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useGameState } from '@/hooks/useGameState';
@@ -91,6 +92,7 @@ function GameContent() {
       </header>
 
       <div className="flex-1 overflow-hidden">
+        <ScorePopup chain={chain} mode={mode} />
         <GameBoard
           chain={chain}
           scores={scores}

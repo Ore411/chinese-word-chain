@@ -1,5 +1,6 @@
 'use client';
 
+import ScorePopup from '@/components/ScorePopup';
 import { useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -83,6 +84,7 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
 
   return (
     <GameShell roomId={roomId}>
+      <ScorePopup chain={roomState.chain} mode="online" myIndex={myIndex} />
       <MultiplayerBoard
         roomState={roomState}
         myIndex={myIndex}

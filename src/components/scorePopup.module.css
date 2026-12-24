@@ -1,0 +1,71 @@
+/* The points that pop up after your own accepted word (UI-06). Timeline (see lib/scorePopup.ts, a test keeps both in step):
+   0 – 0.2 s  the number pops up (small, a little too big, then settled)
+   0.4 s      the golden sparks fly out (a few more from 15 points)
+   0.2 – 1.1 s  the number drifts gently upward and fades; it is gone at 1.1 s
+   The element is positioned by ScorePopup.tsx (--score-x, --score-y) on the score panel, or above the input while the
+   keyboard is open. It never takes pointer events, so you can keep playing straight away. */
+.popup {
+  position: absolute;
+  left: var(--score-x, 50%);
+  top: var(--score-y, 30%);
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family: var(--tea-font-serif);
+  font-size: clamp(38px, min(13vw, 9dvh), 62px);
+  font-weight: 900;
+  line-height: 1;
+  translate: -50% -50%;
+  animation: scoreRise 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.number {
+  display: block;
+  color: var(--tea-score-fill);
+  -webkit-text-stroke: 0.065em var(--tea-score-outline);
+  paint-order: stroke fill;
+  text-shadow:
+    0 -0.018em var(--tea-score-rim-light),
+    0 0.055em var(--tea-score-rim-shade),
+    0 0.09em 0.09em var(--tea-score-drop),
+    0 0 0.35em var(--tea-score-glow);
+}
+
+/* One spark: a small four-pointed star that starts in the middle at 0.4 s and flies out */
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size, 0.2em);
+  aspect-ratio: 1;
+  margin: calc(var(--size, 0.2em) / -2) 0 0 calc(var(--size, 0.2em) / -2);
+  background: radial-gradient(var(--tea-score-spark-core) 15%, var(--tea-score-spark-edge) 65%);
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+  opacity: 0;
+  animation: scoreSpark 0.55s ease-out calc(0.4s + var(--delay, 0ms)) both;
+}
+
+@keyframes scoreRise {
+  0%   { opacity: 0; transform: translateY(0.3em) scale(0.55); }
+  18%  { opacity: 1; transform: translateY(-0.05em) scale(1.15); }
+  28%  { opacity: 1; transform: translateY(-0.12em) scale(1); }
+  76%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-0.85em) scale(0.97); }
+}
+
+@keyframes scoreSpark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1) rotate(90deg); }
+}
+
+/* Reduced motion: no pop, no rise, no sparks. The number just appears and fades out at 1.1 s. */
+@media (prefers-reduced-motion: reduce) {
+  .popup { translate: -50% -85%; animation: scoreFade 1.1s linear both; }
+  .spark { display: none; }
+}
+@keyframes scoreFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}

@@ -99,7 +99,7 @@ export default function TeahouseTable({
             </span>
           </header>
 
-          <div className={styles.info}>
+          <div className={styles.info} data-score-anchor="panel">
             <TeahouseSeats
               seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
             />
@@ -155,7 +155,7 @@ export default function TeahouseTable({
             </div>
           </MahjongMat>
 
-          <div className={styles.entry}>
+          <div className={styles.entry} data-score-anchor="entry">
             {notice}
             {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead (the same countdown, shown in the other place) */}
             <Countdown className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />

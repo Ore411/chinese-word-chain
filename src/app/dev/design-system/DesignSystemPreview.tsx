@@ -6,6 +6,7 @@ import {
   TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
+import { ScorePopupView } from '@/components/ScorePopup';
 import styles from './designSystemPreview.module.css';
 import { GAME_NAME, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
 
@@ -59,6 +60,7 @@ const KEEP_SAMPLE = [
 export default function DesignSystemPreview() {
   const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep' | 'code'>(null);
   const [noticeKey, setNoticeKey] = useState(0);
+  const [popup, setPopup] = useState<{ points: number; n: number } | null>(null);
   const [seconds, setSeconds] = useState(30);
   const [checked, setChecked] = useState({ a: true, b: false });
   const [toggles, setToggles] = useState({ music: true, sound: false });
@@ -175,6 +177,15 @@ export default function DesignSystemPreview() {
 
         <Section title="Vocabulary Review">
           <TeahouseButton href="/dev/results?s=online-long" variant="secondary">Online results with vocabulary scroll</TeahouseButton>
+        </Section>
+
+        <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 15 points), drifts up, gone at 1.1 s. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
+          <div style={{ position: 'relative', height: 120 }}>{popup && <ScorePopupView key={popup.n} points={popup.points} />}</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {[0.5, 9, 15, 21].map(points => (
+              <TeahouseButton key={points} size="sm" variant="secondary" onClick={() => setPopup(p => ({ points, n: (p?.n ?? 0) + 1 }))}>+{points}</TeahouseButton>
+            ))}
+          </div>
         </Section>
 
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
