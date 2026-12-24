@@ -194,9 +194,9 @@ test('the table shows the hint from continuationHint (same functions as the scor
   assert.match(table, /<MahjongTile char=\{hint\.final\} small letters last \/>/);              // the final is a tile of its own
 });
 
-test('small phones lose the explanations before the tiles overlap: label and note first, then the spelled syllables, then the whole rule', () => {
+test('compact mats retain the word and connection tiles after secondary notes collapse', () => {
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
   assert.match(css, /@container \(max-height: 440px\) \{[\s\S]*?\.ruleLabel, \.ruleNote \{ display: none; \}/);
-  assert.match(css, /@container \(max-height: 270px\) {[\s\S]*?\.ruleSpellings { display: none; }/);
-  assert.match(css, /@container \(max-height: 200px\) \{[\s\S]*?\.gloss, \.rule \{ display: none; \}/);
+  assert.match(css, /@container \(max-height: 200px\) {[\s\S]*?\.ruleSpellings { display: none; }/);
+  assert.doesNotMatch(css, /\.(?:pinyin|meaning|gloss|rule|ruleTiles)\b[^{}]*\{[^}]*display:\s*none/);
 });

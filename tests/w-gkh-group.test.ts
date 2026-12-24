@@ -183,6 +183,7 @@ test('mobile layout: the hint is built from small tiles, a plus and a final tile
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
   assert.match(css, /\.ruleTiles \{ --small-tile-width: 30px;/);
   assert.match(css, /@container \(max-height: 270px\) \{[\s\S]*?\.ruleTiles \{ --small-tile-width: 24px;/);
-  assert.match(css, /@container \(max-height: 200px\) \{[\s\S]*?\.gloss, \.rule \{ display: none; \}/);
+  assert.match(table, /className=\{styles.learning\} role="region" tabIndex=\{0\}/);
+  assert.match(css, /\.learning \{[^}]*overflow-y: auto/);
   assert.match(readFileSync('src/components/mahjongTile.module.css', 'utf-8'), /\.letters \{ width: calc\(var\(--tw\) \* max\(1, 0\.45 \+ 0\.33 \* var\(--len\)\)\); \}/);
 });

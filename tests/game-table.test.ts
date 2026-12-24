@@ -36,11 +36,11 @@ test('all four modes use the one table and the shared Teahouse pieces', () => {
   assert.doesNotMatch(board + online, /#[0-9a-fA-F]{6}\b/);                           // no inline colours left in the boards
 });
 
-test('the table styles use design tokens only and the unfinished continue-tile draft is still in place', () => {
+test('the table styles use design tokens only and the last tile remains highlighted', () => {
   assert.doesNotMatch(tableCss, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(tableCss, /var\(--tea-/);
   assert.match(tableCss, /\.continueTile \{ flex: none; text-shadow: none; \}/);
-  assert.equal((tableCss.match(/\.continueTile \{ --small-tile-width: 24px; \}/g) ?? []).length, 2);
+  assert.match(table, /last=\{i === characters.length - 1\}/);
   assert.doesNotMatch(tableCss, /continueChar/);
   assert.match(table, /<MahjongTile char=\{current\.lastChar\} small last \/>/);
   assert.match(read('src/components/mahjongTile.module.css'), /\.small \{ --w: var\(--small-tile-width, 30px\);/);

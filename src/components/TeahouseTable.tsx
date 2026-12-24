@@ -126,35 +126,38 @@ export default function TeahouseTable({
 
         <div className={styles.side}>
           <MahjongMat art={matArt} wrong={wrong} className={styles.mat}>
-            <div className={styles.matMain}>
-              <div key={current.simplified} className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties}>
-                {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
-              </div>
-              <div className={styles.gloss}>
-                <p className={styles.pinyin}>{toToneMarks(current.pinyin)}</p>
-                <p className={styles.meaning}>{shortMeaning(current.english)}</p>
-              </div>
-            </div>
-            <div className={styles.continue}>
-              <div className={styles.continueFrom}>
-                <span>Continue from</span>
-                {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
-                <div className={styles.continueTile} aria-hidden="true">
-                  <MahjongTile char={current.lastChar} small last />
+            <div key={current.simplified} className={styles.learning} role="region" tabIndex={0}
+              aria-label={`Current word and pronunciation. Connect from ${current.lastChar}`}>
+              <div className={styles.matMain}>
+                <div className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties}>
+                  {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
+                </div>
+                <div className={styles.gloss}>
+                  <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}</p>
+                  <p className={styles.meaning}>{shortMeaning(current.english)}</p>
                 </div>
               </div>
-              {hint && (
-                <div className={styles.rule}>
-                  <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Matching final'}</span>
-                  <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Matching final '}${hint.final}`}>
-                    {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
-                    {hint.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
-                    <MahjongTile char={hint.final} small letters last />
+              <div className={styles.continue}>
+                <div className={styles.continueFrom}>
+                  <span>Continue from</span>
+                  {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
+                  <div className={styles.continueTile} aria-hidden="true">
+                    <MahjongTile char={current.lastChar} small last />
                   </div>
-                  {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
-                  <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${finals} also links (1 point).` : `Any initial with ${finals} links (1 point).`}</span>
                 </div>
-              )}
+                {hint && (
+                  <div className={styles.rule}>
+                    <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Matching final'}</span>
+                    <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Matching final '}${hint.final}`}>
+                      {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
+                      {hint.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
+                      <MahjongTile char={hint.final} small letters last />
+                    </div>
+                    {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
+                    <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${finals} also links (1 point).` : `Any initial with ${finals} links (1 point).`}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </MahjongMat>
 
