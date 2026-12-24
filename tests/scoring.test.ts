@@ -79,8 +79,9 @@ test('related initials are only those within a group', () => {
   // same final -ao: b/p (group 1) = related, b/d = unrelated
   assert.equal(scoreConnection(word('甲乙', 'jia3 bao1'), word('丙丁', 'pao2 ding1')).type, 'relatedInitial');
   assert.equal(scoreConnection(word('甲乙', 'jia3 bao1'), word('丙丁', 'dao2 ding1')).type, 'sameFinal');
-  // f is alone in its group, so f/b is only a same-final match
-  assert.equal(scoreConnection(word('甲乙', 'jia3 bao1'), word('丙丁', 'fao2 ding1')).type, 'sameFinal');
+  // f belongs to the labial group with b p m, so f/b is a related initial
+  assert.equal(scoreConnection(word('甲乙', 'jia3 bao1'), word('丙丁', 'fao2 ding1')).type, 'relatedInitial');
+  assert.equal(scoreConnection(word('甲乙', 'jia3 fa1'), word('丙丁', 'ma2 ding1')).type, 'relatedInitial', 'and the other way round');
   // zh / sh share a group; z / zh do not
   assert.equal(scoreConnection(word('甲乙', 'jia3 zhao1'), word('丙丁', 'shao2 ding1')).type, 'relatedInitial');
   assert.equal(scoreConnection(word('甲乙', 'jia3 zhao1'), word('丙丁', 'zao2 ding1')).type, 'sameFinal');

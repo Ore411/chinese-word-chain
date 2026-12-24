@@ -22,10 +22,10 @@ const FAMILIES: [string, string[]][] = [
 ];
 
 test('y is grouped with j q x; the plain vowels stay in their own category', () => {
-  assert.deepEqual(INITIAL_GROUPS[4], ['y', 'j', 'q', 'x']);
-  assert.equal(syllableGroup(parseSyllable('yue4')!), 5);
-  for (const s of ['jue2', 'que1', 'xue3']) assert.equal(syllableGroup(parseSyllable(s)!), 5);
-  assert.equal(initialGroup('y'), 5);
+  assert.deepEqual(INITIAL_GROUPS[3], ['y', 'j', 'q', 'x']);
+  assert.equal(syllableGroup(parseSyllable('yue4')!), 4);
+  for (const s of ['jue2', 'que1', 'xue3']) assert.equal(syllableGroup(parseSyllable(s)!), 4);
+  assert.equal(initialGroup('y'), 4);
   for (const s of ['an1', 'er2', 'ai4', 'ou3', 'e2', 'en1']) assert.equal(syllableGroup(parseSyllable(s)!), 0, s);
   assert.equal(initialKey(parseSyllable('yue4')!), 'y');
   assert.equal(initialKey(parseSyllable('an1')!), '');

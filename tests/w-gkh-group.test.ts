@@ -21,9 +21,9 @@ const FAMILIES: [string, string[]][] = [
 ];
 
 test('w is grouped with g k h (w first, as the hint writes it); y keeps its own group with j q x', () => {
-  assert.deepEqual(INITIAL_GROUPS[3], ['w', 'g', 'k', 'h']);
-  assert.deepEqual(INITIAL_GROUPS[4], ['y', 'j', 'q', 'x']);
-  for (const s of ['wu3', 'wai4', 'wei4', 'wen2', 'gu1', 'kuo4', 'hun2']) assert.equal(syllableGroup(parseSyllable(s)!), 4, s);
+  assert.deepEqual(INITIAL_GROUPS[2], ['w', 'g', 'k', 'h']);
+  assert.deepEqual(INITIAL_GROUPS[3], ['y', 'j', 'q', 'x']);
+  for (const s of ['wu3', 'wai4', 'wei4', 'wen2', 'gu1', 'kuo4', 'hun2']) assert.equal(syllableGroup(parseSyllable(s)!), 3, s);
   assert.equal(initialKey(parseSyllable('wai4')!), 'w');
   assert.equal(initialKey(parseSyllable('yue4')!), 'y');
   assert.equal(syllableGroup(parseSyllable('an1')!), 0);          // bare vowels stay in the zero group

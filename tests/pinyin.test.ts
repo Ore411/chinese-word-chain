@@ -112,15 +112,15 @@ test('first and last syllable of a word', () => {
   assert.deepEqual(firstSyllableOf('yi1'), lastSyllableOf('yi1'));
 });
 
-test('initial groups follow the specification (y joins j q x, w joins g k h) and zero initial is its own category', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm'], ['f'], ['d', 't', 'n', 'l'], ['w', 'g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']]);
+test('the six initial groups follow the specification (f joins b p m, y joins j q x, w joins g k h) and zero initial is its own category', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f'], ['d', 't', 'n', 'l'], ['w', 'g', 'k', 'h'], ['y', 'j', 'q', 'x'], ['zh', 'ch', 'sh', 'r'], ['z', 'c', 's']]);
   assert.equal(initialGroup('p'), 1);
-  assert.equal(initialGroup('f'), 2);
-  assert.equal(initialGroup('l'), 3);
-  assert.equal(initialGroup('h'), 4);
-  assert.equal(initialGroup('x'), 5);
-  assert.equal(initialGroup('r'), 6);
-  assert.equal(initialGroup('s'), 7);
+  assert.equal(initialGroup('f'), 1);
+  assert.equal(initialGroup('l'), 2);
+  assert.equal(initialGroup('h'), 3);
+  assert.equal(initialGroup('x'), 4);
+  assert.equal(initialGroup('r'), 5);
+  assert.equal(initialGroup('s'), 6);
   assert.equal(initialGroup(''), 0);
   assert.deepEqual(relatedInitials('zh'), ['zh', 'ch', 'sh', 'r']);
   assert.deepEqual(relatedInitials(''), []);

@@ -27,7 +27,7 @@ export const HOW_TO_PLAY_CONNECTIONS: HowToConnection[] = ROWS.map(r => ({
   points: `+${CONNECTION_POINTS[r.type]}`,
 }));
 
-/** "b p m · f · d t n l · g k h · j q x · zh ch sh r · z c s" */
+/** "b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s" */
 export const INITIAL_GROUPS_TEXT = INITIAL_GROUPS.map(g => g.join(' ')).join(' · ');
 
 /** The Advanced ruleset's bonuses as the help sentence names them */

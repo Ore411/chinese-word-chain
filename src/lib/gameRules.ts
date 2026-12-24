@@ -1,4 +1,4 @@
-import { firstSyllableOf, lastSyllableOf, syllableGroup } from './pinyin';
+import { firstSyllableOf, lastSyllableOf, initialKey, syllableGroup } from './pinyin';
 
 export interface WordEntry {
   simplified: string;
@@ -104,9 +104,10 @@ export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionSco
   const b = firstSyllableOf(next.pinyin);
   if (!a || !b || a.final !== b.final) return NO_CONNECTION;
 
-  if (a.initial === b.initial) return score(a.tone === b.tone ? 'samePronunciation' : 'differentTone');
+  // The same initial as the game reads it: a consonant, y, w, or no initial at all (an ↔ an, wo ↔ wo, but not o ↔ wo).
+  if (initialKey(a) === initialKey(b)) return score(a.tone === b.tone ? 'samePronunciation' : 'differentTone');
 
-  // Zero-initial syllables (a, e, er …) are their own group (0) and only ever match each other, handled above.
+  // Zero-initial syllables (a, e, er …) are their own group (0): they link to every syllable with the same final (1 point).
   // y-syllables (yue, yin …) sit in the j q x group and w-syllables (wai, wei …) in the g k h group,
   // so yue ↔ jue ↔ que ↔ xue and wai ↔ guai ↔ kuai ↔ huai count as related initials.
   return score(syllableGroup(a) === syllableGroup(b) ? 'relatedInitial' : 'sameFinal');

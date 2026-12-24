@@ -2,6 +2,8 @@
 // preferences. No React and no storage access except the tiny display-preference key, so it is all unit-tested.
 // The saved words themselves (src/lib/vocabulary.ts) are never changed by anything in here.
 
+import { normalizeUmlaut } from './phonetics/spelling';
+
 export interface ViewWord {
   hanzi: string;
   /** Pinyin with tone marks, as saved */
@@ -12,7 +14,7 @@ export interface ViewWord {
 
 /** Removes tone marks, tone numbers, spaces and apostrophes: "wǎng qiú", "wang3 qiu2" and "wangqiu" become the same text. */
 export function normalizePinyin(text: string): string {
-  return text
+  return normalizeUmlaut(text)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()

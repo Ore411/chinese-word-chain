@@ -81,6 +81,7 @@ export default function TeahouseTable({
   // What the next word may start with: the same character, or a syllable with this final. The hint comes from the same
   // phonetic rules that score the move (the initials listed score 2 points, other initials 1 point).
   const hint = continuationHint(current.pinyin);
+  const finals = hint ? (hint.alsoFinal ? `${hint.final} or ${hint.alsoFinal}` : hint.final) : '';
   const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
   const low = timeRemaining <= turnSeconds * 0.27;
 
@@ -141,14 +142,14 @@ export default function TeahouseTable({
               </div>
               {hint && (
                 <div className={styles.rule}>
-                  <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Allowed: any initial + final'}</span>
-                  <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Any initial plus '}${hint.final}`}>
+                  <span className={styles.ruleLabel}>{hint.initials.length ? 'Allowed initials + final' : 'Matching final'}</span>
+                  <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Matching final '}${hint.final}`}>
                     {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
-                    <span className={styles.rulePlus} aria-hidden="true">+</span>
+                    {hint.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
                     <MahjongTile char={hint.final} small letters last />
                   </div>
                   {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
-                  <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${hint.final} also links (1 point).` : `Any initial with ${hint.final} links (1 point).`}</span>
+                  <span className={styles.ruleNote}>{hint.initials.length ? `Any other initial with ${finals} also links (1 point).` : `Any initial with ${finals} links (1 point).`}</span>
                 </div>
               )}
             </div>

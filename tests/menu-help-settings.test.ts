@@ -33,7 +33,7 @@ test('every example in the help really is that kind of link (checked with the re
 });
 
 test('the help text about initial groups, speed and bonuses comes from the rules, so it cannot drift', () => {
-  assert.equal(INITIAL_GROUPS_TEXT, 'b p m · f · d t n l · w g k h · y j q x · zh ch sh r · z c s');
+  assert.equal(INITIAL_GROUPS_TEXT, 'b p m f · d t n l · w g k h · y j q x · zh ch sh r · z c s');
   assert.equal(INITIAL_GROUPS_TEXT, INITIAL_GROUPS.map(g => g.join(' ')).join(' · '));
   assert.equal(MAX_SPEED_TEXT, MAX_SPEED_MULTIPLIER.toFixed(1));
   assert.deepEqual(ADVANCED_TEXT, { three: 2, four: 4, fiveUp: 6, chengyu: 5 });

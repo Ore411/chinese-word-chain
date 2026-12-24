@@ -2,47 +2,15 @@ import cedict from 'cedict-json';
 import { writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-interface Syllable {
-  initial: string;
-  final: string;
-  tone: number | null;
-}
-
 interface WordEntry {
   simplified: string;
   pinyin: string;
   english: string;
   firstChar: string;
   lastChar: string;
-  firstSyllable: Syllable;
-  lastSyllable: Syllable;
   wordLength: number;
   isChengyu: boolean;
   hskLevel: number | null;
-}
-
-// Order matters: check longer initials first
-const INITIALS_2 = ['zh', 'ch', 'sh'];
-const INITIALS_1 = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's', 'y', 'w'];
-
-function parseSyllable(raw: string): Syllable {
-  const lower = raw.toLowerCase();
-  const toneMatch = lower.match(/([1-5])$/);
-  const tone = toneMatch ? parseInt(toneMatch[1]) : null;
-  const withoutTone = toneMatch ? lower.slice(0, -1) : lower;
-
-  for (const init of INITIALS_2) {
-    if (withoutTone.startsWith(init)) {
-      return { initial: init, final: withoutTone.slice(init.length), tone };
-    }
-  }
-  for (const init of INITIALS_1) {
-    if (withoutTone.startsWith(init)) {
-      return { initial: init, final: withoutTone.slice(init.length), tone };
-    }
-  }
-  // Vowel-initial syllable (a, e, o, etc.)
-  return { initial: '', final: withoutTone, tone };
 }
 
 const CHINESE_ONLY = /^[一-鿿]+$/;
@@ -61,15 +29,13 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   const wordLength = [...simplified].length;
   if (wordLength < 2 || wordLength > 6) continue;
 
-  // Skip duplicates (keep first occurrence)
+  // Skip duplicates (keep the first usable entry). A word is only marked as seen once it has passed the syllable check:
+  // an earlier entry with the wrong number of syllables must not hide a later, correct one (中意, 中欧).
   if (seen.has(simplified)) continue;
-  seen.add(simplified);
 
   const syllables = pinyin.trim().split(/\s+/);
   if (syllables.length !== wordLength) continue;
-
-  const firstSyllable = parseSyllable(syllables[0]);
-  const lastSyllable = parseSyllable(syllables[syllables.length - 1]);
+  seen.add(simplified);
 
   const englishFull = Array.isArray(english) ? english.join('; ') : String(english);
   const englishStr = englishFull.length > 100 ? englishFull.slice(0, 97) + '…' : englishFull;
@@ -82,8 +48,6 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
     english: englishStr,
     firstChar: simplified[0],
     lastChar: simplified[wordLength - 1],
-    firstSyllable,
-    lastSyllable,
     wordLength,
     isChengyu,
     hskLevel: HSK_VOCAB[simplified] ?? null,

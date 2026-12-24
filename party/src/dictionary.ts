@@ -1,10 +1,10 @@
 import type { WordEntry } from '../../src/lib/gameRules';
 
-/** Parses the format written by scripts/build-server-dictionary.mjs (the syllable columns are legacy and ignored). */
+/** Parses the format written by scripts/build-server-dictionary.mjs: simplified, pinyin, english, chengyu, HSK level. */
 export function parseDictionary(tsv: string): Map<string, WordEntry> {
   const words = new Map<string, WordEntry>();
   for (const line of tsv.split('\n')) {
-    const [simplified, pinyin, english, , , , , , , chengyu, hsk] = line.split('\t');
+    const [simplified, pinyin, english, chengyu, hsk] = line.split('\t');
     words.set(simplified, {
       simplified,
       pinyin,

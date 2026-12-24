@@ -1,4 +1,4 @@
-import { INITIAL_GROUPS, initialKey, lastSyllableOf, parseSyllable, syllableGroup, toToneMarks } from './pinyin';
+import { INITIAL_GROUPS, initialKey, lastSyllableOf, parseSyllable, syllableGroup, toToneMarks, normalizeUmlaut } from './pinyin';
 import { SYLLABLES } from './syllables';
 
 /**
@@ -11,6 +11,8 @@ export interface ContinuationHint {
   syllable: string;
   /** The final in the usual spelling, as a learner writes it: “üe”, “iu”, “uo” */
   final: string;
+  /** A second spelling of the same sound that also links: bo po mo fo say “uo”, so they list “uo” here, and guo kuo … list “o”. */
+  alsoFinal?: string;
   /** Initials of the same group that exist with this final, as written: ["y", "j", "q", "x"]. Empty when the syllable has no group (a, e, er …). */
   initials: string[];
   /** The syllables those initials make with this final, toneless: ["yue", "jue", "que", "xue"] */
@@ -52,6 +54,13 @@ export function continuationHint(pinyin: string): ContinuationHint | null {
     spellings.push(hit.spelling);
   }
 
-  const raw = pinyin.trim().split(' ').at(-1)!.toLowerCase().replace(/u:/g, 'ü').replace(/v/g, 'ü');
-  return { syllable: toToneMarks(raw), final: displayFinal(last.final), initials, spellings };
+  const raw = normalizeUmlaut(pinyin.trim().split(' ').at(-1)!.toLowerCase());
+  const written = raw.replace(/[0-5]$/, '');
+  // The erhua suffix is written r but read as the syllable er (花儿 huār): show er.
+  const syllable = written === 'r' ? 'er' : toToneMarks(raw);
+  // bo po mo fo and a bare o are written o but have the final uo (as in guo): show what is written, name the other spelling.
+  const writtenO = last.final === 'uo' && (written === 'o' || /^[bpmf]o$/.test(written));
+  const final = writtenO ? 'o' : displayFinal(last.final);
+  const alsoFinal = last.final === 'uo' ? (writtenO ? 'uo' : 'o') : undefined;
+  return { syllable, final, ...(alsoFinal ? { alsoFinal } : {}), initials, spellings };
 }
