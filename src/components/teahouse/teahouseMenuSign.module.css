@@ -1,0 +1,50 @@
+/* The menu sign (MandoMino · 蛮多接龙). The artwork is 1100 x 564: the board runs from 23 cqw to 47 cqw down, the chains above it.
+   Every size is in cqw of the sign itself, so it looks the same at any width. */
+.sign { position: relative; width: 100%; container-type: inline-size; }
+.board { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
+/* the logo hangs between the two chains and overlaps the top edge of the board */
+.emblem {
+  position: absolute;
+  top: 11cqw;
+  left: 50%;
+  width: 17.5cqw;
+  height: 17.5cqw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+/* the writing stays inside the gold frame of the board, below the logo */
+.text {
+  position: absolute;
+  inset: 55% 8% 13.5% 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6cqw;
+  text-align: center;
+}
+.title {
+  margin: 0;
+  font-family: var(--tea-font-serif);
+  font-size: clamp(20px, 7.8cqw, 60px);
+  font-weight: var(--tea-weight-black);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tea-ivory-bright);
+  text-shadow: 0 2px 0 var(--tea-gold-800), 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.chinese {
+  margin: 0;
+  font-family: var(--tea-font-serif);
+  font-size: clamp(17px, 6.6cqw, 52px);
+  font-weight: var(--tea-weight-black);
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tea-gold-300);
+  text-shadow: 0 2px 0 var(--tea-gold-800), 0 3px 8px rgba(0, 0, 0, 0.65);
+}

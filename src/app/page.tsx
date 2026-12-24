@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,12 +10,12 @@ import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
 import SettingsDialog from '@/components/menu/SettingsDialog';
 import JoinRoomDialog from '@/components/menu/JoinRoomDialog';
-import { TeahouseButton, TeahouseIcon } from '@/components/teahouse';
+import { TeahouseButton, TeahouseIcon, TeahouseMenuSign, TeahouseTileShelf, useMenuTurn, type TileShelfItem } from '@/components/teahouse';
 import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
-import { GAME_NAME, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
+import { GAME_NAME, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 
@@ -48,32 +48,20 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
 const VS_COMPUTER_HREF = '/game?mode=vs-computer&submode=lives&time=30&chainMode=learner';
 const PASS_AND_PLAY_HREF = '/game?mode=pass-and-play&time=30&chainMode=learner';
 
-/** One Mahjong tile in a menu: an illustration with its label. It either runs an action or links to a page. */
-interface MenuTile { label: string; src: string; width: number; height: number; center?: boolean; soon?: boolean; onSelect?: () => void; href?: string; onLink?: (e: React.MouseEvent<HTMLAnchorElement>) => void }
+// ── The three menus with three tiles on the shelf (UI-05) ─────────────────────────────────────
 
-/** Three Mahjong tiles resting on the table: two on top, one centred below. Every menu uses this. */
-function TileMenu({ label, tiles, main = false }: { label: string; tiles: MenuTile[]; main?: boolean }) {
-  return (
-    <div className={`${styles.trainGrid} ${main ? styles.mainGrid : ''}`} role="group" aria-label={label}>
-      {tiles.map(t => {
-        const cls = `${styles.tile} ${styles.trainTile} ${t.center ? styles.trainCenter : ''} ${t.soon ? styles.trainDisabled : ''}`;
-        const body = (
-          <>
-            <Image src={t.src} alt="" width={t.width} height={t.height} priority unoptimized className={styles.tileImage} />
-            <span className={`${styles.plaque} ${styles.trainLabel}`}>
-              {t.label}
-              {t.soon && <span className={styles.soon}>Coming soon</span>}
-            </span>
-          </>
-        );
-        if (t.soon) return <button key={t.label} type="button" className={cls} aria-disabled="true">{body}</button>;
-        return t.href !== undefined
-          ? <Link key={t.label} href={t.href} className={cls} onClick={t.onLink}>{body}</Link>
-          : <button key={t.label} type="button" className={cls} onClick={t.onSelect}>{body}</button>;
-      })}
-    </div>
-  );
+/** A menu of the shelf: the writing of the sign (title and Chinese line) and its three tiles. `depth` decides the direction of the turn. */
+interface StageMenu {
+  key: 'main' | 'online' | 'training';
+  depth: number;
+  label: string;
+  title: string;
+  chinese: string;
+  tiles: [TileShelfItem, TileShelfItem, TileShelfItem];
 }
+
+/** Pictures of the menus behind the main menu, loaded while it is shown so that the turn never waits for a picture */
+const BACK_PICTURES = ['/art/tile-lion-gold.webp', '/art/tile-ox.webp', '/art/tile-horse.webp', '/art/tile-tiger.webp', '/art/tile-mouse.webp', '/art/tile-monkeys.webp'];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -87,6 +75,8 @@ export default function Home() {
   const [chainMode, setChainMode] = useState<ChainMode>('learner');
   // Start Game tapped while the Pinyin reminder is still on: wait for the player's answer
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => { BACK_PICTURES.forEach(src => { const img = new window.Image(); img.src = src; }); }, []);
 
   const go = (next: View) => { playTileClick(); setView(next); };
   const back = () => go(view === 'computer' || view === 'pass' ? 'training' : 'main');
@@ -105,9 +95,46 @@ export default function Home() {
     if (joinCode.length === 4) { playTileClick(); router.push(`/room/${joinCode}`); }
   };
 
+  const mainMenu: StageMenu = {
+    key: 'main', depth: 0, label: 'Main menu', title: GAME_NAME, chinese: GAME_NAME_ZH,
+    tiles: [
+      { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => go('online') },
+      { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 958, onSelect: () => go('training') },
+      { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, href: '/vocabulary', onLink: () => playTileClick() },
+    ],
+  };
+  const onlineMenu: StageMenu = {
+    key: 'online', depth: 1, label: 'Play Online', title: 'Play Online', chinese: '在线对战',
+    tiles: [
+      { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
+      { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
+      { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, soon: true },
+    ],
+  };
+  const trainingMenu: StageMenu = {
+    key: 'training', depth: 1, label: 'Training', title: 'Training', chinese: '练习模式',
+    tiles: [
+      RULESET_CHOICE
+        ? { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') }
+        : { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame(e, VS_COMPUTER_HREF) },
+      { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo', onLink: e => startGame(e, '/game?mode=solo') },
+      RULESET_CHOICE
+        ? { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, onSelect: () => go('pass') }
+        : { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF, onLink: e => startGame(e, PASS_AND_PLAY_HREF) },
+    ],
+  };
+  const stageTarget = view === 'main' ? mainMenu : view === 'online' ? onlineMenu : view === 'training' ? trainingMenu : null;
+  const slotsRef = useRef<HTMLDivElement | null>(null);
+  const turn = useMenuTurn<StageMenu>(stageTarget, slotsRef);
+  // While a turn runs, the tiles on screen come from the menu that was asked for earlier; the handlers are always the current ones
+  const fresh = (m: StageMenu | null) => (m && stageTarget && m.key === stageTarget.key ? stageTarget : m);
+  const front = fresh(turn.shown) ?? stageTarget;
+  const incoming = fresh(turn.incoming);
+  const signMenu = fresh(turn.sign) ?? stageTarget;
+
   return (
     <main className={styles.scene}>
-      <div className={`${styles.menu} ${view === 'main' ? styles.menuMain : ''}`}>
+      <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>
         <div className={styles.topbar}>
           {view === 'main' ? <span /> : (
             <TeahouseButton variant="secondary" size="sm" className={styles.backPlaque} onClick={back}>
@@ -118,50 +145,36 @@ export default function Home() {
           <MenuMusic />
         </div>
 
-        <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : view === 'training' || view === 'online' ? styles.signTraining : ''}`}>
-          <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
-          <Image src={GAME_LOGO} alt="" width={720} height={720} priority unoptimized className={styles.signEmblem} />
-          <div className={styles.signText}>
-            <h1 className={styles.signTitle}>{GAME_NAME}</h1>
-            <p className={styles.signSub}>{GAME_TAGLINE}</p>
-          </div>
-        </div>
-
-        <div key={view} className={styles.view}>
-          {view === 'main' && (
+        {/* UI-05: the three menus (main, Play Online, Training) share the new sign and the shelf. Only the two setup pages (kept for the ruleset choice, off today) still use the earlier sign. */}
+        <div className={`${styles.signWrap} ${stageTarget ? styles.signMain : view === 'computer' || view === 'pass' ? styles.signCompact : styles.signTraining}`}>
+          {signMenu ? (
+            <TeahouseMenuSign title={signMenu.title} chinese={signMenu.chinese} logo={GAME_LOGO} />
+          ) : (
             <>
-              <TileMenu label="Main menu" main tiles={[
-                { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => go('online') },
-                { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 957, onSelect: () => go('training') },
-                { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, center: true, href: '/vocabulary', onLink: () => playTileClick() },
-              ]} />
-              <div className={styles.mainActions}>
-                <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</TeahouseButton>
-                <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</TeahouseButton>
+              <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
+              <Image src={GAME_LOGO} alt="" width={720} height={720} priority unoptimized className={styles.signEmblem} />
+              <div className={styles.signText}>
+                <h1 className={styles.signTitle}>{GAME_NAME}</h1>
+                <p className={styles.signSub}>{GAME_TAGLINE}</p>
               </div>
             </>
           )}
+        </div>
 
-          {view === 'online' && (
-            <TileMenu label="Play Online" main tiles={[
-              { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
-              { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
-              { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, center: true, soon: true },
-            ]} />
-          )}
+        {front && (
+          <div key="stage" className={styles.view}>
+            <div className={styles.mainStage}>
+              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} slotsRef={slotsRef} />
+            </div>
+            {/* The two buttons belong to the main menu; in the other menus their place stays empty so that nothing moves */}
+            <div className={styles.mainActions} data-away={view !== 'main' || undefined} inert={view !== 'main' || undefined} aria-hidden={view !== 'main' || undefined}>
+              <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</TeahouseButton>
+              <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</TeahouseButton>
+            </div>
+          </div>
+        )}
 
-          {view === 'training' && (
-            <TileMenu label="Training" tiles={[
-              RULESET_CHOICE
-                ? { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') }
-                : { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame(e, VS_COMPUTER_HREF) },
-              { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo', onLink: e => startGame(e, '/game?mode=solo') },
-              RULESET_CHOICE
-                ? { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, onSelect: () => go('pass') }
-                : { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, center: true, href: PASS_AND_PLAY_HREF, onLink: e => startGame(e, PASS_AND_PLAY_HREF) },
-            ]} />
-          )}
-
+        {!stageTarget && <div key={view} className={styles.view}>
           {view === 'computer' && (
             <SetupPanel
               title="Play vs Computer"
@@ -183,7 +196,7 @@ export default function Home() {
               onStart={e => startGame(e, `/game?mode=pass-and-play&time=30&chainMode=${chainMode}`)}
             />
           )}
-        </div>
+        </div>}
       </div>
 
       {joining && <JoinRoomDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}

@@ -1,0 +1,132 @@
+/* Three tiles on one shelf. The width of the row comes from the width of the parent (--w is one tile), capped by the height of the
+   window, so the three tiles always fit side by side. The tiles are painted artwork of different heights; they stand on one line
+   inside a box of one size, so the row looks the same whatever tiles it holds. */
+.measure { display: flex; width: 100%; justify-content: center; container-type: inline-size; }
+.shelf {
+  --gap: 2.4cqw;
+  --pad: 3cqw;
+  --w: min(calc((min(100cqw, 660px) - 2 * var(--pad) - 2 * var(--gap)) / 3), var(--w-cap, 21dvh));
+  --art-h: calc(var(--w) * 1.4);
+  --plate-h: calc(2.3em + 14px);   /* two lines of the label (or one line and "Soon"): the shelf has the same height in every menu */
+  position: relative;
+  width: calc(3 * var(--w) + 2 * var(--gap) + 2 * var(--pad));
+  padding-bottom: calc(var(--w) * 0.2 + 12px);
+}
+
+/* ── the shelf: a rosewood board with a gold edge, gold ends and a jade inlay ── */
+.rail {
+  position: absolute;
+  inset: calc(var(--art-h) - var(--w) * 0.2) 0 0;
+  border: 2px solid var(--tea-gold-600);
+  border-radius: var(--tea-radius-md);
+  background: var(--tea-wood-grain-soft), var(--tea-surface-wood);
+  box-shadow: inset 0 2px 0 rgba(255, 214, 160, 0.22), inset 0 0 0 2px var(--tea-wood-900), 0 14px 18px rgba(0, 0, 0, 0.55);
+}
+.rail::before, .rail::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--tea-gold-edge-light);
+  border-radius: 50%;
+  background: var(--tea-gold-metal);
+}
+.rail::before { left: 10px; }
+.rail::after { right: 10px; }
+.inlay {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 34%;
+  height: 11px;
+  transform: translateX(-50%);
+  border: 2px solid var(--tea-gold-600);
+  border-radius: 8px;
+  background: var(--tea-surface-jade);
+  box-shadow: 0 1px 0 rgba(255, 220, 160, 0.3);
+}
+
+/* ── three places ── */
+.slots {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, var(--w));
+  column-gap: var(--gap);
+  justify-content: center;
+}
+/* The turn (UI-05 step 2): perspective on the place, the piece turns around its own upright axis (all three at the same time),
+   the back is turned the other way round and hidden while it faces away, so nothing is ever mirrored. */
+.slot { position: relative; perspective: 900px; }
+.slot, .turn, .face { height: 100%; }
+.turn { position: relative; transform-style: preserve-3d; }
+.turn[data-phase='run'] { transform: rotateY(calc(var(--dir, 1) * 180deg)); transition: transform var(--turn-ms, 360ms) ease-in-out; }
+.face { backface-visibility: hidden; }
+.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+
+.control {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tea-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.art { display: block; flex: none; width: calc(var(--w) * 1.14); height: var(--art-h); }   /* a tile that is wider than tall (tiger, mouse, monkeys) may take 7 % more on each side, less than the gap: it stays about as high as the others */
+.image { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); transition: transform var(--tea-duration-fast) ease, filter var(--tea-duration-fast) ease; }
+
+/* the jade label belongs to the tile: a dark jade plate with a gold edge, in front of the tile's lower edge */
+.plate {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: var(--plate-h);
+  flex: 1 1 auto;   /* the three labels are always equally high, even when one of them needs two lines */
+  margin-top: calc(var(--w) * -0.1);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px 6px;
+  border: 2px solid var(--tea-gold-500);
+  border-radius: var(--tea-radius-sm);
+  background: linear-gradient(180deg, var(--tea-jade-600), var(--tea-jade-800) 55%, var(--tea-jade-900));
+  box-shadow: inset 0 0 0 1px var(--tea-jade-900), 0 4px 8px rgba(0, 0, 0, 0.55);
+  font-family: var(--tea-font-serif);
+  font-size: clamp(12px, calc(var(--w) * 0.14), 20px);
+  font-weight: var(--tea-weight-black);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--tea-ivory-bright);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.plateText { text-wrap: balance; overflow-wrap: anywhere; }
+.soon { margin-top: 1px; font-size: 0.74em; font-weight: 600; letter-spacing: 0.06em; color: var(--tea-gold-300); }
+
+/* hover, press and keyboard focus: the whole control (tile and label) answers, never only a part of it */
+.control:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 4px; }
+.control:active .image { transform: translateY(2px) scale(0.98); }
+@media (hover: hover) {
+  .control:not([aria-disabled='true']):hover .image { transform: translateY(-4px); filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.65)) drop-shadow(0 14px 11px rgba(0, 0, 0, 0.5)); }
+}
+.disabled { cursor: default; }
+.disabled .image { filter: saturate(0.55) brightness(0.82) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); }
+.disabled:active .image { transform: none; }
+.disabled .plate { filter: saturate(0.5) brightness(0.8); }
+
+/* wider shelf: a label needs one line (the line of "Soon" under Quick Match still fits) */
+@container (min-width: 460px) { .shelf { --plate-h: calc(2.05em + 14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .image { transition: none; }
+  .turn[data-phase='run'] { transition: none; }
+}

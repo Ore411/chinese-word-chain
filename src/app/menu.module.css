@@ -1,4 +1,4 @@
-/* Teahouse main menu: scene, hanging sign, Mahjong tiles */
+/* MandoMino menu: scene, hanging sign. The tiles are in src/components/teahouse (TeahouseTileShelf). */
 
 .scene {
   position: fixed;
@@ -21,15 +21,20 @@
   padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
   gap: clamp(8px, 2dvh, 20px);
 }
-.menuMain { padding-top: max(4px, env(safe-area-inset-top)); }
-/* Main menu: the sign hangs at the very top, the music button floats over the corner */
-.menuMain .topbar { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 14px; left: auto; width: auto; z-index: 3; }
+/* Main menu and Play Online (the shelf menus): both have the same room above the sign, so the sign and the tiles stay where they are when the menu changes.
+   The back plaque (Play Online only) sits top left, the music button top right. */
+.menuStage { padding-top: calc(max(8px, env(safe-area-inset-top)) + 54px); }
+.menuStage .topbar { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 14px; left: 14px; width: auto; z-index: 3; }
 .topbar { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; }
 
 /* ── Hanging sign ───────────────────────────────────────── */
 .signWrap { position: relative; width: min(100%, 440px, 50dvh); flex: none; container-type: inline-size; transition: width 150ms ease; }
 .signCompact { width: min(66%, 270px, 58dvh); }
 .signTraining { width: min(66%, 270px, 38dvh); }
+/* UI-05 step 1: the main menu sign is large; the writing on it needs the room */
+.signMain { width: min(100%, 520px, 56dvh); }
+/* the tile shelf of the main menu is centred between the sign and the two buttons */
+.mainStage { display: flex; width: 100%; flex: 1; min-height: 0; align-items: center; justify-content: center; }
 .signImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 /* The MandoMino medallion sits on the left end of the board like a seal; the name and the tagline stay to its right */
 .signEmblem { position: absolute; left: 1.4cqw; top: 22.2cqw; width: 26cqw; height: 26cqw; border-radius: 50%; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.6)); pointer-events: none; }
@@ -59,26 +64,7 @@
 .signSub::before, .signSub::after { content: none; }
 
 /* ── Mahjong tiles (painted artwork) ────────────────────── */
-.tile {
-  --w: min(44vw, 250px, 21dvh);
-  display: flex;
-  width: var(--w);
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.18s ease, filter 0.18s ease;
-  -webkit-tap-highlight-color: transparent;
-}
 .tileImage { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6)); }
-.tile:active { transform: translateY(4px) scale(0.97); filter: brightness(0.92); }
-.tile:focus-visible { outline: 3px solid #e0b36b; outline-offset: 4px; }
 .plaque {
   padding: 5px 16px 6px;
   border: 1px solid #b98a43;
@@ -95,6 +81,9 @@
 /* How to Play and Settings: two equal wooden buttons with a thin gold edge, kept clear of the bottom edge and the browser bars */
 .mainActions { display: flex; flex: none; width: min(100%, 22rem); gap: var(--tea-space-3); margin-bottom: clamp(10px, 3.2dvh, 30px); }
 .mainActions > * { flex: 1 1 0; min-width: 0; }
+.mainActions { transition: opacity 180ms ease; }
+.mainActions[data-away] { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mainActions { transition: none; } }
 @media (max-height: 700px) { .mainActions { --tea-button-h: 48px; margin-bottom: clamp(6px, 2dvh, 16px); } .mainActions > * { font-size: 17px; padding-inline: var(--tea-space-3); } }
 
 /* ── Sub pages ──────────────────────────────────────────── */
@@ -141,7 +130,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel, .view { animation: none; }
-  .tile { transition: none; }
 }
 
 /* ── Setup pages (vs Computer, Pass & Play) ─────────────── */
@@ -164,50 +152,11 @@
   .setup .start { height: 46px; margin-top: 8px; font-size: 18px; }
 }
 
-/* ── Training menu: three Mahjong tiles, two on top and one centred below ── */
-.trainGrid {
-  display: grid;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  grid-template-columns: repeat(2, auto);
-  justify-content: center;
-  align-content: center;
-  justify-items: center;
-  gap: clamp(8px, 2dvh, 22px) clamp(8px, 3vw, 28px);
-}
-.trainCenter { grid-column: 1 / -1; }
-.trainTile {
-  --th: min(48vw, 276px, 22.8dvh);                /* height of the artwork */
-  width: auto;                                   /* the label may be wider than the tile */
-  transition: transform 0.17s ease, filter 0.17s ease;
-}
-.trainTile .tileImage { width: auto; height: var(--th); transition: filter 0.17s ease; }
-.mainGrid .trainTile { --th: min(46vw, 250px, 21dvh); }
-.trainLabel { padding: 4px 11px 5px; font-size: clamp(13px, 2.1dvh, 20px); text-align: center; white-space: nowrap; }
-.trainTile:focus-visible { outline: none; }
-.trainTile:focus-visible .trainLabel { outline: 3px solid #e0b36b; outline-offset: 3px; }
-.trainTile:focus-visible .tileImage { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.7)) drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6)); }
-@media (hover: hover) {
-  .trainTile:hover { transform: translateY(-5px); }
-  .trainTile:hover .tileImage { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.7)) drop-shadow(0 20px 16px rgba(0, 0, 0, 0.55)); }
-}
-.trainTile:active { transform: scale(0.96); filter: none; }
-@media (prefers-reduced-motion: reduce) {
-  .trainTile, .trainTile .tileImage { transition: none; }
-  .trainTile:hover, .trainTile:active { transform: none; }
-}
-/* Phone held sideways: the three tiles sit in one row next to the sign */
 @media (orientation: landscape) and (max-height: 500px) {
-  .trainGrid { grid-template-columns: repeat(3, auto); }
-  .trainCenter { grid-column: auto; }
-  .trainTile, .mainGrid .trainTile { --th: min(36dvh, 22vw); }
   .signTraining { width: 100%; }
 }
-
-/* Tile that is shown but cannot be used yet (Quick Match) */
-.trainDisabled { cursor: default; filter: saturate(0.55) brightness(0.82); }
-.trainDisabled:hover, .trainDisabled:active { transform: none; filter: saturate(0.55) brightness(0.82); }
-.trainDisabled:hover .tileImage { filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.6)); }
-.soon { display: block; margin-top: 1px; font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; color: #d9bf8a; }
-@media (hover: hover) { .trainDisabled:hover { transform: none; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .signMain { width: 100%; }
+  .menuStage { padding-top: max(10px, env(safe-area-inset-top)); }
+  .mainStage { --w-cap: 27dvh; }
+}

@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseSeats, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
-  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat,
+  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import styles from './designSystemPreview.module.css';
-import { GAME_NAME } from '@/lib/brand';
+import { GAME_NAME, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
 
 const COLOURS: { group: string; names: string[] }[] = [
   { group: 'Wood', names: ['--tea-wood-950', '--tea-wood-900', '--tea-wood-800', '--tea-wood-700', '--tea-wood-600'] },
@@ -267,6 +267,19 @@ export default function DesignSystemPreview() {
           <TeahouseEmptyState art={{ src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007 }} title="No saved words yet" action={<TeahouseButton fullWidth>Start Solo Practice</TeahouseButton>}>
             Play Solo Practice and save words from the review screen.
           </TeahouseEmptyState>
+        </Section>
+
+        <Section title="Menu: sign and tile shelf" note="The MandoMino menu (UI-05). The round logo overlaps the top of the sign; three tiles stand on one shelf, each tile with its jade label as one control. The three places stay put when the content changes.">
+          <div style={{ maxWidth: 520, margin: '0 auto' }}>
+            <TeahouseMenuSign title={GAME_NAME} chinese={GAME_NAME_ZH} logo={GAME_LOGO} />
+          </div>
+          <div style={{ marginTop: 8 }}>
+            <TeahouseTileShelf label="Menu example" tiles={[
+              { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => {} },
+              { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 958, onSelect: () => {} },
+              { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, onSelect: () => {} },
+            ]} />
+          </div>
         </Section>
 
         <Section title="Existing game components" note="Reused unchanged: HangingSign (the sign above), MahjongTile, MahjongMat, TeahouseTable, TileMenu.">
