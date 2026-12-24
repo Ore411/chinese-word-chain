@@ -202,6 +202,8 @@ Every game ends on one page, `GameResults` (`src/components/results/GameResults.
 
 ## 10. My Vocabulary scroll (Phase 3)
 
+**Learner definitions (UI-09).** Use `formatDefinition` from `src/lib/definition.ts` for display and `definitionSenses` for a list. Filter before limiting the previous word to one sense and the current word and results to two. Vocabulary and flashcards also clean older saved text. Keep semantic usage notes. For reference-only entries, label the related word instead of inventing an English gloss. The original dictionary remains the source for future classifier details.
+
 `/vocabulary` is `VocabularyScreen` (`src/components/vocabulary/`): the sign "生词本 · My Vocabulary", a compact search field and an options button above a `TeahouseScroll` that holds the saved words as `TeahouseVocabularyRow`s, and a jade "Study Flashcards" button below (with the number of cards due). Everything else is in dialogs: a bottom sheet per word (View word details, Delete word), the word details, the deletion question ("Remove this word?", cinnabar), and one options sheet (HSK filter, sort, Show Pinyin and Show translation toggles).
 
 - **Search:** characters, pinyin with tone marks, pinyin without tones, tone numbers and the translation all find the same word. The list waits while a Chinese or Pinyin candidate is being chosen. The rules are in `src/lib/vocabularyView.ts` (unit-tested).

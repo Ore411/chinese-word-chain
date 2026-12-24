@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { formatDefinition } from '@/lib/definition';
 import Image from 'next/image';
 import {
   TeahouseScreen, TeahouseScroll, TeahouseButton, TeahouseResultHeader, TeahouseStat, TeahouseIcon,
@@ -148,7 +149,7 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
                 {revealed && (
                   <>
                     <p className={styles.pinyin}>{current.pinyin}</p>
-                    <p className={styles.meaning}>{current.meaning}</p>
+                    <p className={styles.meaning}>{formatDefinition(current.meaning)}</p>
                   </>
                 )}
               </div>

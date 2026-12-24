@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { formatDefinition } from '@/lib/definition';
 import {
   TeahouseScreen, TeahouseScroll, TeahouseVocabularyRow, TeahouseSearchField, TeahouseButton, TeahouseDialog,
   TeahouseNotification, TeahouseToggle, TeahouseIcon,
@@ -60,7 +61,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
 
   const refresh = useCallback(() => {
-    setWords(store.getWords());
+    setWords(store.getWords().map(w => ({ ...w, meaning: formatDefinition(w.meaning) })));
     setDueCount(store.getDueCount());
   }, [store]);
 

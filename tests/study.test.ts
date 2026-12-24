@@ -53,7 +53,7 @@ test('short words are big, an idiom or a long expression smaller', () => {
 
 test('the screen: pinyin and meaning are only in the page after "Show answer"; buttons wood, jade and gold; no emoji, no bright colours', () => {
   const screen = read('src/components/study/StudyScreen.tsx');
-  assert.match(screen, /\{revealed && \(\s*<>\s*<p className=\{styles\.pinyin\}>\{current\.pinyin\}<\/p>\s*<p className=\{styles\.meaning\}>\{current\.meaning\}<\/p>/);
+  assert.match(screen, /\{revealed && \(\s*<>\s*<p className=\{styles\.pinyin\}>\{current\.pinyin\}<\/p>\s*<p className=\{styles\.meaning\}>\{formatDefinition\(current\.meaning\)\}<\/p>/);
   assert.equal([...screen.matchAll(/current\.pinyin|current\.meaning/g)].length, 2, 'the answer is written in one place only');
   assert.match(screen, /grade: 'again', label: 'Again', variant: 'secondary'/);   // wood
   assert.match(screen, /grade: 'good', label: 'Good', variant: 'primary'/);       // jade

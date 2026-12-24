@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
@@ -69,8 +70,6 @@ function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }
   );
 }
 
-const shortMeaning = (english: string) => english.split(';').slice(0, 2).join(';').trim();
-
 export default function TeahouseTable({
   subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, previous,
   input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, wrong, matArt,
@@ -116,7 +115,7 @@ export default function TeahouseTable({
                     {[...previous.word.simplified].map((c, i) => <MahjongTile key={i} char={c} small />)}
                   </div>
                   <span className={styles.previousText}>
-                    {toToneMarks(previous.word.pinyin)} · {previous.word.english.split(';')[0]} · {previous.by}
+                    {toToneMarks(previous.word.pinyin)} · {formatDefinition(previous.word.english, 1)} · {previous.by}
                   </span>
                 </>
               ) : <span>Starting word on the table</span>}
@@ -134,7 +133,7 @@ export default function TeahouseTable({
                 </div>
                 <div className={styles.gloss}>
                   <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}</p>
-                  <p className={styles.meaning}>{shortMeaning(current.english)}</p>
+                  <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
                 </div>
               </div>
               <div className={styles.continue}>

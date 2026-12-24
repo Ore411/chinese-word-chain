@@ -2,6 +2,7 @@
 // derived from the chain, and which words can be saved. No React and no storage in here, so it is all unit-tested.
 // Scoring, ranking and winner rules are the ones the old results screens already used; nothing is changed here.
 
+import { formatDefinition } from './definition';
 import { toToneMarks } from './pinyin';
 import { CONNECTION_LABELS, linkPoints, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
 
@@ -143,7 +144,7 @@ export interface ReviewWord {
 }
 
 export function shortMeaning(english: string, n = 2): string {
-  return english.split(';').slice(0, n).join(';').trim();
+  return formatDefinition(english, n);
 }
 
 /** How a word scored, in the order of the rule: link, length bonus, then the time factor ("Same character +3 · length +1 · ×2"). */

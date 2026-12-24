@@ -2,6 +2,7 @@
 // preferences. No React and no storage access except the tiny display-preference key, so it is all unit-tested.
 // The saved words themselves (src/lib/vocabulary.ts) are never changed by anything in here.
 
+import { definitionSenses } from './definition';
 import { normalizeUmlaut } from './phonetics/spelling';
 
 export interface ViewWord {
@@ -116,5 +117,5 @@ export function hanziLayout(hanzi: string): { size: 'xl' | 'lg' | 'md' | 'sm'; s
 
 /** The separate meanings of a dictionary translation ("to serve; to pitch" gives two) */
 export function meaningsOf(meaning: string): string[] {
-  return meaning.split(';').map(m => m.trim()).filter(Boolean);
+  return definitionSenses(meaning);
 }
