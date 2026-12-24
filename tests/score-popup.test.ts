@@ -141,5 +141,5 @@ test('wired into the solo / vs computer / pass and play page and into the online
 test('the design-system preview shows the popup for every size', () => {
   const preview = read('src/app/dev/design-system/DesignSystemPreview.tsx');
   assert.match(preview, /import \{ ScorePopupView \} from '@\/components\/ScorePopup'/);
-  assert.match(preview, /\[0\.5, 9, 15, 21\]\.map/);
+  assert.match(preview, /\[0\.5, 1\.5, 9, 15, 21\]\.map/);
 });

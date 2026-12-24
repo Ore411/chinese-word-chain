@@ -5,7 +5,7 @@ import type { RoomState } from '@/hooks/useMultiplayerGame';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
-import { wordLengthBonus, moveBreakdown, CONNECTION_LABELS, CONNECTION_POINTS, type ConnectionType } from '@/lib/gameRules';
+import { wordLengthBonus, moveBreakdown, CONNECTION_LABELS, linkPoints, type ConnectionType } from '@/lib/gameRules';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
@@ -123,7 +123,7 @@ export default function MultiplayerBoard({
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : success && (
           <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={current.score}>
-            {current.word.wordLength === 1 ? 'One-character word' : moveBreakdown(CONNECTION_POINTS[connection as ConnectionType], bonus, current.speedMultiplier, current.score)}
+            {moveBreakdown(linkPoints(connection as ConnectionType, current.word.wordLength), bonus, current.speedMultiplier, current.score)}
           </MoveFeedback>
         )}
       wrong={error || null}

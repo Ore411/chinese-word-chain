@@ -28,11 +28,11 @@ export type InvalidReason = 'not-found' | 'already-used' | 'no-connection' | 'co
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** Link points (exactly 0.5 for a one-character word, otherwise 1–3), before the length bonus and the speed factor. */
+  /** Link points (0.5 for a one-character word, otherwise 1–3), before the length bonus and the speed factor. */
   baseScore: number;
   /** +0 to +4 for 2 to 6 syllables; always 0 for a one-character word. */
   lengthBonus: number;
-  /** 1, 2 or 3 by third of the turn; always 1 for a one-character word. */
+  /** 1, 2 or 3 by third of the turn (a one-character word gets it too). */
   speedMultiplier: number;
   totalScore: number;
   reason?: InvalidReason;
@@ -50,7 +50,13 @@ export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number):
   return Math.max(1, Math.ceil(left * MAX_SPEED_MULTIPLIER / turnSeconds));
 }
 
+/** A one-character word is worth 0.5 instead of a link value; the time factor applies as usual: 1.5 / 1 / 0.5 on a 30 s turn. */
 export const SINGLE_WORD_POINTS = 0.5;
+
+/** The base points of a valid link: its connection value, or 0.5 for a one-character word. */
+export function linkPoints(type: ConnectionType, wordLength: number): number {
+  return wordLength === 1 ? SINGLE_WORD_POINTS : CONNECTION_POINTS[type];
+}
 
 /** Link points. Only the best matching link counts, never a sum of several. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
@@ -131,25 +137,19 @@ export function evaluateMove(
     return invalid(prev.lastChar === next.firstChar ? 'copied-character' : 'no-connection');
   }
 
-  // A valid one-character word is worth exactly 0.5: no length bonus, no time factor. The link type is kept for the feedback.
-  if (next.wordLength === 1) {
-    return {
-      valid: true, connectionType: connection.type, baseScore: SINGLE_WORD_POINTS,
-      lengthBonus: 0, speedMultiplier: 1, totalScore: SINGLE_WORD_POINTS,
-    };
-  }
-
+  // A one-character word counts 0.5 whatever the link (the link type stays for the feedback) and has no length bonus; the time factor applies to it as to every word
+  const baseScore = linkPoints(connection.type, next.wordLength);
   const lengthBonus = wordLengthBonus(next.wordLength);
   const mult = calcSpeedMultiplier(timeRemaining, turnSeconds);
 
   return {
     valid: true,
     connectionType: connection.type,
-    baseScore: connection.points,
+    baseScore,
     lengthBonus,
     speedMultiplier: mult,
-    // (link points + length bonus) × time factor: a whole number, nothing is rounded
-    totalScore: (connection.points + lengthBonus) * mult,
+    // (base + length bonus) × time factor, nothing is rounded: a whole number, or a multiple of 0.5 for a one-character word (1.5 / 1 / 0.5)
+    totalScore: (baseScore + lengthBonus) * mult,
   };
 }
 

@@ -3,7 +3,7 @@
 import { TeahouseDialog, TeahouseButton, TeahousePanel, MahjongTile } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { SINGLE_WORD_POINTS } from '@/lib/gameRules';
-import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, LENGTH_POINTS, MAX_SPEED_TEXT } from '@/lib/howToPlay';
+import { HOW_TO_PLAY_CONNECTIONS, INITIAL_GROUPS_TEXT, LENGTH_POINTS, MAX_SPEED_TEXT, SINGLE_SPEED_POINTS } from '@/lib/howToPlay';
 import { playTileClick } from '@/lib/sound';
 import styles from './howToPlay.module.css';
 
@@ -37,7 +37,7 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
           <PinyinInstructions className={styles.steps} />
 
           <p className={styles.text}>
-            <b>One-character words</b> earn exactly {SINGLE_WORD_POINTS} points, with no bonuses. Match the sound without copying the last character. Try <span lang="zh-CN">文化 → 话 → 话题</span>. The first move works because <span lang="zh-CN">化</span> and <span lang="zh-CN">话</span> both sound like huà.
+            <b>One-character words</b> are worth {SINGLE_WORD_POINTS} points, multiplied by the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points), with no length bonus. Match the sound without copying the last character. Try <span lang="zh-CN">文化 → 话 → 话题</span>. The first move works because <span lang="zh-CN">化</span> and <span lang="zh-CN">话</span> both sound like huà.
           </p>
           <ul className={styles.links} aria-label="Links and points">
             {HOW_TO_PLAY_CONNECTIONS.map(c => (

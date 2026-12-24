@@ -3,7 +3,7 @@
 // Scoring, ranking and winner rules are the ones the old results screens already used; nothing is changed here.
 
 import { toToneMarks } from './pinyin';
-import { CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
+import { CONNECTION_LABELS, linkPoints, wordLengthBonus, type ChainMode, type ConnectionType } from './gameRules';
 
 export type ResultTone = 'victory' | 'defeat' | 'draw' | 'practice';
 
@@ -151,9 +151,8 @@ export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMod
   void _chainMode;
   const type = entry.connectionType as ConnectionType;
   if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
-  if (entry.word.wordLength === 1) return `${CONNECTION_LABELS[type]} +${entry.score}`;
   const bonus = wordLengthBonus(entry.word.wordLength);
-  let text = `${CONNECTION_LABELS[type]} +${CONNECTION_POINTS[type]}`;
+  let text = `${CONNECTION_LABELS[type]} +${linkPoints(type, entry.word.wordLength)}`;
   if (bonus) text += ` · length +${bonus}`;
   if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;
   return text;

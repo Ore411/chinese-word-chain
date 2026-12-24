@@ -6,7 +6,7 @@ Where the connection between two words is decided: `src/lib/gameRules.ts` (`scor
 The last character of the previous word equals the first character of the next word, **or** the last syllable of the previous word and the first syllable of the next word have the same normalised **final** (tone ignored). Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Initial groups never decide legality; they only decide the points.
 
 ## One-character words (#002, 24.12.2026)
-345 hand-picked standalone characters (`scripts/single-words.json`: one reading and a short gloss each, such as 话 hua4 "speech; words") are legal words in every mode. The same sound rules apply, but a single character **may not copy the last character** of the previous word (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Every legal single-character move scores exactly **0.5 points**, without length bonus and without the time factor; the single character becomes the new link (文化 → 话 → 话题). Words are still used once per game. The server answers a copy with "Copied character".
+345 hand-picked standalone characters (`scripts/single-words.json`: one reading and a short gloss each, such as 话 hua4 "speech; words") are legal words in every mode. The same sound rules apply, but a single character **may not copy the last character** of the previous word (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Every legal single-character move is worth **0.5 base points** (whatever the link), without length bonus, **times the normal time factor**: 1.5 / 1 / 0.5 on a 30 s turn (30–21 s, 20–11 s, 10–1 s); the single character becomes the new link (文化 → 话 → 话题). Words are still used once per game. The server answers a copy with "Copied character".
 
 ## Points (new scoring, 24.12.2026)
 Only the **best** matching link counts, never a sum. The last character of the previous word is compared with the first character of the new word:
@@ -22,7 +22,7 @@ Only the **best** matching link counts, never a sum. The last character of the p
 
 **Time factor:** the turn is split into thirds. On a 30 s turn, 30–21 s left → ×3, 20–11 s → ×2, 10–1 s → ×1 (15 s and 60 s turns use the same thirds). The number is the whole second shown on the clock; the Worker and the browser both start at the full time and tick once per second.
 
-**Total = (link points + length bonus) × time factor.** A whole number. 中国 → 国家图书馆 with 25 s left: (3 + 3) × 3 = 18. One-character words are the exception: exactly 0.5, with no bonus and no factor, and a copy of the last character is invalid. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
+**Total = (link points + length bonus) × time factor.** 中国 → 国家图书馆 with 25 s left: (3 + 3) × 3 = 18. One-character words are worth 0.5 instead of the link value, with no length bonus, and take the same time factor: 文化 → 话 at 25 s = 0.5 × 3 = 1.5, at 15 s = 1, at 5 s = 0.5. A copy of the last character is invalid. Totals are whole numbers or end in .5. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
 
 ## Initial groups
 | Group | Members | Note |

@@ -182,7 +182,7 @@ export default function DesignSystemPreview() {
         <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 15 points), drifts up, gone at 1.1 s. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
           <div style={{ position: 'relative', height: 120 }}>{popup && <ScorePopupView key={popup.n} points={popup.points} />}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {[0.5, 9, 15, 21].map(points => (
+            {[0.5, 1.5, 9, 15, 21].map(points => (
               <TeahouseButton key={points} size="sm" variant="secondary" onClick={() => setPopup(p => ({ points, n: (p?.n ?? 0) + 1 }))}>+{points}</TeahouseButton>
             ))}
           </div>

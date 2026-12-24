@@ -51,7 +51,7 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     'For “same final”, the final must match (tones ignored) but the initials are in different groups; y is taught together with j, q, x (yue, jue, que, xue) and w together with g, k, h (wai, guai, kuai, huai); words that start with a vowel (like an, er) count as their own group.',
     'the middle third ×2 (gold) and the last third ×1 (red)',
     'at 20 and 10 seconds left',
-    'One-character words</b> earn exactly {SINGLE_WORD_POINTS} points',
+    'One-character words</b> are worth {SINGLE_WORD_POINTS} points, multiplied by the speed bonus ({SINGLE_SPEED_POINTS.join(\' / \')} points), with no length bonus.',
     'without copying the last character',
     '文化 → 话 → 话题',
     'adds one point per syllable after the second',

@@ -1,7 +1,7 @@
 // What the "How to play" dialog says about the links and their points. The numbers are not typed twice: they come from the
 // rules (CONNECTION_POINTS, wordLengthBonus), so the help text can never drift away from what the game really scores.
 
-import { CONNECTION_LABELS, CONNECTION_POINTS, wordLengthBonus, MAX_SPEED_MULTIPLIER, type ConnectionType } from '@/lib/gameRules';
+import { CONNECTION_LABELS, CONNECTION_POINTS, SINGLE_WORD_POINTS, wordLengthBonus, MAX_SPEED_MULTIPLIER, type ConnectionType } from '@/lib/gameRules';
 import { INITIAL_GROUPS } from '@/lib/pinyin';
 
 export interface HowToConnection {
@@ -32,3 +32,6 @@ export const INITIAL_GROUPS_TEXT = INITIAL_GROUPS.map(g => g.join(' ')).join(' Â
 
 export const LENGTH_POINTS = [3, 4, 5, 6].map(wordLengthBonus);
 export const MAX_SPEED_TEXT = String(MAX_SPEED_MULTIPLIER);
+
+/** What a one-character word earns in the first, middle and last third of the turn: 1.5, 1, 0.5 */
+export const SINGLE_SPEED_POINTS = [3, 2, 1].map(f => SINGLE_WORD_POINTS * f);

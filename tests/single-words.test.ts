@@ -29,15 +29,15 @@ test('single words have one selected reading and the same online representation'
   assert.ok(!lookup.has('们'));
 });
 
-test('all phonetic links give a fixed half point at any speed', () => {
+test('all phonetic links give half a point times the time factor: 1.5 / 1 / 0.5', () => {
   for (const [a, b, kind] of [
     ['文化', '话', 'samePronunciation'], ['中国', '过', 'differentTone'],
     ['中国', '火', 'relatedInitial'], ['中国', '多', 'sameFinal'],
   ]) {
-    for (const time of [1, 10, 11, 20, 21, 30]) {
+    for (const [time, factor] of [[1, 1], [10, 1], [11, 2], [20, 2], [21, 3], [30, 3]]) {
       assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30), {
-        valid: true, connectionType: kind, baseScore: 0.5, totalScore: 0.5,
-        speedMultiplier: 1, lengthBonus: 0,
+        valid: true, connectionType: kind, baseScore: 0.5, totalScore: 0.5 * factor,
+        speedMultiplier: factor, lengthBonus: 0,
       });
     }
   }
@@ -53,7 +53,7 @@ test('human and computer moves exclude copies, repeats and unrelated sounds', ()
   assert.deepEqual(findValidMoves(prev, pool, used), [get('话')]);
   assert.equal(pickComputerMove(prev, pool, used), get('话'));
   assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 9);
-  assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 0.5);
+  assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 1.5);
 });
 
 test('half points survive results, review and ranking', () => {
@@ -74,7 +74,7 @@ test('expanded single-word list uses the selected everyday readings', () => {
 test('new singles connect by sound and can lead into longer words', () => {
   const used = new Set(['中国']);
   const move = evaluateMove(get('中国'), get('锅'), used);
-  assert.equal(move.totalScore, 0.5);
+  assert.equal(move.totalScore, 1.5);
   assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 9);
   assert.equal(evaluateMove(get('火锅'), get('锅'), used).reason, 'copied-character');
   used.add('锅');
