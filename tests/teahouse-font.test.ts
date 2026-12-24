@@ -19,8 +19,8 @@ test('every chunk file exists and is a WOFF2 font', () => {
   }
 });
 
-test('together the chunks of each weight cover exactly the 6273 vocabulary characters, with no overlap and nothing invented', () => {
-  assert.equal(hanzi.length, 6273);
+test('together the chunks of each weight cover exactly the 6274 vocabulary characters, with no overlap and nothing invented', () => {
+  assert.equal(hanzi.length, 6274);
   for (const weight of ['regular', 'medium'] as const) {
     const all = CHUNKS.flatMap(c => coverage[weight][c]);
     assert.equal(all.length, new Set(all).size, `${weight}: a character is in two chunks`);

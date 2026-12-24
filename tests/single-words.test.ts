@@ -16,7 +16,9 @@ test('single words have one selected reading and the same online representation'
   assert.equal(singles.length, Object.keys(selected).length);
   for (const w of singles) {
     assert.equal(w.firstChar, w.lastChar);
-    assert.match(w.pinyin, /^[a-z:]+[1-5]$/);
+    // CC-CEDICT capitalizes the Buddha reading of 佛.
+    if (w.simplified === '佛') assert.equal(w.pinyin, 'Fo2');
+    else assert.match(w.pinyin, /^[a-z:]+[1-5]$/);
     assert.deepEqual([w.pinyin, w.english], selected[w.simplified]);
     const row = [w.simplified, w.pinyin, w.english, '', w.hskLevel ?? ''].join('\t');
     assert.deepEqual(parseDictionary(row).get(w.simplified), w);
@@ -59,4 +61,22 @@ test('half points survive results, review and ranking', () => {
   assert.equal(deriveResultStats(chain).chainScore, 0.5);
   assert.equal(reviewWords(chain)[0].connection, 'Same pronunciation +0.5');
   assert.equal(rankPlayers([{ id: 'a', name: 'A', score: 10 }, { id: 'b', name: 'B', score: 10.5 }]).winnerId, 'b');
+});
+
+test('expanded single-word list uses the selected everyday readings', () => {
+  for (const [hanzi, reading] of Object.entries({
+    见: 'jian4', 聊: 'liao2', 锅: 'guo1', 虾: 'xia1', 姜: 'jiang1', 甜: 'tian2',
+    数: 'shu3', 盛: 'cheng2', 率: 'lu:4', 系: 'ji4', 扇: 'shan4', 血: 'xue4', 呀: 'ya5',
+  })) assert.equal(get(hanzi).pinyin, reading);
+  for (const key of '们第嗯') assert.ok(!lookup.has(key));
+});
+
+test('new singles connect by sound and can lead into longer words', () => {
+  const used = new Set(['中国']);
+  const move = evaluateMove(get('中国'), get('锅'), used);
+  assert.equal(move.totalScore, 0.5);
+  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 15);
+  assert.equal(evaluateMove(get('火锅'), get('锅'), used).reason, 'copied-character');
+  used.add('锅');
+  assert.equal(evaluateMove(get('中国'), get('锅'), used).reason, 'already-used');
 });
