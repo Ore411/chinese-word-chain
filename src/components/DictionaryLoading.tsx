@@ -2,6 +2,7 @@
 
 import { TeahouseScreen, TeahousePanel, TeahouseProgress } from '@/components/teahouse';
 import styles from './dictionaryLoading.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 /**
  * Shown while the dictionary is being loaded before a game. The same scene, sign and wooden panel as the table and the
@@ -10,7 +11,7 @@ import styles from './dictionaryLoading.module.css';
  */
 export default function DictionaryLoading() {
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle="Loading" music={false}>
+    <TeahouseScreen title={GAME_NAME} subtitle="Loading" music={false}>
       <TeahousePanel variant="wood" ornaments padding="lg">
         <div className={styles.loading} role="status">
           <p className={styles.text}>Loading dictionary…</p>

@@ -10,6 +10,7 @@ import { lobbySeats, MAX_PLAYERS, roomCodeChars } from '@/lib/lobby';
 import { unlockGameAudio } from '@/lib/sound';
 import type { RoomState, ChainMode } from '@/hooks/useMultiplayerGame';
 import styles from './lobby.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 interface Props {
   roomId: string;
@@ -61,7 +62,7 @@ export default function Lobby({ roomId, roomState, myIndex, isHost, connected, o
   };
 
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle={`Table ${code}`} onBack={onLeave} backLabel="Leave room" music={false} wide>
+    <TeahouseScreen title={GAME_NAME} subtitle={`Table ${code}`} onBack={onLeave} backLabel="Leave room" music={false} wide>
       <div className={styles.stack}>
         <TeahousePanel variant="wood" ornaments padding="lg" className={`${styles.codePanel} ${styles.areaCode}`}>
           <RoomCodeTiles roomId={roomId} caption="Share this code with friends" />

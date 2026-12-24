@@ -1,6 +1,6 @@
 # Teahouse Design System
 
-The visual foundation of 茶馆接龙 – Chinese Word Chain. Every screen, dialog and notification should look as if it belongs in the same traditional Chinese teahouse at dusk, where friends play Mahjong.
+The visual foundation of MandoMino (Chinese Word Chain; until 24.12.2026 called 茶馆接龙). Every screen, dialog and notification should look as if it belongs in the same traditional Chinese teahouse at dusk, where friends play Mahjong.
 
 - **Tokens:** `src/design/tokens.css` (the only place where colours, sizes, shadows and durations are defined)
 - **Components:** `src/components/teahouse/` – import everything from `@/components/teahouse`
@@ -100,7 +100,7 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 
 ```tsx
 // A page
-<TeahouseScreen title="茶馆接龙" subtitle="My Vocabulary" backHref="/" scene="wood">
+<TeahouseScreen title={GAME_NAME} subtitle="My Vocabulary" backHref="/" scene="wood">
   <TeahousePanel variant="parchment" ornaments padding="lg">…</TeahousePanel>
 </TeahouseScreen>
 
@@ -144,6 +144,9 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseD
 | Host crown | `TeahousePlayerRow` `host` | 24 px picture; the wrapper keeps `role="img" aria-label="host"`, the image itself is hidden from screen readers |
 
 Not yet available (needed by later phases, **not drawn by us**): a painted mat with peonies, bamboo and koi; a teacup with steam; an empty ivory tile with jade back; a game-specific scene with a plain wooden table; extra animal tiles for new menus (for example an empty-state tile per page).
+
+## 4.1 The name and the logo (MandoMino, 24.12.2026)
+The game is called **MandoMino**; the name lives in `src/lib/brand.ts` (`GAME_NAME`, `GAME_TAGLINE`, `GAME_LOGO`) and every sign (`HangingSign`, `TeahouseScreen title`) shows `GAME_NAME`. The logo is a round gold medallion with four ivory tiles 蛮 多 接 龙 and MAN DO MI NO on jade. It appears as a seal on the left end of the **main menu sign** (`.signEmblem` in `src/app/menu.module.css`, `public/art/mandomino-logo.webp`, 720 × 720 with a transparent outside), where the name and the tagline "Chinese Word Chain" sit to its right; inner screens keep the plain sign. Browser and app icons come from the full square logo: `src/app/favicon.ico` (16, 32, 48), `icon.png` (512), `apple-icon.png` (180); the social card is `src/app/opengraph-image.png` (1200 × 630). Do not redraw the logo in CSS; use the files.
 
 ## 5. Rules for future UI work
 

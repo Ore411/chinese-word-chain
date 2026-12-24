@@ -7,6 +7,7 @@ import {
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import styles from './designSystemPreview.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 const COLOURS: { group: string; names: string[] }[] = [
   { group: 'Wood', names: ['--tea-wood-950', '--tea-wood-900', '--tea-wood-800', '--tea-wood-700', '--tea-wood-600'] },
@@ -16,7 +17,7 @@ const COLOURS: { group: string; names: string[] }[] = [
   { group: 'Cinnabar', names: ['--tea-cinnabar-800', '--tea-cinnabar-700', '--tea-cinnabar-600', '--tea-cinnabar-300'] },
 ];
 const TYPE = [
-  ['--tea-text-display', 'Display 44', '茶馆接龙'], ['--tea-text-3xl', 'Heading 32', 'Chinese Word Chain'], ['--tea-text-2xl', 'Title 26', 'Play vs Computer'],
+  ['--tea-text-display', 'Display 44', '蛮多接龙'], ['--tea-text-3xl', 'Heading 32', 'Chinese Word Chain'], ['--tea-text-2xl', 'Title 26', 'Play vs Computer'],
   ['--tea-text-xl', 'Section 22', 'Related initial · 火车'], ['--tea-text-lg', 'Large 18', 'Type a Chinese word…'], ['--tea-text-md', 'Body 16', 'Each word must start with a character that connects.'],
   ['--tea-text-sm', 'Small 14', 'Hold the globe key to switch keyboards'], ['--tea-text-xs', 'Caption 12', 'host · you · 3 lives'],
 ];
@@ -72,7 +73,7 @@ export default function DesignSystemPreview() {
   }, []);
 
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle="Design system · dev preview" backHref="/" backLabel="Back to the main menu" wide>
+    <TeahouseScreen title={GAME_NAME} subtitle="Design system · dev preview" backHref="/" backLabel="Back to the main menu" wide>
       <div className={styles.stack}>
         <Section title="Colour palette" note="Every swatch is a live CSS variable from src/design/tokens.css.">
           {COLOURS.map(g => (

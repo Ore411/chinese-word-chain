@@ -12,6 +12,7 @@ import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { wordsToOffer } from '@/lib/keepWords';
 import { getSavedWords, saveWords } from '@/lib/vocabulary';
 import type { ReviewWord } from '@/lib/results';
+import { GAME_NAME } from '@/lib/brand';
 
 function GameContent() {
   const searchParams = useSearchParams();
@@ -74,7 +75,7 @@ function GameContent() {
           ← Menu
         </button>
 
-        <span className="text-white font-semibold tracking-wide">茶馆接龙</span>
+        <span className="text-white font-semibold tracking-wide">{GAME_NAME}</span>
 
         {/* Right slot: Stop & Review button for practice mode */}
         <div className="w-32 flex justify-end">

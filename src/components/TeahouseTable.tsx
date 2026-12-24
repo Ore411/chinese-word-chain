@@ -10,6 +10,7 @@ import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
 import { TeahouseButton, TeahouseIcon, TeahouseInput, TeahouseProgress, TeahouseSeats } from '@/components/teahouse';
 import styles from './teahouse.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 export interface TableSeat {
   key: string;
@@ -90,7 +91,7 @@ export default function TeahouseTable({
       <div className={styles.table}>
         <div className={styles.side}>
           <header className={styles.header}>
-            <HangingSign className={styles.sign} title="茶馆接龙" subtitle={subtitle} />
+            <HangingSign className={styles.sign} title={GAME_NAME} subtitle={subtitle} />
             <span className={styles.backSlot}>
               <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
             </span>

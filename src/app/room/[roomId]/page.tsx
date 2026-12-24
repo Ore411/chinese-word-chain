@@ -15,6 +15,7 @@ import Lobby from '@/components/lobby/Lobby';
 import RoomEntry from '@/components/lobby/RoomEntry';
 import RoomConnecting from '@/components/lobby/RoomConnecting';
 import RoomFull from '@/components/lobby/RoomFull';
+import { GAME_NAME } from '@/lib/brand';
 
 /** The frame of a running game and its results (not the lobby): header with the room code and a scrolling body */
 function GameShell({ roomId, children }: { roomId: string; children: React.ReactNode }) {
@@ -23,7 +24,7 @@ function GameShell({ roomId, children }: { roomId: string; children: React.React
       <header className="flex-none flex items-center justify-between px-4 py-3 short:py-1 typing:hidden border-b border-slate-700 group-has-[[data-teahouse],[data-teahouse-screen]]/room:hidden">
         {/* Menu link: GameSession handles the confirm modal when playing */}
         <Link href="/" className="text-slate-400 hover:text-white text-sm transition-colors">← Menu</Link>
-        <span className="text-white font-semibold tracking-wide">茶馆接龙</span>
+        <span className="text-white font-semibold tracking-wide">{GAME_NAME}</span>
         <span className="text-slate-500 text-xs font-mono">{roomId.toUpperCase()}</span>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>

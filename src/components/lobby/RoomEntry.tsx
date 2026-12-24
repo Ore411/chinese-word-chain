@@ -5,6 +5,7 @@ import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput } from '@/
 import RoomCodeTiles from '@/components/lobby/RoomCodeTiles';
 import { unlockGameAudio } from '@/lib/sound';
 import styles from './lobby.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 /** Asks for the player's name before joining a table. The name is remembered on this device. */
 export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string; onEnter: (name: string) => void; onBack: () => void }) {
@@ -16,7 +17,7 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
   };
 
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle="Enter a table" onBack={onBack} backLabel="Back to the menu" music={false}>
+    <TeahouseScreen title={GAME_NAME} subtitle="Enter a table" onBack={onBack} backLabel="Back to the menu" music={false}>
       <TeahousePanel variant="wood" ornaments padding="lg">
         <form className={styles.entryForm} onSubmit={e => { e.preventDefault(); submit(); }}>
           <div className={styles.entryCode}><RoomCodeTiles roomId={roomId} caption="Table code" /></div>

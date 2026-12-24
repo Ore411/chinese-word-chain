@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ViewportHeight from "@/components/ViewportHeight";
 import { MusicPlayer } from "@/components/MenuMusic";
+import { GAME_NAME, GAME_TAGLINE, GAME_DESCRIPTION } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,8 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "茶馆接龙 · Chinese Word Chain",
-  description: "Chain Chinese words by character or sound",
+  title: `${GAME_NAME} · ${GAME_TAGLINE}`,
+  description: GAME_DESCRIPTION,
+  applicationName: GAME_NAME,
+  openGraph: { title: `${GAME_NAME} · ${GAME_TAGLINE}`, description: GAME_DESCRIPTION, siteName: GAME_NAME, type: "website" },
 };
 
 export const viewport: Viewport = {

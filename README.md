@@ -1,3 +1,9 @@
+# MandoMino
+
+A Mandarin word-chain game for learners (formerly 茶馆接龙). Chain Chinese words by character or sound; the rules are in `PINYIN-RULES.md`, the look in `DESIGN-SYSTEM.md`, the working rules for assistants in `AGENTS.md`.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

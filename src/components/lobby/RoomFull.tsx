@@ -2,11 +2,12 @@
 
 import { TeahouseScreen, TeahouseDialog, TeahouseButton } from '@/components/teahouse';
 import { MAX_PLAYERS } from '@/lib/lobby';
+import { GAME_NAME } from '@/lib/brand';
 
 /** Shown to a player who tries to join a table that has no free seat. */
 export default function RoomFull({ onBack }: { onBack: () => void }) {
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle="Table full" onBack={onBack} backLabel="Back to the menu" music={false}>
+    <TeahouseScreen title={GAME_NAME} subtitle="Table full" onBack={onBack} backLabel="Back to the menu" music={false}>
       <TeahouseDialog
         open
         dismissible={false}

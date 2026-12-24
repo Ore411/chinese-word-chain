@@ -15,6 +15,7 @@ import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
+import { GAME_NAME, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 
@@ -119,9 +120,10 @@ export default function Home() {
 
         <div className={`${styles.signWrap} ${view === 'computer' || view === 'pass' ? styles.signCompact : view === 'training' || view === 'online' ? styles.signTraining : ''}`}>
           <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
+          <Image src={GAME_LOGO} alt="" width={720} height={720} priority unoptimized className={styles.signEmblem} />
           <div className={styles.signText}>
-            <h1 className={styles.signTitle}>茶馆接龙</h1>
-            <p className={styles.signSub}>Chinese Word Chain</p>
+            <h1 className={styles.signTitle}>{GAME_NAME}</h1>
+            <p className={styles.signSub}>{GAME_TAGLINE}</p>
           </div>
         </div>
 

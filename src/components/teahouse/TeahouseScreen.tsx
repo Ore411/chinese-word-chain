@@ -9,7 +9,7 @@ import styles from './teahouseScreen.module.css';
 
 export interface TeahouseScreenProps {
   children: ReactNode;
-  /** Shows the hanging sign with this title (usually 茶馆接龙) */
+  /** Shows the hanging sign with this title (usually the game name, MandoMino) */
   title?: string;
   /** Small second line on the sign: mode, round, lives… */
   subtitle?: string;

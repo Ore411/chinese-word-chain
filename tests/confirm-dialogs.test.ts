@@ -39,7 +39,7 @@ test('a question about leaving is closed when the game ends, so it cannot come b
 
 test('the loading view: Teahouse scene, sign and wooden panel; an endless bar, no made-up percentage, no extra actions', () => {
   const loading = read('src/components/DictionaryLoading.tsx');
-  assert.match(loading, /TeahouseScreen title="茶馆接龙"/);
+  assert.match(loading, /TeahouseScreen title=\{GAME_NAME\}/);
   assert.match(loading, /TeahousePanel variant="wood" ornaments/);
   assert.match(loading, /<TeahouseProgress label="Loading dictionary" \/>/);          // no `value`: endless
   assert.doesNotMatch(loading, /value=|width:|setTimeout|TeahouseButton/);

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseProgress, TeahouseNotification } from '@/components/teahouse';
 import styles from './lobby.module.css';
+import { GAME_NAME } from '@/lib/brand';
 
 const GIVE_UP_AFTER_MS = 10_000;
 
@@ -19,7 +20,7 @@ export default function RoomConnecting({ onRetry, onBack }: { onRetry: () => voi
   }, []);
 
   return (
-    <TeahouseScreen title="茶馆接龙" subtitle={gaveUp ? 'Connection lost' : 'Connecting'} onBack={onBack} backLabel="Back to the menu" music={false}>
+    <TeahouseScreen title={GAME_NAME} subtitle={gaveUp ? 'Connection lost' : 'Connecting'} onBack={onBack} backLabel="Back to the menu" music={false}>
       <TeahousePanel variant="wood" ornaments padding="lg">
         <div className={styles.connecting}>
           {gaveUp ? (
