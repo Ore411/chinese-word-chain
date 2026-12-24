@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import type { WordEntry, MoveResult, ConnectionType, ChainMode } from '@/lib/gameRules';
-import { evaluateMove } from '@/lib/gameRules';
+import { evaluateMove, isPlayableWord } from '@/lib/gameRules';
 import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
@@ -30,8 +30,8 @@ const ROUNDS_TOTAL = 10;
 const STARTING_LIVES = 3;
 
 function pickStartingWord(dictionary: WordEntry[]): WordEntry {
-  const pool = dictionary.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4);
-  const source = pool.length > 0 ? pool : dictionary.filter(e => e.wordLength === 2);
+  const pool = dictionary.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4 && isPlayableWord(e.simplified));
+  const source = pool.length > 0 ? pool : dictionary.filter(e => e.wordLength === 2 && isPlayableWord(e.simplified));
   return source[Math.floor(Math.random() * source.length)];
 }
 

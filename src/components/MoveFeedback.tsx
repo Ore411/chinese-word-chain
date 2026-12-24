@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { TeahouseNotification } from '@/components/teahouse';
-import type { InvalidReason } from '@/lib/gameRules';
+import { BLOCKED_WORD_MESSAGE, type InvalidReason } from '@/lib/gameRules';
 
 export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
   'copied-character': 'Choose a different character with a matching sound',
   'not-found': 'Not found in the dictionary',
+  'blocked': BLOCKED_WORD_MESSAGE,
   'already-used': 'Already used in this chain',
   'no-connection': 'Doesn’t connect to the previous word',
 };
@@ -12,6 +13,7 @@ export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
 export function onlineMoveErrorText(message: string) {
   switch (message) {
     case 'Word not found in dictionary': return MOVE_ERROR_TEXT['not-found'];
+    case BLOCKED_WORD_MESSAGE: return MOVE_ERROR_TEXT['blocked'];
     case 'Word already used': return MOVE_ERROR_TEXT['already-used'];
     case 'Copied character': return MOVE_ERROR_TEXT['copied-character'];
     case 'Invalid connection': return MOVE_ERROR_TEXT['no-connection'];

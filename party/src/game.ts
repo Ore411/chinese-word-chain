@@ -1,5 +1,5 @@
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
-import { evaluateMove, findValidMoves, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { BLOCKED_WORD_MESSAGE, evaluateMove, findValidMoves, isPlayableWord, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
 import { effectiveChainMode } from '../../src/lib/features';
 import { parseDictionary } from './dictionary';
 
@@ -78,8 +78,8 @@ function getDictionary(env: Env): Promise<Map<string, WordEntry>> {
 }
 
 function pickStartingWord(dict: WordEntry[]): WordEntry {
-  const pool = dict.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4);
-  const source = pool.length > 0 ? pool : dict.filter(e => e.wordLength === 2);
+  const pool = dict.filter(e => e.wordLength === 2 && e.hskLevel !== null && e.hskLevel <= 4 && isPlayableWord(e.simplified));
+  const source = pool.length > 0 ? pool : dict.filter(e => e.wordLength === 2 && isPlayableWord(e.simplified));
   return source[Math.floor(Math.random() * source.length)];
 }
 
@@ -292,6 +292,7 @@ export class GameRoom extends Server<Env> {
     const result = evaluateMove(prevWord, entry, this.usedWords, this.state.timeRemaining, this.state.turnSeconds);
     if (!result.valid) {
       this.state.lastMoveError =
+        result.reason === 'blocked' ? BLOCKED_WORD_MESSAGE :
         result.reason === 'already-used' ? 'Word already used' :
         result.reason === 'copied-character' ? 'Copied character' :
         'Invalid connection';

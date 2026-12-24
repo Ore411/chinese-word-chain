@@ -23,7 +23,7 @@ export type ConnectionType =
   | 'sameFinal'
   | 'invalid';
 
-export type InvalidReason = 'not-found' | 'already-used' | 'no-connection' | 'copied-character';
+export type InvalidReason = 'not-found' | 'blocked' | 'already-used' | 'no-connection' | 'copied-character';
 
 export interface MoveResult {
   valid: boolean;
@@ -120,6 +120,21 @@ export function scoreConnection(prev: WordEntry, next: WordEntry): ConnectionSco
   return score(syllableGroup(a) === syllableGroup(b) ? 'relatedInitial' : 'sameFinal');
 }
 
+/**
+ * Exactly these three words are not playable: they end in the syllable yo, which no word starts with, so the chain
+ * could never continue after them (哎唷 / 哎哟 ai1 yo1, 啊哟 a1 yo5). Not a general rule about dead ends, and the
+ * dictionary data stays as it is: the words still exist for lookup, study and review, only the game skips them.
+ */
+export const BLOCKED_WORDS: ReadonlySet<string> = new Set(['哎唷', '哎哟', '啊哟']);
+
+/** False for the blocked words. The one check behind the start word, the computer's moves, the valid follow-ups and a typed word (browser and Worker). */
+export function isPlayableWord(simplified: string): boolean {
+  return !BLOCKED_WORDS.has(simplified);
+}
+
+/** What a player is told when they type a blocked word: it exists, but the game does not accept it. The same text offline and online. */
+export const BLOCKED_WORD_MESSAGE = 'Word not allowed: no possible follow-up';
+
 export function evaluateMove(
   prev: WordEntry,
   next: WordEntry,
@@ -130,6 +145,7 @@ export function evaluateMove(
   const invalid = (reason: InvalidReason): MoveResult =>
     ({ valid: false, connectionType: 'invalid', baseScore: 0, lengthBonus: 0, speedMultiplier: 1, totalScore: 0, reason });
 
+  if (!isPlayableWord(next.simplified)) return invalid('blocked');
   if (usedWords.has(next.simplified)) return invalid('already-used');
 
   const connection = scoreConnection(prev, next);
@@ -154,5 +170,5 @@ export function evaluateMove(
 }
 
 export function findValidMoves(prev: WordEntry, dictionary: WordEntry[], usedWords: Set<string>): WordEntry[] {
-  return dictionary.filter(entry => !usedWords.has(entry.simplified) && scoreConnection(prev, entry).type !== 'invalid');
+  return dictionary.filter(entry => isPlayableWord(entry.simplified) && !usedWords.has(entry.simplified) && scoreConnection(prev, entry).type !== 'invalid');
 }
