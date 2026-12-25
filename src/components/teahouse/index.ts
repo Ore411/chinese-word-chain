@@ -39,6 +39,7 @@ export { default as TeahouseSearchField } from './TeahouseSearchField';
 
 // The MandoMino menu (see DESIGN-SYSTEM.md, "The menu: sign and tile shelf")
 export { default as TeahouseMenuSign } from './TeahouseMenuSign';
+export { default as SignTitle } from './SignTitle';
 export { default as TeahouseTileShelf, TILE_TURN_MS } from './TeahouseTileShelf';
 export type { TileShelfItem } from './TeahouseTileShelf';
 export { useMenuTurn } from './useMenuTurn';

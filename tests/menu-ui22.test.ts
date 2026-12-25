@@ -13,6 +13,7 @@ const menuCss = read('src/app/menu.module.css');
 const shelf = read('src/components/teahouse/TeahouseTileShelf.tsx');
 const shelfCss = read('src/components/teahouse/teahouseTileShelf.module.css');
 const signCss = read('src/components/teahouse/teahouseMenuSign.module.css');
+const titleCss = read('src/components/teahouse/signTitle.module.css');
 const cupCss = read('src/components/menu/menuTeaCup.module.css');
 const cup = read('src/components/menu/MenuTeaCup.tsx');
 const docs = read('DESIGN-SYSTEM.md');
@@ -31,7 +32,7 @@ test('the stage is shared: the scene, its background and the sizes of the sign, 
   assert.match(page, /bare slotsRef=\{slotsRef\} \/>/);
   const signTag = page.match(/<TeahouseMenuSign [^>]*\/>/)![0];
   assert.doesNotMatch(signTag, /\bkey=/);                                                            // the sign (board, chains, logo) is one element: only its two lines change
-  assert.match(signTag, /parts=\{signMenu\.key === 'main' \? GAME_NAME_PARTS : undefined\}/);
+  assert.match(signTag, /parts=\{signMenu\.parts\}/);
 });
 
 test('the tea cup is part of the stage: mounted all the time, shown in all three menus, fading with the stage; only its steam follows the main menu and its dialogs', () => {
@@ -181,13 +182,15 @@ test('forward and backward: going deeper turns +180°, coming back −180°; the
 
 test('the sign stays exactly where it is, with its chains and logo; only the two lines of writing change, in rows of one size', () => {
   const rules = strip(signCss);
-  assert.match(rules, /\.title \{[^}]*display: flex;\s+height: clamp\(24px, 9\.4cqw, 72px\);[^}]*font-size: clamp\(24px, 9\.4cqw, 72px\);/);
-  assert.match(rules, /\.chinese \{[^}]*display: flex;\s+height: clamp\(17px, 6\.6cqw, 52px\);[^}]*font-size: clamp\(17px, 6\.6cqw, 52px\);/);
+  const shared = strip(titleCss);
+  assert.match(shared, /\.title \{[^}]*display: flex;\s+height: var\(--sign-title-row, 1em\);/);
+  assert.match(rules, /--sign-title-row: clamp\(24px, 9\.4cqw, 72px\);/);                              // the same row height as before UI-23: nothing on the sign moves
+  assert.match(shared, /\.chinese \{[^}]*display: flex;\s+height: var\(--sign-zh-row, clamp\(17px, 6\.6cqw, 52px\)\);[^}]*font-size: var\(--sign-zh-size, clamp\(17px, 6\.6cqw, 52px\)\);/);
   assert.match(rules, /\.text \{\s+position: absolute;\s+inset: 55% 8% 13\.5% 8%;/);                      // the writing box is fixed on the board
   assert.match(rules, /\.emblem \{\s+position: absolute;\s+top: 11cqw;/);                              // the logo is fixed between the chains
-  assert.match(page, /key: 'main', depth: 0, label: 'Main menu', title: GAME_NAME, chinese: GAME_NAME_ZH,/);
-  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: 'Play Online', chinese: '在线对战',/);
-  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: 'Training', chinese: '练习模式',/);
+  assert.match(page, /key: 'main', depth: 0, label: 'Main menu', title: SIGN_TITLES\.main\.title, parts: SIGN_TITLES\.main\.parts, chinese: GAME_NAME_ZH,/);
+  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES\.online\.title, parts: SIGN_TITLES\.online\.parts, chinese: '在线对战',/);
+  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: SIGN_TITLES\.training\.title, parts: SIGN_TITLES\.training\.parts, chinese: '练习模式',/);
   // a title of any menu fits the board: the widest (MANDOMINO, nine capitals of about 0.8 em) and the longest plain one at 9.4 cqw, in a box 84 cqw wide
   assert.ok(9 * 0.8 * 9.4 < 84 && 11 * 0.6 * 9.4 < 84);
 });

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import HangingSign from '@/components/HangingSign';
+import type { SignTitlePart } from '@/lib/signTitle';
 import MenuMusic from '@/components/MenuMusic';
 import TeahouseButton from './TeahouseButton';
 import TeahouseIcon from './icons';
@@ -11,8 +12,10 @@ export interface TeahouseScreenProps {
   children: ReactNode;
   /** Shows the hanging sign with this title (usually the game name, MandoMino) */
   title?: string;
-  /** Small second line on the sign: mode, round, lives… */
+  /** Small second line on the sign: mode, round, lives… (with `titleParts`: the Chinese line under the title) */
   subtitle?: string;
+  /** The title as written pieces in ivory and gold (`SIGN_TITLES`), like MANDOMINO; the sign of My Vocabulary */
+  titleParts?: readonly SignTitlePart[];
   /** dusk = the painted teahouse (default); wood = plain polished wood, for dense pages */
   scene?: 'dusk' | 'wood';
   /** Round back button. Give `backHref` for a link or `onBack` for an action. */
@@ -36,14 +39,14 @@ export interface TeahouseScreenProps {
  * music buttons, and a centred, scrolling content column. Content scrolls inside the shell, never the page; the sign and the buttons are its first part,
  * so on a low screen the whole height can be scrolled and the sign leaves with the content. A `fill` screen keeps them at the top and scrolls only its own list.
  */
-export default function TeahouseScreen({ children, title, subtitle, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, fill = false, compactSign = false, className }: TeahouseScreenProps) {
+export default function TeahouseScreen({ children, title, subtitle, titleParts, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, fill = false, compactSign = false, className }: TeahouseScreenProps) {
   const back = backHref ? { href: backHref } : onBack ? { onClick: onBack } : null;
   return (
     <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', fill ? styles.fill : '', compactSign ? styles.compactSign : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
       <div className={styles.content}>
         {/* The sign with its chains and the round buttons are the top of the content: they scroll away with it (a screen that fills the height keeps them in place) */}
         <div className={styles.chrome}>
-          {title && <HangingSign className={styles.sign} title={title} subtitle={subtitle} />}
+          {title && <HangingSign className={styles.sign} title={title} subtitle={subtitle} titleParts={titleParts} />}
           {back && (
             <span className={styles.back}>
               <TeahouseButton variant="icon" aria-label={backLabel} {...back}><TeahouseIcon name="back" /></TeahouseButton>

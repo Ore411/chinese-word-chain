@@ -115,9 +115,9 @@ test('the screens: lobby, entering a table, connecting, table full, results, not
   const menuCss = read('src/app/menu.module.css');
   assert.match(menuCss, /\.signWrap \{ position: relative; width: min\(100%, 440px, 50dvh\);/);
   assert.match(menuCss, /overflow-y: auto;/);
-  // HangingSign is only used by the shell and the game table
+  // HangingSign is only used by the shell and the game table (and shown in the design-system preview)
   const users = files('src', /\.tsx$/).filter(f => /<HangingSign\b/.test(read(f))).sort();
-  assert.deepEqual(users, ['src/components/TeahouseTable.tsx', 'src/components/teahouse/TeahouseScreen.tsx']);
+  assert.deepEqual(users, ['src/app/dev/design-system/DesignSystemPreview.tsx', 'src/components/TeahouseTable.tsx', 'src/components/teahouse/TeahouseScreen.tsx']);
 });
 
 test('dialogs stay above the sign and the buttons and can be reached: the dialog layer is above the chrome layer, and both live in the content\'s own stacking context', () => {

@@ -11,6 +11,8 @@ const strip = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 const page = read('src/app/page.tsx');
 const sign = read('src/components/teahouse/TeahouseMenuSign.tsx');
 const signCss = read('src/components/teahouse/teahouseMenuSign.module.css');
+const titleCss = read('src/components/teahouse/signTitle.module.css');
+const titleSrc = read('src/components/teahouse/SignTitle.tsx');
 const shell = read('src/components/teahouse/TeahouseTileShelf.tsx');
 const shelfCss = read('src/components/teahouse/teahouseTileShelf.module.css');
 const cup = read('src/components/menu/MenuTeaCup.tsx');
@@ -25,27 +27,28 @@ test('the title is MAN DO MI NO in serif capitals, ivory #FFF0D5 and gold #E5B74
   assert.ok(GAME_NAME_PARTS.every(p => !/\s/.test(p.text)));
   assert.match(tokens, /--tea-sign-ivory:\s*#fff0d5;/i);
   assert.match(tokens, /--tea-sign-gold:\s*#e5b74b;/i);
-  assert.match(signCss, /^\.ivory \{ color: var\(--tea-sign-ivory\); \}/m);
-  assert.match(signCss, /^\.gold \{ color: var\(--tea-sign-gold\); \}/m);
-  assert.doesNotMatch(signCss, /#[0-9a-fA-F]{3,8}\b/);                                               // the colours come from the tokens
+  assert.match(titleCss, /^\.ivory \{ color: var\(--tea-sign-ivory\); \}/m);                          // since UI-23 the typography is the shared one (signTitle.module.css)
+  assert.match(titleCss, /^\.gold \{ color: var\(--tea-sign-gold\); \}/m);
+  assert.doesNotMatch(titleCss + signCss, /#[0-9a-fA-F]{3,8}\b/);                                      // the colours come from the tokens
   // the pieces are spans one right after the other (a map, no text between them), the name for screen readers is the title
-  assert.match(sign, /<h1 className=\{`\$\{styles\.title\} \$\{styles\.brand\}`\} aria-label=\{title\}>\{parts\.map\(\(part, i\) => <span key=\{i\} className=\{part\.tone === 'gold' \? styles\.gold : styles\.ivory\} aria-hidden="true">\{part\.text\}<\/span>\)\}<\/h1>/);
-  assert.match(sign, /: <h1 className=\{styles\.title\}>\{title\}<\/h1>\}/);                          // every other menu: the plain title
-  assert.match(signCss, /^\.title \{[^}]*font-family: var\(--tea-font-serif\);/m);
-  assert.match(signCss, /^\.title \{[^}]*font-size: clamp\(24px, 9\.4cqw, 72px\);/m);                       // since UI-22 every title has this size
-  assert.match(signCss, /^\.brand \{ letter-spacing: 0\.02em; \}/m);
+  assert.match(titleSrc, /<h1 className=\{\[styles\.title, className \?\? ''\]\.filter\(Boolean\)\.join\(' '\)\} aria-label=\{title\}/);
+  assert.match(titleSrc, /\{parts\.map\(\(part, i\) => \(\n\s+<span key=\{i\} className=\{\[part\.tone === 'gold' \? styles\.gold : styles\.ivory, part\.spaceBefore \? styles\.space : ''\]\.filter\(Boolean\)\.join\(' '\)\} aria-hidden="true">\{part\.text\}<\/span>\n\s+\)\)\}/);
+  assert.match(titleCss, /^\.title \{[^}]*font-family: var\(--tea-font-serif\);/m);
+  assert.match(titleCss, /^\.title \{[^}]*letter-spacing: 0\.02em;/m);
+  // MANDOMINO keeps its size on the menu sign: 9.4 cqw (it fits: 7.4 letter sizes wide in a room of 84 cqw), with a size of its own only where the old floor of 24 px would not have fitted
+  assert.match(signCss, /--sign-title-size: 9\.4cqw;\n  --sign-title-room: 84cqw;\n  --sign-title-row: clamp\(24px, 9\.4cqw, 72px\);\n  --sign-title-cap: 72px;/);
   // the rest of the sign: the Chinese line, the logo between the chains, the picture with the chains
   assert.equal(GAME_NAME_ZH, '蛮多接龙');
-  assert.match(sign, /<p className=\{styles\.chinese\} lang="zh-Hans">\{chinese\}<\/p>/);
+  assert.match(sign, /<p className=\{titleStyles\.chinese\} lang="zh-Hans">\{chinese\}<\/p>/);
   assert.match(sign, /src="\/art\/menu-sign\.webp"/);
   assert.match(sign, /<Image src=\{logo\}/);
   assert.equal(GAME_LOGO, '/art/mandomino-logo.webp');
   // the writing still fits the frame: 9 capitals of about 0.8 em at 9.4 cqw, in a text box 84 cqw wide
   assert.ok(9 * 0.8 * 9.4 < 84);
-  // only the main menu gets the pieces; Play Online and Training keep their plain titles
-  assert.match(page, /parts=\{signMenu\.key === 'main' \? GAME_NAME_PARTS : undefined\}/);
-  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: 'Play Online', chinese: '在线对战'/);
-  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: 'Training', chinese: '练习模式'/);
+  // every menu gives its own pieces (UI-23: PLAY ONLINE, TRAIN·ING as well)
+  assert.match(page, /parts=\{signMenu\.parts\}/);
+  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES\.online\.title, parts: SIGN_TITLES\.online\.parts, chinese: '在线对战'/);
+  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: SIGN_TITLES\.training\.title, parts: SIGN_TITLES\.training\.parts, chinese: '练习模式'/);
 });
 
 // ── The tiles ──────────────────────────────────────────────────────────────────

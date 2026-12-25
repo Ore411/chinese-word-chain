@@ -1,0 +1,43 @@
+/* The writing of the wooden signs: one typography (the one MANDOMINO has had since UI-21), used by the menu sign and by the hanging sign of My Vocabulary.
+   The sign that uses it sets these variables on its writing box (all in cqw of the sign itself, so the writing scales with the board):
+     --sign-title-size   the largest size of the title (the menu sign: 9.4 cqw)
+     --sign-title-room   the width the writing may take (84 cqw of the menu sign, 78 cqw of the hanging sign: the gold frame of the board)
+     --sign-title-row    the height of the title's row, fixed, so a change of the words moves nothing
+     --sign-title-cap    the largest size in pixels
+   --sign-title-em (the width of this title in letter sizes) comes from the component. The size is the larger of what fits, so a long title on a small sign is smaller, never wider than the room. */
+.title {
+  margin: 0;
+  display: flex;
+  height: var(--sign-title-row, 1em);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--tea-font-serif);
+  font-size: clamp(12px, min(var(--sign-title-size, 9.4cqw), calc(var(--sign-title-room, 84cqw) / var(--sign-title-em, 7.4))), var(--sign-title-cap, 72px));
+  font-weight: var(--tea-weight-black);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tea-ivory-bright);
+  text-shadow: 0 2px 0 var(--tea-gold-800), 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.ivory { color: var(--tea-sign-ivory); }
+.gold { color: var(--tea-sign-gold); }
+.space { margin-inline-start: 0.3em; }   /* a word space, a little less than a third of the letter size */
+
+/* The Chinese line under the title, centred: the same serif, gold, spaced out. The menu sign sets --sign-zh-size and --sign-zh-row for its board, the hanging sign for its own. */
+.chinese {
+  margin: 0;
+  display: flex;
+  height: var(--sign-zh-row, clamp(17px, 6.6cqw, 52px));
+  align-items: center;
+  justify-content: center;
+  font-family: var(--tea-font-serif);
+  font-size: var(--sign-zh-size, clamp(17px, 6.6cqw, 52px));
+  font-weight: var(--tea-weight-black);
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tea-gold-300);
+  text-shadow: 0 2px 0 var(--tea-gold-800), 0 3px 8px rgba(0, 0, 0, 0.65);
+}

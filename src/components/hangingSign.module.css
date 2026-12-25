@@ -6,6 +6,9 @@
 .image { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 /* The text stays inside the gold frame of the artwork (its lines sit at 50% and 87% of the height) */
 .text { position: absolute; inset: 52.5% 11% 14.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+/* With written pieces (SignTitle, the sign of My Vocabulary): the typography is the shared one; this board gives it its room, the gold frame of the picture is 78 cqw wide and
+   about 17 cqw high, the title and the Chinese line stand in it in rows of one fixed height. A compact sign (186 px wide) makes the writing smaller, never wider than the frame. */
+.partsText { gap: 0.6cqw; --sign-title-size: 7.8cqw; --sign-title-room: 78cqw; --sign-title-row: 8.2cqw; --sign-title-cap: 46px; --sign-zh-size: clamp(10px, 5.4cqw, 40px); --sign-zh-row: clamp(10px, 5.4cqw, 40px); }
 .title {
   margin: 0;
   font-size: clamp(18px, 10.4cqw, 46px);

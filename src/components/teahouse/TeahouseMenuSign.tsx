@@ -1,4 +1,7 @@
 import Image from 'next/image';
+import type { SignTitlePart } from '@/lib/signTitle';
+import SignTitle from './SignTitle';
+import titleStyles from './signTitle.module.css';
 import styles from './teahouseMenuSign.module.css';
 
 export interface TeahouseMenuSignProps {
@@ -8,8 +11,8 @@ export interface TeahouseMenuSignProps {
   chinese: string;
   /** The round logo that sits in the middle of the chains and overlaps the top edge of the board */
   logo: string;
-  /** The title in coloured pieces without spaces between them (the main menu: MAN DO MI NO in ivory and gold). The name for screen readers stays `title`. */
-  parts?: readonly { text: string; tone: 'ivory' | 'gold' }[];
+  /** The title in coloured pieces, as `SIGN_TITLES` has them (MAN·DO·MI·NO, PLAY ONLINE, TRAIN·ING). The name for screen readers stays `title`; without pieces the title is written in ivory. */
+  parts?: readonly SignTitlePart[];
   className?: string;
 }
 
@@ -25,10 +28,8 @@ export default function TeahouseMenuSign({ title, chinese, logo, parts, classNam
       <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.board} />
       <Image src={logo} alt="" width={720} height={720} priority unoptimized className={styles.emblem} />
       <div className={styles.text}>
-        {parts
-          ? <h1 className={`${styles.title} ${styles.brand}`} aria-label={title}>{parts.map((part, i) => <span key={i} className={part.tone === 'gold' ? styles.gold : styles.ivory} aria-hidden="true">{part.text}</span>)}</h1>
-          : <h1 className={styles.title}>{title}</h1>}
-        <p className={styles.chinese} lang="zh-Hans">{chinese}</p>
+        <SignTitle title={title} parts={parts ?? [{ text: title, tone: 'ivory' }]} />
+        <p className={titleStyles.chinese} lang="zh-Hans">{chinese}</p>
       </div>
     </div>
   );

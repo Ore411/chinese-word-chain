@@ -16,7 +16,8 @@ import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
-import { GAME_NAME, GAME_NAME_PARTS, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
+import { GAME_NAME, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
+import { SIGN_TITLES, type SignTitlePart } from '@/lib/signTitle';
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 
@@ -57,6 +58,8 @@ interface StageMenu {
   depth: number;
   label: string;
   title: string;
+  /** The title as written pieces (ivory and gold), as SIGN_TITLES has them */
+  parts: readonly SignTitlePart[];
   chinese: string;
   tiles: [TileShelfItem, TileShelfItem, TileShelfItem];
 }
@@ -97,7 +100,7 @@ export default function Home() {
   };
 
   const mainMenu: StageMenu = {
-    key: 'main', depth: 0, label: 'Main menu', title: GAME_NAME, chinese: GAME_NAME_ZH,
+    key: 'main', depth: 0, label: 'Main menu', title: SIGN_TITLES.main.title, parts: SIGN_TITLES.main.parts, chinese: GAME_NAME_ZH,
     tiles: [
       { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => go('online') },
       { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 958, onSelect: () => go('training') },
@@ -105,7 +108,7 @@ export default function Home() {
     ],
   };
   const onlineMenu: StageMenu = {
-    key: 'online', depth: 1, label: 'Play Online', title: 'Play Online', chinese: '在线对战',
+    key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES.online.title, parts: SIGN_TITLES.online.parts, chinese: '在线对战',
     tiles: [
       { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
       { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
@@ -113,7 +116,7 @@ export default function Home() {
     ],
   };
   const trainingMenu: StageMenu = {
-    key: 'training', depth: 1, label: 'Training', title: 'Training', chinese: '练习模式',
+    key: 'training', depth: 1, label: 'Training', title: SIGN_TITLES.training.title, parts: SIGN_TITLES.training.parts, chinese: '练习模式',
     tiles: [
       RULESET_CHOICE
         ? { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') }
@@ -152,7 +155,7 @@ export default function Home() {
         {/* UI-05: the three menus (main, Play Online, Training) share the new sign and the shelf. Only the two setup pages (kept for the ruleset choice, off today) still use the earlier sign. */}
         <div className={`${styles.signWrap} ${stageTarget ? styles.signMain : view === 'computer' || view === 'pass' ? styles.signCompact : styles.signTraining}`}>
           {signMenu ? (
-            <TeahouseMenuSign title={signMenu.title} chinese={signMenu.chinese} logo={GAME_LOGO} parts={signMenu.key === 'main' ? GAME_NAME_PARTS : undefined} />
+            <TeahouseMenuSign title={signMenu.title} chinese={signMenu.chinese} logo={GAME_LOGO} parts={signMenu.parts} />
           ) : (
             <>
               <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />

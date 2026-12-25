@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { formatDefinition } from '@/lib/definition';
+import { SIGN_TITLES, VOCABULARY_SIGN_ZH } from '@/lib/signTitle';
 import {
   TeahouseScreen, TeahouseScroll, TeahouseVocabularyRow, TeahouseSearchField, TeahouseButton, TeahouseDialog,
   TeahouseNotification, TeahouseToggle, TeahouseIcon,
@@ -117,7 +118,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const noMatches = loaded && words.length > 0 && shown.length === 0;
 
   return (
-    <TeahouseScreen title="生词本" subtitle="My Vocabulary" backHref="/" backLabel="Back to the menu" fill wide compactSign>
+    <TeahouseScreen title={SIGN_TITLES.vocabulary.title} titleParts={SIGN_TITLES.vocabulary.parts} subtitle={VOCABULARY_SIGN_ZH} backHref="/" backLabel="Back to the menu" fill wide compactSign>
       <div className={styles.layout}>
         <div className={styles.side}>
       {!empty && (

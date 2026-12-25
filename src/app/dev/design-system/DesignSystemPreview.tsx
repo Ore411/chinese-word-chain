@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseSeats, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
-  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf,
+  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf, HangingSign,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { ScorePopupView } from '@/components/ScorePopup';
@@ -13,6 +13,7 @@ import { buildHistory } from '@/lib/wordHistory';
 import { continuationHint } from '@/lib/continuation';
 import styles from './designSystemPreview.module.css';
 import { GAME_NAME, GAME_NAME_PARTS, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
+import { SIGN_TITLES, VOCABULARY_SIGN_ZH } from '@/lib/signTitle';
 
 const COLOURS: { group: string; names: string[] }[] = [
   { group: 'Wood', names: ['--tea-wood-950', '--tea-wood-900', '--tea-wood-800', '--tea-wood-700', '--tea-wood-600'] },
@@ -320,6 +321,12 @@ export default function DesignSystemPreview() {
         <Section title="Menu: sign and tile shelf" note="The MandoMino menu (UI-05). The round logo overlaps the top of the sign; three tiles stand on one shelf, each tile with its jade label as one control. The three places stay put when the content changes.">
           <div style={{ maxWidth: 520, margin: '0 auto' }}>
             <TeahouseMenuSign title={GAME_NAME} chinese={GAME_NAME_ZH} logo={GAME_LOGO} parts={GAME_NAME_PARTS} />
+          </div>
+          {/* UI-23: the other signs write their titles in the same typography: PLAY ONLINE, TRAIN·ING (menu signs) and MY VOCABULARY (the hanging sign, here at its compact size of 186 px) */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start', gap: 16, marginTop: 12 }}>
+            <div style={{ width: 260 }}><TeahouseMenuSign title={SIGN_TITLES.online.title} parts={SIGN_TITLES.online.parts} chinese="在线对战" logo={GAME_LOGO} /></div>
+            <div style={{ width: 260 }}><TeahouseMenuSign title={SIGN_TITLES.training.title} parts={SIGN_TITLES.training.parts} chinese="练习模式" logo={GAME_LOGO} /></div>
+            <div style={{ width: 186 }}><HangingSign title={SIGN_TITLES.vocabulary.title} titleParts={SIGN_TITLES.vocabulary.parts} subtitle={VOCABULARY_SIGN_ZH} /></div>
           </div>
           <div style={{ marginTop: 8 }}>
             <TeahouseTileShelf label="Menu example" tiles={[

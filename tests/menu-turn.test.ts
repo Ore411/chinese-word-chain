@@ -113,7 +113,7 @@ test('while a turn runs nothing on either face can be focused, clicked or read; 
 
 test('Play Online uses the same sign and shelf as the main menu; Quick Match stays disabled; the old Play Online grid is gone', () => {
   const page = read('src/app/page.tsx');
-  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: 'Play Online', chinese: '在线对战',/);
+  assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES\.online\.title, parts: SIGN_TITLES\.online\.parts, chinese: '在线对战',/);
   assert.match(page, /label: 'Create Room', src: '\/art\/tile-lion-gold\.webp'[^}]*router\.push\(`\/room\/\$\{randomRoomId\(\)\}`\)/);
   assert.match(page, /label: 'Join Room', src: '\/art\/tile-ox\.webp'[^}]*setJoining\(true\)/);
   assert.match(page, /label: 'Quick Match', src: '\/art\/tile-horse\.webp', width: 700, height: 932, soon: true/);
@@ -130,7 +130,7 @@ test('Play Online uses the same sign and shelf as the main menu; Quick Match sta
 
 test('Training: sign Training · 练习模式, the three modes with their old destinations, on the shelf; the old grid and its code are gone', () => {
   const page = read('src/app/page.tsx');
-  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: 'Training', chinese: '练习模式',/);
+  assert.match(page, /key: 'training', depth: 1, label: 'Training', title: SIGN_TITLES\.training\.title, parts: SIGN_TITLES\.training\.parts, chinese: '练习模式',/);
   assert.match(page, /label: 'Play vs Computer', src: '\/art\/tile-tiger\.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame\(e, VS_COMPUTER_HREF\)/);
   assert.match(page, /label: 'Solo Practice', src: '\/art\/tile-mouse\.webp', width: 700, height: 840, href: '\/game\?mode=solo', onLink: e => startGame\(e, '\/game\?mode=solo'\)/);
   assert.match(page, /label: 'Pass & Play', src: '\/art\/tile-monkeys\.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF, onLink: e => startGame\(e, PASS_AND_PLAY_HREF\)/);
