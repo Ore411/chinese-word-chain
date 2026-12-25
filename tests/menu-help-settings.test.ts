@@ -37,7 +37,7 @@ test('every example in the help really is that kind of link (checked with the re
 });
 
 test('the help text about groups, finals, speed and one-character words comes from the rules, so it cannot drift', () => {
-  assert.deepEqual(GROUPS_TEXT, ['Labial / 唇音: b p m f w', 'Tongue Tip / 舌尖音: d t n l z c s zh ch sh r', 'Tongue Body / 舌面音: j q x g k h y']);
+  assert.deepEqual(GROUPS_TEXT, ['Labial / 唇音: b p m f w', 'Tongue Tip / 舌尖音: d t n l z c s', 'Retroflex / 卷舌音: zh ch sh r', 'Tongue Body / 舌面音: j q x g k h y']);
   assert.equal(FINAL_PAIRS_TEXT, 'an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong');
   assert.equal(MAX_SPEED_TEXT, String(MAX_SPEED_MULTIPLIER));
   assert.deepEqual(SINGLE_SPEED_POINTS, [3, 2, 1]);

@@ -24,10 +24,10 @@ const FAMILIES: [string, string[]][] = [
 ];
 
 test('y is in the Tongue Body group with j q x g k h; the plain vowels stay in their own category', () => {
-  assert.deepEqual(INITIAL_GROUPS[2], ['j', 'q', 'x', 'g', 'k', 'h', 'y']);
-  assert.equal(syllableGroup(parseSyllable('yue4')!), 3);
-  for (const s of ['jue2', 'que1', 'xue3', 'gu1']) assert.equal(syllableGroup(parseSyllable(s)!), 3, s);
-  assert.equal(initialGroup('y'), 3);
+  assert.deepEqual(INITIAL_GROUPS[3], ['j', 'q', 'x', 'g', 'k', 'h', 'y']);
+  assert.equal(syllableGroup(parseSyllable('yue4')!), 4);
+  for (const s of ['jue2', 'que1', 'xue3', 'gu1']) assert.equal(syllableGroup(parseSyllable(s)!), 4, s);
+  assert.equal(initialGroup('y'), 4);
   for (const s of ['an1', 'er2', 'ai4', 'ou3', 'e2', 'en1']) assert.equal(syllableGroup(parseSyllable(s)!), 0, s);
   assert.equal(initialKey(parseSyllable('yue4')!), 'y');
   assert.equal(initialKey(parseSyllable('an1')!), '');

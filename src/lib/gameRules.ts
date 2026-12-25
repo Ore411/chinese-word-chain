@@ -101,7 +101,7 @@ const NO_CONNECTION: ConnectionScore = { type: 'invalid', points: 0 };
  * the single highest tier that applies, and nothing else.
  *   4  the same character, and the new word has two or more syllables (reading and tone do not matter)
  *   3  the same syllable without the tone (森林 lín → 临时 lín; 女儿 ér → 耳机 ěr)
- *   2  the same group (Labial, Tongue Tip, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
+ *   2  the same group (Labial, Tongue Tip, Retroflex, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
  *      ian–iang, uan–uang, uen–ueng, o–uo, iong–ong), and for the neutral 么 me the labial o/uo syllables (bo po mo fo wo)
  *   1  a one-character word from the whitelist whose sound connects by tier 3 or 2; copying the last character is never valid
  *   0  anything else is invalid

@@ -27,7 +27,7 @@ test('w is a Labial (b p m f w), y a Tongue Body; w is written first as the hint
   assert.equal(initialKey(parseSyllable('wai4')!), 'w');
   assert.equal(initialKey(parseSyllable('yue4')!), 'y');
   assert.equal(syllableGroup(parseSyllable('an1')!), 0);          // bare vowels stay in the zero group
-  for (const s of ['gu1', 'kuo4', 'hun2']) assert.equal(syllableGroup(parseSyllable(s)!), 3, `${s}: g k h are Tongue Body now`);
+  for (const s of ['gu1', 'kuo4', 'hun2']) assert.equal(syllableGroup(parseSyllable(s)!), 4, `${s}: g k h are Tongue Body`);
 });
 
 test('the w flag does not change how a w-syllable is split (initial stays empty, final is the full u-final)', () => {

@@ -126,16 +126,18 @@ test('a copy of the last character as a one-character word is invalid, as a long
 
 // ── Groups and finals ──────────────────────────────────────────────────────────
 
-test('the three groups are exactly Labial b p m f w · Tongue Tip d t n l z c s zh ch sh r · Tongue Body j q x g k h y', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']]);
-  assert.deepEqual([...GROUP_NAMES], ['Labial / 唇音', 'Tongue Tip / 舌尖音', 'Tongue Body / 舌面音']);
+test('the four groups are exactly Labial b p m f w · Tongue Tip d t n l z c s · Retroflex zh ch sh r · Tongue Body j q x g k h y', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's'], ['zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']]);
+  assert.deepEqual([...GROUP_NAMES], ['Labial / 唇音', 'Tongue Tip / 舌尖音', 'Retroflex / 卷舌音', 'Tongue Body / 舌面音']);
 });
 
 test('inside a group any two initials connect when the final matches; across groups nothing connects', () => {
   assert.equal(link('bu1', 'wu4').points, 2);         // Labial: b / w
   assert.equal(link('fa1', 'ma4').points, 2);
-  assert.equal(link('zha1', 'da4').points, 2);        // Tongue Tip: zh / d (z c s zh ch sh r join d t n l)
-  assert.equal(link('sha1', 'za4').points, 2);
+  assert.equal(link('za1', 'da4').points, 2);         // Tongue Tip: z / d (d t n l z c s)
+  assert.equal(link('sha1', 'cha4').points, 2);       // Retroflex: sh / ch (zh ch sh r)
+  assert.equal(link('zha1', 'da4').points, 0);        // Retroflex against Tongue Tip: two groups, no bridge
+  assert.equal(link('sha1', 'za4').points, 0);
   assert.equal(link('ga1', 'xia4').points, 0);        // different final (a / ia)
   assert.equal(link('gu1', 'ku4').points, 2);         // Tongue Body: g / k
   assert.equal(link('yi1', 'ji4').points, 2);         // y with j q x g k h
@@ -158,7 +160,7 @@ test('y and w are written as initials but stay separate: the same syllable needs
 test('the directly similar finals link both ways: an–ang en–eng in–ing ian–iang uan–uang uen–ueng o–uo iong–ong', () => {
   assert.deepEqual(FINAL_PAIRS.map(p => p.join('–')), ['an–ang', 'en–eng', 'in–ing', 'ian–iang', 'uan–uang', 'uen–ueng', 'o–uo', 'iong–ong']);
   const cases: [string, string][] = [
-    ['ban1', 'pang4'], ['ben1', 'peng4'], ['bin1', 'ping4'], ['dian1', 'tiang4'.replace('tiang', 'liang')], ['duan1', 'zhuang4'], ['wen1', 'weng4'],
+    ['ban1', 'pang4'], ['ben1', 'peng4'], ['bin1', 'ping4'], ['dian1', 'liang4'], ['zhuan1', 'zhuang4'], ['wen1', 'weng4'],
     ['bo1', 'wo4'], ['mo1', 'wo4'], ['yong1', 'gong4'], ['xiong1', 'kong4'],
   ];
   for (const [a, b] of cases) {
@@ -248,8 +250,11 @@ test('iu = iou, ui = uei, un = uen, and jqx + u is ü', () => {
 
 test('the apical vowel of shi is not the vowel of bi, yi and li', () => {
   assert.equal(link('shi4', 'bi3').points, 0);
-  assert.equal(link('shi4', 'li3').points, 0);                  // same group, final -i against i
-  assert.equal(link('shi4', 'zi3').points, 2);                  // both -i, same group
+  assert.equal(link('shi4', 'li3').points, 0);                  // another group, and the final -i against i
+  assert.equal(link('shi4', 'zi3').points, 0);                  // both -i, but Retroflex and Tongue Tip are two groups
+  assert.equal(link('shi4', 'chi3').points, 2);                 // both -i, Retroflex
+  assert.equal(link('zi4', 'si3').points, 2);                   // both -i, Tongue Tip
+  assert.equal(link('li3', 'di3').points, 2);                   // i with i, Tongue Tip
   assert.equal(link('shi4', 'shi1').type, 'differentTone');
   assert.equal(link('li3', 'ni3').points, 2);
   assert.equal(link('yi1', 'ji3').points, 2);
@@ -297,7 +302,7 @@ test('polyphonic 乐 and 重: the reading inside the word decides, the character
 // ── The rule against a spelling-level model of the specification ───────────────
 
 /** The rule as it is written in the specification, over every pair of syllables of the dictionary. */
-const GROUPS = [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']];
+const GROUPS = [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's'], ['zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']];
 const PAIRS = new Set(['an|ang', 'ang|an', 'en|eng', 'eng|en', 'in|ing', 'ing|in', 'ian|iang', 'iang|ian', 'uan|uang', 'uang|uan', 'uen|ueng', 'ueng|uen', 'o|uo', 'uo|o', 'iong|ong', 'ong|iong']);
 const groupOf = (key: string) => GROUPS.findIndex(g => g.includes(key));   // -1 for no initial
 
@@ -315,7 +320,7 @@ test('every pair of syllables of the dictionary scores exactly as the specificat
     assert.equal(got, expected, `${a} → ${b}`);
     pairs++; if (expected === 3) tier3++; if (expected === 2) tier2++;
   }
-  assert.ok(pairs > 150000 && tier3 === syllables.length && tier2 > 2000, `${pairs} ${tier3} ${tier2}`);
+  assert.ok(pairs > 150000 && tier3 === syllables.length && tier2 === 1796, `${pairs} ${tier3} ${tier2}`);   // the four groups
 });
 
 test('a syllable never links across the groups, whatever the final', () => {

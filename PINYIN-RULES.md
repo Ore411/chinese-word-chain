@@ -2,7 +2,7 @@
 
 Where the connection between two words is decided: `src/lib/gameRules.ts` (`scoreConnection`, `evaluateMove`, `findValidMoves`), with the sound rules in `src/lib/phonetics/` (re-exported by `src/lib/pinyin.ts`: `spelling`, `display`, `syllable`, `groups`). The hint at the table is `src/lib/continuation.ts`, New Chain is `src/lib/newChain.ts`. The browser (every mode) and the Cloudflare Worker use the same files, so a rule change reaches players only when **both** Vercel and the Worker (`npm run server:deploy`) are deployed.
 
-These are the final rules (GAME-09, 25.12.2026). They replace the earlier point tables, the older initial groups and the length bonus.
+These are the final rules (GAME-09, 25.12.2026; GAME-10 splits Retroflex from Tongue Tip, 25.12.2026). They replace the earlier point tables, the older initial groups and the length bonus.
 
 ## How two words connect
 The last character of the previous word is compared with the first character of the new word. Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Only the **highest** tier that applies counts, never a sum, and there is **no length bonus**.
@@ -11,7 +11,7 @@ The last character of the previous word is compared with the first character of 
 | --- | --- | --- | --- |
 | Same character | **4** | The last character is the first character of a word with two or more syllables, whatever its reading or tone | 音乐 → 乐器 (yuè → yuè), 快乐 → 乐器 (lè → yuè) |
 | Same syllable | **3** | The same normalised syllable, tone ignored | 森林 → 临时 (lín → lín), 女儿 → 耳机 (ér → ěr) |
-| Same group + final | **2** | Initials in the same group, and the same final or a directly similar one | 森林 → 您好 · 灵活 (lín → nín · líng), 周末 → 我们 (mò → wǒ), 使用 → 工作 (yòng → gōng) |
+| Same group + final | **2** | Initials in the same one of the four groups, and the same final or a directly similar one | 森林 → 您好 · 灵活 (lín → nín · líng), 周末 → 我们 (mò → wǒ), 使用 → 工作 (yòng → gōng) |
 | One-character word | **1** | A whitelisted one-character word whose sound connects by the same syllable or the same group + final; copying the last character is never valid | 森林 → 您 (lín → nín) |
 | Nothing | 0 | Not valid | 森林 → 民族 (l is Tongue Tip, m is Labial), 广播 → 国家 (b is Labial, g is Tongue Body), 女儿 → 医院 (er has no initial, yi is written with y) |
 
@@ -23,10 +23,11 @@ Then the **time factor**: the turn is split into thirds. On a 30 s turn, 30–21
 | Group | Initials |
 | --- | --- |
 | Labial / 唇音 | b p m f w |
-| Tongue Tip / 舌尖音 | d t n l z c s zh ch sh r |
+| Tongue Tip / 舌尖音 | d t n l z c s |
+| Retroflex / 卷舌音 | zh ch sh r |
 | Tongue Body / 舌面音 | j q x g k h y |
 
-There is no sound relation across groups: b never links to g, and l never links to m. **y and w** are written as initials in yi, yue, wu, wai … and sit with their groups (w with the labials, y with the tongue body), but they stay orthographically separate: tier 3 needs the very same letters, so yue → jue is tier 2, yue → yue tier 3. The syllables that are written with no consonant at all (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a **special case**: they are a group of their own and link only to each other, under the same final rules.
+There is no sound relation across groups, even with the same or a similar final: b never links to g, l never links to m, and **z c s never link to zh ch sh r** (zi → zhi, si → shi, zu → zhu are not links). The character rule (tier 4) stays first for words with two or more syllables. **y and w** are written as initials in yi, yue, wu, wai … and sit with their groups (w with the labials, y with the tongue body), but they stay orthographically separate: tier 3 needs the very same letters, so yue → jue is tier 2, yue → yue tier 3. The syllables that are written with no consonant at all (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a **special case**: they are a group of their own and link only to each other, under the same final rules.
 
 ## Finals
 The same final, or a **directly similar** one. The pairs are symmetric and are not chained:
@@ -63,7 +64,7 @@ Points, remaining lives, strikes, used words and the history stay, the turn orde
 What running out of time costs: Practice nothing (and, as the only player, a New Chain); Play vs Computer: First to 50 and 10 Rounds end the game, 3 Lives takes a life and the computer answers the word; Pass & Play takes a life and the other player gets the same word; online −5 points plus a life (lives game) or a strike (3 strikes put a player out).
 
 ## The hint at the table
-`src/lib/continuation.ts` builds it with the same function that scores a move (`compatible`): the last syllable, its group (Labial / Tongue Tip / Tongue Body), the initials of the group that really exist with that final, the resulting syllables, and the syllables with the similar final or after 么 under "Also". Syllables without an initial show "Matching final". It names exactly the syllables the rules accept, and the same character always connects as well.
+`src/lib/continuation.ts` builds it with the same function that scores a move (`compatible`): the last syllable, its group (Labial / Tongue Tip / Retroflex / Tongue Body), the initials of the group that really exist with that final, the resulting syllables, and the syllables with the similar final or after 么 under "Also". Syllables without an initial show "Matching final". It names exactly the syllables the rules accept, and the same character always connects as well.
 
 ## Tests
 `tests/scoring.test.ts` (tiers, groups, finals, every pair of syllables against the specification, the base points of the rules sheet), `tests/new-scoring.test.ts` (time factor, totals, display, online = offline), `tests/new-chain.test.ts` (follow-up counting, start words, failures and turn order), `tests/pinyin.test.ts`, `tests/phonetic-engine.test.ts`, `tests/y-jqx-group.test.ts`, `tests/w-gkh-group.test.ts`, `tests/single-words.test.ts`, `tests/blocked-words.test.ts`, `tests/pinyin-display.test.ts`.

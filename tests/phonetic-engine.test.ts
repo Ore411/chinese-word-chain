@@ -23,19 +23,19 @@ const link = (a: string, b: string) => scoreConnection(entry(`x1 ${a}1`), entry(
 
 // ── the three groups ─────────────────────────────────────────────────────────────────────────────
 
-test('three groups: Labial b p m f w · Tongue Tip d t n l z c s zh ch sh r · Tongue Body j q x g k h y', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => g.join(' ')), ['b p m f w', 'd t n l z c s zh ch sh r', 'j q x g k h y']);
-  assert.equal(INITIAL_GROUPS.length, 3);
+test('four groups: Labial b p m f w · Tongue Tip d t n l z c s · Retroflex zh ch sh r · Tongue Body j q x g k h y', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => g.join(' ')), ['b p m f w', 'd t n l z c s', 'zh ch sh r', 'j q x g k h y']);
+  assert.equal(INITIAL_GROUPS.length, 4);
   assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f', 'w']);
 });
 
 test('every group links in both directions, for the finals they share (same group + final, 2 points)', () => {
   const cases: string[][] = [
     ['ba', 'pa', 'ma', 'fa'], ['bu', 'pu', 'mu', 'fu', 'wu'], ['ban', 'pan', 'man', 'fan'], ['ben', 'pen', 'men', 'fen'], ['bang', 'pang', 'mang', 'fang'], ['bei', 'pei', 'mei', 'fei'],
-    ['da', 'ta', 'na', 'la', 'za', 'ca', 'sa', 'zha', 'cha', 'sha'], ['dao', 'tao', 'nao', 'lao', 'zao', 'cao', 'sao', 'zhao', 'chao', 'shao', 'rao'],
+    ['da', 'ta', 'na', 'la', 'za', 'ca', 'sa'], ['zha', 'cha', 'sha'], ['dao', 'tao', 'nao', 'lao', 'zao', 'cao', 'sao'], ['zhao', 'chao', 'shao', 'rao'],
     ['gu', 'ku', 'hu', 'ju'.replace('ju', 'gu')], ['guai', 'kuai', 'huai'], ['gui', 'kui', 'hui'],
     ['yi', 'ji', 'qi', 'xi'], ['yue', 'jue', 'que', 'xue'], ['yan', 'jian', 'qian', 'xian'],
-    ['di', 'ti', 'ni', 'li'], ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si'],
+    ['di', 'ti', 'ni', 'li'], ['zhi', 'chi', 'shi', 'ri'], ['zi', 'ci', 'si'],
   ];
   for (const family of cases) {
     for (const a of family) for (const b of family) {
@@ -55,6 +55,15 @@ test('f is related to b p m and w (and only to them) from both sides', () => {
   assert.equal(link('fa', 'da').type, 'invalid');
   assert.equal(link('fa', 'ga').type, 'invalid');
   assert.equal(link('fa', 'za').type, 'invalid');
+});
+
+test('Tongue Tip and Retroflex are two groups: there is no bridge between them, even with the same final', () => {
+  for (const [tip, retro] of [['za', 'zha'], ['ca', 'cha'], ['sa', 'sha'], ['zi', 'zhi'], ['si', 'shi'], ['ci', 'chi'], ['zu', 'zhu'], ['su', 'shu'], ['ze', 'zhe'], ['se', 'she'], ['cong', 'chong'], ['zan', 'zhang'], ['dan', 'zhan'], ['la', 'sha'], ['nu', 'ru']]) {
+    assert.equal(link(tip, retro).type, 'invalid', `${tip} → ${retro}`);
+    assert.equal(link(retro, tip).type, 'invalid', `${retro} → ${tip}`);
+  }
+  assert.equal(link('zhan', 'shang').type, 'relatedInitial');   // inside Retroflex an–ang still works
+  assert.equal(link('zan', 'sang').type, 'relatedInitial');     // and inside Tongue Tip
 });
 
 test('groups decide whether a move is legal: the same final across groups is not enough', () => {
@@ -307,8 +316,10 @@ test('the computer only answers with legal moves, also after the new links', () 
 test('group numbers: zero initial is 0, y and w follow their groups', () => {
   assert.equal(initialGroup(''), 0);
   assert.equal(syllableGroup(parseSyllable('an1')!), 0);
-  assert.equal(syllableGroup(parseSyllable('yue4')!), 3);
+  assert.equal(syllableGroup(parseSyllable('yue4')!), 4);
   assert.equal(syllableGroup(parseSyllable('wai4')!), 1);
+  assert.equal(syllableGroup(parseSyllable('zhi4')!), 3);
+  assert.equal(syllableGroup(parseSyllable('zi4')!), 2);
   assert.equal(initialKey(parseSyllable('wai4')!), 'w');
   assert.equal(initialKey(parseSyllable('an1')!), '');
 });

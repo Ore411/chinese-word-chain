@@ -250,7 +250,7 @@ One table (`components/TeahouseTable.tsx`, styles in `components/teahouse.module
 
 ### 10.8 Continuation hint (the six initial groups)
 
-The hint under the word on the mat (`continuationHint`, built with the same `compatible()` rule that scores a move). It names the group of the last syllable (Labial / 唇音, Tongue Tip / 舌尖音, Tongue Body / 舌面音) as the label, then the initials of that group that exist with the final as small ivory `MahjongTile letters` tiles, a gold **+**, and the gold-edged final; below them the spelled syllables, and under “Also” the syllables with the directly similar final (an–ang, o–uo …), or bo po mo fo wo after the neutral 么 (shown as “me”). There is no relation across groups. The line under the tiles is the first to go on a small mat (270 px) and the rest keeps clear of the gold edge; a syllable without an initial has its own tile without a plus. See `PINYIN-RULES.md`.
+The hint under the word on the mat (`continuationHint`, built with the same `compatible()` rule that scores a move). It names the group of the last syllable (Labial / 唇音, Tongue Tip / 舌尖音, Retroflex / 卷舌音, Tongue Body / 舌面音; at most seven initial tiles) as the label, then the initials of that group that exist with the final as small ivory `MahjongTile letters` tiles, a gold **+**, and the gold-edged final; below them the spelled syllables, and under “Also” the syllables with the directly similar final (an–ang, o–uo …), or bo po mo fo wo after the neutral 么 (shown as “me”). There is no relation across groups. The line under the tiles is the first to go on a small mat (270 px) and the rest keeps clear of the gold edge; a syllable without an initial has its own tile without a plus. See `PINYIN-RULES.md`.
 
 ## 11. Migration plan
 

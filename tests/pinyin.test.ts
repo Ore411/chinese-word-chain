@@ -122,13 +122,15 @@ test('first and last syllable of a word', () => {
   assert.deepEqual(firstSyllableOf('yi1'), lastSyllableOf('yi1'));
 });
 
-test('the three groups: Labial b p m f w, Tongue Tip d t n l z c s zh ch sh r, Tongue Body j q x g k h y; no initial is its own category', () => {
-  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']]);
+test('the four groups: Labial b p m f w, Tongue Tip d t n l z c s, Retroflex zh ch sh r, Tongue Body j q x g k h y; no initial is its own category', () => {
+  assert.deepEqual(INITIAL_GROUPS.map(g => [...g]), [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's'], ['zh', 'ch', 'sh', 'r'], ['j', 'q', 'x', 'g', 'k', 'h', 'y']]);
   for (const i of 'bpmfw') assert.equal(initialGroup(i), 1, i);
-  for (const i of ['d', 't', 'n', 'l', 'z', 'c', 's', 'zh', 'ch', 'sh', 'r']) assert.equal(initialGroup(i), 2, i);
-  for (const i of 'jqxgkhy') assert.equal(initialGroup(i), 3, i);
+  for (const i of ['d', 't', 'n', 'l', 'z', 'c', 's']) assert.equal(initialGroup(i), 2, i);
+  for (const i of ['zh', 'ch', 'sh', 'r']) assert.equal(initialGroup(i), 3, i);
+  for (const i of 'jqxgkhy') assert.equal(initialGroup(i), 4, i);
   assert.equal(initialGroup(''), 0);
-  assert.deepEqual(relatedInitials('zh'), INITIAL_GROUPS[1]);
+  assert.deepEqual(relatedInitials('zh'), ['zh', 'ch', 'sh', 'r']);
+  assert.deepEqual(relatedInitials('z'), ['d', 't', 'n', 'l', 'z', 'c', 's']);
   assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f', 'w']);
   assert.deepEqual(relatedInitials(''), []);
 });

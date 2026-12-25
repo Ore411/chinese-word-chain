@@ -26,7 +26,7 @@ export const HOW_TO_PLAY_CONNECTIONS: HowToConnection[] = ROWS.map(r => ({
   points: `+${CONNECTION_POINTS[r.type]}`,
 }));
 
-/** The three groups with their initials: "Labial / 唇音: b p m f w" … */
+/** The four groups with their initials: "Labial / 唇音: b p m f w" … */
 export const GROUPS_TEXT = GROUP_NAMES.map((name, i) => `${name}: ${INITIAL_GROUPS[i].join(' ')}`);
 
 /** The directly similar finals: "an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong" */
