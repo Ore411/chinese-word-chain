@@ -46,12 +46,54 @@
   animation: scoreSpark 0.55s ease-out calc(0.4s + var(--delay, 0ms)) both;
 }
 
+/* A verified Chengyu (AUDIO-04): a smaller golden label “成语 Chengyu” beside the number. It is a child of the popup, so it drifts and fades out with it (gone at 1.1 s).
+   It pops like the number (0.2 s) at the time of the last rising pipa tone (--chengyu-delay, from the sound plan in lib/moveReward.ts), with its own sparks at that moment. */
+.withChengyu {
+  --rise-em: 0.85; --lift-em: 0.3; --pop-scale: 1.15;   /* how far it drifts up, how far below its point it starts, how big the pop is; ScorePopup.tsx reads them to keep the whole ride on screen */
+  display: flex; align-items: center; gap: 0.22em;
+  animation-name: scoreRiseChengyu;   /* the same 1.1 s timeline as scoreRise, with the distances above */
+}
+/* With the keyboard open, or on a very low screen, the Chengyu popup is smaller and rides only a short way, so it all fits in the free band above the message line */
+:global([data-typing]) .withChengyu { --rise-em: 0.1; --lift-em: 0.05; --pop-scale: 1.05; font-size: 28px; }
+:global([data-typing]) .withChengyu .chengyu { font-size: 0.5em; }
+@media (max-height: 360px) {
+  .withChengyu { --rise-em: 0.1; --lift-em: 0.05; --pop-scale: 1.05; font-size: 28px; }
+  .withChengyu .chengyu { font-size: 0.5em; }
+}
+.chengyu {
+  position: relative;
+  flex: none;
+  font-size: 0.46em;
+  letter-spacing: 0.02em;
+  color: var(--tea-score-fill);
+  -webkit-text-stroke: 0.1em var(--tea-score-outline);
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em 0.1em var(--tea-score-drop), 0 0 0.45em var(--tea-score-glow);
+  animation: chengyuPop 0.2s ease-out var(--chengyu-delay, 0ms) both;   /* hidden until its moment */
+}
+.chengyuText { display: block; }
+.chengyuSpark { animation-delay: calc(var(--chengyu-delay, 0ms) + var(--delay, 0ms)); }   /* the sparks fly with the tone, not at 0.4 s */
+
+@keyframes chengyuPop {
+  0%   { opacity: 0; transform: translateY(0.3em) scale(0.55); }
+  60%  { opacity: 1; transform: translateY(-0.05em) scale(1.15); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @keyframes scoreRise {
   0%   { opacity: 0; transform: translateY(0.3em) scale(0.55); }
   18%  { opacity: 1; transform: translateY(-0.05em) scale(1.15); }
   28%  { opacity: 1; transform: translateY(-0.12em) scale(1); }
   76%  { opacity: 1; }
   100% { opacity: 0; transform: translateY(-0.85em) scale(0.97); }
+}
+
+@keyframes scoreRiseChengyu {
+  0%   { opacity: 0; transform: translateY(calc(var(--lift-em) * 1em)) scale(0.55); }
+  18%  { opacity: 1; transform: translateY(calc(var(--lift-em) * -0.17em)) scale(var(--pop-scale)); }
+  28%  { opacity: 1; transform: translateY(calc(var(--lift-em) * -0.4em)) scale(1); }
+  76%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(var(--rise-em) * -1em)) scale(0.97); }
 }
 
 @keyframes scoreSpark {
@@ -64,6 +106,8 @@
 @media (prefers-reduced-motion: reduce) {
   .popup { translate: -50% -85%; animation: scoreFade 1.1s linear both; }
   .spark { display: none; }
+  .withChengyu { animation-name: scoreFade; }   /* the same plain fade as every popup */
+  .chengyu { animation: none; }   /* the label is simply there with the number */
 }
 @keyframes scoreFade {
   0%, 75% { opacity: 1; }

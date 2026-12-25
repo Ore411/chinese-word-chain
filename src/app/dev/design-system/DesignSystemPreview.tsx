@@ -64,7 +64,7 @@ const KEEP_SAMPLE = [
 export default function DesignSystemPreview() {
   const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep' | 'code'>(null);
   const [noticeKey, setNoticeKey] = useState(0);
-  const [popup, setPopup] = useState<{ points: number; n: number } | null>(null);
+  const [popup, setPopup] = useState<{ points: number; n: number; chengyuMs?: number | null } | null>(null);
   const [seconds, setSeconds] = useState(30);
   const [checked, setChecked] = useState({ a: true, b: false });
   const [toggles, setToggles] = useState({ music: true, sound: false });
@@ -183,12 +183,13 @@ export default function DesignSystemPreview() {
           <TeahouseButton href="/dev/results?s=online-long" variant="secondary">Online results with vocabulary scroll</TeahouseButton>
         </Section>
 
-        <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 15 points), drifts up, gone at 1.1 s. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
-          <div style={{ position: 'relative', height: 120 }}>{popup && <ScorePopupView key={popup.n} points={popup.points} />}</div>
+        <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 15 points), drifts up, gone at 1.1 s. A verified Chengyu adds a smaller golden “成语 Chengyu” beside the number: it pops with its own sparks at the last rising pipa tone and fades out with the number. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
+          <div style={{ position: 'relative', height: 120 }}>{popup && <ScorePopupView key={popup.n} points={popup.points} chengyuMs={popup.chengyuMs ?? null} />}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[0.5, 1.5, 9, 15, 21].map(points => (
               <TeahouseButton key={points} size="sm" variant="secondary" onClick={() => setPopup(p => ({ points, n: (p?.n ?? 0) + 1 }))}>+{points}</TeahouseButton>
             ))}
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setPopup(p => ({ points: 18, n: (p?.n ?? 0) + 1, chengyuMs: 320 }))}>+18 成语 Chengyu</TeahouseButton>
           </div>
         </Section>
 

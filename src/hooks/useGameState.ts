@@ -9,7 +9,7 @@ export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type FlowPlayer, type NewChainReason } from '@/lib/newChain';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
-import { playSound, playGameStartIfNew } from '@/lib/sound';
+import { playSound, playMoveReward, playGameStartIfNew } from '@/lib/sound';
 
 export type GameMode = 'vs-computer' | 'solo' | 'pass-and-play';
 export type VsSubmode = 'first-to-x' | 'fixed-rounds' | 'lives';
@@ -366,7 +366,8 @@ export function useGameState() {
     }
 
     setLastMoveResult(result);
-    playSound('correct');
+    // the musical reward of a move typed here (Solo, Pass & Play and the player in vs Computer); the computer's own words are silent
+    playMoveReward({ baseScore: result.baseScore, speedMultiplier: result.speedMultiplier, bonusType: result.bonusType, totalScore: result.totalScore });
     stopTimer();
     failedRef.current = [];
 

@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
-import { playSound, ringGameStart } from '@/lib/sound';
+import { playSound, playMoveReward, ringGameStart } from '@/lib/sound';
+import { linkPoints, type ConnectionType } from '@/lib/gameRules';
 import { judgeState, snapshotOf, type PendingInput, type RejectionSnapshot } from '@/lib/ownRejection';
 
 export interface WordEntry {
@@ -106,6 +107,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     onOpen() {
       setConnected(true);
       pendingRef.current = null; prevSnapshotRef.current = null;   // joining or reconnecting never makes a sound for an old refusal
+      prevChainLenRef.current = 0; prevStatusRef.current = null;   // nor for the words that are already on the table
       // Fires on first connect and every reconnect; the server matches us by clientId.
       ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
     },
@@ -123,7 +125,9 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         // Chime when a word was added and it was our own move (a New Chain adds a starting word after a move: look at all that is new).
         if (chain.length > prevChainLenRef.current && prevChainLenRef.current > 0 && msg.you !== null) {
           const added = chain.slice(prevChainLenRef.current);
-          if (added.some(e => e.playedBy !== 'start' && e.playerIndex === msg.you)) playSound('correct');
+          // one reward, for the newest word of ours that the table confirmed, by what the server scored it with
+          const own = added.filter(e => e.playedBy !== 'start' && e.playerIndex === msg.you).at(-1);
+          if (own) playMoveReward({ baseScore: linkPoints(own.connectionType as ConnectionType, own.word.wordLength), speedMultiplier: own.speedMultiplier, bonusType: own.bonusType, totalScore: own.score });
         }
         prevChainLenRef.current = chain.length;
         // A word of ours that the server refused: the gong plays once, for the state that answers it (the refusal reaches everybody in the table state)

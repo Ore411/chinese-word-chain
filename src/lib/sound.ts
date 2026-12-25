@@ -3,6 +3,7 @@
 // swallowed silently so gameplay is never interrupted.
 
 import { useSyncExternalStore } from 'react';
+import { BELL_PARTIALS, PREVIOUS_FADE_SECONDS, planReward, type RewardInfo, type RewardLayer, type SampleKey } from './moveReward';
 
 export type SoundName = 'correct' | 'wrong';
 
@@ -103,6 +104,7 @@ function track<T extends AudioScheduledSourceNode>(source: T): T {
 
 /** Stops every sound effect that is playing: buffers, oscillators and the plain audio elements of the fallback */
 function stopAllEffects(): void {
+  lastReward = null;
   for (const source of liveSources) { try { source.stop(); } catch { /* already finished */ } }
   liveSources.clear();
   for (const audio of Object.values(cache)) { try { audio.pause(); audio.currentTime = 0; } catch { /* nothing to stop */ } }
@@ -263,6 +265,7 @@ export function prepareGameStart(): void {
   if (typeof window === 'undefined' || bellReady) return;
   prepareCorrectSound();
   prepareWrongSound();
+  prepareRewardSounds();
   bellReady = (async () => {
     const ctx = bellAudioContext();
     const buffer = await ctx.decodeAudioData(await (await fetch(BELL_FILE)).arrayBuffer());
@@ -336,6 +339,7 @@ export function unlockGameAudio(): void {
     prepareGameStart();
     prepareCorrectSound();
     prepareWrongSound();
+    prepareRewardSounds();
   } catch {
     // audio is non-essential
   }
@@ -384,6 +388,133 @@ async function strikeCorrect(startedAt: number, ticket: number): Promise<void> {
   source.start(0, offset);
   source.stop(now + CORRECT_FADE_START + CORRECT_FADE_LENGTH + 0.1);
   correctSource = track(source);
+}
+
+// ── Accepted word: the musical reward ─────────────────────────────────────────
+// What is played for a move of our own is planned in lib/moveReward.ts (tier by base points, warmth and accent by the time factor, a pipa ornament for a Chengyu,
+// a finale from 15 points); here the plan becomes Web Audio. The reward before fades quickly when the next one starts, and the sum goes through a gentle limiter.
+
+const REWARD_FILES = { c1: '/sounds/correct-1.wav', c2: '/sounds/correct-2.wav' } as const;
+type Loaded = { buffer: AudioBuffer; offset: number };
+const rewardReady: Record<'c1' | 'c2', Promise<Loaded> | null> = { c1: null, c2: null };
+let lastReward: { master: GainNode } | null = null;
+/** Numbers the rewards in the order they were asked for (separate from `epoch`): only the newest one may start, fade its predecessor or fall back to the plucks */
+let rewardSeq = 0;
+
+/** Loads the two guzheng tones ahead of time (the chord is loaded by prepareCorrectSound); each on its own, a missing file is tried again the next time */
+export function prepareRewardSounds(): void {
+  if (typeof window === 'undefined') return;
+  prepareCorrectSound();
+  for (const key of ['c1', 'c2'] as const) {
+    if (rewardReady[key]) continue;
+    const loading = (async () => {
+      const ctx = bellAudioContext();
+      const response = await fetch(REWARD_FILES[key]);
+      if (response.ok === false) throw new Error(`missing ${REWARD_FILES[key]}`);
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      const data = buffer.getChannelData(0);
+      let first = 0;
+      while (first < data.length && Math.abs(data[first]) < 0.01) first++;
+      return { buffer, offset: Math.max(0, first / buffer.sampleRate - 0.005) };
+    })();
+    rewardReady[key] = loading;
+    loading.catch(() => { if (rewardReady[key] === loading) rewardReady[key] = null; });
+  }
+}
+
+function sampleReady(key: SampleKey): Promise<Loaded> {
+  if (key === 'chord') { prepareCorrectSound(); return correctReady ?? Promise.reject(new Error('chord not loading')); }
+  return rewardReady[key] ?? Promise.reject(new Error('sample not loading'));
+}
+
+/**
+ * The sound of an accepted move of our own. Called for a move typed here or confirmed by the table for us, never for the computer, a starting word,
+ * somebody else's move or a reconnect. If a sample the reward cannot do without is missing, the old plucks play instead.
+ */
+export function playMoveReward(info: RewardInfo): void {
+  if (isMuted() || pageHidden()) return;
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  const startedAt = now();
+  const ticket = epoch;
+  const id = ++rewardSeq;
+  strikeReward(info, startedAt, ticket, id).catch(() => { if (id === rewardSeq) playWithAudioElement('correct', startedAt, ticket); });   // an outdated reward does not fall back either
+}
+
+async function strikeReward(info: RewardInfo, startedAt: number, ticket: number, id: number): Promise<void> {
+  const plan = planReward(info);
+  const waking = wakeNow();
+  prepareRewardSounds();
+  const needed = [...new Set(plan.layers.flatMap(l => (l.kind === 'sample' ? [l.sample] : [])))];
+  const loaded: Partial<Record<SampleKey, Loaded>> = {};
+  await Promise.all(needed.map(async key => { try { loaded[key] = await sampleReady(key); } catch { /* handled below */ } }));
+  // a layer that carries the reward without its sample: the old fallback. An optional layer without its sample is just left out.
+  if (plan.layers.some(l => l.kind === 'sample' && l.primary && !loaded[l.sample])) throw new Error('reward sample missing');
+  if (id !== rewardSeq) return;
+  const ctx = await runningContext(startedAt, ticket, waking);   // after the load: muted, interrupted or too late means no sound
+  if (!ctx || id !== rewardSeq) return;   // a newer reward was asked for while this one was loading: this one is dropped, it neither plays nor fades the newer one
+
+  // From here nothing waits: the reward before fades out, the new one starts
+  const t0 = ctx.currentTime;
+  if (lastReward) {
+    try {
+      const g = lastReward.master.gain;
+      g.cancelScheduledValues(t0);
+      g.setValueAtTime(g.value, t0);
+      g.linearRampToValueAtTime(0, t0 + PREVIOUS_FADE_SECONDS);
+    } catch { /* it has ended already */ }
+  }
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(plan.scale, t0);
+  const limiter = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
+  if (limiter) {
+    limiter.threshold.value = -9; limiter.knee.value = 8; limiter.ratio.value = 10; limiter.attack.value = 0.003; limiter.release.value = 0.15;
+    master.connect(limiter).connect(ctx.destination);
+  } else {
+    master.connect(ctx.destination);
+  }
+  for (const layer of plan.layers) {
+    if (layer.kind === 'sample') { const data = loaded[layer.sample]; if (data) scheduleSample(ctx, master, layer, data, t0); }
+    else if (layer.kind === 'bell') scheduleBell(ctx, master, layer, t0);
+    else schedulePluck(ctx, master, layer, t0);
+  }
+  lastReward = { master };
+}
+
+function scheduleSample(ctx: AudioContext, out: AudioNode, layer: Extract<RewardLayer, { kind: 'sample' }>, data: Loaded, t0: number): void {
+  const at = t0 + layer.at;
+  const source = ctx.createBufferSource();
+  source.buffer = data.buffer;
+  source.playbackRate.value = 2 ** (layer.semitones / 12);   // whole semitones to a note of the scale
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(layer.gain, at);
+  gain.gain.setValueAtTime(layer.gain, at + layer.fadeFrom);
+  gain.gain.linearRampToValueAtTime(0, at + layer.dur);
+  source.connect(gain).connect(out);
+  track(source).start(at, data.offset);
+  source.stop(at + layer.dur + 0.05);
+}
+
+/** One oscillator with a plucked envelope: a quick attack and an exponential decay */
+function scheduleTone(ctx: AudioContext, out: AudioNode, type: OscillatorType, freq: number, at: number, peak: number, decay: number): void {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(peak, at + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0008, at + decay);
+  osc.connect(gain).connect(out);
+  track(osc).start(at);
+  osc.stop(at + decay + 0.05);
+}
+
+function scheduleBell(ctx: AudioContext, out: AudioNode, layer: Extract<RewardLayer, { kind: 'bell' }>, t0: number): void {
+  for (const [ratio, level] of BELL_PARTIALS) scheduleTone(ctx, out, 'sine', layer.freq * ratio, t0 + layer.at, layer.gain * level, layer.decay / Math.sqrt(ratio));
+}
+
+function schedulePluck(ctx: AudioContext, out: AudioNode, layer: Extract<RewardLayer, { kind: 'pluck' }>, t0: number): void {
+  scheduleTone(ctx, out, 'triangle', layer.freq, t0 + layer.at, layer.gain, layer.decay);
+  scheduleTone(ctx, out, 'sine', layer.freq * 2, t0 + layer.at, layer.gain * 0.35, layer.decay * 0.6);   // a little brightness
 }
 
 // ── Wrong word: xiaoluo gong ──────────────────────────────────────────────────

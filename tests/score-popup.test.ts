@@ -96,7 +96,7 @@ test('the number is removed by its own timer, never by animationend (the sparks 
   assert.match(src, /setTimeout\(\(\) => setLast\(l => \(l\.length === last\.length \? \{ \.\.\.l, points: null \} : l\)\), POPUP_TOTAL_MS\)/);
   assert.match(src, /return \(\) => clearTimeout\(timer\)/);                                   // a new hit restarts it
   assert.match(src, /\}, \[last\.length, last\.points\]\)/);                                   // a clock tick or other update does not
-  assert.match(src, /<ScorePopupView key=\{last\.length\} ref=\{ref\} points=\{last\.points\} \/>/);   // each hit starts a fresh animation
+  assert.match(src, /<ScorePopupView key=\{last\.length\} ref=\{ref\} points=\{last\.points\} chengyuMs=\{last\.chengyuMs\} \/>/);   // each hit starts a fresh animation
 });
 
 test('the popup never takes pointer events and is hidden from screen readers (the message line already says it)', () => {
