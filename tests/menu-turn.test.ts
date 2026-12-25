@@ -89,8 +89,8 @@ test('reduced motion: the menu switches at once, no turn, no back face', () => {
   assert.deepEqual(keys(run([target(ONLINE, false)], show(MAIN))), ['main', 'main', 'online', 'prep']);
 });
 
-test('the turn takes 360 ms, the sign changes at half of it, and the hook uses timers that always end', () => {
-  assert.equal(TILE_TURN_MS, 360);
+test('the turn takes 480 ms (UI-22: calmer than the 360 ms before), the sign changes at half of it, and the hook uses timers that always end', () => {
+  assert.equal(TILE_TURN_MS, 480);
   const hook = read('src/components/teahouse/useMenuTurn.ts');
   assert.match(hook, /window\.setTimeout\(\(\) => dispatch\(\{ type: 'mid' \}\), TILE_TURN_MS \/ 2\)/);
   assert.match(hook, /window\.setTimeout\(\(\) => dispatch\(\{ type: 'end' \}\), TILE_TURN_MS \+ 30\)/);
@@ -105,9 +105,10 @@ test('while a turn runs nothing on either face can be focused, clicked or read; 
   assert.match(shelf, /data-side="back" aria-hidden="true"/);
   assert.match(shelf, /\[data-slot="\$\{focusSlot\.current\}"\] a, \[data-slot="\$\{focusSlot\.current\}"\] button/);
   const css = read('src/components/teahouse/teahouseTileShelf.module.css');
-  assert.match(css, /\.turn\[data-phase='run'\] \{ transform: rotateY\(calc\(var\(--dir, 1\) \* 180deg\)\); transition: transform var\(--turn-ms, 360ms\) ease-in-out; \}/);
-  assert.match(css, /\.back \{ position: absolute; inset: 0; transform: rotateY\(180deg\); \}/, 'the back is turned the other way round, so the writing is never mirrored');
-  assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.turn\[data-phase='run'\] \{ transition: none; \}/);
+  assert.match(css, /\.turn\[data-phase='run'\] \{ animation: tileTurn var\(--turn-ms, 480ms\) ease-in-out both; \}/);
+  assert.match(css, /@keyframes tileTurn \{ from \{ transform: rotateY\(0deg\); \} to \{ transform: rotateY\(calc\(var\(--dir, 1\) \* 180deg\)\); \} \}/);
+  assert.match(css, /\.back \{ position: absolute; inset: 0; visibility: hidden; transform: rotateY\(180deg\); \}/, 'the back is turned the other way round, so the writing is never mirrored');
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.turn\[data-phase='run'\][^}]*\{ animation: none; \}/);
 });
 
 test('Play Online uses the same sign and shelf as the main menu; Quick Match stays disabled; the old Play Online grid is gone', () => {
@@ -121,8 +122,10 @@ test('Play Online uses the same sign and shelf as the main menu; Quick Match sta
   // main menu and Play Online have the same room above the sign and the same place for the buttons
   const css = read('src/app/menu.module.css');
   assert.match(css, /\.menuStage \{ padding-top: calc\(max\(8px, env\(safe-area-inset-top\)\) \+ 54px\); \}/);
-  assert.match(css, /\.mainActions\[data-away\] \{ opacity: 0; visibility: hidden; pointer-events: none; \}/);
-  assert.match(page, /data-away=\{view !== 'main' \|\| undefined\} inert=\{view !== 'main' \|\| undefined\}/);
+  // How to Play and Settings are always there and usable, at the same place, in all three menus (UI-22): nothing hides or disables them
+  assert.match(page, /<div className=\{styles\.mainActions\}>\s*<TeahouseButton variant="secondary" fullWidth onClick=\{\(\) => \{ playTileClick\(\); setSheet\('howto'\); \}\}>How to Play<\/TeahouseButton>/);
+  assert.doesNotMatch(css, /\.mainActions\[data-away\]/);
+  assert.doesNotMatch(page, /mainActions\}[^>]*(data-away|inert|aria-hidden)/);
 });
 
 test('Training: sign Training · 练习模式, the three modes with their old destinations, on the shelf; the old grid and its code are gone', () => {

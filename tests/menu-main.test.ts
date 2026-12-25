@@ -38,7 +38,7 @@ test('three tiles in one row on every width: three equal columns, no wrapping, n
   assert.match(shelfCss, /\.slots \{[^}]*display: grid;[^}]*grid-template-columns: repeat\(3, var\(--w\)\);/);
   assert.doesNotMatch(shelfCss, /flex-wrap|overflow-x: ?(scroll|auto)/);
   assert.match(shelfCss, /--w: min\(calc\(\(min\(100cqw, 660px\) - 2 \* var\(--pad\) - 2 \* var\(--gap\)\) \/ 3\), var\(--w-cap, 21dvh\)\);/);
-  assert.match(shelfCss, /\.plate \{[\s\S]*?flex: 1 1 auto;/, 'the three labels are equally high');
+  assert.match(shelfCss, /\.plate \{[\s\S]*?flex: none;[\s\S]*?height: var\(--plate-h\);/, 'the three labels are equally high, in every menu (UI-22: a fixed height)');
   assert.match(shelfCss, /text-wrap: balance/);
   assert.match(read('src/app/menu.module.css'), /\.mainStage \{ --w-cap: 27dvh; \}/, 'a phone held sideways gets bigger tiles');
 });
@@ -59,9 +59,9 @@ test('three stable places hold the turning pieces: front face always, back face 
   assert.match(shelf, /<div className=\{styles\.face\} data-side="front">/);
   assert.match(shelf, /\{back && <div className=\{`\$\{styles\.face\} \$\{styles\.back\}`\} data-side="back" aria-hidden="true">/);
   assert.match(shelf, /key=\{index\}/, 'a place keeps its identity when the tiles change');
-  assert.match(shelfCss, /\.slot \{ position: relative; perspective: 900px; \}/);
-  assert.match(shelfCss, /\.turn \{ position: relative; transform-style: preserve-3d; \}/);
-  assert.match(shelfCss, /\.face \{ backface-visibility: hidden; \}/);
+  assert.match(shelfCss, /\.slot \{ position: relative; perspective: 900px; -webkit-perspective: 900px; \}/);
+  assert.match(shelfCss, /\.turn \{ position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; \}/);
+  assert.match(shelfCss, /\.face \{ -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; \}/);
 });
 
 test('the new components only use design tokens for colours and are exported with the design system', () => {

@@ -7,7 +7,10 @@
   --pad: 3cqw;
   --w: min(calc((min(100cqw, 660px) - 2 * var(--pad) - 2 * var(--gap)) / 3), var(--w-cap, 21dvh));
   --art-h: calc(var(--w) * 1.4);
-  --plate-h: calc(2.3em + 14px);   /* two lines of the label (or one line and "Soon"): the shelf has the same height in every menu */
+  /* The label: one font size from the width of a tile (small enough that the longest word, Vocabulary, fits on a line), and a plate that is always as high as two lines of it,
+     whatever the words: the shelf has the same height in every menu, and a label that needs one line, two lines or "Soon" never moves anything. */
+  --plate-font: clamp(10px, min(calc(var(--w) * 0.15), calc((var(--w) - 14px) / 6.4)), 22px);
+  --plate-h: calc(var(--plate-font) * 2.2 + 12px);
   position: relative;
   width: calc(3 * var(--w) + 2 * var(--gap) + 2 * var(--pad));
   padding-bottom: calc(var(--w) * 0.2 + 12px);
@@ -21,7 +24,6 @@
   --gap: calc(var(--w) * 0.22);
   padding-bottom: 6px;
 }
-.bare .plate { font-size: clamp(13px, calc(var(--w) * 0.15), 22px); }
 
 /* ── the shelf: a rosewood board with a gold edge, gold ends and a jade inlay ── */
 .rail {
@@ -66,16 +68,27 @@
   column-gap: var(--gap);
   justify-content: center;
 }
-/* The turn (UI-05 step 2): perspective on the place, the piece turns around its own upright axis (all three at the same time),
-   the back is turned the other way round and hidden while it faces away, so nothing is ever mirrored. */
-.slot { position: relative; perspective: 900px; }
+/* The turn (UI-05 step 2, UI-22): perspective on the place, the piece turns around its own upright axis (all three at the same time), tile and label together:
+   both are inside the same face. The back is turned the other way round. Nothing may ever show mirrored, and Safari is not trusted to hide a face that looks away
+   (a composited child, such as the label that overlaps the picture, can still be painted there, mirrored: the old label beside the new picture). So three things hide it:
+   backface-visibility on the face AND on everything inside it (with the -webkit- spelling), and an explicit `visibility` that changes at the same instant as the 90° point of the
+   turn: the turn and the two faces run on one clock (animations of the same length), the easing of the turn is symmetric (progress is 50 % at half of the time) and the faces
+   switch at 50 % with a linear timing. The back is not visible at all before that point, the front not after it. */
+.slot { position: relative; perspective: 900px; -webkit-perspective: 900px; }
 .slot, .turn, .face { height: 100%; }
-.turn { position: relative; transform-style: preserve-3d; }
-.turn[data-phase='run'] { transform: rotateY(calc(var(--dir, 1) * 180deg)); transition: transform var(--turn-ms, 360ms) ease-in-out; }
-.face { backface-visibility: hidden; }
-.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.turn { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.turn[data-phase='run'] { animation: tileTurn var(--turn-ms, 480ms) ease-in-out both; }   /* only rotateY, around the place's own middle axis */
+.face { -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; }
+.face, .face * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.back { position: absolute; inset: 0; visibility: hidden; transform: rotateY(180deg); }
+.turn[data-phase='run'] > .face[data-side='front'] { animation: faceAway var(--turn-ms, 480ms) linear both; }
+.turn[data-phase='run'] > .back { animation: faceTowards var(--turn-ms, 480ms) linear both; }
+@keyframes tileTurn { from { transform: rotateY(0deg); } to { transform: rotateY(calc(var(--dir, 1) * 180deg)); } }
+@keyframes faceAway { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+@keyframes faceTowards { 0%, 49.9% { visibility: hidden; } 50%, 100% { visibility: visible; } }
 
 .control {
+  position: relative;
   display: flex;
   width: 100%;
   height: 100%;
@@ -92,7 +105,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .art { display: block; flex: none; width: calc(var(--w) * 1.14); height: var(--art-h); }   /* a tile that is wider than tall (tiger, mouse, monkeys) may take 7 % more on each side, less than the gap: it stays about as high as the others */
-.image { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); transition: transform var(--tea-duration-fast) ease, filter var(--tea-duration-fast) ease; }
+.image { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); transition: filter var(--tea-duration-fast) ease; }
 
 /* the jade label belongs to the tile: a dark jade plate with a gold edge, in front of the tile's lower edge */
 .plate {
@@ -100,19 +113,21 @@
   z-index: 2;
   display: flex;
   width: 100%;
-  min-height: var(--plate-h);
-  flex: 1 1 auto;   /* the three labels are always equally high, even when one of them needs two lines */
+  flex: none;
+  box-sizing: border-box;
+  height: var(--plate-h);   /* fixed: the three labels are always equally high, in every menu */
+  overflow: hidden;
   margin-top: calc(var(--w) * -0.1);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 5px 4px 6px;
+  padding: 0 4px;
   border: 2px solid var(--tea-gold-500);
   border-radius: var(--tea-radius-sm);
   background: linear-gradient(180deg, var(--tea-jade-600), var(--tea-jade-800) 55%, var(--tea-jade-900));
   box-shadow: inset 0 0 0 1px var(--tea-jade-900), 0 4px 8px rgba(0, 0, 0, 0.55);
   font-family: var(--tea-font-serif);
-  font-size: clamp(12px, calc(var(--w) * 0.14), 20px);
+  font-size: var(--plate-font);
   font-weight: var(--tea-weight-black);
   line-height: 1.1;
   text-align: center;
@@ -120,23 +135,55 @@
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 .plateText { text-wrap: balance; overflow-wrap: anywhere; }
-.soon { margin-top: 1px; font-size: 0.74em; font-weight: 600; letter-spacing: 0.06em; color: var(--tea-gold-300); }
+/* "Soon" is a small pill on the tile just above the label, outside the flow: it takes no room, so Quick Match is exactly as high as the other tiles */
+.soon {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--plate-h) + 4px);
+  translate: -50% 0;
+  padding: 1px 9px 2px;
+  border: 1px solid var(--tea-gold-600);
+  border-radius: 999px;
+  background: rgba(20, 8, 3, 0.72);
+  font-size: calc(var(--plate-font) * 0.74);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--tea-gold-300);
+}
 
 /* hover, press and keyboard focus: the whole control (tile and label) answers, never only a part of it */
 .control:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 4px; }
-.control:active .image { transform: translateY(2px) scale(0.98); }
+.control:active .image { filter: brightness(0.93) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); }   /* pressed: a little darker, never moved */
 @media (hover: hover) {
-  .control:not([aria-disabled='true']):hover .image { transform: translateY(-4px); filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.65)) drop-shadow(0 14px 11px rgba(0, 0, 0, 0.5)); }
+  /* hover: a glow, never a move: the tile, its label and the gaps stay exactly where they are */
+  .control:not([aria-disabled='true']):hover .image { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.65)) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.5)); }
 }
 .disabled { cursor: default; }
 .disabled .image { filter: saturate(0.55) brightness(0.82) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); }
-.disabled:active .image { transform: none; }
+.disabled:active .image { filter: saturate(0.55) brightness(0.82) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); }
 .disabled .plate { filter: saturate(0.5) brightness(0.8); }
-
-/* wider shelf: a label needs one line (the line of "Soon" under Quick Match still fits) */
-@container (min-width: 460px) { .shelf { --plate-h: calc(2.05em + 14px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .image { transition: none; }
-  .turn[data-phase='run'] { transition: none; }
+  .turn[data-phase='run'], .turn[data-phase='run'] > .face[data-side='front'], .turn[data-phase='run'] > .back { animation: none; }
 }
+
+/* UI-22: fit the visible tile, not the transparent canvas, to the same
+   rectangle as its label. Insets measured at alpha > 180 on the original
+   WebPs. Training artwork has 60+ transparent pixels on either side.
+   No transform here: only the common parent rotates. */
+.bare .art { position: relative; width: 100%; pointer-events: none; }
+.bare .image {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+  width: 100.287%; height: 100.21%; left: -0.143%; top: -0.105%;
+}
+.bare .image[src$="/tile-dragon-gold.webp"] { width: 100.143%; left: 0; }
+.bare .image[src$="/turtle-scroll.webp"] { width: 100.575%; height: 100.399%; left: -0.287%; top: -0.199%; }
+.bare .image[src$="/tile-tiger.webp"] { width: 125.673%; height: 111.111%; left: -10.952%; top: -5.423%; }
+.bare .image[src$="/tile-mouse.webp"] { width: 125.899%; height: 111.111%; left: -11.151%; top: -5.688%; }
+.bare .image[src$="/tile-monkeys.webp"] { width: 127.505%; height: 112%; left: -12.022%; top: -6.133%; }

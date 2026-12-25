@@ -81,9 +81,10 @@
 /* How to Play and Settings: two equal wooden buttons with a thin gold edge, kept clear of the bottom edge and the browser bars */
 .mainActions { display: flex; flex: none; width: min(100%, 22rem); gap: var(--tea-space-3); margin-bottom: clamp(10px, 3.2dvh, 30px); }
 .mainActions > * { flex: 1 1 0; min-width: 0; }
-.mainActions { transition: opacity 180ms ease; }
-.mainActions[data-away] { opacity: 0; visibility: hidden; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .mainActions { transition: none; } }
+/* the back plaque of the stage menus: a soft fade, and it takes no room when it is away (the top bar keeps its place). How to Play and Settings do not fade: they are always there, at the same place, in all three menus. */
+.topbarBack { transition: opacity 260ms ease, visibility 0s; }
+.topbarBack[data-away] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 260ms ease, visibility 0s linear 260ms; }
+@media (prefers-reduced-motion: reduce) { .topbarBack, .topbarBack[data-away] { transition: none; } }
 @media (max-height: 700px) { .mainActions { --tea-button-h: 48px; margin-bottom: clamp(6px, 2dvh, 16px); } .mainActions > * { font-size: 17px; padding-inline: var(--tea-space-3); } }
 
 /* ── Sub pages ──────────────────────────────────────────── */
@@ -172,14 +173,16 @@
 }
 
 /* Rear table edge at y ≈ 1080 in the 1170px wide artwork. Anchor it just
-   behind the saucer even when Safari's toolbars change the viewport. */
+   behind the saucer even when Safari's toolbars change the viewport.
+   The stage is shared by the three menus (main menu, Play Online, Training; data-stage, UI-22): the background, the sign, the tiles and the buttons keep exactly
+   these sizes and places in all of them, so a turn between two menus moves nothing but the tiles' own rotation. */
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
-  .scene[data-home] { background-position: center calc(62dvh - 92vw); }
-  .scene[data-home] .mainStage { --w-cap: min(15vw, 22dvh); }
-  .scene[data-home] .mainActions {
+  .scene[data-stage] { background-position: center calc(62dvh - 92vw); }
+  .scene[data-stage] .mainStage { --w-cap: min(15vw, 22dvh); }
+  .scene[data-stage] .mainActions {
     width: min(36vw, 460px);
     margin-bottom: min(8dvh, 100px);
   }
-  .scene[data-home] .signMain { width: min(39vw, 520px, 50dvh); }
-  .scene[data-home] .menuStage { padding-top: max(5dvh, env(safe-area-inset-top)); }
+  .scene[data-stage] .signMain { width: min(39vw, 520px, 50dvh); }
+  .scene[data-stage] .menuStage { padding-top: max(5dvh, env(safe-area-inset-top)); }
 }

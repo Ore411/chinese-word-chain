@@ -134,17 +134,18 @@ export default function Home() {
   const signMenu = fresh(turn.sign) ?? stageTarget;
 
   return (
-    <main className={styles.scene} data-home={view === 'main' || undefined}>
-      {/* A decoration on the table to the right (UI-21); its steam moves only on the main menu itself, with no dialog open */}
-      {view === 'main' && <MenuTeaCup active={view === 'main' && !sheet && !joining && !pendingHref} />}
+    <main className={styles.scene} data-stage={stageTarget ? '' : undefined}>
+      {/* A decoration on the table to the right (UI-21), part of the stage that the three menus share (main menu, Play Online, Training): it stays mounted and in place across the turns; its steam moves only on the main menu itself, with no dialog open */}
+      <MenuTeaCup shown={!!stageTarget} active={view === 'main' && !sheet && !joining && !pendingHref} />
       <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>
         <div className={styles.topbar}>
-          {view === 'main' ? <span /> : (
+          {/* The back plaque stays in the page and fades in and out (nothing is added or removed, so nothing moves); it is out of reach while it is hidden */}
+          <div className={styles.topbarBack} data-away={view === 'main' || undefined} inert={view === 'main' || undefined} aria-hidden={view === 'main' || undefined}>
             <TeahouseButton variant="secondary" size="sm" className={styles.backPlaque} onClick={back}>
               <TeahouseIcon name="back" size={20} />
               {view === 'computer' || view === 'pass' ? 'Training' : 'Main menu'}
             </TeahouseButton>
-          )}
+          </div>
           <MenuMusic />
         </div>
 
@@ -167,10 +168,10 @@ export default function Home() {
         {front && (
           <div key="stage" className={styles.view}>
             <div className={styles.mainStage}>
-              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} bare={front.key === 'main'} slotsRef={slotsRef} />
+              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} bare slotsRef={slotsRef} />
             </div>
             {/* The two buttons belong to the main menu; in the other menus their place stays empty so that nothing moves */}
-            <div className={styles.mainActions} data-away={view !== 'main' || undefined} inert={view !== 'main' || undefined} aria-hidden={view !== 'main' || undefined}>
+            <div className={styles.mainActions}>
               <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('howto'); }}>How to Play</TeahouseButton>
               <TeahouseButton variant="secondary" fullWidth onClick={() => { playTileClick(); setSheet('settings'); }}>Settings</TeahouseButton>
             </div>

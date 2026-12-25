@@ -5,7 +5,7 @@
 // Whatever is requested while a turn is running is remembered and shown right after it; the last request always wins.
 
 /** How long one turn takes. */
-export const TILE_TURN_MS = 360;
+export const TILE_TURN_MS = 480;
 
 export interface TurnMenu {
   /** Which menu: 'main', 'online' */

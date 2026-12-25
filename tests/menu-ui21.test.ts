@@ -32,7 +32,8 @@ test('the title is MAN DO MI NO in serif capitals, ivory #FFF0D5 and gold #E5B74
   assert.match(sign, /<h1 className=\{`\$\{styles\.title\} \$\{styles\.brand\}`\} aria-label=\{title\}>\{parts\.map\(\(part, i\) => <span key=\{i\} className=\{part\.tone === 'gold' \? styles\.gold : styles\.ivory\} aria-hidden="true">\{part\.text\}<\/span>\)\}<\/h1>/);
   assert.match(sign, /: <h1 className=\{styles\.title\}>\{title\}<\/h1>\}/);                          // every other menu: the plain title
   assert.match(signCss, /^\.title \{[^}]*font-family: var\(--tea-font-serif\);/m);
-  assert.match(signCss, /^\.brand \{ font-size: clamp\(24px, 9\.4cqw, 72px\);/m);
+  assert.match(signCss, /^\.title \{[^}]*font-size: clamp\(24px, 9\.4cqw, 72px\);/m);                       // since UI-22 every title has this size
+  assert.match(signCss, /^\.brand \{ letter-spacing: 0\.02em; \}/m);
   // the rest of the sign: the Chinese line, the logo between the chains, the picture with the chains
   assert.equal(GAME_NAME_ZH, '蛮多接龙');
   assert.match(sign, /<p className=\{styles\.chinese\} lang="zh-Hans">\{chinese\}<\/p>/);
@@ -49,11 +50,11 @@ test('the title is MAN DO MI NO in serif capitals, ivory #FFF0D5 and gold #E5B74
 
 // ── The tiles ──────────────────────────────────────────────────────────────────
 
-test('the main menu tiles stand free: no board, no rail, no rivets, no inlay and none of their room; the other menus keep the shelf', () => {
+test('the tiles stand free: no board, no rail, no rivets, no inlay and none of their room (since UI-22 in all three menus of the stage); the shelf component keeps its rail for other uses', () => {
   assert.match(shell, /bare = false/);
   assert.match(shell, /\{!bare && <div className=\{styles\.rail\} aria-hidden="true"><span className=\{styles\.inlay\} \/><\/div>\}/);   // the rail, with its rivets (::before, ::after) and its inlay, is not in the page
   assert.match(shell, /className=\{bare \? `\$\{styles\.shelf\} \$\{styles\.bare\}` : styles\.shelf\}/);
-  assert.match(page, /bare=\{front\.key === 'main'\}/);
+  assert.match(page, /phase=\{turn\.phase\} dir=\{turn\.dir\} bare slotsRef=\{slotsRef\} \/>/);          // UI-22: Play Online and Training stand on the same bare stage
   const bare = shelfCss.slice(shelfCss.indexOf('.shelf.bare {'), shelfCss.indexOf('/* ── the shelf: a rosewood board'));
   assert.match(bare, /--pad: 0px;/);
   assert.match(bare, /--w: min\(calc\(min\(100cqw, 660px\) \/ 3\.44\), var\(--w-cap, 22dvh\)\);/);
@@ -77,7 +78,7 @@ test('the main menu tiles stand free: no board, no rail, no rivets, no inlay and
   assert.match(page, />How to Play<\/TeahouseButton>/);
   assert.match(page, />Settings<\/TeahouseButton>/);
   assert.match(shelfCss, /background: linear-gradient\(180deg, var\(--tea-jade-600\), var\(--tea-jade-800\) 55%, var\(--tea-jade-900\)\);/);   // the green label
-  assert.match(shelfCss, /^\.bare \.plate \{ font-size: clamp\(13px, calc\(var\(--w\) \* 0\.15\), 22px\); \}/m);
+  assert.match(shelfCss, /--plate-font: clamp\(10px, min\(calc\(var\(--w\) \* 0\.15\), calc\(\(var\(--w\) - 14px\) \/ 6\.4\)\), 22px\);/);   // (UI-22: one label size in every menu)
 });
 
 // ── The tea cup ────────────────────────────────────────────────────────────────
@@ -90,7 +91,7 @@ test('the cup: the transparent picture 600 × 400, middle at 85 % × 72 %, about
   assert.match(cupCss, /^\.steam \{[^}]*bottom: 80%;/m);                                                // the tea is at 20 % from the top: 80 % from the bottom
   assert.doesNotMatch(cupCss, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(cupCss, /color: var\(--tea-sign-ivory\);/);
-  assert.match(page, /<MenuTeaCup active=\{view === 'main' && !sheet && !joining && !pendingHref\} \/>/);
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref\} \/>/);   // UI-22: part of the stage of all three menus
   assert.ok(page.indexOf('<MenuTeaCup') < page.indexOf('<div className={`${styles.menu}'));              // behind the menu, a decoration of the scene
 });
 
@@ -160,7 +161,7 @@ test('the cup only shows where there is room beside the tiles: landscape, at lea
   }
   assert.ok(checked > 500);
   assert.match(read('src/app/menu.module.css'), /--w-cap: min\(15vw, 22dvh\)/);
-  assert.match(page, /view === 'main' && <MenuTeaCup/);
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\}/);                                           // UI-22: mounted for all three menus of the stage
 
 });
 

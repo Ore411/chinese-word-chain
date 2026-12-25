@@ -26,12 +26,12 @@ function TileControl({ tile }: { tile: TileShelfItem }) {
   const body = (
     <>
       <span className={styles.art}>
-        <Image src={tile.src} alt="" width={tile.width} height={tile.height} priority unoptimized className={styles.image} />
+        <Image src={tile.src} alt="" width={tile.width} height={tile.height} priority unoptimized decoding="sync" className={styles.image} />
       </span>
       <span className={styles.plate}>
         <span className={styles.plateText}>{tile.label}</span>
-        {tile.soon && <span className={styles.soon}>Soon</span>}
       </span>
+      {tile.soon && <span className={styles.soon}>Soon</span>}
     </>
   );
   const cls = [styles.control, tile.soon ? styles.disabled : ''].filter(Boolean).join(' ');

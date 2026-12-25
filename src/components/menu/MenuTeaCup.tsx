@@ -17,10 +17,11 @@ const STRANDS = [
 
 /**
  * A decoration, nothing to use: the cup stands on the table, a little steam rises from the tea. It takes no pointer, no focus and is hidden from screen readers.
+ * The cup stays on the table across all three menus. Only the steam fades when leaving the main menu.
  * The steam only moves while `active` (the main menu itself: no sub menu, no dialog), while the page is visible and while somebody is using it; after that it fades out and stops.
  * It is shown only where there is room beside the tiles (see the CSS); a picture that is not there leaves no gap and no broken image.
  */
-export default function MenuTeaCup({ active }: { active: boolean }) {
+export default function MenuTeaCup({ shown = true, active }: { shown?: boolean; active: boolean }) {
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(true);
   const [idle, setIdle] = useState(false);
@@ -48,7 +49,7 @@ export default function MenuTeaCup({ active }: { active: boolean }) {
   if (failed) return null;
   const steaming = steamRuns({ active, pageVisible: visible, idle });
   return (
-    <div className={styles.cup} aria-hidden="true" inert data-steam={steaming ? 'on' : 'off'} data-tea-cup>
+    <div className={styles.cup} aria-hidden="true" inert data-steam={steaming ? 'on' : 'off'} data-shown={shown} data-tea-cup>
       <span className={styles.shadow} />
       <Image src={TEA_CUP_SRC} alt="" width={600} height={400} unoptimized className={styles.image} onError={() => setFailed(true)} />
       <span className={styles.steam}>

@@ -28,7 +28,12 @@
 .title {
   margin: 0;
   font-family: var(--tea-font-serif);
-  font-size: clamp(20px, 7.8cqw, 60px);
+  /* One size and one row height for every title (MandoMino, Play Online, Training): when the writing changes, nothing on the sign moves, the two lines stay exactly where they are */
+  display: flex;
+  height: clamp(24px, 9.4cqw, 72px);
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(24px, 9.4cqw, 72px);
   font-weight: var(--tea-weight-black);
   letter-spacing: 0.03em;
   line-height: 1;
@@ -36,12 +41,16 @@
   color: var(--tea-ivory-bright);
   text-shadow: 0 2px 0 var(--tea-gold-800), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
-.brand { font-size: clamp(24px, 9.4cqw, 72px); letter-spacing: 0.02em; padding-left: 0; }   /* the capitals of the name, large like the writing of the reference */
+.brand { letter-spacing: 0.02em; }   /* the capitals of the name */
 .ivory { color: var(--tea-sign-ivory); }
 .gold { color: var(--tea-sign-gold); }
 .chinese {
   margin: 0;
   font-family: var(--tea-font-serif);
+  display: flex;
+  height: clamp(17px, 6.6cqw, 52px);
+  align-items: center;
+  justify-content: center;
   font-size: clamp(17px, 6.6cqw, 52px);
   font-weight: var(--tea-weight-black);
   letter-spacing: 0.3em;
