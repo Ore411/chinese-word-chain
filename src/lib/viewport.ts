@@ -63,3 +63,15 @@ export function stableOrientation({ focused, innerWidth, innerHeight, idle }: Or
   if (focused && idle && Math.abs(idle.width - innerWidth) < 2) return idle.orientation;
   return innerWidth > innerHeight ? 'landscape' : 'portrait';
 }
+
+/** A sideways phone has about 430 px of height or less; every tablet and desktop window that is used for a game has more */
+export const SPACIOUS_MIN_HEIGHT = 500;
+
+/**
+ * Whether the screen is roomy enough for the tablet and desktop arrangement of the table (UI-16): the height of the window without a keyboard is at least
+ * 500 px, or a mouse or trackpad that hovers is the only pointer (a desktop window, however low). A phone, held either way, is not: it keeps its compact layout.
+ * `idleHeight` is the height while no field had the focus, so the keyboard never turns a tablet into a phone.
+ */
+export function isSpacious({ idleHeight, desktopPointer }: { idleHeight: number; desktopPointer: boolean }): boolean {
+  return desktopPointer || idleHeight >= SPACIOUS_MIN_HEIGHT;
+}

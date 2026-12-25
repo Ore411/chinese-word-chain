@@ -1,40 +1,60 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { SPACIOUS_MIN_HEIGHT, isSpacious } from '../src/lib/viewport';
 
-// UI-15: only the desktop three-column table changes. The whole "Continue from" block stands directly under the input, centred; Stop & Review (Solo) is at the
-// bottom left of the word mat. Everything else (seats, points, timer, input, word stones, translation, history, logic) and every touch device stay as in UI-14.
+// UI-15 and UI-16: on every roomy screen (desktop windows and tablets, whatever the pointer, with or without the on-screen keyboard) the whole “Continue from” block
+// stands directly under the input, centred, and Stop & Review (Solo) sits at the bottom of the word mat. Phones keep the compact layouts of UI-14.
+// (UI-15 had this for a desktop with a mouse only, without the keyboard: that assumption is replaced.)
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const css = read('src/components/teahouse.module.css');
 const table = read('src/components/TeahouseTable.tsx');
 const board = read('src/components/GameBoard.tsx');
-const desktopCss = css.slice(css.indexOf('/* ══ Desktop (UI-15)'));
+const viewportHook = read('src/components/ViewportHeight.tsx');
+const swapCss = css.slice(css.indexOf('/* ══ Help under the input'));
+const code = swapCss.replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('the desktop rules apply only to a real desktop: sideways, 900 px and wider, hover + fine pointer, and no touch anywhere', () => {
-  assert.ok(css.includes('/* ══ Desktop (UI-15)'));
-  assert.match(desktopCss, /@media \(hover: hover\) and \(pointer: fine\) and \(not \(any-pointer: coarse\)\) \{\s+@container game \(min-width: 900px\) \{/);
-  // every desktop rule needs the landscape orientation as well
-  const rules = desktopCss.slice(desktopCss.indexOf('@media'));
-  const globals = rules.match(/:global\([^)]*\)[^{,]*/g) ?? [];
-  assert.ok(globals.length >= 8);
-  assert.ok(globals.every(g => g.startsWith(":global([data-orientation='landscape']:not([data-typing]))")), globals.join(' | '));
-  // the three conditions appear once, together; a tablet with a trackpad (any-pointer: coarse) and a phone keep UI-14
-  assert.equal(desktopCss.replace(/\/\*[\s\S]*?\*\//g, '').match(/any-pointer: coarse/g)?.length, 1);
-  // with the keyboard open (data-typing on <html>) the swap is off, even with a fine pointer: only :not([data-typing]) mentions it, UI-14 shows then
-  assert.equal(desktopCss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:not\(\[data-typing\]\)/g, '').match(/data-typing/g), null);
-  assert.doesNotMatch(desktopCss, /max-width: 8|max-width: 7|min-width: 7|min-width: 5/);   // no other layout is touched
-  // outside the media query the copies are hidden, so the touch layouts are exactly as before
-  assert.match(desktopCss, /\.deskContinue, \.finishDesk \{ display: none; \}/);
+// ── Which screens ──────────────────────────────────────────────────────────────
+
+test('roomy means a window of at least 500 px without the keyboard, or a desktop pointer; a phone is never roomy', () => {
+  assert.equal(SPACIOUS_MIN_HEIGHT, 500);
+  assert.equal(isSpacious({ idleHeight: 768, desktopPointer: false }), true);     // an iPad sideways, with a trackpad or without
+  assert.equal(isSpacious({ idleHeight: 1024, desktopPointer: false }), true);    // an iPad upright
+  assert.equal(isSpacious({ idleHeight: 820, desktopPointer: false }), true);
+  assert.equal(isSpacious({ idleHeight: 390, desktopPointer: false }), false);    // a phone sideways (844 × 390)
+  assert.equal(isSpacious({ idleHeight: 430, desktopPointer: false }), false);    // the largest phone sideways (932 × 430)
+  assert.equal(isSpacious({ idleHeight: 844, desktopPointer: false }), true);     // upright phones are not roomy by width: the width rules below keep them out
+  assert.equal(isSpacious({ idleHeight: 450, desktopPointer: true }), true);      // a low desktop window with a mouse
+  assert.equal(isSpacious({ idleHeight: SPACIOUS_MIN_HEIGHT, desktopPointer: false }), true);
+  assert.equal(isSpacious({ idleHeight: SPACIOUS_MIN_HEIGHT - 1, desktopPointer: false }), false);
 });
 
-test('on the desktop the “Continue from” block leaves the mat and stands under the input, centred, with every part', () => {
-  assert.match(desktopCss, /\.mat \.continue \{ display: none; \}/);
-  assert.match(desktopCss, /\.deskContinue \{\s+display: flex; flex-direction: column; align-items: center;/);
-  // it reads well at any desktop height: the compact rules of the mat that hide the label, the note and the “Continue from” row do not apply to it
-  assert.match(desktopCss, /\.deskContinue \.continueFrom \{ display: flex; \}/);
-  assert.match(desktopCss, /\.deskContinue \.ruleLabel,\s*:global\(\[data-orientation='landscape'\]:not\(\[data-typing\]\)\) \.deskContinue \.ruleNote \{ display: block; \}/);
-  // in the DOM: the one component, with the last character, the pinyin, the group, all stones, the alternatives and the same-character option inside
+test('the viewport hook publishes data-spacious from the height without the keyboard and the pointer, and removes it again', () => {
+  assert.match(viewportHook, /window\.matchMedia\('\(hover: hover\) and \(pointer: fine\) and \(not \(any-pointer: coarse\)\)'\)/);
+  assert.match(viewportHook, /root\.toggleAttribute\('data-spacious', isSpacious\(\{ idleHeight: full, desktopPointer: desktopPointer\.matches \}\)\)/);
+  assert.match(viewportHook, /root\.removeAttribute\('data-spacious'\)/);
+  // `full` is the height while no field had the focus: opening the keyboard cannot turn a tablet into a phone
+  assert.match(viewportHook, /const full = fullHeight\[orientation\] \?\? window\.innerHeight;/);
+});
+
+test('the swap is for the three columns (sideways, 900 px and wider) and the upright tablet (700 px and wider), for roomy screens only, with and without the keyboard', () => {
+  assert.match(code, /@container game \(min-width: 900px\) \{\s+:global\(\[data-orientation='landscape'\]\[data-spacious\]\) \.mat \.continue \{ display: none; \}/);
+  assert.match(code, /@container game \(min-width: 700px\) \{\s+:global\(\[data-orientation='portrait'\]\[data-spacious\]\) \.mat \.continue \{ display: none; \}/);
+  // every selector of the block names the orientation and data-spacious: a phone (not spacious) is never touched
+  const selectors = code.match(/:global\([^)]*\)/g) ?? [];
+  assert.ok(selectors.length > 30);
+  assert.ok(selectors.every(s => /^:global\(\[data-orientation='(landscape|portrait)'\]\[data-spacious\](\[data-typing\])?\)$/.test(s)), selectors.filter(s => !/data-spacious/.test(s)).join(' | '));
+  // the pointer decides nothing in the CSS any more, and the keyboard does not switch the swap off
+  assert.doesNotMatch(code, /@media|hover|pointer|:not\(\[data-typing\]\)/);
+  // outside the block the copies are hidden, so a phone looks exactly like UI-14
+  assert.match(code, /\.deskContinue, \.finishDesk \{ display: none; \}/);
+});
+
+// ── What moves ─────────────────────────────────────────────────────────────────
+
+test('the whole “Continue from” block stands directly under the input, centred, with every part, in the one component', () => {
+  assert.match(code, /\.deskContinue \{\s+display: flex; flex-direction: column; align-items: center;/);
   assert.match(table, /function ContinueBlock\(\{ className, hint, lastChar \}/);
   assert.match(table, /<ContinueBlock className=\{styles\.continue\} hint=\{hint\} lastChar=\{current\.lastChar\} \/>/);
   assert.match(table, /<ContinueBlock className=\{styles\.deskContinue\} hint=\{hint\} lastChar=\{current\.lastChar\} \/>/);
@@ -42,71 +62,100 @@ test('on the desktop the “Continue from” block leaves the mat and stands und
   assert.match(block, /Continue from/);
   assert.match(block, /hint\.syllable/);
   assert.match(block, /<MahjongTile char=\{lastChar\} small last \/>/);
-  assert.match(block, /<ContinuationRule hint=\{hint\} \/>/);                              // group name, stones, alternatives, same character: all inside the rule
-  // placed directly under the input row, before the IME hint
+  assert.match(block, /<ContinuationRule hint=\{hint\} \/>/);        // the group name, all stones, the alternatives, the notes and the same-character option
   const entry = table.slice(table.indexOf('className={styles.entry}'));
   assert.ok(entry.indexOf('styles.entryRow') < entry.indexOf('styles.deskContinue') && entry.indexOf('styles.deskContinue') < entry.indexOf('{footer}'));
 });
 
-test('Stop & Review: the same button, at the bottom left of the mat on a desktop and under the input elsewhere, only in Solo with onFinish', () => {
+test('with the keyboard open the block has no “Continue from” heading and no group name; the stones, the alternatives, the notes and the same character stay', () => {
+  assert.match(code, /:global\(\[data-orientation='landscape'\]\[data-spacious\]\[data-typing\]\) \.deskContinue \.continueFrom,\s*:global\(\[data-orientation='landscape'\]\[data-spacious\]\[data-typing\]\) \.deskContinue \.ruleLabel \{ display: none; \}/);
+  assert.match(code, /:global\(\[data-orientation='portrait'\]\[data-spacious\]\[data-typing\]\) \.deskContinue \.continueFrom,\s*:global\(\[data-orientation='portrait'\]\[data-spacious\]\[data-typing\]\) \.deskContinue \.ruleLabel \{ display: none; \}/);
+  // nothing else of the block is ever hidden by the layout rules: no stone row, no option, no note
+  assert.doesNotMatch(code, /\.(ruleTiles|ruleSame|ruleNote|ruleUnit|ruleInitials|ruleFinals|ruleSlash|rulePlus)\b[^{]*\{[^}]*display: none/);
+  assert.match(code, /\.deskContinue \.ruleNote \{ display: block; \}/);
+});
+
+test('Stop & Review: the same button on the word mat on a roomy screen (also with the keyboard open), and under the input everywhere else, only in Solo with onFinish', () => {
   assert.match(board, /finish=\{mode === 'solo' && onFinish \? <TeahouseButton variant="secondary" size="sm" fullWidth onClick=\{onFinish\}>Stop & Review Vocabulary<\/TeahouseButton> : undefined\}/);
-  assert.equal(board.match(/Stop & Review Vocabulary/g)?.length, 1);                          // the board writes it once
-  assert.match(table, /\{finish && <div className=\{styles\.finishDesk\}>\{finish\}<\/div>\}/);   // inside the word mat, after the scrolling region: bottom left
-  assert.match(table, /\{finish && <div className=\{`\$\{styles\.finishInline\} typing:hidden mt-2 short:mt-1 short:\[--tea-button-h-sm:44px\]`\}>\{finish\}<\/div>\}/);   // as before under the input
-  assert.match(desktopCss, /\.finishInline \{ display: none; \}/);
-  assert.match(desktopCss, /\.finishDesk \{ display: block; flex: none; align-self: center;/);                // horizontally centred at the bottom of the mat
-  // the other modes pass no `finish`
+  assert.equal(board.match(/Stop & Review Vocabulary/g)?.length, 1);
+  assert.match(table, /\{finish && <div className=\{styles\.finishDesk\}>\{finish\}<\/div>\}/);                  // after the scrolling region, inside the mat, no typing:hidden
+  assert.match(table, /\{finish && <div className=\{`\$\{styles\.finishInline\} typing:hidden mt-2 short:mt-1 short:\[--tea-button-h-sm:44px\]`\}>\{finish\}<\/div>\}/);
+  assert.match(code, /\.finishInline \{ display: none; \}/);
+  assert.match(code, /\.finishDesk \{ display: block; flex: none; align-self: center;/);                           // horizontally centred
+  assert.doesNotMatch(table.slice(table.indexOf('styles.finishDesk') - 60, table.indexOf('styles.finishDesk') + 60), /typing:hidden/);
   assert.doesNotMatch(read('src/components/MultiplayerBoard.tsx'), /finish=/);
 });
 
-test('no control is there twice for a screen reader: the copy that is not shown is display: none in the layout where the other is shown', () => {
-  // the mat copy of the block and the inline Stop button are hidden on the desktop; the desktop copies are hidden everywhere else
-  assert.match(desktopCss, /\.mat \.continue \{ display: none; \}/);
-  assert.match(desktopCss, /\.finishInline \{ display: none; \}/);
-  assert.doesNotMatch(css.slice(0, css.indexOf('/* ══ Desktop (UI-15)')), /\.deskContinue|\.finishDesk \{ display: (block|flex)/);   // nothing of the desktop outside its media query
-  assert.match(desktopCss, /\.deskContinue, \.finishDesk \{ display: none; \}/);
-  // and the older strip above the input (UI-13) is already hidden in the three-column layout
-  assert.match(css, /\.typingHint \{ display: none !important; \}/);
+test('no control or hint is there twice for a screen reader: the copy that is not shown is display: none in the layout where the other is shown', () => {
+  assert.match(code, /\.mat \.continue \{ display: none; \}/);
+  assert.match(code, /\.deskContinue, \.finishDesk \{ display: none; \}/);
+  assert.match(css, /\.typingHint \{ display: none !important; \}/);   // the strip above the input of a narrow phone is off in the three columns
 });
 
-test('the IME hint stays under the input; seats, points, timer, input, the word stones, the translation and the history are the same elements', () => {
+// ── Room for everything ────────────────────────────────────────────────────────
+
+test('the middle column is centred with auto margins and scrolls from its start; stones and paddings get smaller on low screens, nothing is hidden', () => {
+  assert.match(css, /\.center > :first-child \{ margin-top: auto; \}/);
+  assert.match(css, /\.center > :last-child \{ margin-bottom: auto; \}/);
+  assert.match(css, /justify-content: flex-start; gap: 12px; min-width: 0; min-height: 0; max-height: 100%;/);
+  assert.doesNotMatch(css.slice(css.indexOf('/* three columns: the word on a jade mat'), css.indexOf('/* ── On-screen keyboard open')), /\.center \{[^}]*justify-content: center/);
+  assert.match(code, /@container game \(min-width: 900px\) and \(max-height: 700px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 26px;/);
+  assert.match(code, /@container game \(min-width: 900px\) and \(max-height: 600px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 22px;/);
+  assert.match(code, /@container game \(min-width: 900px\) and \(max-width: 1100px\) and \(min-height: 601px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 24px;/);
+  assert.match(code, /@container game \(min-width: 700px\) and \(max-height: 700px\) \{[\s\S]*?portrait'\]\[data-spacious\]\) \.deskContinue \.ruleTiles \{ --small-tile-width: 26px;/);
+});
+
+test('a tablet sideways with the keyboard (1510 × 342, 1180 × 267, 1024 × 260, 1024 × 230): the seats give way, the message, countdown, input and the stones all stay', () => {
+  assert.match(code, /@container game \(min-width: 900px\) and \(max-height: 360px\) \{\s+:global\(\[data-orientation='landscape'\]\[data-spacious\]\[data-typing\]\) \.info \{ display: none; \}/);   // 342 px is covered
+  // UI-14's own typing rules for the three columns are the base: the same grid, the countdown and the input in the middle, the word mat and the history at the sides
+  assert.match(css, /:global\(\[data-orientation='landscape'\]\[data-typing\]\) \.table \{ grid-template-rows: minmax\(0, 1fr\); grid-template-areas: "word center history"; padding-block: 6px; \}/);
+  assert.match(css, /:global\(\[data-typing\]\) \.header \{ display: none; \}/);
+  assert.match(css, /:global\(\[data-typing\]\) \.inputWrap \{ --tea-input-h: 46px; \}/);
+  assert.equal(table.match(/<Countdown /g)?.length, 1);
+  assert.equal(table.match(/<TeahouseInput/g)?.length, 1);
+  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} \/>/);                         // the history is as it was
+});
+
+test('an upright tablet with the keyboard: header, seats and history give way as in UI-14, the block under the input keeps the room, the table scrolls', () => {
+  assert.match(css, /:global\(\[data-typing\]\) \.info,\s*:global\(\[data-typing\]\) \.history \{ display: none; \}/);
+  assert.match(css, /\.table \{ overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; \}/);
+  assert.match(css, /\.mat \{ min-height: min\(210px, 36cqh\); \}/);
+});
+
+test('the IME hint stays under the input; seats, points, timer, input, word stones, translation and history are the same elements', () => {
   assert.match(board, /\{imeHint && <div className="mt-2 text-center[^"]*short:hidden typing:hidden">\{imeHint\}<\/div>\}/);
   assert.match(table, /<TeahouseSeats/);
-  assert.equal(table.match(/<TeahouseInput/g)?.length, 1);
-  assert.equal(table.match(/<Countdown /g)?.length, 1);
   assert.equal(table.match(/<MahjongMat /g)?.length, 1);
-  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} \/>/);
   assert.match(table, /formatDefinition\(current\.english, 2\)/);
-  assert.equal(table.match(/<div className=\{styles\.tiles\}/g)?.length, 1);
 });
 
-test('nothing in the layout reads a device: the desktop is told by the pointer media features only', () => {
+test('nothing in the layout reads a device name or a pointer in code: the layouts follow the size, the orientation and the roomy flag', () => {
   assert.doesNotMatch(table.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''), /userAgent|iPad|iPhone|Android|matchMedia|navigator\./);
-  assert.doesNotMatch(desktopCss, /userAgent|ipad|iphone|android/i);
-  assert.equal(css.match(/\(hover: hover\)/g)?.length, 1);
+  assert.doesNotMatch(read('src/lib/viewport.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''), /userAgent|iPad|iPhone|Android/);
+  assert.equal(css.match(/\(hover: hover\)/g), null);
 });
 
-test('the middle column is safely scrollable at low heights: centred with auto margins (not justify-content: center), compact stones and padding', () => {
-  // justify-content: center would push the seats out of the top of a scrolling column; auto margins centre only when there is room
-  const three = css.slice(css.indexOf('/* three columns: the word on a jade mat'), css.indexOf('/* ── On-screen keyboard open'));
-  assert.match(three, /justify-content: center;/);
-  assert.doesNotMatch(three, /\.center > :(first|last)-child/);
-  assert.match(desktopCss, /\.center \{ justify-content: flex-start; \}/);
-  assert.match(desktopCss, /\.center > :first-child \{ margin-top: auto; \}/);
-  assert.match(desktopCss, /\.center > :last-child \{ margin-bottom: auto; \}/);
-  assert.match(three, /align-self: center; padding: 10px 14px 18px; overflow-y: auto;/);
-  // compact desktop rules for low windows and narrow middles
-  assert.match(desktopCss, /@container game \(min-width: 900px\) and \(max-height: 700px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 26px;/);
-  assert.match(desktopCss, /@container game \(min-width: 900px\) and \(max-height: 600px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 22px;/);
-  assert.match(desktopCss, /@container game \(min-width: 900px\) and \(max-width: 1100px\) and \(min-height: 601px\) \{[\s\S]*?\.deskContinue \.ruleTiles \{ --small-tile-width: 24px;/);
-  // nothing is hidden by the compact rules: stones, label, note and the option stay
-  const compact = desktopCss.slice(desktopCss.indexOf('/* low windows and narrow middle columns'));
-  assert.doesNotMatch(compact, /display: none/);
+test('fine tuning after the first tablet check: larger stones with the keyboard on a wide tablet, compact paddings up to 250 px, a flexible history upright, 22 px stones on a 900 × 550 desktop', () => {
+  // wide tablet sideways with the keyboard and at least 280 px left: about 29 px stones, 8 px under the input, the short same-character line
+  assert.match(code, /@container game \(min-width: 1100px\) and \(min-height: 280px\) \{\s+:global\(\[data-orientation='landscape'\]\[data-spacious\]\[data-typing\]\) \.deskContinue \{ margin-top: 8px; \}\s+:global\([^)]*\) \.deskContinue \.ruleTiles \{ --small-tile-width: 29px;/);
+  assert.match(code, /\.deskContinue \.ruleSameMore \{ display: none; \}/);          // “Same character”, the full sentence stays in the aria-label
+  // up to 250 px (1024 × 230): smaller paddings, gaps and controls, nothing hidden
+  const low = code.slice(code.indexOf('@container game (min-width: 900px) and (max-height: 250px)'), code.indexOf('@container game (min-width: 700px) and (max-height: 640px)'));
+  assert.match(low, /\.center \{ gap: 4px; padding-block: 2px 4px; \}/);
+  assert.match(low, /--tea-input-h: 44px;/);
+  assert.match(low, /--tea-button-h: 44px;/);
+  assert.doesNotMatch(low, /display: none/);
+  // upright: the history may shrink (flex-shrink 1) so the table is not taller than the screen; a low upright tablet gets a smaller mat and smaller stones
+  assert.match(css, /:global\(\[data-orientation='portrait'\]\) \.history \{ flex: 0 1 clamp\(150px, 26cqh, 280px\); min-height: 110px; \}/);
+  assert.match(code, /@container game \(min-width: 700px\) and \(max-height: 640px\) \{[\s\S]*?\.history \{ min-height: 96px; \}/);
+  // the 24 px rule of the narrow middle only applies from 601 px of height, so 900 × 550 keeps the 22 px of the height rule
+  assert.doesNotMatch(code, /\(max-width: 1100px\) \{/);
 });
 
-test('a tablet with the simulated keyboard (1024 × 260) stays UI-14: the desktop swap needs no data-typing, no coarse pointer', () => {
-  // UI-14 rules for the typing landscape layout are untouched and are not overridden by a desktop rule
-  assert.match(css, /:global\(\[data-orientation='landscape'\]\[data-typing\]\) \.table \{ grid-template-rows: minmax\(0, 1fr\); grid-template-areas: "word center history"; padding-block: 6px; \}/);
-  assert.match(css, /@container game \(min-width: 560px\) and \(max-height: 330px\) \{\s+:global\(\[data-orientation='landscape'\]\[data-typing\]\) \.info \{ display: none; \}/);
-  assert.match(desktopCss, /\(not \(any-pointer: coarse\)\)/);
+test('short portrait tablets reserve space for the translation and compact phones keep the character option within the mat', () => {
+  assert.match(code, /\[data-orientation='portrait'\]\[data-spacious\]\[data-typing\]\) \.mat \{ min-height: 178px;/);
+  assert.match(code, /\.deskContinue \.rule \{ flex-flow: row wrap;/);
+  const phone = css.slice(css.indexOf('/* On a low phone'), css.indexOf('/* ══ Help under the input'));
+  assert.match(phone, /\[data-typing\]:not\(\[data-spacious\]\)\) \.matMain \{\s*flex-direction: row;/);
+  assert.match(phone, /\.continue \.ruleNote \{\s*display: block;/);
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { computeViewportLayout, stableOrientation, type Orientation } from '@/lib/viewport';
+import { computeViewportLayout, isSpacious, stableOrientation, type Orientation } from '@/lib/viewport';
 
 /**
  * Mobile Safari can keep a stale layout height after the phone is rotated, until
@@ -26,6 +26,9 @@ export default function ViewportHeight() {
     const showDebug = new URLSearchParams(window.location.search).has('debug');
     let timers: number[] = [];
 
+    // A mouse or trackpad that hovers and nothing that touches: a desktop window, which counts as roomy however low it is
+    const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))');
+
     // Height without the keyboard, remembered per orientation
     const fullHeight: Record<string, number> = {};
     // The shape of the screen while no field had the focus: the keyboard must not turn an upright phone into a sideways one
@@ -47,6 +50,7 @@ export default function ViewportHeight() {
 
       root.toggleAttribute('data-typing', layout.typing);
       root.setAttribute('data-orientation', orientation);
+      root.toggleAttribute('data-spacious', isSpacious({ idleHeight: full, desktopPointer: desktopPointer.matches }));
       root.style.setProperty('--app-height', `${layout.height}px`);
       root.style.setProperty('--app-top', `${layout.top}px`);
       // Reset a stale scroll offset only on pages that do not scroll (the game
@@ -111,6 +115,7 @@ export default function ViewportHeight() {
       document.removeEventListener('focusout', remeasure);
       root.removeAttribute('data-typing');
       root.removeAttribute('data-orientation');
+      root.removeAttribute('data-spacious');
       root.style.removeProperty('--app-height');
       root.style.removeProperty('--app-top');
     };
