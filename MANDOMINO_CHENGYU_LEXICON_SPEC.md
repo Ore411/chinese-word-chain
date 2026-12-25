@@ -1,6 +1,6 @@
 # MandoMino Chengyu Lexicon – 成语词典
 
-GAME-11 · Version 1.0.0 · 25.12.2026 · lokal getestet · Basis e89215f
+LEX-01 · Version 1.1.0 · 25.12.2026 · lokal getestet · Basis 69776c2
 
 ## Punkte im Spiel
 
@@ -31,15 +31,25 @@ Für spätere Erweiterungen sind optionale Felder `difficulty`, `frequencyBand`,
 | Bisherige Heuristik, eindeutige Schreibweisen | 4.692 |
 | Daraus für die Startauswahl bestätigt | 61 |
 | Eindeutig falsche Treffer ausgeschlossen | 5 |
-| Noch zu prüfen | 4.626 |
+| In LEX-01 geprüft | 4.626 |
+| Neu bestätigt | 3.957 |
+| Ohne Zusatzbeleg | 660 |
+| Lesung offen | 9 |
 | Zusätzlich bestätigt, bisher ohne Markierung | 5 |
-| Bestätigt und mit dem Spiel kompatibel | **66** |
+| Bestätigt und mit dem Spiel kompatibel | **4.023** |
 
 Die erste Auswahl entstand durch Sichtung von Lesung und Bedeutung für konkrete, im Unterricht gut erklärbare Wendungen. Bildhafte Geschichten, wiederkehrende Gesprächssituationen und leicht erkennbare Muster hatten Vorrang. Die Einstufung ist eine redaktionelle KI-Erstprüfung. Eine unabhängige Prüfung durch Mandarin-Lehrkräfte steht aus. Keine automatische Übernahme allein wegen der Länge oder eines englischen Stichworts.
 
 固定词组, 外来成语, 成语接龙, 习惯用法 und 习惯用语 bezeichnen sprachliche Kategorien oder ein Spiel. Sie bleiben reguläre Wörter. 自相矛盾, 恍然大悟, 七上八下, 一心一意 und 百闻不如一见 wurden zusätzlich anhand der verlinkten Wörterbucheinträge geprüft. 65 der 66 erhalten +2, ein sechs Zeichen langer Eintrag +3. Ausstehende Kandidaten erhalten bis zur Prüfung den normalen Wortlängenbonus.
 
+## Abgleich 1.1.0
+
+4.022 Einträge erhalten +2, 百闻不如一见 weiterhin +3. Die 669 ungeklärten Fälle bleiben bei +1. Alle 4.626 Kandidaten wurden automatisiert abgeglichen, strittige Fälle zusätzlich gezielt geprüft. Kurzform und Spiel-Pinyin müssen exakt passen. Die Chengyu-Kategorie muss extern für die Kurz- oder Langform belegt sein. Bei chinese-xinhua als einziger Gegenquelle wurden die Silben ohne Ton verglichen. Keine Übernahme externer Glossare, Lernstufen oder Themen. Die Quellenprüfung beim Build verlangt ab 1.1.0 zusätzlich zu CC-CEDICT einen HTTPS-Link. Sie ersetzt keine redaktionelle Prüfung. Das Audit führt ungeklärte Fälle weiter unter pending. Einzelentscheidungen im iCloud-Bericht LEX-01.
+
 ## Quellen und Rechte
+
+- Wiktionary-Mitwirkende, [Mandarin chengyu](https://en.wiktionary.org/wiki/Category:Mandarin_chengyu) und [漢語成語](https://zh.wiktionary.org/wiki/Category:漢語成語). Abgleich der Kategoriezugehörigkeit, Auswahl und Verknüpfung durch MandoMino unter CC BY-SA 4.0. Einzelnachweise im Lexikon.
+- [PWXCOO chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua), Stichwortvergleich, MIT, siehe `data/chinese-xinhua-LICENSE.txt`. Ergänzende Einzelvergleiche bei 漢典, Baidu und dem Bildungsministerium. Keine Artikeltexte übernommen.
 
 - [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), Beiträge der CC-CEDICT-Community im installierten Paket `cedict-json` 1.2.0. Vereinfachte und traditionelle Schreibweisen und nummeriertes Pinyin wurden ausgewählt und um redaktionelle Klassifikation und Themen ergänzt. Die abgeleiteten Lexikondaten und Prüflisten stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Quellenhinweis im Datensatz und in den Spieleinstellungen.
 - [Taiwanisches Bildungsministerium, 成語典](https://dict.idioms.moe.edu.tw/), darunter [一舉兩得](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=423&la=1&q=1&webMd=2) und [百聞不如一見](https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1389&la=0&webMd=2). Die [Downloadbedingungen](https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_idiomsdict_download.html) nennen CC BY-ND 3.0 Taiwan. Nur punktuelle Gegenprüfung und Quellenverweise. Keine Übernahme oder Umarbeitung von Artikeln oder Datensätzen.
@@ -61,7 +71,11 @@ Empfehlung für einen gesonderten Auftrag ist eine Positivliste etablierter Wend
 3. `npm run lexicon` erzeugt `src/lib/chengyu-index.json`. Die Spielseite und der Worker verwenden denselben schlanken Index. Entwicklungsstart, Webbuild und Erzeugung des Serverwörterbuchs aktualisieren ihn. Bei fehlender oder unlesbarer Quelldatei fällt die Wertung auf Länge zurück. Doppelte Datensätze, fehlende Belege, falsche Lesung und unbekannte Version erhalten keine Chengyu-Freigabe. Vor Veröffentlichung Index und Anzahl mit dem geprüften Stand vergleichen.
 4. Tests und Produktionsbuild getrennt prüfen. Erst nach Horsts Freigabe den Worker und danach die Webversion aus demselben Stand veröffentlichen. Keine Änderung der Wortzulassung. Bei laufenden Online-Partien die Umstellung abstimmen, da frühere Züge ihren gespeicherten Wert behalten.
 
-## Prüfung und Dateien
+## Prüfung 1.1.0
+
+478 Tests, Web- und Worker-Typprüfung und Produktionsbuild bestanden. Alle 4.626 Kandidaten mit Web- und Serverdaten bei drei Zeitfaktoren und gesperrter Wiederholung geprüft.
+
+## Historische Prüfung und Dateien 1.0.0
 
 471 automatisierte Tests bestanden. TypeScript für Web und Worker sowie Produktionsbuild erfolgreich. ESLint ohne Fehler, zwei bestehende Warnungen zu `_private` und `activeMode`. Bestehender Build-Hinweis zu `metadataBase`. Separater Produktionsbuild ohne Lexikon erfolgreich, anschließend Index mit 66 Einträgen wiederhergestellt. Fehlerhafte Daten, Dubletten, alle 18 Tabellenwerte, Einzeichenregeln, ungültige und wiederholte Züge, sieben und acht Zeichen, Zeitgrenzen und Ergebnisse geprüft.
 
