@@ -1,5 +1,6 @@
 .overlay { position: fixed; inset: 0; z-index: var(--tea-z-dialog); display: flex; align-items: center; justify-content: center; padding: var(--tea-space-4); background: var(--tea-scrim); animation: fade var(--tea-duration-base) ease-out; }
 .sheet { align-items: flex-end; }
+.portaled { overscroll-behavior: contain; }   /* opt-in portal dialogs: the page behind does not scroll along */
 .dialog {
   composes: rosewood from './rosewood.module.css';
   position: relative;

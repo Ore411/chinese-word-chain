@@ -25,6 +25,8 @@ export interface TeahouseScreenProps {
   wide?: boolean;
   /** The content fills the screen and does not scroll as a page: it lays itself out and scrolls inside (the vocabulary scroll) */
   fill?: boolean;
+  /** Opt-in: a smaller hanging sign (and chains) when a touch screen is held sideways, to leave the height to the content. Phones and upright screens are not affected. */
+  compactSign?: boolean;
   className?: string;
 }
 
@@ -33,10 +35,10 @@ export interface TeahouseScreenProps {
  * --app-height from ViewportHeight, safe areas respected), an optional hanging sign, round back and
  * music buttons, and a centred, scrolling content column. Content scrolls inside the shell, never the page.
  */
-export default function TeahouseScreen({ children, title, subtitle, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, fill = false, className }: TeahouseScreenProps) {
+export default function TeahouseScreen({ children, title, subtitle, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, fill = false, compactSign = false, className }: TeahouseScreenProps) {
   const back = backHref ? { href: backHref } : onBack ? { onClick: onBack } : null;
   return (
-    <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', fill ? styles.fill : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
+    <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', fill ? styles.fill : '', compactSign ? styles.compactSign : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
       <div className={styles.chrome}>
         {title && <HangingSign className={styles.sign} title={title} subtitle={subtitle} />}
         {back && (

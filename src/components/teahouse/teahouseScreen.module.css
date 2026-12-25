@@ -28,6 +28,22 @@
 .wide .inner { width: min(100%, 64rem); }
 
 @media (max-height: 620px) and (orientation: portrait) { .sign { width: min(70%, 300px, 24dvh); } .withSign .back, .withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + min(70%, 300px, 24dvh) * 0.36); } }
+/* compactSign (opt-in, My Vocabulary): the sign's width is set by a rule that is more specific than HangingSign's own `.sign { width: 100% }`.
+   Both are one class, so which one won depended on the order the two stylesheets were loaded in (a client-side navigation in a production build loads them in another order than a direct visit,
+   and the sign came out 992 px wide). `.compactSign .sign` is two classes and wins in every order. It repeats the sizes of the plain rules above for every orientation,
+   and sideways on a touch screen taller than a phone (an iPad) the sign and its chains are smaller in width and height; the buttons beside it follow. */
+/* The sign is never narrower than --sign-min: below that the two lines (the title and “My Vocabulary”) no longer fit the gold frame and the second one is cut off (a phone sideways, 667 × 320, to an iPad, 1024 × 768). */
+.compactSign { --sign-min: 186px; }
+.compactSign .sign { width: max(var(--sign-min), min(70%, 300px, 30dvh)); }
+.compactSign.withSign .back, .compactSign.withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + max(var(--sign-min), min(70%, 300px, 30dvh)) * 0.36); }
+@media (max-height: 620px) and (orientation: portrait) {
+  .compactSign .sign { width: max(var(--sign-min), min(70%, 300px, 24dvh)); }
+  .compactSign.withSign .back, .compactSign.withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + max(var(--sign-min), min(70%, 300px, 24dvh)) * 0.36); }
+}
+@media (orientation: landscape) and (pointer: coarse) and (min-height: 521px) {
+  .compactSign .sign { width: max(var(--sign-min), min(70%, 230px, 21dvh)); }
+  .compactSign.withSign .back, .compactSign.withSign .music { top: calc(max(6px, env(safe-area-inset-top)) + max(var(--sign-min), min(70%, 230px, 21dvh)) * 0.36); }
+}
 :global([data-typing]) .sign { display: none; }
 :global([data-typing]) .withSign .back, :global([data-typing]) .withSign .music { top: max(8px, env(safe-area-inset-top)); }
 

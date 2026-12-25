@@ -107,6 +107,8 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
     refresh();
     setDialog(null);
     setNotice({ id: Date.now(), text: word.hanzi });
+    // the row that opened the dialog is gone: the focus goes to the list instead of falling to the page
+    requestAnimationFrame(() => viewportRef.current?.focus({ preventScroll: true }));
   };
 
   const toggleReveal = (hanzi: string) => setRevealed(prev => { const next = new Set(prev); if (next.has(hanzi)) next.delete(hanzi); else next.add(hanzi); return next; });
@@ -115,7 +117,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const noMatches = loaded && words.length > 0 && shown.length === 0;
 
   return (
-    <TeahouseScreen title="生词本" subtitle="My Vocabulary" backHref="/" backLabel="Back to the menu" fill wide>
+    <TeahouseScreen title="生词本" subtitle="My Vocabulary" backHref="/" backLabel="Back to the menu" fill wide compactSign>
       <div className={styles.layout}>
         <div className={styles.side}>
       {!empty && (
@@ -205,6 +207,8 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         open={dialog?.kind === 'menu'}
         onClose={() => setDialog(null)}
         placement="bottom"
+        portal
+        scrollContent
         title="Word options"
         actions={dialog?.kind === 'menu' ? (
           <>
@@ -221,6 +225,8 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
       <TeahouseDialog
         open={dialog?.kind === 'details'}
         onClose={() => setDialog(null)}
+        portal
+        scrollContent
         title="Word details"
         actions={<TeahouseButton data-autofocus onClick={() => setDialog(null)}>Close</TeahouseButton>}
       >
@@ -232,6 +238,8 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         open={dialog?.kind === 'delete'}
         onClose={() => setDialog(null)}
         tone="danger"
+        portal
+        scrollContent
         title="Remove this word?"
         actions={dialog?.kind === 'delete' ? (
           <>
@@ -248,6 +256,8 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         open={dialog?.kind === 'options'}
         onClose={() => setDialog(null)}
         placement="bottom"
+        portal
+        scrollContent
         title="Filter, sort and display"
         actions={
           <>
