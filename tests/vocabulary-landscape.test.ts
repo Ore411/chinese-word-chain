@@ -46,9 +46,9 @@ test('the sign: a compact sign only where it is asked for, with a rule that does
   assert.ok(textArea >= 18 + 11 + 0.8 * 186 / 100, `text area ${textArea}`);
   // the buttons beside the sign follow the same width in every case
   assert.equal(compact.match(/\.compactSign\.withSign \.back, \.compactSign\.withSign \.music \{ top: calc\(max\(6px, env\(safe-area-inset-top\)\) \+ max\(var\(--sign-min\), min\(70%, (300|230)px, (30|24|21)dvh\)\) \* 0\.36\); \}/g)?.length, 3);
-  // only My Vocabulary asks for it
+  // only My Vocabulary and its flashcards ask for it
   const users = sourceFiles('src').filter(f => /<TeahouseScreen[^>]*compactSign/.test(read(f)));
-  assert.deepEqual(users, ['src/components/vocabulary/VocabularyScreen.tsx']);
+  assert.deepEqual(users.sort(), ['src/components/study/StudyScreen.tsx', 'src/components/vocabulary/VocabularyScreen.tsx']);   // My Vocabulary and its flashcards (UI-19)
   assert.match(screen, /backLabel="Back to the menu" fill wide compactSign>/);
 });
 

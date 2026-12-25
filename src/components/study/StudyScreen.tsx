@@ -47,6 +47,9 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
   const [revealed, setRevealed] = useState(initial?.revealed ?? false);
   const [reviewedCount, setReviewedCount] = useState(initial?.reviewedCount ?? 0);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  // Counts the cards that were put on the paper; a new card starts at the top of the scroll, whatever the last one's scroll position was
+  const [cardSeq, setCardSeq] = useState(0);
 
   // Build the initial session from the due cards. The saved words only exist in the browser, so this has to run after the first render.
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -75,6 +78,7 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
     setQueue(all);
     setReviewedCount(0);
     setRevealed(false);
+    setCardSeq(n => n + 1);
     setState('studying');
   }
 
@@ -83,6 +87,7 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
     if (!current) return;
     const updated = store.gradeWord(current.hanzi, grade) ?? current;
     setRevealed(false);
+    setCardSeq(n => n + 1);
     // "Again" re-queues the card at the end (it must be recalled before the session ends); "Good" and "Easy" take it out
     const next = afterGrade(queue, grade, updated);
     setQueue(next.queue);
@@ -92,6 +97,9 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
 
   const current = queue[0];
   const studying = state === 'studying' && !!current;
+
+  // The paper of the new card is read from its top (the old card's scroll offset is not kept)
+  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [cardSeq]);
 
   // The button that was pressed disappears with the card turning, so the focus goes to the next one (keyboard and screen reader users keep their place)
   useEffect(() => {
@@ -103,7 +111,7 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
 
   if (state === 'done') {
     return (
-      <TeahouseScreen title="生词本" subtitle="Study Flashcards" backHref="/vocabulary" backLabel="Back to My Vocabulary" fill>
+      <TeahouseScreen title="生词本" subtitle="Study Flashcards" backHref="/vocabulary" backLabel="Back to My Vocabulary" fill compactSign>
         <div className={styles.done}>
           <TeahouseResultHeader tone="practice" title="Session complete!" detail={`Reviewed ${reviewedCount} card${reviewedCount === 1 ? '' : 's'}.`} />
           <TeahouseStat label="Cards reviewed" value={reviewedCount} size="lg" />
@@ -116,11 +124,11 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
   }
 
   return (
-    <TeahouseScreen title="生词本" subtitle="Study Flashcards" backHref="/vocabulary" backLabel="Back to My Vocabulary" fill wide>
+    <TeahouseScreen title="生词本" subtitle="Study Flashcards" backHref="/vocabulary" backLabel="Back to My Vocabulary" fill wide compactSign>
       <div className={styles.layout}>
         {studying && <p className={styles.progress} aria-label={`${reviewedCount} done, ${queue.length} left`}>{reviewedCount} done · {queue.length} left</p>}
 
-        <TeahouseScroll className={styles.scrollSlot} label={studying ? 'Flashcard' : 'Flashcards'} stretch>
+        <TeahouseScroll className={styles.scrollSlot} label={studying ? 'Flashcard' : 'Flashcards'} viewportRef={viewportRef} stretch>
           {state === 'loading' && <p className={styles.quiet}>Opening your cards…</p>}
 
           {state === 'empty' && (

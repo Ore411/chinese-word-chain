@@ -71,3 +71,64 @@ test('the learning logic was not touched: the screen still saves with gradeWord 
   assert.match(page, /previewInterval\(ensureSrs\(current\), grade\)/);
   assert.match(read('src/app/vocabulary/study/page.tsx'), /<StudyScreen \/>/);
 });
+
+// ── UI-19: the study screens beside the new compact sign ──────────────────────────────────────────
+
+test('both study screens use the compact sign of UI-18, and only the shell\'s opt-in rule sets its width', () => {
+  const screen = read('src/components/study/StudyScreen.tsx');
+  assert.equal(screen.match(/<TeahouseScreen /g)?.length, 2);                       // the session and its end
+  assert.equal(screen.match(/<TeahouseScreen [^>]*compactSign>/g)?.length, 2);
+  assert.match(screen, /subtitle="Study Flashcards" backHref="\/vocabulary" backLabel="Back to My Vocabulary" fill compactSign>/);
+  assert.match(screen, /subtitle="Study Flashcards" backHref="\/vocabulary" backLabel="Back to My Vocabulary" fill wide compactSign>/);
+  const css = read('src/components/study/studyScreen.module.css');
+  assert.doesNotMatch(css, /\.sign\b|hangingSign|--sign-min/);                        // the sign is not styled here: the shared opt-in rule is more specific than HangingSign's and has the minimum width
+  const shell = read('src/components/teahouse/teahouseScreen.module.css');
+  assert.match(shell, /^\.compactSign \.sign \{ width: max\(var\(--sign-min\), min\(70%, 300px, 30dvh\)\); \}/m);
+});
+
+test('a new card starts at the top of the scroll, whatever the last card\'s offset was', () => {
+  const screen = read('src/components/study/StudyScreen.tsx');
+  assert.match(screen, /viewportRef=\{viewportRef\} stretch>/);                       // the scroll's reading area is reachable
+  assert.match(screen, /useEffect\(\(\) => \{ viewportRef\.current\?\.scrollTo\(\{ top: 0 \}\); \}, \[cardSeq\]\);/);
+  assert.equal(screen.match(/setCardSeq\(n => n \+ 1\);/g)?.length, 2);               // after every grade (Again included) and when a new session starts
+  const grade = screen.slice(screen.indexOf('function handleGrade'), screen.indexOf('const current = queue[0];\n  const studying'));
+  assert.match(grade, /setCardSeq\(n => n \+ 1\);[\s\S]*afterGrade\(queue, grade, updated\)/);
+  // the learning logic around it is as before
+  assert.match(grade, /const updated = store\.gradeWord\(current\.hanzi, grade\) \?\? current;/);
+  assert.match(grade, /if \(next\.counted\) setReviewedCount\(c => c \+ 1\);/);
+});
+
+test('a long meaning scrolls to its last line, and the focus and the card survive a rotation (the layouts differ in CSS only)', () => {
+  const css = read('src/components/study/studyScreen.module.css');
+  assert.match(css, /^\.answer \{ flex: 1 1 0; min-height: 8\.5rem; padding: 0 0 var\(--tea-space-6\);/m);   // the last line clears the fade at the foot of the paper
+  const screen = read('src/components/study/StudyScreen.tsx');
+  assert.match(screen, /<TeahouseScroll[^>]* stretch>/);
+  // one tree for every layout: nothing is rendered twice or decided in JavaScript by orientation
+  assert.doesNotMatch(screen, /matchMedia|orientation|innerWidth|innerHeight/);
+  assert.match(screen, /\[studying, revealed, current\?\.hanzi\]\);/);                  // the focus effect does not depend on the layout
+});
+
+test('an iPad sideways: progress and buttons left, the paper right at full height; desktop and upright keep the stacked layout; phones are as before', () => {
+  const css = read('src/components/study/studyScreen.module.css');
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 520px\), \(orientation: landscape\) and \(pointer: coarse\) and \(min-height: 521px\) and \(max-height: 900px\) \{\s+\.layout \{ display: grid; flex: 1; min-height: 0; grid-template-columns: minmax\(0, 1fr\) var\(--study-column, 21rem\);/);
+  assert.match(css, /\.layout \.scrollSlot \{ grid-column: 2; grid-row: 1 \/ span 2; width: 100%; max-width: var\(--study-max, 21rem\); min-height: 0;/);
+  assert.match(css, /\(max-height: 900px\) \{ \.layout \{ --study-column: min\(26rem, 46%\); --study-max: 26rem; \} \}/);
+  assert.match(css, /^\.layout \{ display: contents; \}/m);                             // outside the media queries: the stacked column
+  // the answer buttons sit in the column of the screen and are never on the paper
+  assert.match(css, /\.actions \{ grid-column: 1; grid-row: 2; align-self: start; width: 100%; margin: 0; \}/);
+});
+
+test('the end of a session scrolls on a low screen, and the way back stays reachable; empty and caught-up keep their buttons', () => {
+  const css = read('src/components/study/studyScreen.module.css');
+  assert.match(css, /^\.done \{[^}]*justify-content: flex-start;[^}]*overflow-y: auto; overscroll-behavior: contain;/m);
+  assert.doesNotMatch(css.match(/^\.done \{[^}]*\}/m)![0], /justify-content: center/);
+  assert.match(css, /^\.done > :first-child \{ margin-top: auto; \}/m);
+  assert.match(css, /^\.done > :last-child \{ margin-bottom: auto; \}/m);
+  const screen = read('src/components/study/StudyScreen.tsx');
+  assert.match(screen, /<TeahouseButton href="\/vocabulary" fullWidth>Back to My Vocabulary<\/TeahouseButton>/);
+  assert.match(screen, /Start Solo Practice/);
+  assert.match(screen, /Study all words anyway/);
+  assert.match(screen, /All caught up!/);
+  assert.match(screen, /No saved words yet/);
+  assert.match(screen, /\{reviewedCount\} done · \{queue\.length\} left/);
+});
