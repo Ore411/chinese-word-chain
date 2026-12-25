@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
-import { playSound, playMoveReward, ringGameStart } from '@/lib/sound';
+import { playSound, playMoveReward, playCountdownTick, playTimeoutGong, ringGameStart } from '@/lib/sound';
+import { clockSnapshotOf, onlineClockCue, type ClockSnapshot, type HeardCue } from '@/lib/countdownSound';
 import { linkPoints, type ConnectionType } from '@/lib/gameRules';
 import { judgeState, snapshotOf, type PendingInput, type RejectionSnapshot } from '@/lib/ownRejection';
 
@@ -97,6 +98,9 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const prevChainLenRef = useRef(0);
   const prevStatusRef = useRef<RoomStatus | null>(null);
   // The gong for a refused word of our own: the word that waits for its verdict, and the state before the one that arrives (see lib/ownRejection.ts)
+  // The clock's sounds: the state before, and the last second that was answered (see lib/countdownSound.ts)
+  const prevClockRef = useRef<ClockSnapshot | null>(null);
+  const heardClockRef = useRef<HeardCue | null>(null);
   const pendingRef = useRef<PendingInput | null>(null);
   const prevSnapshotRef = useRef<RejectionSnapshot | null>(null);
 
@@ -108,12 +112,13 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
       setConnected(true);
       pendingRef.current = null; prevSnapshotRef.current = null;   // joining or reconnecting never makes a sound for an old refusal
       prevChainLenRef.current = 0; prevStatusRef.current = null;   // nor for the words that are already on the table
+      prevClockRef.current = null; heardClockRef.current = null;   // nor for a clock that is already running
       // Fires on first connect and every reconnect; the server matches us by clientId.
       ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
     },
     onClose() {
       setConnected(false);
-      pendingRef.current = null; prevSnapshotRef.current = null;
+      pendingRef.current = null; prevSnapshotRef.current = null; prevClockRef.current = null;
     },
     onMessage(e: MessageEvent) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
@@ -136,6 +141,12 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         pendingRef.current = msg.you !== null ? verdict.pending : null;
         prevSnapshotRef.current = snapshot;
         if (verdict.play) playSound('wrong');
+        // The table's clock, for every player at the table: a knock at 3, 2 and 1 left, one soft gong when the time ran out (also one that the server ended at once because a late word came in)
+        const clock = clockSnapshotOf(msg.state);
+        const heard = onlineClockCue(prevClockRef.current, clock, msg.you, heardClockRef.current);
+        prevClockRef.current = clock;
+        heardClockRef.current = heard.heard;
+        if (heard.cue === 'tick') playCountdownTick(); else if (heard.cue === 'timeout') playTimeoutGong();
         setRoomState(msg.state);
         setMyIndex(msg.you);
         setServerError(null);
@@ -143,7 +154,8 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         // Server rejected our move (invalid word / connection / not your turn), or the table is full.
         if (/full/i.test(msg.message)) { setRoomFull(true); return; }
         pendingRef.current = null;   // this answer already has its sound
-        playSound('wrong');
+        // "That turn is already over" is the answer to a late word: the time-out has its own gong, there is no second one for the word
+        if (!/already over/i.test(msg.message)) playSound('wrong');
         setServerError(msg.message);
       }
     },

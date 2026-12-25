@@ -197,7 +197,7 @@ export function playTileClick(): void {
   }
 }
 
-function strikeClick(ctx: AudioContext): void {
+function strikeClick(ctx: AudioContext, level = 1): void {
   try {
     const now = ctx.currentTime;
 
@@ -213,7 +213,7 @@ function strikeClick(ctx: AudioContext): void {
     band.frequency.value = 1900;
     band.Q.value = 1.1;
     const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.28;
+    noiseGain.gain.value = 0.28 * level;
     noise.connect(band).connect(noiseGain).connect(ctx.destination);
     track(noise).start(now);
 
@@ -223,7 +223,7 @@ function strikeClick(ctx: AudioContext): void {
     knock.frequency.setValueAtTime(240, now);
     knock.frequency.exponentialRampToValueAtTime(90, now + 0.07);
     const knockGain = ctx.createGain();
-    knockGain.gain.setValueAtTime(0.18, now);
+    knockGain.gain.setValueAtTime(0.18 * level, now);
     knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     knock.connect(knockGain).connect(ctx.destination);
     track(knock).start(now);
@@ -231,6 +231,57 @@ function strikeClick(ctx: AudioContext): void {
   } catch {
     // audio is non-essential
   }
+}
+
+// ── The clock: a knock at 3, 2, 1 seconds left, a soft gong at the end ─────────────────────────────────────
+
+/** How loud the clock's wooden knock is next to the menu click (the same sound, much quieter) */
+export const TICK_LEVEL = 0.5;
+export const TIMEOUT_GONG_GAIN = 0.12;     // keep the longer ring close to the level of the three knocks
+export const TIMEOUT_GONG_RATE = 0.84;     // and lower (about three semitones), so it is a sound of its own
+/** A second time-out gong inside this time is the same time-out heard twice */
+export const TIMEOUT_GONG_BUNDLE_MS = 1000;
+let lastTimeoutGongAt = -Infinity;
+
+/**
+ * One short, quiet wooden knock for 3, 2 and 1 seconds left. It is played at that very moment or not at all: nothing waits (no loading, no resume), so it can
+ * never come late, never after the move that stopped the clock, and never as a catch-up after a background phase or an interruption.
+ */
+export function playCountdownTick(): void {
+  if (typeof window === 'undefined' || isMuted() || pageHidden()) return;
+  const ctx = bellContext;   // the context that the bell, the rewards and the gongs use and that the taps and key presses already woke up: nothing is built or resumed here
+  if (!ctx || ctx.state !== 'running') return;
+  strikeClick(ctx, TICK_LEVEL);
+}
+
+/** One soft gong when the time of a turn really ran out; not for a rejected word and not for anything else */
+export function playTimeoutGong(): void {
+  if (isMuted() || pageHidden()) return;
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  const startedAt = now();
+  if (startedAt - lastTimeoutGongAt < TIMEOUT_GONG_BUNDLE_MS) return;   // one time-out, one gong
+  lastTimeoutGongAt = startedAt;
+  strikeTimeoutGong(startedAt, epoch).catch(() => { /* silent: the gong is only a cue */ });
+}
+
+async function strikeTimeoutGong(startedAt: number, ticket: number): Promise<void> {
+  const waking = wakeNow();
+  prepareWrongSound();
+  const { buffer, offset, length } = await wrongReady!;   // the sample of the existing gong, already loaded for the wrong-word sound
+  const ctx = await runningContext(startedAt, ticket, waking);   // after the load: muted, hidden, interrupted or too late means no sound
+  if (!ctx) return;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.playbackRate.value = TIMEOUT_GONG_RATE;
+  const gain = ctx.createGain();
+  const t = ctx.currentTime;
+  const wall = length / TIMEOUT_GONG_RATE;           // a lower rate lasts longer
+  const fade = Math.min(0.3, wall / 2);
+  gain.gain.setValueAtTime(TIMEOUT_GONG_GAIN, t);
+  gain.gain.setValueAtTime(TIMEOUT_GONG_GAIN, t + wall - fade);
+  gain.gain.linearRampToValueAtTime(0, t + wall);
+  source.connect(gain).connect(ctx.destination);
+  track(source).start(0, offset, length);
 }
 
 // ── Game start: bianzhong bell ───────────────────────────────────────────────

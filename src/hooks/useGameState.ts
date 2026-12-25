@@ -9,7 +9,8 @@ export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type FlowPlayer, type NewChainReason } from '@/lib/newChain';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
-import { playSound, playMoveReward, playGameStartIfNew } from '@/lib/sound';
+import { playSound, playMoveReward, playGameStartIfNew, playCountdownTick, playTimeoutGong } from '@/lib/sound';
+import { clockCue } from '@/lib/countdownSound';
 
 export type GameMode = 'vs-computer' | 'solo' | 'pass-and-play';
 export type VsSubmode = 'first-to-x' | 'fixed-rounds' | 'lives';
@@ -130,6 +131,9 @@ export function useGameState() {
     timerRef.current = setInterval(() => {
       timeRemainingRef.current -= 1;
       setTimeRemaining(timeRemainingRef.current);
+      // The clock's own second is the cue (no timer of its own): a quiet knock at 3, 2 and 1 left, one soft gong when the time runs out, whatever follows (the next player, a New Chain, the end of the game)
+      const cue = clockCue(timeRemainingRef.current);
+      if (cue === 'tick') playCountdownTick(); else if (cue === 'timeout') playTimeoutGong();
       if (timeRemainingRef.current <= 0) {
         stopTimer();
         setLastMoveResult(null);
