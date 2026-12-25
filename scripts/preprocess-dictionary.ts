@@ -23,6 +23,12 @@ const HSK_VOCAB: Record<string, number> = JSON.parse(readFileSync(hskVocabPath, 
 const singles = new Map<string, [string, string]>(Object.entries(
   JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'single-words.json'), 'utf8'))
 ));
+
+// Words whose first CC-CEDICT entry is a proper noun (a place name, a surname) while the ordinary word comes later. The wanted reading is chosen
+// explicitly and must exist: the entry with another reading is skipped, and the build stops if the wanted one is missing (BUG-06).
+const WANTED_READINGS = new Map<string, string>([
+  ['成功', 'cheng2 gong1'],   // to succeed; success; successful; fruitful, not the town Cheng2 gong1 in Taitung
+]);
 const results: WordEntry[] = [];
 const seen = new Set<string>();
 
@@ -35,6 +41,8 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   if (wordLength > 6) continue;
   const single = singles.get(simplified);
   if (wordLength === 1 && single?.[0] !== pinyin) continue;
+  const wanted = WANTED_READINGS.get(simplified);
+  if (wanted !== undefined && pinyin !== wanted) continue;
 
   // Skip duplicates (keep the first usable entry). A word is only marked as seen once it has passed the syllable check:
   // an earlier entry with the wrong number of syllables must not hide a later, correct one (中意, 中欧).
@@ -61,6 +69,9 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   });
 }
 
+for (const [word, reading] of WANTED_READINGS) {
+  if (!results.some(r => r.simplified === word && r.pinyin === reading)) throw new Error(`CC-CEDICT has no entry ${word} with the reading ${reading}`);
+}
 for (const word of singles.keys()) {
   if (word.length !== 1 || !seen.has(word)) throw new Error(`Check single word and reading: ${word}`);
 }
