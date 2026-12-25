@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { createMusicController, MUSIC_KEY, readMusicMuted, subscribeMusicMuted, writeMusicMuted } from '@/lib/music';
+import { chooseTrack, createMusicController, GAME_TRACKS, MUSIC_KEY, startLoop, type LoopContext, readMusicMuted, subscribeMusicMuted, writeMusicMuted, type MusicTrack } from '@/lib/music';
+import { readGameMusic, subscribeGameMusic } from '@/lib/gameMusic';
 
 export { MUSIC_KEY };
 const gestureEvents = ['touchend', 'click', 'pointerup', 'keydown'] as const;
@@ -22,7 +23,10 @@ export function setMusicMuted(value: boolean): void {
 
 /**
  * Soft guzheng music on a loop, living once in the root layout so it keeps playing
- * (without restarting) when you move between the main menu and My Vocabulary.
+ * (without restarting) when you move between the main menu and My Vocabulary. While a game is being played (status "playing") it changes, softly, to the track of
+ * that kind of game (Solo, vs Computer, Pass & Play and online each have one), on the same gain and the same audio context, and back when the game ends.
+ * A game track is a decoded buffer played as a seamless loop over the region of the file that is meant to loop (loopStart, loopEnd); it is only requested when
+ * the game is playing, never in the menu or while muted.
  *
  * Volume goes through Web Audio, because iPhone Safari ignores audio.volume.
  * Browsers only allow sound after a tap, so it keeps trying on every tap or key press.
@@ -32,12 +36,18 @@ export function MusicPlayer() {
   const muted = useMusicMuted();
   const pathname = usePathname();
   const active = MUSIC_PAGES.includes(pathname);
+  const gameTrack = useSyncExternalStore(subscribeGameMusic, readGameMusic, () => null);
+  // one mute switch for all tracks
+  const wantedTrack: MusicTrack | null = chooseTrack({ muted, gameTrack, menuPage: active });
   const controlRef = useRef<ReturnType<typeof createMusicController> | null>(null);
 
   useEffect(() => {
-    const audio = new Audio(MUSIC_URL);
+    const audio = new Audio();   // no source yet: the menu track is requested when menu music is really wanted, the game track when a game is playing; never when muted
     audio.loop = true;
     audio.preload = 'auto';
+    // the one context and the one gain node, shared by the menu element and the game loops
+    let ctx: AudioContext | null = null;
+    let gainNode: GainNode | null = null;
     const control = createMusicController({
       audio,
       createGraph: () => {
@@ -46,8 +56,17 @@ export function MusicPlayer() {
         const gain = context.createGain();
         gain.gain.value = 0;
         context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+        ctx = context; gainNode = gain;
         return { context, gain: gain.gain };
       },
+      selectTrack: () => { audio.src = MUSIC_URL; audio.load(); },
+      loadGame: async id => {
+        const response = await fetch(GAME_TRACKS[id].url);
+        if (!response.ok) throw new Error(`cannot load ${GAME_TRACKS[id].url}`);
+        return ctx!.decodeAudioData(await response.arrayBuffer());
+      },
+      // only the region that is meant to loop is looped (loopStart, loopEnd), never the whole file
+      startGame: (buffer, region, offset) => startLoop(ctx as unknown as LoopContext, gainNode, buffer as AudioBuffer, region, offset),
       setTimer: (run, ms) => window.setTimeout(run, ms),
       clearTimer: id => window.clearTimeout(id),
       random: Math.random,
@@ -81,8 +100,10 @@ export function MusicPlayer() {
   }, []);
 
   useEffect(() => {
-    controlRef.current?.setWanted(active && !muted);
-  }, [active, muted]);
+    // `muted` comes from a store whose server snapshot is "not muted": before hydration it can be wrong. The stored setting is read directly here,
+    // so a visitor who muted the music never makes the first effect request a file.
+    controlRef.current?.setMusic(readMusicMuted() ? null : wantedTrack);
+  }, [wantedTrack]);
 
   return null;
 }

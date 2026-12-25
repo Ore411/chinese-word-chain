@@ -17,6 +17,7 @@ import RoomEntry from '@/components/lobby/RoomEntry';
 import RoomConnecting from '@/components/lobby/RoomConnecting';
 import RoomFull from '@/components/lobby/RoomFull';
 import { GAME_NAME } from '@/lib/brand';
+import { useGameMusic } from '@/lib/gameMusic';
 
 /** The frame of a running game and its results (not the lobby): header with the room code and a scrolling body */
 function GameShell({ roomId, children }: { roomId: string; children: React.ReactNode }) {
@@ -37,6 +38,7 @@ function GameShell({ roomId, children }: { roomId: string; children: React.React
 function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerName: string; onRetry: () => void }) {
   const router = useRouter();
   const { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName);
+  useGameMusic(roomState?.status === 'playing', 'online');   // the game music plays while the table is playing, never in the lobby or on the results
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [offer, setOffer] = useState<ReviewWord[] | null>(null);   // words to keep when leaving a running game
   const [confirmLeaveTable, setConfirmLeaveTable] = useState(false);   // leaving the waiting room

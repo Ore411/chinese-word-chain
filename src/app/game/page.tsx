@@ -14,6 +14,7 @@ import { wordsToOffer } from '@/lib/keepWords';
 import { getSavedWords, saveWords } from '@/lib/vocabulary';
 import type { ReviewWord } from '@/lib/results';
 import { GAME_NAME } from '@/lib/brand';
+import { useGameMusic } from '@/lib/gameMusic';
 
 function GameContent() {
   const searchParams = useSearchParams();
@@ -37,6 +38,8 @@ function GameContent() {
     lastMoveResult, lives, playerTurnsLeft, firstToXTarget, roundsTotal, turnSeconds,
     submitWord, startGame, resetGame, finishGame,
   } = useGameState();
+
+  useGameMusic(status === 'playing', activeMode);   // the game music of this kind of game plays while it is running (never while loading or on the results)
 
   // A question about leaving belongs to the game that is running. When the game ends, the results page takes over and asks for itself.
   const [seenStatus, setSeenStatus] = useState(status);
