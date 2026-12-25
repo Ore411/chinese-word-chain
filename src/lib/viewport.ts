@@ -42,3 +42,24 @@ export function computeViewportLayout({ focused, innerHeight, fullHeight, view }
   if (view && typing) return { typing: true, top: Math.max(0, view.offsetTop), height: view.height };
   return { typing: false, top: 0, height: innerHeight };
 }
+
+export type Orientation = 'portrait' | 'landscape';
+
+export interface OrientationInput {
+  /** A text field has the focus (a keyboard may be open) */
+  focused: boolean;
+  innerWidth: number;
+  innerHeight: number;
+  /** The shape of the screen the last time no field had the focus (no keyboard): its width and its orientation, or null before that */
+  idle: { width: number; orientation: Orientation } | null;
+}
+
+/**
+ * Upright or sideways, as the player holds the device, not as the keyboard leaves the window: a phone upright (375 × 667) with the keyboard open has
+ * 375 × 340 left, which is wider than high but still upright. While a field has the focus and the width has not changed, the orientation from before is
+ * kept; a changed width (a rotation, a resized window) is a new shape and is read again. The table's layout uses it (`data-orientation` on <html>).
+ */
+export function stableOrientation({ focused, innerWidth, innerHeight, idle }: OrientationInput): Orientation {
+  if (focused && idle && Math.abs(idle.width - innerWidth) < 2) return idle.orientation;
+  return innerWidth > innerHeight ? 'landscape' : 'portrait';
+}

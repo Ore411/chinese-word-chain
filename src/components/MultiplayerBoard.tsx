@@ -6,6 +6,7 @@ import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
 import NewChainNotice from '@/components/NewChainNotice';
+import { buildHistory } from '@/lib/wordHistory';
 import { moveBreakdown, CONNECTION_LABELS, linkPoints, type ConnectionType } from '@/lib/gameRules';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
@@ -85,8 +86,7 @@ export default function MultiplayerBoard({
   // ── Playing ───────────────────────────────────────────────────────────────
   const current = chain[chain.length - 1];
   if (!current) return null;
-  // A starting word (the first one, or the one a New Chain brought) has nothing before it on the table
-  const previous = chain.length > 1 && current.playedBy !== 'start' ? chain[chain.length - 2] : null;
+  // Every earlier word, newest first, for the word history (the word on the table is not in it)
   const nameOf = (index: number) => (index === myIndex ? 'You' : players.find(p => p.index === index)?.name ?? '?');
   const turnPlayer = players.find(p => p.index === currentPlayerIndex);
   const error = lastMoveError ?? serverError;
@@ -112,10 +112,7 @@ export default function MultiplayerBoard({
       timeRemaining={timeRemaining}
       turnSeconds={turnSeconds}
       current={current.word}
-      previous={previous && {
-        word: previous.word,
-        by: previous.playedBy === 'start' ? 'starting word' : `${nameOf(previous.playerIndex)} +${previous.score}`,
-      }}
+      history={buildHistory(chain, entry => nameOf(entry.playerIndex))}
       input={input}
       inputRef={inputRef}
       placeholder={isMyTurn ? 'Type a Chinese word…' : `Waiting for ${turnPlayer?.name ?? '…'}…`}

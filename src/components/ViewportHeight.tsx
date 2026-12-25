@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { computeViewportLayout } from '@/lib/viewport';
+import { computeViewportLayout, stableOrientation, type Orientation } from '@/lib/viewport';
 
 /**
  * Mobile Safari can keep a stale layout height after the phone is rotated, until
@@ -28,12 +28,17 @@ export default function ViewportHeight() {
 
     // Height without the keyboard, remembered per orientation
     const fullHeight: Record<string, number> = {};
+    // The shape of the screen while no field had the focus: the keyboard must not turn an upright phone into a sideways one
+    let idleShape: { width: number; orientation: Orientation } | null = null;
 
     const measure = () => {
       const view = window.visualViewport;
       const focused = document.activeElement instanceof HTMLInputElement;
-      const orientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
-      if (!focused) fullHeight[orientation] = window.innerHeight;
+      const orientation = stableOrientation({ focused, innerWidth: window.innerWidth, innerHeight: window.innerHeight, idle: idleShape });
+      if (!focused) {
+        idleShape = { width: window.innerWidth, orientation };
+        fullHeight[orientation] = window.innerHeight;
+      }
       const full = fullHeight[orientation] ?? window.innerHeight;
       const layout = computeViewportLayout({
         focused, innerHeight: window.innerHeight, fullHeight: full,
@@ -41,6 +46,7 @@ export default function ViewportHeight() {
       });
 
       root.toggleAttribute('data-typing', layout.typing);
+      root.setAttribute('data-orientation', orientation);
       root.style.setProperty('--app-height', `${layout.height}px`);
       root.style.setProperty('--app-top', `${layout.top}px`);
       // Reset a stale scroll offset only on pages that do not scroll (the game
@@ -84,6 +90,7 @@ export default function ViewportHeight() {
       timers = [0, 100, 300, 700, 1200].map(ms => window.setTimeout(measure, ms));
     };
 
+    measure();   // the orientation is known before the first paint of the game
     remeasure();
     window.addEventListener('resize', remeasure);
     window.addEventListener('orientationchange', remeasure);
@@ -103,6 +110,7 @@ export default function ViewportHeight() {
       document.removeEventListener('focusin', remeasure);
       document.removeEventListener('focusout', remeasure);
       root.removeAttribute('data-typing');
+      root.removeAttribute('data-orientation');
       root.style.removeProperty('--app-height');
       root.style.removeProperty('--app-top');
     };

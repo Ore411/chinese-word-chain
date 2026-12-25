@@ -46,11 +46,12 @@ test('the table styles use design tokens only and the last tile remains highligh
   assert.match(read('src/components/mahjongTile.module.css'), /\.small \{ --w: var\(--small-tile-width, 30px\);/);
 });
 
-test('the keyboard layout is kept: countdown above the input, score panel and header hidden, one countdown per place', () => {
-  assert.match(tableCss, /:global\(\[data-typing\]\) \.typingTimer \{ display: flex; \}/);
-  assert.match(tableCss, /:global\(\[data-typing\]\) \.header,\s*:global\(\[data-typing\]\) \.info \{ display: none; \}/);
-  assert.match(tableCss, /\.typingTimer \{ display: none;/);
-  assert.equal((table.match(/<Countdown /g) ?? []).length, 2);                         // the same component in the two places
+test('the keyboard layout is kept: the countdown above the input, header (and, upright, seats and history) hidden, one countdown', () => {
+  assert.match(tableCss, /:global\(\[data-typing\]\) \.header \{ display: none; \}/);
+  assert.match(tableCss, /:global\(\[data-typing\]\) \.info,\s*:global\(\[data-typing\]\) \.history \{ display: none; \}/);
+  assert.doesNotMatch(tableCss, /typingTimer/);                                        // no second countdown for the keyboard any more
+  assert.equal((table.match(/<Countdown /g) ?? []).length, 1);                         // one component, one place: above the input
+  assert.ok(table.indexOf('<Countdown') > table.indexOf('{notice}') && table.indexOf('<Countdown') < table.indexOf('<TeahouseInput'));
   assert.equal((table.match(/role="timer"/g) ?? []).length, 1);
   assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\} times points`\}/);   // same announcement
   assert.match(feedback, /className=\{score === undefined \? 'mb-2' : 'typing:hidden mb-2'\}/);                                // the points banner is hidden while typing
@@ -59,7 +60,9 @@ test('the keyboard layout is kept: countdown above the input, score panel and he
 
 test('the input keeps its handlers, label and unset autofill attributes (Pinyin composition is not touched)', () => {
   assert.match(table, /onChange=\{e => onInput\(e\.target\.value\)\}/);
-  assert.match(table, /onKeyDown=\{onKey\}/);
+  assert.match(table, /onKeyDown=\{handleKeyDown\}/);                                // the table keeps the IME Enter out, then the board's own handler runs
+  assert.match(table, /onCompositionStart=\{\(\) => \{ composing\.current = true; \}\}/);
+  assert.match(table, /onCompositionEnd=/);
   assert.match(table, /aria-label="Your word in Chinese"/);
   for (const attr of ['autoComplete', 'autoCorrect', 'autoCapitalize', 'spellCheck']) assert.match(table, new RegExp(`${attr}=\\{undefined\\}`));
   assert.doesNotMatch(table, /onEnter=/);                                              // Enter is still handled by the board
@@ -96,7 +99,7 @@ test('the countdown reserves a fixed readout including two seconds digits and th
 
 test('both clocks restart on a new word, interpolate between ticks and stop for the computer', () => {
   const progress = read('src/components/teahouse/TeahouseProgress.tsx');
-  assert.equal(table.match(/<Countdown key=\{current\.simplified\} paused=\{timerPaused\}/g)?.length, 2);
+  assert.equal(table.match(/<Countdown key=\{current\.simplified\} paused=\{timerPaused\}/g)?.length, 1);   // one countdown, always above the input
   assert.match(board, /timerPaused=\{isComputerThinking\}/);
   assert.match(table, /durationSeconds=\{paused \? undefined : turnSeconds\}/);
   assert.match(progress, /easing: 'linear'/);

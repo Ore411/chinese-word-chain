@@ -8,6 +8,8 @@ import {
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { ScorePopupView } from '@/components/ScorePopup';
 import { ContinuationRule } from '@/components/TeahouseTable';
+import WordHistory from '@/components/WordHistory';
+import { buildHistory } from '@/lib/wordHistory';
 import { continuationHint } from '@/lib/continuation';
 import styles from './designSystemPreview.module.css';
 import { GAME_NAME, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
@@ -227,6 +229,19 @@ export default function DesignSystemPreview() {
                 </div>
               );
             })}
+          </div>
+        </Section>
+
+        <Section title="Game table: word history (UI-14)" note="A jade mat next to the word: every earlier word, newest first, without the current one: characters, pinyin, translation (wrapping, never cut), who played it and the points; chain starts carry a tag. In the three-column layout it is always open; on a phone it is a bar that opens.">
+          <div style={{ display: 'grid', height: 360, maxWidth: 420 }}>
+            <WordHistory items={buildHistory([
+              { word: { simplified: '采取', pinyin: 'cai3 qu3', english: 'to adopt; to take (measures)' }, playedBy: 'start', score: 0 },
+              { word: { simplified: '取消', pinyin: 'qu3 xiao1', english: 'to cancel; to call off' }, playedBy: 0, score: 12 },
+              { word: { simplified: '消息', pinyin: 'xiao1 xi5', english: 'news; information' }, playedBy: 1, score: 8 },
+              { word: { simplified: '息怒', pinyin: 'xi1 nu4', english: 'to calm down' }, playedBy: 'start', score: 0, newChain: 'dead-end' },
+              { word: { simplified: '国内生产总值', pinyin: 'guo2 nei4 sheng1 chan3 zong3 zhi2', english: 'gross domestic product (GDP); the total value of all goods and services produced within a country in a given year' }, playedBy: 0, score: 4 },
+              { word: { simplified: '怒气', pinyin: 'nu4 qi4', english: 'anger' }, playedBy: 1, score: 3 },
+            ], e => (e.playedBy === 0 ? 'You' : 'Computer'))} />
           </div>
         </Section>
 

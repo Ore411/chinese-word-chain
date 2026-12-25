@@ -1,0 +1,90 @@
+/* Word history (UI-14): a jade mat next to the word, with a bar that opens it where there is no room for a third column.
+   Where it sits on the table (the grid area) is set by teahouse.module.css through the className. Colours and sizes are Teahouse tokens. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--tea-ivory);
+  font-family: var(--tea-font-serif);
+}
+
+/* The bar: shown only where the history can be folded away */
+.toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tea-space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-lg);
+  background-image: var(--tea-wood-grain-soft), var(--tea-surface-wood-translucent);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 214, 150, 0.16);
+  color: var(--tea-ivory);
+  font: inherit;
+  font-size: var(--tea-text-md);
+  text-align: left;
+  cursor: pointer;
+}
+.toggle:focus-visible { outline: 2px solid var(--tea-gold-300); outline-offset: 2px; }
+.toggleTitle { flex: 1; min-width: 0; }
+.count { min-width: 1.6em; padding: 0 6px; border-radius: 999px; background: rgba(217, 171, 99, 0.2); color: var(--tea-gold-300); font-size: var(--tea-text-sm); text-align: center; font-variant-numeric: tabular-nums; }
+.chevron { width: 10px; height: 10px; flex: none; border-right: 2px solid var(--tea-gold-300); border-bottom: 2px solid var(--tea-gold-300); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s ease; }
+.root[data-open='true'] .chevron { transform: translateY(2px) rotate(-135deg); }
+
+/* Folded: only the bar */
+.root:not([data-open='true']) .mat { display: none; }
+.mat { flex: 1; min-height: 0; }
+
+.panel { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 10px 12px 10px; }
+.title { flex: none; margin: 0; padding: 2px 0 8px; border-bottom: 1px solid rgba(217, 171, 99, 0.45); color: var(--tea-ivory); font-size: var(--tea-text-lg); font-weight: 400; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+.list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.list:focus-visible { outline: 2px solid var(--tea-gold-300); outline-offset: -4px; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 8px 4px; border-bottom: 1px solid rgba(217, 171, 99, 0.25); }
+.row:last-child { border-bottom: 0; }
+.hanzi { max-width: 5.5em; color: var(--tea-ivory); font-size: var(--tea-text-2xl); font-weight: 700; line-height: 1.15; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6); }
+.text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pinyin { color: var(--tea-gold-300); font-size: var(--tea-text-md); }
+.meaning { color: var(--tea-ivory); font-size: var(--tea-text-sm); }
+.meta { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 7em; color: var(--tea-muted); font-size: var(--tea-text-xs); text-align: right; }
+.by { max-width: 100%; overflow-wrap: anywhere; }
+.score { color: var(--tea-gold-300); font-size: var(--tea-text-sm); font-variant-numeric: tabular-nums; }
+.tag { padding: 1px 8px; border: 1px solid rgba(217, 171, 99, 0.6); border-radius: 999px; color: var(--tea-gold-300); white-space: nowrap; }
+.row[data-start] { opacity: 0.95; }
+.empty { margin: auto; padding: 12px 8px; color: var(--tea-muted); font-size: var(--tea-text-sm); text-align: center; text-wrap: balance; }
+
+/* Always open: three columns, and a wide upright screen (an iPad held upright). Then there is no bar. */
+@container game (min-width: 900px) {
+  :global([data-orientation='landscape']) .toggle { display: none; }
+  :global([data-orientation='landscape']) .root .mat,
+  :global([data-orientation='landscape']) .root:not([data-open='true']) .mat { display: block; }
+}
+@container game (min-width: 700px) {
+  :global([data-orientation='portrait']) .toggle { display: none; }
+  :global([data-orientation='portrait']) .root .mat,
+  :global([data-orientation='portrait']) .root:not([data-open='true']) .mat { display: block; }
+}
+/* Where the bar is the title, the mat does not repeat it */
+.title { display: none; }
+@container game (min-width: 900px) {
+  :global([data-orientation='landscape']) .title { display: block; }
+}
+@container game (min-width: 700px) {
+  :global([data-orientation='portrait']) .title { display: block; }
+}
+
+/* Two columns: the opened history is a panel over the right column, with a backing of its own */
+@container game (min-width: 560px) and (max-width: 899px) {
+  :global([data-orientation='landscape']) .root[data-open='true'] { position: relative; z-index: 5; padding: 6px; border-radius: var(--tea-radius-lg); background: var(--tea-wood-900); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55); }
+}
+
+/* Short mats (a phone held sideways, the keyboard open): smaller rows */
+@container game (max-height: 400px) {
+  .row { padding-block: 5px; gap: 0 10px; }
+  .hanzi { font-size: var(--tea-text-xl); }
+  .title { font-size: var(--tea-text-md); padding-bottom: 4px; }
+}

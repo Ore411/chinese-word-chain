@@ -8,6 +8,7 @@ import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import NewChainNotice from '@/components/NewChainNotice';
+import { buildHistory } from '@/lib/wordHistory';
 import { CONNECTION_LABELS, moveBreakdown, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
@@ -162,11 +163,9 @@ export default function GameBoard({
 
   // ── Playing ───────────────────────────────────────────────────────────────
   if (!currentWord) return null;
-  // A starting word (the first one, or the one a New Chain brought) has nothing before it on the table
-  const previous = chain.length > 1 && currentWord.playedBy !== 'start' ? chain[chain.length - 2] : null;
+  // Every earlier word, newest first, for the word history (the word on the table is not in it)
+  const history = buildHistory(chain, entry => playerName(entry.playedBy as 0 | 1));
   const roundsPlayed = roundsTotal - playerTurnsLeft;
-  const byLabel = (entry: ChainEntry) =>
-    entry.playedBy === 'start' ? 'starting word' : `${playerName(entry.playedBy)} +${entry.score}`;
 
   const subtitle = [
     mode === 'solo' ? `Practice · ${chain.length} ${chain.length === 1 ? 'word' : 'words'}`
@@ -205,7 +204,7 @@ export default function GameBoard({
       timeRemaining={timeRemaining}
       turnSeconds={turnSeconds}
       current={currentWord.word}
-      previous={previous && { word: previous.word, by: byLabel(previous) }}
+      history={history}
       input={input}
       inputRef={inputRef}
       placeholder={isComputerThinking ? 'Computer thinking…'

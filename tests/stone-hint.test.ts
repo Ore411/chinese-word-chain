@@ -191,11 +191,11 @@ test('the same hint is shown above the input while the keyboard is open on a nar
   const css = read('src/components/teahouse.module.css');
   // hidden by default (display: none leaves the screen reader tree), shown in the narrow keyboard layout; the copy on the mat is hidden there
   assert.match(css, /\.typingHint \{\s+display: none;/);
-  assert.match(css, /@container game \(max-width: 559px\) \{[\s\S]*?:global\(\[data-typing\]\) \.mat \.continue \{ display: none; \}\s+:global\(\[data-typing\]\) \.typingHint \{ display: flex; \}/);
+  assert.match(css, /@container game \(max-width: 559px\) \{[\s\S]*?:global\(\[data-typing\]\) \.mat \.continue \{ display: none; \}\s+:global\(\[data-typing\]\) \.typingHint \{ display: flex; \}/);   // under 560 px always, whatever the height
   // it scrolls inside, never clips, and the timer and the input stay below it
   assert.match(css, /\.typingHint \{[^}]*max-height: min\(42cqh, 15rem\);[^}]*overflow-y: auto;/);
   assert.match(css, /:global\(\[data-typing\]\) \.entry \{ position: sticky; bottom: 0; \}/);
-  assert.match(css, /:global\(\[data-typing\]\) \.typingTimer \{ display: flex; \}/);
+  assert.match(table, /<Countdown /);   // the timer is the table's own, above the input, in every layout
   // the stones are never hidden on a small mat or by the keyboard
   assert.doesNotMatch(css, /\.ruleTiles[^{}]*\{[^}]*display:\s*none/);
   assert.doesNotMatch(css, /\.ruleSame\b[^{}]*\{[^}]*display:\s*none/);

@@ -1,14 +1,17 @@
 'use client';
 
-import { Fragment, useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
+import type { HistoryItem } from '@/lib/wordHistory';
+import { isSubmitEnter } from '@/lib/ime';
 import { setMuted } from '@/lib/sound';
 import HangingSign from '@/components/HangingSign';
 import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
+import WordHistory from '@/components/WordHistory';
 import { TeahouseButton, TeahouseIcon, TeahouseInput, TeahouseProgress, TeahouseSeats } from '@/components/teahouse';
 import styles from './teahouse.module.css';
 import { GAME_NAME } from '@/lib/brand';
@@ -35,7 +38,8 @@ interface Props {
   timerPaused?: boolean;
   turnSeconds: number;
   current: WordEntry;
-  previous: { word: WordEntry; by: string } | null;
+  /** Every earlier word, newest first, without the current one (buildHistory) */
+  history: HistoryItem[];
   input: string;
   inputRef: RefObject<HTMLInputElement | null>;
   placeholder: string;
@@ -118,7 +122,7 @@ export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
 }
 
 export default function TeahouseTable({
-  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, previous,
+  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, history,
   input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, wrong, matArt,
 }: Props) {
   const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
@@ -126,6 +130,14 @@ export default function TeahouseTable({
     setMuted(soundOff);
     localStorage.setItem(MUTE_KEY, soundOff ? '1' : '0');
   }, [soundOff]);
+
+  // IME: an Enter that confirms a composition (compositionstart … compositionend, and Safari's keyCode 229 after it) never reaches the submit handler
+  const composing = useRef(false);
+  const compositionEnded = useRef(-1);
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !isSubmitEnter(e, composing.current, compositionEnded.current < 0 ? -1 : performance.now() - compositionEnded.current)) return;
+    onKey(e);
+  };
 
   const characters = [...current.simplified];
   // What the next word may start with: the same character, or a syllable of the same group with this final (or a directly similar one).
@@ -136,72 +148,56 @@ export default function TeahouseTable({
   return (
     <div className={styles.scene} data-teahouse>
       <div className={styles.table}>
-        <div className={styles.side}>
-          <header className={styles.header}>
-            <HangingSign className={styles.sign} title={GAME_NAME} subtitle={subtitle} />
-            <span className={styles.backSlot}>
-              <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
-            </span>
-            <span className={styles.soundSlot}>
-              <TeahouseButton variant="icon" onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}><TeahouseIcon name={soundOff ? 'sound-off' : 'sound'} size={24} /></TeahouseButton>
-            </span>
-          </header>
+        <header className={styles.header}>
+          <HangingSign className={styles.sign} title={GAME_NAME} subtitle={subtitle} />
+          <span className={styles.backSlot}>
+            <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
+          </span>
+          <span className={styles.soundSlot}>
+            <TeahouseButton variant="icon" onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}><TeahouseIcon name={soundOff ? 'sound-off' : 'sound'} size={24} /></TeahouseButton>
+          </span>
+        </header>
 
+        <MahjongMat art={matArt} wrong={wrong} className={styles.mat}>
+          <div key={current.simplified} className={styles.learning} role="region" tabIndex={0}
+            aria-label={`Current word and pronunciation. Connect from ${current.lastChar}`}>
+            <div className={styles.matMain}>
+              <div className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties}>
+                {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
+              </div>
+              <div className={styles.gloss}>
+                <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}</p>
+                <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
+              </div>
+            </div>
+            <div className={styles.continue}>
+              <div className={styles.continueFrom}>
+                <span>Continue from</span>
+                {hint && hint.syllable && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
+                <div className={styles.continueTile} aria-hidden="true">
+                  <MahjongTile char={current.lastChar} small last />
+                </div>
+              </div>
+              {hint && <ContinuationRule hint={hint} />}
+            </div>
+          </div>
+        </MahjongMat>
+
+        {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
+        {hint && <div className={styles.typingHint}><ContinuationRule hint={hint} /></div>}
+
+        {/* The middle column of the wide layouts: the seats, then the countdown and the input. In the single column it only passes its children on. */}
+        <div className={styles.center}>
           <div className={styles.info} data-score-anchor="panel">
             <TeahouseSeats
               seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
             />
-
-            <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
-
-            <div className={styles.previous}>
-              {previous ? (
-                <>
-                  <div className={styles.smallTiles}>
-                    {[...previous.word.simplified].map((c, i) => <MahjongTile key={i} char={c} small />)}
-                  </div>
-                  <span className={styles.previousText}>
-                    {toToneMarks(previous.word.pinyin)} · {formatDefinition(previous.word.english, 1)} · {previous.by}
-                  </span>
-                </>
-              ) : <span>Starting word on the table</span>}
-            </div>
           </div>
-        </div>
-
-        <div className={styles.side}>
-          <MahjongMat art={matArt} wrong={wrong} className={styles.mat}>
-            <div key={current.simplified} className={styles.learning} role="region" tabIndex={0}
-              aria-label={`Current word and pronunciation. Connect from ${current.lastChar}`}>
-              <div className={styles.matMain}>
-                <div className={styles.tiles} style={{ '--n': characters.length } as React.CSSProperties}>
-                  {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
-                </div>
-                <div className={styles.gloss}>
-                  <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}</p>
-                  <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
-                </div>
-              </div>
-              <div className={styles.continue}>
-                <div className={styles.continueFrom}>
-                  <span>Continue from</span>
-                  {hint && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
-                  <div className={styles.continueTile} aria-hidden="true">
-                    <MahjongTile char={current.lastChar} small last />
-                  </div>
-                </div>
-                {hint && <ContinuationRule hint={hint} />}
-              </div>
-            </div>
-          </MahjongMat>
-
-          {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
-          {hint && <div className={styles.typingHint}><ContinuationRule hint={hint} /></div>}
 
           <div className={styles.entry} data-score-anchor="entry">
             {notice}
-            {/* With the keyboard open the score panel is hidden: the countdown sits above the input instead (the same countdown, shown in the other place) */}
-            <Countdown key={current.simplified} paused={timerPaused} className={`${styles.timer} ${styles.typingTimer}`} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
+            {/* One countdown, always above the input: the bar, the seconds and the multiplier */}
+            <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}
@@ -210,7 +206,9 @@ export default function TeahouseTable({
                   type="text"
                   value={input}
                   onChange={e => onInput(e.target.value)}
-                  onKeyDown={onKey}
+                  onKeyDown={handleKeyDown}
+                  onCompositionStart={() => { composing.current = true; }}
+                  onCompositionEnd={() => { composing.current = false; compositionEnded.current = performance.now(); }}
                   aria-label="Your word in Chinese"
                   placeholder={placeholder}
                   disabled={inputDisabled}
@@ -227,6 +225,8 @@ export default function TeahouseTable({
             {footer}
           </div>
         </div>
+
+        <WordHistory items={history} className={styles.history} />
       </div>
     </div>
   );

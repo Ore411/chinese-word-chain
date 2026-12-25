@@ -75,12 +75,12 @@ test('landscape: remembered full height decides what counts as a keyboard', () =
 // ── With the keyboard open the countdown bar replaces the points banner ──
 import { readFileSync } from 'node:fs';
 
-test('keyboard layout: a countdown bar above the input, the points banner hidden, errors still shown', () => {
+test('keyboard layout: the countdown bar above the input in every layout, the points banner hidden, errors still shown', () => {
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
-  assert.match(css, /\.typingTimer\s*\{\s*display:\s*none/);                       // hidden on the normal layout
-  assert.match(css, /:global\(\[data-typing\]\)\s+\.typingTimer\s*\{\s*display:\s*flex/); // shown while typing
+  assert.doesNotMatch(css, /typingTimer/);                                            // there is one countdown, and it is always above the input
   const table = readFileSync('src/components/TeahouseTable.tsx', 'utf-8');
-  assert.ok(table.indexOf('styles.typingTimer') > table.indexOf('{notice}'), 'bar sits under the notice, above the input');
+  assert.ok(table.indexOf('<Countdown') > table.indexOf('{notice}'), 'bar sits under the notice, above the input');
+  assert.ok(table.indexOf('<Countdown') < table.indexOf('<TeahouseInput'));
   const feedback = readFileSync('src/components/MoveFeedback.tsx', 'utf-8');
   assert.match(feedback, /score === undefined \? 'mb-2' : 'typing:hidden mb-2'/);
 });
