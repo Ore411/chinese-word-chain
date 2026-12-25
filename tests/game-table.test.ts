@@ -42,7 +42,8 @@ test('the table styles use design tokens only and the last tile remains highligh
   assert.match(tableCss, /\.continueTile \{ flex: none; text-shadow: none; \}/);
   assert.match(table, /last=\{i === characters.length - 1\}/);
   assert.doesNotMatch(tableCss, /continueChar/);
-  assert.match(table, /<MahjongTile char=\{current\.lastChar\} small last \/>/);
+  assert.match(table, /<MahjongTile char=\{lastChar\} small last \/>/);                    // in ContinueBlock, fed with current.lastChar
+  assert.match(table, /lastChar=\{current\.lastChar\}/);
   assert.match(read('src/components/mahjongTile.module.css'), /\.small \{ --w: var\(--small-tile-width, 30px\);/);
 });
 

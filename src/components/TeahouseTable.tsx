@@ -50,8 +50,10 @@ interface Props {
   onLeave: () => void;
   /** Feedback on the last move, shown above the input */
   notice?: ReactNode;
-  /** Extra hints or actions below the input */
+  /** Extra hints below the input (the IME hint) */
   footer?: ReactNode;
+  /** The Stop & Review button of Solo Practice. Under the input everywhere, except on a desktop (UI-15) where it sits at the bottom left of the word mat. */
+  finish?: ReactNode;
   /** Changes whenever a word is rejected; the mat and input flash a brief cinnabar glow */
   wrong?: string | number | null;
   /** Painted mat artwork; the plain jade felt is used when it is missing */
@@ -121,9 +123,28 @@ export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
   );
 }
 
+/**
+ * “Continue from”: the pinyin of the last syllable and the last character on a gold stone, then the hint (group, every connecting syllable as stones, the
+ * same-character option). On the word mat everywhere; on a desktop (UI-15) the same block stands under the input, centred, and the copy on the mat is hidden.
+ */
+function ContinueBlock({ className, hint, lastChar }: { className: string; hint: ContinuationHint | null; lastChar: string }) {
+  return (
+    <div className={className}>
+      <div className={styles.continueFrom}>
+        <span>Continue from</span>
+        {hint && hint.syllable && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
+        <div className={styles.continueTile} aria-hidden="true">
+          <MahjongTile char={lastChar} small last />
+        </div>
+      </div>
+      {hint && <ContinuationRule hint={hint} />}
+    </div>
+  );
+}
+
 export default function TeahouseTable({
   subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, history,
-  input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, wrong, matArt,
+  input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
   const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
   useEffect(() => {
@@ -170,17 +191,10 @@ export default function TeahouseTable({
                 <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
               </div>
             </div>
-            <div className={styles.continue}>
-              <div className={styles.continueFrom}>
-                <span>Continue from</span>
-                {hint && hint.syllable && <span className={styles.continueSyllable} lang="zh-Latn-pinyin">{hint.syllable}</span>}
-                <div className={styles.continueTile} aria-hidden="true">
-                  <MahjongTile char={current.lastChar} small last />
-                </div>
-              </div>
-              {hint && <ContinuationRule hint={hint} />}
-            </div>
+            <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} />
           </div>
+          {/* A desktop (UI-15): Stop & Review at the bottom left of the mat. Everywhere else it is under the input, and this copy is hidden. */}
+          {finish && <div className={styles.finishDesk}>{finish}</div>}
         </MahjongMat>
 
         {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
@@ -222,7 +236,10 @@ export default function TeahouseTable({
               </div>
               <TeahouseButton className={styles.play} onClick={onPlay} disabled={inputDisabled || !input.trim()} aria-label="Play word">落子</TeahouseButton>
             </div>
+            {/* A desktop (UI-15): the whole “Continue from” block, centred directly under the input. Elsewhere it is on the word mat, and this copy is hidden. */}
+            <ContinueBlock className={styles.deskContinue} hint={hint} lastChar={current.lastChar} />
             {footer}
+            {finish && <div className={`${styles.finishInline} typing:hidden mt-2 short:mt-1 short:[--tea-button-h-sm:44px]`}>{finish}</div>}
           </div>
         </div>
 

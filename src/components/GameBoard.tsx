@@ -220,13 +220,9 @@ export default function GameBoard({
       footer={
         <>
           {imeHint && <div className="mt-2 text-center rounded-[var(--tea-radius-sm)] bg-[var(--tea-wood-950)] px-2 py-1 text-xs text-[var(--tea-muted)] short:hidden typing:hidden">{imeHint}</div>}
-          {mode === 'solo' && onFinish && (
-            <div className="typing:hidden mt-2 short:mt-1 short:[--tea-button-h-sm:44px]">
-              <TeahouseButton variant="secondary" size="sm" fullWidth onClick={onFinish}>Stop & Review Vocabulary</TeahouseButton>
-            </div>
-          )}
         </>
       }
+      finish={mode === 'solo' && onFinish ? <TeahouseButton variant="secondary" size="sm" fullWidth onClick={onFinish}>Stop & Review Vocabulary</TeahouseButton> : undefined}
     />
   );
 }
