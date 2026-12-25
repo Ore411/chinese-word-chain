@@ -55,28 +55,31 @@ test('missing or malformed source replaces a stale index instead of breaking the
   }
 });
 
-// ── Data version 1.1.0 (LEX-01) ────────────────────────────────────────────────
+// ── Data versions 1.1.0 (LEX-01) and 1.2.0 (LEX-02) ────────────────────────────────────────────────
 
 const only = (hanzi: string) => words.filter(w => w.simplified === hanzi);
-const v11 = (entries: unknown[]) => ({ ...lexicon, version: '1.1.0', entries });
+const v11 = (entries: unknown[], version = '1.1.0') => ({ ...lexicon, version, entries });
+const EXTERNAL_VERSIONS = ['1.1.0', '1.2.0'];   // 1.2.0 follows exactly the rules of 1.1.0
 const web = 'https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=423';
 
-test('versions 1.0.0 and 1.1.0 are understood; every other version is ignored and falls back safely to no verified words', () => {
-  assert.deepEqual([...SUPPORTED_LEXICON_VERSIONS], ['1.0.0', '1.1.0']);
+test('versions 1.0.0, 1.1.0 and 1.2.0 are understood; every other version is ignored and falls back safely to no verified words', () => {
+  assert.deepEqual([...SUPPORTED_LEXICON_VERSIONS], ['1.0.0', '1.1.0', '1.2.0']);
   const w = only(first.hanzi);
   assert.deepEqual(verifiedWords({ ...lexicon, version: '1.0.0', entries: [first] }, w), [first.hanzi]);
-  assert.deepEqual(verifiedWords(v11([{ ...first, sources: ['CC-CEDICT', web] }]), w), [first.hanzi]);
-  for (const version of ['1.1.1', '1.2.0', '2.0.0', '1.0', '1.1', 'v1.1.0', '1.1.0 ', '', 'unknown', 110, 1.1, null, undefined, {}, ['1.1.0']]) {
+  for (const version of EXTERNAL_VERSIONS) assert.deepEqual(verifiedWords(v11([{ ...first, sources: ['CC-CEDICT', web] }], version), w), [first.hanzi], version);
+  for (const version of ['1.1.1', '1.2.1', '1.3.0', '2.0.0', '1.0', '1.1', '1.2', 'v1.2.0', '1.2.0 ', '1.1.0 ', ' 1.2.0', '', 'unknown', 110, 120, 1.2, null, undefined, {}, ['1.1.0'], ['1.2.0']]) {
     assert.deepEqual(verifiedWords({ ...lexicon, version, entries: [{ ...first, sources: ['CC-CEDICT', web] }] }, w), [], String(version));
   }
   assert.deepEqual(verifiedWords({ entries: [first] }, w), []);                         // no version at all
-  assert.deepEqual(verifiedWords({ version: '1.1.0', entries: 'x' }, w), []);
-  assert.deepEqual(verifiedWords({ version: '1.1.0' }, w), []);
+  for (const version of EXTERNAL_VERSIONS) {
+    assert.deepEqual(verifiedWords({ version, entries: 'x' }, w), []);
+    assert.deepEqual(verifiedWords({ version }, w), []);
+  }
 });
 
-test('1.1.0 needs an external https:// source next to CC-CEDICT, 1.0.0 keeps its old rule', () => {
+for (const version of EXTERNAL_VERSIONS) test(`${version} needs an external https:// source next to CC-CEDICT, 1.0.0 keeps its old rule`, () => {
   const w = only(first.hanzi);
-  const withSources = (sources: unknown) => verifiedWords(v11([{ ...first, sources }]), w);
+  const withSources = (sources: unknown) => verifiedWords(v11([{ ...first, sources }], version), w);
   assert.deepEqual(withSources(['CC-CEDICT', web]), [first.hanzi]);
   assert.deepEqual(withSources([web, 'CC-CEDICT', 'other']), [first.hanzi]);               // order of the sources does not matter
   assert.deepEqual(withSources(['CC-CEDICT']), []);                                       // CC-CEDICT alone is not enough in 1.1.0
@@ -93,26 +96,26 @@ test('1.1.0 needs an external https:// source next to CC-CEDICT, 1.0.0 keeps its
   assert.equal(isHttpsSource('http://x.org'), false);
 });
 
-test('one 1.1.0 record that fails does not hide the others, and a record is judged alone', () => {
+for (const version of EXTERNAL_VERSIONS) test(`one ${version} record that fails does not hide the others, and a record is judged alone`, () => {
   const second = lexicon.entries[1];
   const w = [...only(first.hanzi), ...only(second.hanzi)];
   const good = (e: typeof first) => ({ ...e, sources: ['CC-CEDICT', web] });
-  assert.deepEqual(verifiedWords(v11([good(first), { ...second, sources: ['CC-CEDICT'] }]), w), [first.hanzi]);
-  assert.deepEqual(verifiedWords(v11([good(first), good(second)]), w), [first.hanzi, second.hanzi].sort());
-  assert.deepEqual(verifiedWords(v11([good(second), good(first)]), w), [first.hanzi, second.hanzi].sort());   // the result does not depend on the order of the records
+  assert.deepEqual(verifiedWords(v11([good(first), { ...second, sources: ['CC-CEDICT'] }], version), w), [first.hanzi]);
+  assert.deepEqual(verifiedWords(v11([good(first), good(second)], version), w), [first.hanzi, second.hanzi].sort());
+  assert.deepEqual(verifiedWords(v11([good(second), good(first)], version), w), [first.hanzi, second.hanzi].sort());   // the result does not depend on the order of the records
 });
 
-test('duplicates are dropped whatever their order, number or content, so a word is never published by chance', () => {
+for (const version of EXTERNAL_VERSIONS) test(`${version}: duplicates are dropped whatever their order, number or content, so a word is never published by chance`, () => {
   const w = only(first.hanzi);
   const good = { ...first, sources: ['CC-CEDICT', web] };
   const worse = { ...good, verificationStatus: 'candidate' };
   const other = { ...good, pinyin: 'wrong' };
   for (const entries of [[good, good], [good, worse], [worse, good], [good, other], [other, good], [good, good, good], [good, worse, good], [worse, worse, good], [good, null, good]]) {
-    assert.deepEqual(verifiedWords(v11(entries), w), [], JSON.stringify(entries.map(e => e && e.verificationStatus)));
+    assert.deepEqual(verifiedWords(v11(entries, version), w), [], JSON.stringify(entries.map(e => e && e.verificationStatus)));
   }
   // a different record next to it is not affected
   const second = lexicon.entries[1];
-  assert.deepEqual(verifiedWords(v11([good, good, { ...second, sources: ['CC-CEDICT', web] }]), [...w, ...only(second.hanzi)]), [second.hanzi]);
+  assert.deepEqual(verifiedWords(v11([good, good, { ...second, sources: ['CC-CEDICT', web] }], version), [...w, ...only(second.hanzi)]), [second.hanzi]);
   // the same in 1.0.0
   assert.deepEqual(verifiedWords({ ...lexicon, entries: [first, { ...first, verificationStatus: 'candidate' }] }, w), []);
   assert.deepEqual(verifiedWords({ ...lexicon, entries: [{ ...first, verificationStatus: 'candidate' }, first] }, w), []);
@@ -120,32 +123,32 @@ test('duplicates are dropped whatever their order, number or content, so a word 
   assert.equal(new Set(lexicon.entries.map((e: { hanzi: string }) => e.hanzi)).size, lexicon.entries.length);
 });
 
-test('exact playability: one dictionary entry with exactly the reviewed reading, whole Han words of three or more characters, one syllable per character', () => {
+for (const version of EXTERNAL_VERSIONS) test(`${version}: exact playability: one dictionary entry with exactly the reviewed reading, whole Han words of three or more characters, one syllable per character`, () => {
   const good = { ...first, sources: ['CC-CEDICT', web] };
   const w = only(first.hanzi);
   assert.equal(w.length, 1);
-  assert.deepEqual(verifiedWords(v11([good]), w), [first.hanzi]);
-  assert.deepEqual(verifiedWords(v11([good]), []), []);                                              // not in the dictionary
-  assert.deepEqual(verifiedWords(v11([good]), [{ ...w[0], pinyin: w[0].pinyin.replace(/\d/, m => String((Number(m) % 4) + 1)) }]), []);   // another tone
-  assert.deepEqual(verifiedWords(v11([good]), [{ ...w[0], pinyin: w[0].pinyin.toUpperCase() }]), []);
-  assert.deepEqual(verifiedWords(v11([good]), [{ ...w[0], pinyin: ` ${w[0].pinyin}` }]), []);        // no trimming or other tolerance
+  assert.deepEqual(verifiedWords(v11([good], version), w), [first.hanzi]);
+  assert.deepEqual(verifiedWords(v11([good], version), []), []);                                              // not in the dictionary
+  assert.deepEqual(verifiedWords(v11([good], version), [{ ...w[0], pinyin: w[0].pinyin.replace(/\d/, m => String((Number(m) % 4) + 1)) }]), []);   // another tone
+  assert.deepEqual(verifiedWords(v11([good], version), [{ ...w[0], pinyin: w[0].pinyin.toUpperCase() }]), []);
+  assert.deepEqual(verifiedWords(v11([good], version), [{ ...w[0], pinyin: ` ${w[0].pinyin}` }]), []);        // no trimming or other tolerance
   // the dictionary lists the word twice: with the same reading it is still one reading; with two readings it is ambiguous and not published
-  assert.deepEqual(verifiedWords(v11([good]), [w[0], { ...w[0] }]), [first.hanzi]);
-  assert.deepEqual(verifiedWords(v11([good]), [w[0], { ...w[0], pinyin: 'other1 other2 other3 other4' }]), []);
-  assert.deepEqual(verifiedWords(v11([good]), [{ ...w[0], pinyin: 'other1 other2 other3 other4' }, w[0]]), []);
+  assert.deepEqual(verifiedWords(v11([good], version), [w[0], { ...w[0] }]), [first.hanzi]);
+  assert.deepEqual(verifiedWords(v11([good], version), [w[0], { ...w[0], pinyin: 'other1 other2 other3 other4' }]), []);
+  assert.deepEqual(verifiedWords(v11([good], version), [{ ...w[0], pinyin: 'other1 other2 other3 other4' }, w[0]]), []);
   // the word itself
   const make = (hanzi: string, pinyin: string, traditional = hanzi) => ({ ...good, hanzi, pinyin, traditional });
   const entry = (hanzi: string, pinyin: string) => ({ ...w[0], simplified: hanzi, pinyin, wordLength: [...hanzi].length });
-  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4')]), [entry('自相矛盾', 'zi4 xiang1 mao2 dun4')]), ['自相矛盾']);
-  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4')]), [entry('自相矛盾', 'zi4 xiang1 mao2')]), []);                  // reading of another length
-  assert.deepEqual(verifiedWords(v11([make('自相', 'zi4 xiang1')]), [entry('自相', 'zi4 xiang1')]), []);                                      // two characters
-  assert.deepEqual(verifiedWords(v11([make('自相矛盾 ', 'zi4 xiang1 mao2 dun4 ')]), [entry('自相矛盾 ', 'zi4 xiang1 mao2 dun4 ')]), []);       // not only Han
-  assert.deepEqual(verifiedWords(v11([make('自相矛A', 'zi4 xiang1 mao2 a1')]), [entry('自相矛A', 'zi4 xiang1 mao2 a1')]), []);
-  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4', 'zi')]), [entry('自相矛盾', 'zi4 xiang1 mao2 dun4')]), []);   // the traditional form must be Han too
-  assert.deepEqual(verifiedWords(v11([{ ...good, type: 'proverb' }]), w), []);
-  assert.deepEqual(verifiedWords(v11([{ ...good, type: undefined }]), w), []);
-  assert.deepEqual(verifiedWords(v11([{ ...good, hanzi: undefined }]), w), []);
-  assert.deepEqual(verifiedWords(v11([{ ...good, hanzi: 5 }]), w), []);
+  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4')], version), [entry('自相矛盾', 'zi4 xiang1 mao2 dun4')]), ['自相矛盾']);
+  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4')], version), [entry('自相矛盾', 'zi4 xiang1 mao2')]), []);                  // reading of another length
+  assert.deepEqual(verifiedWords(v11([make('自相', 'zi4 xiang1')], version), [entry('自相', 'zi4 xiang1')]), []);                                      // two characters
+  assert.deepEqual(verifiedWords(v11([make('自相矛盾 ', 'zi4 xiang1 mao2 dun4 ')], version), [entry('自相矛盾 ', 'zi4 xiang1 mao2 dun4 ')]), []);       // not only Han
+  assert.deepEqual(verifiedWords(v11([make('自相矛A', 'zi4 xiang1 mao2 a1')], version), [entry('自相矛A', 'zi4 xiang1 mao2 a1')]), []);
+  assert.deepEqual(verifiedWords(v11([make('自相矛盾', 'zi4 xiang1 mao2 dun4', 'zi')], version), [entry('自相矛盾', 'zi4 xiang1 mao2 dun4')]), []);   // the traditional form must be Han too
+  assert.deepEqual(verifiedWords(v11([{ ...good, type: 'proverb' }], version), w), []);
+  assert.deepEqual(verifiedWords(v11([{ ...good, type: undefined }], version), w), []);
+  assert.deepEqual(verifiedWords(v11([{ ...good, hanzi: undefined }], version), w), []);
+  assert.deepEqual(verifiedWords(v11([{ ...good, hanzi: 5 }], version), w), []);
 });
 
 test('whatever the data version, every published word is exactly one playable word of the game dictionary and gets its bonus', () => {
@@ -164,7 +167,7 @@ test('whatever the data version, every published word is exactly one playable wo
   for (const key of ['', '成语', 'chengyu', '一举两得 ', '一举两得啊']) assert.equal(isVerifiedChengyu(key), false, key);
 });
 
-test('the build script reads the version through the shared function, so 1.1.0 data and unknown versions behave as tested', () => {
+test('the build script reads the version through the shared function, so 1.1.0 and 1.2.0 data and unknown versions behave as tested', () => {
   const build = readFileSync('scripts/build-chengyu.ts', 'utf8');
   assert.match(build, /verifiedWords\(data, dictionary\)/);
   const cwd = mkdtempSync(join(tmpdir(), 'chengyu-'));
@@ -178,8 +181,10 @@ test('the build script reads the version through the shared function, so 1.1.0 d
       execFileSync(process.execPath, ['--import', require.resolve('tsx'), resolve('scripts/build-chengyu.ts')], { cwd, stdio: 'pipe' });
       return JSON.parse(readFileSync(path, 'utf8'));
     };
-    assert.deepEqual(run(v11([{ ...first, sources: ['CC-CEDICT', web] }])), [first.hanzi]);
-    assert.deepEqual(run(v11([{ ...first, sources: ['CC-CEDICT'] }])), []);
+    for (const version of EXTERNAL_VERSIONS) {
+      assert.deepEqual(run(v11([{ ...first, sources: ['CC-CEDICT', web] }], version)), [first.hanzi], version);
+      assert.deepEqual(run(v11([{ ...first, sources: ['CC-CEDICT'] }], version)), [], version);
+    }
     assert.deepEqual(run({ ...lexicon, version: '9.9.9', entries: [first] }), []);                    // an unknown version replaces a stale index with an empty one
   } finally {
     rmSync(cwd, { recursive: true, force: true });

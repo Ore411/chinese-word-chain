@@ -4,9 +4,10 @@ import type { WordEntry } from '../src/lib/gameRules';
  * The data versions this build understands. Any other version (or none) is not guessed at: it yields no verified words, so the game only keeps the length bonuses.
  *   1.0.0  every record names CC-CEDICT as a source.
  *   1.1.0  the same, and every record also names at least one external https:// source next to CC-CEDICT.
+ *   1.2.0  exactly the rules of 1.1.0.
  */
-export const SUPPORTED_LEXICON_VERSIONS: readonly string[] = ['1.0.0', '1.1.0'];
-const EXTERNAL_SOURCE_VERSIONS: readonly string[] = ['1.1.0'];
+export const SUPPORTED_LEXICON_VERSIONS: readonly string[] = ['1.0.0', '1.1.0', '1.2.0'];
+const EXTERNAL_SOURCE_VERSIONS: readonly string[] = ['1.1.0', '1.2.0'];
 
 /** An absolute https URL with a host; anything else (http, relative, other schemes, plain text) is not an external source. */
 export function isHttpsSource(source: unknown): boolean {

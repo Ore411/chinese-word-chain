@@ -1,6 +1,6 @@
 # MandoMino Chengyu Lexicon – 成语词典
 
-LEX-01 · Version 1.1.0 · 25.12.2026 · lokal getestet · Basis 69776c2
+LEX-02 · Version 1.2.0 · 25.12.2026 · lokal getestet · Basis 33983fc
 
 ## Punkte im Spiel
 
@@ -36,13 +36,22 @@ Für spätere Erweiterungen sind optionale Felder `difficulty`, `frequencyBand`,
 | Ohne Zusatzbeleg | 660 |
 | Lesung offen | 9 |
 | Zusätzlich bestätigt, bisher ohne Markierung | 5 |
-| Bestätigt und mit dem Spiel kompatibel | **4.023** |
+| Bestand 1.1.0 | 4.023 |
+| LEX-02 zusätzlich bestätigt | 149 |
+| Noch offen nach LEX-02 | 520 |
+| Bestätigt und mit dem Spiel kompatibel | **4.172** |
 
 Die erste Auswahl entstand durch Sichtung von Lesung und Bedeutung für konkrete, im Unterricht gut erklärbare Wendungen. Bildhafte Geschichten, wiederkehrende Gesprächssituationen und leicht erkennbare Muster hatten Vorrang. Die Einstufung ist eine redaktionelle KI-Erstprüfung. Eine unabhängige Prüfung durch Mandarin-Lehrkräfte steht aus. Keine automatische Übernahme allein wegen der Länge oder eines englischen Stichworts.
 
 固定词组, 外来成语, 成语接龙, 习惯用法 und 习惯用语 bezeichnen sprachliche Kategorien oder ein Spiel. Sie bleiben reguläre Wörter. 自相矛盾, 恍然大悟, 七上八下, 一心一意 und 百闻不如一见 wurden zusätzlich anhand der verlinkten Wörterbucheinträge geprüft. 65 der 66 erhalten +2, ein sechs Zeichen langer Eintrag +3. Ausstehende Kandidaten erhalten bis zur Prüfung den normalen Wortlängenbonus.
 
-## Abgleich 1.1.0
+## Abgleich 1.2.0
+
+Alle 669 Rückstellungen aus 1.1.0 wurden erneut abgeglichen. 149 sind jetzt bestätigt, darunter 与日俱进 und 破茧成蝶. 4.171 erhalten +2. 百闻不如一见 bleibt bei +3. Weitere 520 bleiben beim regulären Bonus. 482 Tests, TypeScript für Web und Worker, Produktionsbuild und lokaler Wertungsvergleich aller 669 Fälle bestanden.
+
+Zusätzliche Quellen sind [成語典](https://dict.idioms.moe.edu.tw/), [码谱](https://github.com/mapull/chinese-dictionary/tree/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom) mit Lizenzhinweis in `data/mapull-LICENSE.txt`, [THUOCL](https://github.com/thunlp/THUOCL) sowie Einzelbelege im Datensatz. Exakter Abgleich mit den Spielzeichen und Lesungen, bei abweichenden Lesungen gezielte Einzelrecherche. Der Anhang des 成語典 und THUOCL genügen jeweils allein nicht. Keine Übernahme fremder Artikel oder Frequenzen. Kriterien und Einzelfälle im iCloud-Prüfbericht LEX-02.
+
+## Historischer Abgleich 1.1.0
 
 4.022 Einträge erhalten +2, 百闻不如一见 weiterhin +3. Die 669 ungeklärten Fälle bleiben bei +1. Alle 4.626 Kandidaten wurden automatisiert abgeglichen, strittige Fälle zusätzlich gezielt geprüft. Kurzform und Spiel-Pinyin müssen exakt passen. Die Chengyu-Kategorie muss extern für die Kurz- oder Langform belegt sein. Bei chinese-xinhua als einziger Gegenquelle wurden die Silben ohne Ton verglichen. Keine Übernahme externer Glossare, Lernstufen oder Themen. Die Quellenprüfung beim Build verlangt ab 1.1.0 zusätzlich zu CC-CEDICT einen HTTPS-Link. Sie ersetzt keine redaktionelle Prüfung. Das Audit führt ungeklärte Fälle weiter unter pending. Einzelentscheidungen im iCloud-Bericht LEX-01.
 

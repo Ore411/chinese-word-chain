@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "CC-BY-SA-4.0",
-  "attribution": "CC-CEDICT contributors via cedict-json 1.2.0, https://www.mdbg.net/chinese/dictionary?page=cc-cedict — selection and classification by MandoMino. https://creativecommons.org/licenses/by-sa/4.0/ Headword checks by MandoMino against Wiktionary contributors (en:Mandarin chengyu, zh:漢語成語, CC BY-SA 4.0, linked per entry) and PWXCOO chinese-xinhua (MIT, see data/chinese-xinhua-LICENSE.txt).",
+  "attribution": "CC-CEDICT contributors via cedict-json 1.2.0, https://www.mdbg.net/chinese/dictionary?page=cc-cedict — selection and classification by MandoMino. https://creativecommons.org/licenses/by-sa/4.0/ Headword checks by MandoMino against Wiktionary contributors (en:Mandarin chengyu, zh:漢語成語, CC BY-SA 4.0, linked per entry) and PWXCOO chinese-xinhua (MIT, see data/chinese-xinhua-LICENSE.txt). 1.2.0 cross-checks: Taiwan Ministry of Education 成語典, 码谱 Chinese Dictionary (MIT, data/mapull-LICENSE.txt), THUOCL and individual references. No external definitions imported.",
   "entries": [
     {
       "hanzi": "一举两得",
@@ -52488,6 +52488,1895 @@
       "sources": [
         "CC-CEDICT",
         "https://github.com/pwxcoo/chinese-xinhua/blob/master/data/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "一言不合",
+      "traditional": "一言不合",
+      "pinyin": "yi1 yan2 bu4 he2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=10871",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "一语不发",
+      "traditional": "一語不發",
+      "pinyin": "yi1 yu3 bu4 fa1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14712",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "一蹴即至",
+      "traditional": "一蹴即至",
+      "pinyin": "yi1 cu4 ji2 zhi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuedashi.com/chengyu/42339y.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "不孚众望",
+      "traditional": "不孚眾望",
+      "pinyin": "bu4 fu2 zhong4 wang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt",
+        "https://bkso.baidu.com/item/%E4%B8%8D%E5%AD%9A%E4%BC%97%E6%9C%9B/4698711?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "不理不睬",
+      "traditional": "不理不睬",
+      "pinyin": "bu4 li3 bu4 cai3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "不让须眉",
+      "traditional": "不讓鬚眉",
+      "pinyin": "bu4 rang4 xu1 mei2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26215",
+        "https://chengyu.wanjuanguoxue.com/chengyu/313280bc9.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "乘人不备",
+      "traditional": "乘人不備",
+      "pinyin": "cheng2 ren2 bu4 bei4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=12415",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "事到临头",
+      "traditional": "事到臨頭",
+      "pinyin": "shi4 dao4 lin2 tou2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26349",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "五味杂陈",
+      "traditional": "五味雜陳",
+      "pinyin": "wu3 wei4 za2 chen2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E4%BA%94%E5%91%B3%E6%9D%82%E9%99%88/23270901?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "人五人六",
+      "traditional": "人五人六",
+      "pinyin": "ren2 wu3 ren2 liu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "以一驭万",
+      "traditional": "以一馭萬",
+      "pinyin": "yi3 yi1 yu4 wan4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=20052",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://chacy.tanzidian.cn/jttymo.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "以少胜多",
+      "traditional": "以少勝多",
+      "pinyin": "yi3 shao3 sheng4 duo1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "你争我夺",
+      "traditional": "你爭我奪",
+      "pinyin": "ni3 zheng1 wo3 duo2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=17910",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "偶语弃市",
+      "traditional": "偶語棄市",
+      "pinyin": "ou3 yu3 qi4 shi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/ouyuqishi/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "光前裕后",
+      "traditional": "光前裕後",
+      "pinyin": "guang1 qian2 yu4 hou4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7395",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "凌乱不堪",
+      "traditional": "凌亂不堪",
+      "pinyin": "ling2 luan4 bu4 kan1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26112",
+        "https://www.guoxuedashi.com/chengyu/65476szid.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "刻薄寡恩",
+      "traditional": "刻薄寡恩",
+      "pinyin": "ke4 bo2 gua3 en1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=17022",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "割袍断义",
+      "traditional": "割袍斷義",
+      "pinyin": "ge1 pao2 duan4 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E5%89%B2%E8%A2%8D%E6%96%AD%E4%B9%89/0?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "力尽神危",
+      "traditional": "力盡神危",
+      "pinyin": "li4 jin4 shen2 wei1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "功不可没",
+      "traditional": "功不可沒",
+      "pinyin": "gong1 bu4 ke3 mo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E5%8A%9F%E4%B8%8D%E5%8F%AF%E6%B2%A1/0?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "加官进位",
+      "traditional": "加官進位",
+      "pinyin": "jia1 guan1 jin4 wei4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "勤俭节约",
+      "traditional": "勤儉節約",
+      "pinyin": "qin2 jian3 jie2 yue1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "勤则不匮",
+      "traditional": "勤則不匱",
+      "pinyin": "qin2 ze2 bu4 kui4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "千金难买",
+      "traditional": "千金難買",
+      "pinyin": "qian1 jin1 nan2 mai3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "升斗小民",
+      "traditional": "升斗小民",
+      "pinyin": "sheng1 dou3 xiao3 min2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=9382",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "博识洽闻",
+      "traditional": "博識洽聞",
+      "pinyin": "bo2 shi2 qia4 wen2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/boshiqiawen/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "危而不持",
+      "traditional": "危而不持",
+      "pinyin": "wei1 er2 bu4 chi2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "名重识暗",
+      "traditional": "名重識暗",
+      "pinyin": "ming2 zhong4 shi2 an4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuedashi.com/chengyu/22987m.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "含商咀徵",
+      "traditional": "含商咀徵",
+      "pinyin": "han2 shang1 ju3 zhi3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuguoxue.com/zh-hant/cidian/ci-1dbbd3c740"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "含宫咀徵",
+      "traditional": "含宮咀徵",
+      "pinyin": "han2 gong1 ju3 zhi3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuguoxue.com/cidian/ci-1eaf1353d3"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "呼牛呼马",
+      "traditional": "呼牛呼馬",
+      "pinyin": "hu1 niu2 hu1 ma3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=10910",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "唤雨呼风",
+      "traditional": "喚雨呼風",
+      "pinyin": "huan4 yu3 hu1 feng1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=3718"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "嚎啕大哭",
+      "traditional": "嚎啕大哭",
+      "pinyin": "hao2 tao2 da4 ku1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25880",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "严以律己",
+      "traditional": "嚴以律己",
+      "pinyin": "yan2 yi3 lu:4 ji3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E4%B8%A5%E4%BB%A5%E5%BE%8B%E5%B7%B1/10694515?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "囊中取物",
+      "traditional": "囊中取物",
+      "pinyin": "nang2 zhong1 qu3 wu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=4453",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "夜行昼伏",
+      "traditional": "夜行晝伏",
+      "pinyin": "ye4 xing2 zhou4 fu2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "大包大揽",
+      "traditional": "大包大攬",
+      "pinyin": "da4 bao1 da4 lan3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "大奸似忠",
+      "traditional": "大姦似忠",
+      "pinyin": "da4 jian1 si4 zhong1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=12351",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "女扮男装",
+      "traditional": "女扮男裝",
+      "pinyin": "nu:3 ban4 nan2 zhuang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=27073",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "女生外向",
+      "traditional": "女生外向",
+      "pinyin": "nu:3 sheng1 wai4 xiang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "如簧之舌",
+      "traditional": "如簧之舌",
+      "pinyin": "ru2 huang2 zhi1 she2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt",
+        "https://pedia.cloud.edu.tw/Entry/Detail?title=如簧之舌"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "威福自己",
+      "traditional": "威福自己",
+      "pinyin": "wei1 fu2 zi4 ji3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "嫁鸡随鸡",
+      "traditional": "嫁雞隨雞",
+      "pinyin": "jia4 ji1 sui2 ji1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25341",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "宁静致远",
+      "traditional": "寧靜致遠",
+      "pinyin": "ning2 jing4 zhi4 yuan3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt",
+        "https://bkso.baidu.com/item/%E5%AE%81%E9%9D%99%E8%87%B4%E8%BF%9C/460?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "专美于前",
+      "traditional": "專美於前",
+      "pinyin": "zhuan1 mei3 yu2 qian2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=9623",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "年久失修",
+      "traditional": "年久失修",
+      "pinyin": "nian2 jiu3 shi1 xiu1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=12360",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "年轻气盛",
+      "traditional": "年輕氣盛",
+      "pinyin": "nian2 qing1 qi4 sheng4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "引蛇出洞",
+      "traditional": "引蛇出洞",
+      "pinyin": "yin3 she2 chu1 dong4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "御驾亲征",
+      "traditional": "御駕親征",
+      "pinyin": "yu4 jia4 qin1 zheng1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13280",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "应天顺时",
+      "traditional": "應天順時",
+      "pinyin": "ying4 tian1 shun4 shi2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=22417",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "才华出众",
+      "traditional": "才華出眾",
+      "pinyin": "cai2 hua2 chu1 zhong4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt",
+        "https://bkso.baidu.com/item/%E6%89%8D%E5%8D%8E%E5%87%BA%E4%BC%97/1853680?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "批郤导窾",
+      "traditional": "批郤導窾",
+      "pinyin": "pi1 xi4 dao3 kuan3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14987",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "抵足而卧",
+      "traditional": "抵足而臥",
+      "pinyin": "di3 zu2 er2 wo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=22709",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "挑拨是非",
+      "traditional": "挑撥是非",
+      "pinyin": "tiao3 bo1 shi4 fei1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13146",
+        "https://www.zcdian.com/chengyu/vadjhk.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "舍正从邪",
+      "traditional": "捨正從邪",
+      "pinyin": "she3 zheng4 cong2 xie2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "掩面而泣",
+      "traditional": "掩面而泣",
+      "pinyin": "yan3 mian4 er2 qi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "攀亲道故",
+      "traditional": "攀親道故",
+      "pinyin": "pan1 qin1 dao4 gu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/panqindaogu/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "携家带口",
+      "traditional": "攜家帶口",
+      "pinyin": "xie2 jia1 dai4 kou3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/xiejiadaikou/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "敝屣尊荣",
+      "traditional": "敝屣尊榮",
+      "pinyin": "bi4 xi3 zun1 rong2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14805",
+        "https://www.hanyuguoxue.com/chengyu/ci-1cc190ab99"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "断港绝潢",
+      "traditional": "斷港絕潢",
+      "pinyin": "duan4 gang3 jue2 huang2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=8537",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "日薄崦嵫",
+      "traditional": "日薄崦嵫",
+      "pinyin": "ri4 bo2 Yan1 zi1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuedashi.com/chengyu/28674r.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "时隐时现",
+      "traditional": "時隱時現",
+      "pinyin": "shi2 yin3 shi2 xian4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "智珠在握",
+      "traditional": "智珠在握",
+      "pinyin": "zhi4 zhu1 zai4 wo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuemeng.com/chengyu/36951.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "暗察明访",
+      "traditional": "暗察明訪",
+      "pinyin": "an4 cha2 ming2 fang3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "业荒于嬉",
+      "traditional": "業荒於嬉",
+      "pinyin": "ye4 huang1 yu2 xi1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuemeng.com/chengyu/19410.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "标新取异",
+      "traditional": "標新取異",
+      "pinyin": "biao1 xin1 qu3 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=4271",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "欲取姑与",
+      "traditional": "欲取姑與",
+      "pinyin": "yu4 qu3 gu1 yu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://zhonghuachengyu.18dao.net/zh-hans/%E4%B8%AD%E8%8F%AF%E6%88%90%E8%AA%9E/%E6%AC%B2%E5%8F%96%E5%A7%91%E8%88%87"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "欺以其方",
+      "traditional": "欺以其方",
+      "pinyin": "qi1 yi3 qi2 fang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=17883",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "死中求生",
+      "traditional": "死中求生",
+      "pinyin": "si3 zhong1 qiu2 sheng1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=11259",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "死而不僵",
+      "traditional": "死而不僵",
+      "pinyin": "si3 er2 bu4 jiang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "殷忧启圣",
+      "traditional": "殷憂啟聖",
+      "pinyin": "yin1 you1 qi3 sheng4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=9669",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "流光溢彩",
+      "traditional": "流光溢彩",
+      "pinyin": "liu2 guang1 yi4 cai3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://rqxh.net/article/view.aspx?id=7972"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "清风劲节",
+      "traditional": "清風勁節",
+      "pinyin": "qing1 feng1 jing4 jie2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=24696",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "濡沫涸辙",
+      "traditional": "濡沫涸轍",
+      "pinyin": "ru2 mo4 he2 zhe2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=4445",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "无休无止",
+      "traditional": "無休無止",
+      "pinyin": "wu2 xiu1 wu2 zhi3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://bkso.baidu.com/item/%E6%97%A0%E4%BC%91%E6%97%A0%E6%AD%A2/50989523"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "无话不谈",
+      "traditional": "無話不談",
+      "pinyin": "wu2 hua4 bu4 tan2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14815",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "烟熏火燎",
+      "traditional": "煙燻火燎",
+      "pinyin": "yan1 xun1 huo3 liao3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://bkso.baidu.com/item/%E7%83%9F%E7%86%8F%E7%81%AB%E7%87%8E/1558571"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "物各有主",
+      "traditional": "物各有主",
+      "pinyin": "wu4 ge4 you3 zhu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=11367",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "狗窦大开",
+      "traditional": "狗竇大開",
+      "pinyin": "gou3 dou4 da4 kai1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14991",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "狗胆包天",
+      "traditional": "狗膽包天",
+      "pinyin": "gou3 dan3 bao1 tian1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "甘言蜜语",
+      "traditional": "甘言蜜語",
+      "pinyin": "gan1 yan2 mi4 yu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "生拉活扯",
+      "traditional": "生拉活扯",
+      "pinyin": "sheng1 la1 huo2 che3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "生死有命",
+      "traditional": "生死有命",
+      "pinyin": "sheng1 si3 you3 ming4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=20530",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "生炒热卖",
+      "traditional": "生炒熱賣",
+      "pinyin": "sheng1 chao3 re4 mai4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "男扮女装",
+      "traditional": "男扮女裝",
+      "pinyin": "nan2 ban4 nu:3 zhuang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuguoxue.com/chengyu/ci-1d8ef8ddde"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "疏谋少略",
+      "traditional": "疎謀少略",
+      "pinyin": "shu1 mou2 shao3 lu:e4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "疏水箪瓢",
+      "traditional": "疏水簞瓢",
+      "pinyin": "shu1 shui3 dan1 piao2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25204",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "发奋有为",
+      "traditional": "發奮有為",
+      "pinyin": "fa1 fen4 you3 wei2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "白苋紫茄",
+      "traditional": "白莧紫茄",
+      "pinyin": "bai2 xian4 zi3 qie2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "皓齿朱唇",
+      "traditional": "皓齒硃唇",
+      "pinyin": "hao4 chi3 zhu1 chun2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.tanzidian.cn/chacd/eihvip.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "目不转瞬",
+      "traditional": "目不轉瞬",
+      "pinyin": "mu4 bu4 zhuan3 shun4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5435"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "目眩神迷",
+      "traditional": "目眩神迷",
+      "pinyin": "mu4 xuan4 shen2 mi2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13085",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "目空四海",
+      "traditional": "目空四海",
+      "pinyin": "mu4 kong1 si4 hai3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=2348",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "相机而行",
+      "traditional": "相機而行",
+      "pinyin": "xiang4 ji1 er2 xing2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "相体裁衣",
+      "traditional": "相體裁衣",
+      "pinyin": "xiang4 ti3 cai2 yi1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "眼瞎耳聋",
+      "traditional": "眼瞎耳聾",
+      "pinyin": "yan3 xia1 er3 long2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "知冷知热",
+      "traditional": "知冷知熱",
+      "pinyin": "zhi1 leng3 zhi1 re4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/zhilengzhire/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "知书达理",
+      "traditional": "知書達理",
+      "pinyin": "zhi1 shu1 da2 li3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuedashi.com/chengyu/47444z.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "矮小精悍",
+      "traditional": "矮小精悍",
+      "pinyin": "ai3 xiao3 jing1 han4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25200",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "破茧成蝶",
+      "traditional": "破繭成蝶",
+      "pinyin": "po4 jian3 cheng2 die2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E7%A0%B4%E8%8C%A7%E6%88%90%E8%9D%B6/4840?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "碧草如茵",
+      "traditional": "碧草如茵",
+      "pinyin": "bi4 cao3 ru2 yin1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=15448",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "神劳形瘁",
+      "traditional": "神勞形瘁",
+      "pinyin": "shen2 lao2 xing2 cui4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23913",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "祸福与共",
+      "traditional": "禍福與共",
+      "pinyin": "huo4 fu2 yu3 gong4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26451",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "穷家富路",
+      "traditional": "窮家富路",
+      "pinyin": "qiong2 jia1 fu4 lu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13253",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "穷家薄业",
+      "traditional": "窮家薄業",
+      "pinyin": "qiong2 jia1 bo2 ye4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "节上生枝",
+      "traditional": "節上生枝",
+      "pinyin": "jie2 shang4 sheng1 zhi1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1973",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "粘皮带骨",
+      "traditional": "粘皮帶骨",
+      "pinyin": "nian2 pi2 dai4 gu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=16658",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "细皮嫩肉",
+      "traditional": "細皮嫩肉",
+      "pinyin": "xi4 pi2 nen4 rou4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "细声细气",
+      "traditional": "細聲細氣",
+      "pinyin": "xi4 sheng1 xi4 qi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23123",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "丝毫不差",
+      "traditional": "絲毫不差",
+      "pinyin": "si1 hao2 bu4 cha1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25962",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "罄笔难书",
+      "traditional": "罄筆難書",
+      "pinyin": "qing4 bi3 nan2 shu1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "羞愧难当",
+      "traditional": "羞愧難當",
+      "pinyin": "xiu1 kui4 nan2 dang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "翘首以待",
+      "traditional": "翹首以待",
+      "pinyin": "qiao2 shou3 yi3 dai4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "老马嘶风",
+      "traditional": "老馬嘶風",
+      "pinyin": "lao3 ma3 si1 feng1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=20871",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "老骥嘶风",
+      "traditional": "老驥嘶風",
+      "pinyin": "lao3 ji4 si1 feng1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "聚萤映雪",
+      "traditional": "聚螢映雪",
+      "pinyin": "ju4 ying2 ying4 xue3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25315",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "胡诌乱傍",
+      "traditional": "胡謅亂傍",
+      "pinyin": "hu2 zhou1 luan4 bang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "能歌善舞",
+      "traditional": "能歌善舞",
+      "pinyin": "neng2 ge1 shan4 wu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "脱骨换胎",
+      "traditional": "脫骨換胎",
+      "pinyin": "tuo1 gu3 huan4 tai1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "腹背相亲",
+      "traditional": "腹背相親",
+      "pinyin": "fu4 bei4 xiang1 qin1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "与日俱进",
+      "traditional": "與日俱進",
+      "pinyin": "yu3 ri4 ju4 jin4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "舌灿莲花",
+      "traditional": "舌燦蓮花",
+      "pinyin": "she2 can4 lian2 hua1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://bkso.baidu.com/item/%E8%88%8C%E7%81%BF%E8%8E%B2%E8%8A%B1/791812?fromModule=lemma_inlink"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "花貌蓬心",
+      "traditional": "花貌蓬心",
+      "pinyin": "hua1 mao4 peng2 xin1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "茫然失措",
+      "traditional": "茫然失措",
+      "pinyin": "mang2 ran2 shi1 cuo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "荒烟蔓草",
+      "traditional": "荒煙蔓草",
+      "pinyin": "huang1 yan1 man4 cao3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25951",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "万里江山",
+      "traditional": "萬里江山",
+      "pinyin": "wan4 li3 jiang1 shan1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "葬玉埋香",
+      "traditional": "葬玉埋香",
+      "pinyin": "zang4 yu4 mai2 xiang1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13936",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "蓝田种玉",
+      "traditional": "藍田種玉",
+      "pinyin": "lan2 tian2 zhong4 yu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13091",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "虚席以待",
+      "traditional": "虛席以待",
+      "pinyin": "xu1 xi2 yi3 dai4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "螳螂捕蝉",
+      "traditional": "螳螂捕蟬",
+      "pinyin": "tang2 lang2 bu3 chan2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1096",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://github.com/thunlp/THUOCL/blob/master/data/THUOCL_chengyu.txt"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "行不顾言",
+      "traditional": "行不顧言",
+      "pinyin": "xing2 bu4 gu4 yan2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=16818",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "视同手足",
+      "traditional": "視同手足",
+      "pinyin": "shi4 tong2 shou3 zu2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://m.cidianwang.com/cy/s/shitongshouzu47875.htm"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "词人墨客",
+      "traditional": "詞人墨客",
+      "pinyin": "ci2 ren2 mo4 ke4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "誓死不从",
+      "traditional": "誓死不從",
+      "pinyin": "shi4 si3 bu4 cong2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "猫哭耗子",
+      "traditional": "貓哭耗子",
+      "pinyin": "mao1 ku1 hao4 zi5",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14950",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuguoxue.com/chengyu/ci-64b1bef7d"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "轻浪浮薄",
+      "traditional": "輕浪浮薄",
+      "pinyin": "qing1 lang4 fu2 bo2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23272",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "转面无情",
+      "traditional": "轉面無情",
+      "pinyin": "zhuan3 mian4 wu2 qing2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.gushiju.net/chengyu/%E8%BD%AC%E9%9D%A2%E6%97%A0%E6%83%85"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "近朱近墨",
+      "traditional": "近朱近墨",
+      "pinyin": "jin4 zhu1 jin4 mo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26575",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "连滚带爬",
+      "traditional": "連滾帶爬",
+      "pinyin": "lian2 gun3 dai4 pa2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "钳马衔枚",
+      "traditional": "鉗馬銜枚",
+      "pinyin": "qian2 ma3 xian2 mei2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=24083",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "闭口不谈",
+      "traditional": "閉口不談",
+      "pinyin": "bi4 kou3 bu4 tan2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.hanyuword.com/chengyu/bikoubutan/"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "隆情厚谊",
+      "traditional": "隆情厚誼",
+      "pinyin": "long2 qing2 hou4 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "随风倒柳",
+      "traditional": "隨風倒柳",
+      "pinyin": "sui2 feng1 dao3 liu3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://chengyu.100xgj.com/ci/e7a49a81"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "难舍难离",
+      "traditional": "難捨難離",
+      "pinyin": "nan2 she3 nan2 li2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.guoxuedashi.com/chengyu/23829n.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "颓垣断壁",
+      "traditional": "頹垣斷壁",
+      "pinyin": "tui2 yuan2 duan4 bi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json",
+        "https://www.gujimi.com/chengyu/35107t.html"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "饮流怀源",
+      "traditional": "飲流懷源",
+      "pinyin": "yin3 liu2 huai2 yuan2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=2188",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "高低不就",
+      "traditional": "高低不就",
+      "pinyin": "gao1 di1 bu4 jiu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "黑白不分",
+      "traditional": "黑白不分",
+      "pinyin": "hei1 bai2 bu4 fen1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=25795",
+        "https://github.com/mapull/chinese-dictionary/blob/e804ada333b68afddfdccbe8dcc938a72da157a7/idiom/idiom.json"
+      ],
+      "themes": []
+    },
+    {
+      "hanzi": "齐人之福",
+      "traditional": "齊人之福",
+      "pinyin": "Qi2 ren2 zhi1 fu2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=11028",
+        "https://www.zcdian.com/chengyu/mor3gm.html"
       ],
       "themes": []
     }
