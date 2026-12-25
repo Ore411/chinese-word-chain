@@ -56,6 +56,8 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     'there is no bonus for length',
     '<b>Same group + final:</b>',
     'Syllables without an initial (a, an, e, er …) only link to each other',
+    '<b>The stones at the table</b> show every sound that connects',
+    'any word of two or more syllables that starts with it, in any reading',
     'The neutral <span lang="zh-CN">么</span> (me) is the one special case',
     '<b>One-character words</b> must be on the list of everyday words and connect by sound',
     'the middle third ×2 (gold) and the last third ×1 (red)',

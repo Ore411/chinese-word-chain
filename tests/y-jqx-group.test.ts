@@ -194,15 +194,15 @@ test('the table shows the hint from continuationHint (same functions as the scor
   assert.match(table, /continuationHint\(current\.pinyin, current\.lastChar\)/);
   assert.doesNotMatch(table, /relatedInitials|lastSyllableOf/);
   assert.match(table, /hint\.group \?\? 'Matching final'/);
-  assert.match(table, /hint\.spellings\.join\(' · '\)/);
   assert.match(table, /<MahjongTile key=\{i\} char=\{i\} small letters \/>/);                 // the initials are tiles
-  assert.match(table, /<MahjongTile char=\{hint\.final\} small letters last \/>/);              // the final is a tile of its own
+  assert.match(table, /<MahjongTile char=\{f\} small letters last \/>/);                       // every final is a tile of its own
+  assert.doesNotMatch(table, /spellings\.join/);                                                // and no spelled list
 });
 
 test('compact mats retain the word and connection tiles after secondary notes collapse', () => {
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
   assert.match(css, /@container \(max-height: 440px\) \{[\s\S]*?\.ruleLabel, \.ruleNote \{ display: none; \}/);
-  // on a small mat the line under the tiles goes first, and the rest keeps clear of the gold edge
-  assert.match(css, /@container \(max-height: 270px\) \{[\s\S]*?\.continue \{ margin: 0 10px 14px;[\s\S]*?\.ruleSpellings \{ display: none; \}/);
+  // on a small mat every option stays, the mat scrolls inside, and the stones keep clear of the gold edge
+  assert.match(css, /@container \(max-height: 270px\) \{[\s\S]*?\.continue \{ margin: 0 10px 14px;/);
   assert.doesNotMatch(css, /\.(?:pinyin|meaning|gloss|rule|ruleTiles)\b[^{}]*\{[^}]*display:\s*none/);
 });

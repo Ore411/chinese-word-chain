@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
-import { continuationHint } from '@/lib/continuation';
+import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import { setMuted } from '@/lib/sound';
 import HangingSign from '@/components/HangingSign';
@@ -66,6 +66,53 @@ function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }
       <span className={styles.seconds}>
         <span>{timeRemaining}</span>s · ×<span>{multiplier}</span>
       </span>
+    </div>
+  );
+}
+
+/**
+ * The hint under the word on the mat (UI-13): every syllable that connects, as small stones. The initials, one gold plus, then the final(s) as gold-framed
+ * stones with a gold slash between them (en / eng); a group of initials that does not share its finals has its own plus, and groups are told apart by a slash.
+ * A syllable without an initial has no plus. Finals are written the way the syllable is written after the initial (w + ei, y + an, b p m f w + o).
+ * Next to them stands the same character as a small option of its own: any word of two or more syllables that starts with it, in any reading (no word is named).
+ * Exported for the design-system preview.
+ */
+export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
+  return (
+    <div className={styles.rule}>
+      <span className={styles.ruleLabel}>{hint.group ?? 'Matching final'}</span>
+      {hint.units.length > 0 && (
+        <div className={`${styles.ruleTiles} ${styles.ruleTilesPair}`} role="group" aria-label={describeUnits(hint.units)}>
+          {hint.units.map((unit, u) => (
+            <Fragment key={u}>
+              {u > 0 && <span className={styles.ruleSlash} aria-hidden="true">/</span>}
+              <span className={styles.ruleUnit}>
+                {unit.initials.length > 0 && (
+                  <span className={styles.ruleInitials}>
+                    {unit.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
+                  </span>
+                )}
+                <span className={styles.ruleFinals}>
+                  {unit.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
+                  {unit.finals.map((f, k) => (
+                    <Fragment key={f}>
+                      {k > 0 && <span className={styles.ruleSlash} aria-hidden="true">/</span>}
+                      <MahjongTile char={f} small letters last />
+                    </Fragment>
+                  ))}
+                </span>
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      )}
+      {hint.sameCharacter && (
+        <div className={styles.ruleSame} role="group" aria-label={sameCharacterLabel(hint.sameCharacter)}>
+          <MahjongTile char={hint.sameCharacter} small />
+          <span className={styles.ruleSameText} aria-hidden="true">Same character<span className={styles.ruleSameMore}> · 2+ syllables · any reading</span></span>
+        </div>
+      )}
+      {hint.note && <span className={styles.ruleNote}>{hint.note}</span>}
     </div>
   );
 }
@@ -143,23 +190,13 @@ export default function TeahouseTable({
                     <MahjongTile char={current.lastChar} small last />
                   </div>
                 </div>
-                {hint && (
-                  <div className={styles.rule}>
-                    <span className={styles.ruleLabel}>{hint.group ?? 'Matching final'}</span>
-                    <div className={styles.ruleTiles} role="group" aria-label={`${hint.initials.length ? hint.initials.join(', ') + ' plus ' : 'Matching final '}${hint.final}`}>
-                      {hint.initials.map(i => <MahjongTile key={i} char={i} small letters />)}
-                      {hint.initials.length > 0 && <span className={styles.rulePlus} aria-hidden="true">+</span>}
-                      <MahjongTile char={hint.final} small letters last />
-                    </div>
-                    {hint.spellings.length > 0 && <span className={styles.ruleSpellings}>{hint.spellings.join(' · ')}</span>}
-                    {hint.additional && <span className={styles.otherSpellings}>Also · {hint.additional.join(' · ')}</span>}
-                    {hint.alsoFinal && <span className={styles.ruleNote}>Both {hint.final} and {hint.alsoFinal} match.</span>}
-                    {hint.note && <span className={styles.ruleNote}>{hint.note}</span>}
-                  </div>
-                )}
+                {hint && <ContinuationRule hint={hint} />}
               </div>
             </div>
           </MahjongMat>
+
+          {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
+          {hint && <div className={styles.typingHint}><ContinuationRule hint={hint} /></div>}
 
           <div className={styles.entry} data-score-anchor="entry">
             {notice}

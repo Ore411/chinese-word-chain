@@ -7,6 +7,8 @@ import {
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { ScorePopupView } from '@/components/ScorePopup';
+import { ContinuationRule } from '@/components/TeahouseTable';
+import { continuationHint } from '@/lib/continuation';
 import styles from './designSystemPreview.module.css';
 import { GAME_NAME, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
 
@@ -209,6 +211,22 @@ export default function DesignSystemPreview() {
             <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
             <TeahouseNotification compact tone="success" title="Same character +3" trailing="+9">(3) × 3 speed = +9 pts</TeahouseNotification>
             <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
+          </div>
+        </Section>
+
+        <Section title="Game table: connection hint as stones (UI-12, UI-13)" note="Every syllable that connects, as small stones: the initials, a gold plus, then the final(s) as gold-framed stones with a gold slash (en / eng); a group with other initials has its own plus and is told apart by a slash; no plus without initials. Finals are written as after the initial (w + ei, y + an). The group of the current syllable comes first. Below the stones, the same character is an option of its own (two or more syllables, any reading) and names no word. There are no text lists. The same hint moves above the input while the keyboard is open on a narrow phone.">
+          <div className={styles.col}>
+            {([['因为 wei', 'yin1 wei4', '为'], ['你们 men', 'ni3 men5', '们'], ['基本上 shang', 'ji1 ben3 shang4', '上'], ['森林 lin', 'sen1 lin2', '林'], ['一点 dian', 'yi1 dian3', '点'], ['柔软 ruan', 'rou2 ruan3', '软'], ['鲜嫩 nen', 'xian1 nen4', '嫩'], ['作文 wen', 'zuo4 wen2', '文'], ['蔓延 yan', 'man4 yan2', '延'], ['平安 an', 'ping2 an1', '安'], ['广播 bo (o / uo)', 'guang3 bo1', '播'], ['公共 gong (ong / iong)', 'gong1 gong4', '共'], ['什么 me', 'shen2 me5', '么'], ['时间 jian', 'shi2 jian1', '间'], ['快乐 le', 'kuai4 le4', '乐'], ['女儿 er', 'nu:3 er2', '儿']] as const).map(([label, pinyin, last]) => {
+              const hint = continuationHint(pinyin, last);
+              return (
+                <div key={label} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 9rem) minmax(0, 360px)', gap: 12, alignItems: 'center' }}>
+                  <span>{label}</span>
+                  <div style={{ display: 'grid', height: 190 }}>
+                    <MahjongMat>{hint && <div style={{ margin: 'auto', padding: '0 12px' }}><ContinuationRule hint={hint} /></div>}</MahjongMat>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </Section>
 

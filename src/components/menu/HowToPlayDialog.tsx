@@ -63,6 +63,9 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
             <b>Same group + final:</b> the first sound of the new word must be in the same group as the last sound of the previous word, and the final must be the same or a close one. The groups are {GROUPS_TEXT.join(' · ')}. Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng. Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).
           </p>
           <p className={styles.note}>
+            <b>The stones at the table</b> show every sound that connects: the first sounds, a plus and the ending, and a slash between choices (<i>b p m f + en / eng</i>). The stone with the last character is the <b>same character</b> option: any word of two or more syllables that starts with it, in any reading.
+          </p>
+          <p className={styles.note}>
             The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.
           </p>
           <p className={styles.note}>

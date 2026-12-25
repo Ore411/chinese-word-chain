@@ -175,6 +175,7 @@ test('mobile layout: the hint is built from small tiles, a plus and a final tile
   assert.match(table, /<span className=\{styles\.continueSyllable\}[^>]*>\{hint\.syllable\}<\/span>/);
   assert.ok(table.indexOf('styles.continueSyllable') < table.indexOf('styles.continueTile'), 'the pinyin comes before the character tile');
   assert.match(table, /styles\.rulePlus/);
+  assert.match(table, /styles\.ruleSlash/);
   const css = readFileSync('src/components/teahouse.module.css', 'utf-8');
   assert.match(css, /\.ruleTiles \{ --small-tile-width: 30px;/);
   assert.match(css, /@container \(max-height: 270px\) \{[\s\S]*?\.ruleTiles \{ --small-tile-width: 24px;/);

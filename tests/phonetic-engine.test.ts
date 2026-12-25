@@ -238,12 +238,13 @@ test('hints: the neutral 么 shows as me and lists bo po mo fo wo, with the one-
   assert.equal(continuationHint('ge4 ge5', '个')!.note, undefined);                        // no general e–o
 });
 
-test('hints: a word that ends in a bare vowel names the matching final, without initials, and the similar one under Also', () => {
+test('hints: a word that ends in a bare vowel names the matching final, without initials, and the similar one as a second stone', () => {
   assert.deepEqual(primaryHint(real('答案').pinyin), { syllable: 'àn', final: 'an', initials: [], spellings: [] });
   assert.deepEqual(continuationHint(real('答案').pinyin)!.additional, ['ang']);
+  assert.deepEqual(continuationHint(real('答案').pinyin)!.units, [{ initials: [], finals: ['an', 'ang'] }]);
   const table = readFileSync('src/components/TeahouseTable.tsx', 'utf-8');
   assert.match(table, /'Matching final'/);
-  assert.match(table, /hint\.initials\.length > 0 && <span className=\{styles\.rulePlus\}/, 'no plus sign without initials');
+  assert.match(table, /unit\.initials\.length > 0 && <span className=\{styles\.rulePlus\}/, 'no plus sign without initials');
   assert.doesNotMatch(table, /Allowed: any initial/);
 });
 

@@ -138,7 +138,7 @@ test('the rule has one implementation (browser, Worker, hint) and the texts name
   assert.match(rules, /z c s never link to zh ch sh r/);
   assert.doesNotMatch(rules, /d t n l z c s zh ch sh r/);
   assert.match(read('src/components/menu/HowToPlayDialog.tsx'), /GROUPS_TEXT\.join/);
-  assert.match(read('DESIGN-SYSTEM.md'), /Retroflex \/ 卷舌音, Tongue Body \/ 舌面音; at most seven initial tiles/);
+  assert.match(read('DESIGN-SYSTEM.md'), /Retroflex \/ 卷舌音, Tongue Body \/ 舌面音; at most seven initial stones/);
 });
 
 function entry(pinyin: string): WordEntry {
