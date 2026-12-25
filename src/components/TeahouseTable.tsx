@@ -1,13 +1,13 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import type { HistoryItem } from '@/lib/wordHistory';
 import { isSubmitEnter } from '@/lib/ime';
-import { setMuted } from '@/lib/sound';
+import { setMuted, useEffectsMuted } from '@/lib/sound';
 import HangingSign from '@/components/HangingSign';
 import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
@@ -59,8 +59,6 @@ interface Props {
   /** Painted mat artwork; the plain jade felt is used when it is missing */
   matArt?: string;
 }
-
-const MUTE_KEY = 'soundMuted';
 
 /** The turn countdown: a three-stage bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
 function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }: { className: string; paused: boolean; timeRemaining: number; turnSeconds: number; multiplier: number }) {
@@ -146,11 +144,8 @@ export default function TeahouseTable({
   subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, history,
   input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
-  const [soundOff, setSoundOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1');
-  useEffect(() => {
-    setMuted(soundOff);
-    localStorage.setItem(MUTE_KEY, soundOff ? '1' : '0');
-  }, [soundOff]);
+  // The one setting of the sound effects, shared with the settings sheet; switching it off silences what is playing at once
+  const soundOff = useEffectsMuted();
 
   // IME: an Enter that confirms a composition (compositionstart … compositionend, and Safari's keyCode 229 after it) never reaches the submit handler
   const composing = useRef(false);
@@ -175,7 +170,7 @@ export default function TeahouseTable({
             <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
           </span>
           <span className={styles.soundSlot}>
-            <TeahouseButton variant="icon" onClick={() => setSoundOff(v => !v)} aria-label="Sound" aria-pressed={!soundOff}><TeahouseIcon name={soundOff ? 'sound-off' : 'sound'} size={24} /></TeahouseButton>
+            <TeahouseButton variant="icon" onClick={() => setMuted(!soundOff)} aria-label="Sound" aria-pressed={!soundOff}><TeahouseIcon name={soundOff ? 'sound-off' : 'sound'} size={24} /></TeahouseButton>
           </span>
         </header>
 

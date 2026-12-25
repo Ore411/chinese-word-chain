@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
 import { playSound, ringGameStart } from '@/lib/sound';
+import { judgeState, snapshotOf, type PendingInput, type RejectionSnapshot } from '@/lib/ownRejection';
 
 export interface WordEntry {
   simplified: string;
@@ -94,6 +95,9 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   // Sound effects: track chain growth so we only chime on our own accepted move.
   const prevChainLenRef = useRef(0);
   const prevStatusRef = useRef<RoomStatus | null>(null);
+  // The gong for a refused word of our own: the word that waits for its verdict, and the state before the one that arrives (see lib/ownRejection.ts)
+  const pendingRef = useRef<PendingInput | null>(null);
+  const prevSnapshotRef = useRef<RejectionSnapshot | null>(null);
 
   const ws = usePartySocket({
     host: PARTYKIT_HOST,
@@ -101,11 +105,13 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     room: roomId,
     onOpen() {
       setConnected(true);
+      pendingRef.current = null; prevSnapshotRef.current = null;   // joining or reconnecting never makes a sound for an old refusal
       // Fires on first connect and every reconnect; the server matches us by clientId.
       ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
     },
     onClose() {
       setConnected(false);
+      pendingRef.current = null; prevSnapshotRef.current = null;
     },
     onMessage(e: MessageEvent) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
@@ -120,12 +126,19 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
           if (added.some(e => e.playedBy !== 'start' && e.playerIndex === msg.you)) playSound('correct');
         }
         prevChainLenRef.current = chain.length;
+        // A word of ours that the server refused: the gong plays once, for the state that answers it (the refusal reaches everybody in the table state)
+        const snapshot = snapshotOf(msg.state);
+        const verdict = judgeState(msg.you !== null ? pendingRef.current : null, prevSnapshotRef.current, snapshot, Date.now());
+        pendingRef.current = msg.you !== null ? verdict.pending : null;
+        prevSnapshotRef.current = snapshot;
+        if (verdict.play) playSound('wrong');
         setRoomState(msg.state);
         setMyIndex(msg.you);
         setServerError(null);
       } else if (msg.type === 'error') {
         // Server rejected our move (invalid word / connection / not your turn), or the table is full.
         if (/full/i.test(msg.message)) { setRoomFull(true); return; }
+        pendingRef.current = null;   // this answer already has its sound
         playSound('wrong');
         setServerError(msg.message);
       }
@@ -134,6 +147,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
 
   const turnId = roomState?.turnId;
   const submitWord = useCallback((word: string) => {
+    if (ws) pendingRef.current = { turnId, at: Date.now() };   // our word waits for its verdict, in this turn
     ws?.send(JSON.stringify({ type: 'play', word, turnId }));
   }, [ws, turnId]);
 

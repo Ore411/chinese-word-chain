@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { TeahouseDialog, TeahouseButton, TeahouseToggle } from '@/components/teahouse';
 import { setMusicMuted, useMusicMuted } from '@/components/MenuMusic';
-import { playTileClick } from '@/lib/sound';
+import { playTileClick, setMuted, useEffectsMuted } from '@/lib/sound';
 import styles from './settingsDialog.module.css';
 
 /**
@@ -13,7 +12,7 @@ import styles from './settingsDialog.module.css';
  */
 export default function SettingsDialog({ onClose }: { onClose: () => void }) {
   const musicMuted = useMusicMuted();
-  const [effectsOff, setEffectsOff] = useState(() => typeof window !== 'undefined' && localStorage.getItem('soundMuted') === '1');
+  const effectsOff = useEffectsMuted();   // the same setting as the sound button at the table
   const close = () => { playTileClick(); onClose(); };
   return (
     <TeahouseDialog
@@ -24,7 +23,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
     >
       <div className={styles.toggles}>
         <TeahouseToggle showState checked={!musicMuted} onChange={on => { playTileClick(); setMusicMuted(!on); }}>Background music</TeahouseToggle>
-        <TeahouseToggle showState checked={!effectsOff} onChange={on => { playTileClick(); setEffectsOff(!on); localStorage.setItem('soundMuted', on ? '0' : '1'); }}>Sound effects</TeahouseToggle>
+        <TeahouseToggle showState checked={!effectsOff} onChange={on => { setMuted(!on); playTileClick(); }}>Sound effects</TeahouseToggle>
       </div>
       <div className={styles.credits}>
         <p>Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.</p>

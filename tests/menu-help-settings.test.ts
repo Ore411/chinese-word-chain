@@ -90,8 +90,9 @@ test('Settings: shared dialog and shared switches with the state written out; st
   assert.match(dlg, /Background music<\/TeahouseToggle>/);
   assert.match(dlg, /Sound effects<\/TeahouseToggle>/);
   assert.match(dlg, /setMusicMuted\(!on\)/);                                              // the same music store as the music button
-  assert.match(dlg, /localStorage\.setItem\('soundMuted', on \? '0' : '1'\)/);            // the same key as before
-  assert.match(dlg, /useState\(\(\) => typeof window !== 'undefined' && localStorage\.getItem\('soundMuted'\) === '1'\)/);
+  assert.match(dlg, /onChange=\{on => \{ setMuted\(!on\); playTileClick\(\); \}\}/);            // one shared switch (lib/sound.ts), which keeps the same 'soundMuted' entry
+  assert.match(dlg, /const effectsOff = useEffectsMuted\(\);/);
+  assert.match(read('src/lib/sound.ts'), /const MUTE_KEY = 'soundMuted';/);
   for (const text of ['Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.', 'Gong sound “xiaoluo_65” by ajaysm (Queen Mary University of London), from', 'Shortened and faded.', 'https://freesound.org/s/222361/', 'https://creativecommons.org/licenses/by/4.0/']) assert.ok(dlg.includes(text), text);
   assert.match(dlg, /rel="noopener noreferrer"/);
   const toggle = read('src/components/teahouse/TeahouseToggle.tsx');

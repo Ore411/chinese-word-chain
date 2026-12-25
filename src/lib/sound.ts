@@ -2,6 +2,8 @@
 // Designed to never throw: missing files, autoplay blocks, or SSR are all
 // swallowed silently so gameplay is never interrupted.
 
+import { useSyncExternalStore } from 'react';
+
 export type SoundName = 'correct' | 'wrong';
 
 // Several variants per sound: one is picked at random so it never gets monotonous.
@@ -13,16 +15,112 @@ const SOUND_FILES: Record<SoundName, string[]> = {
 
 // Cache one Audio element per sound so we don't refetch on every play.
 const cache: Record<string, HTMLAudioElement> = {};
+const playIds = new WeakMap<HTMLAudioElement, number>();
 
-let muted = false;
+// ── Sound effects on/off: one switch for the settings, the table and every effect ─────────────────────────
+// The setting lives in localStorage ('soundMuted'), so the settings sheet and the table always show the same state. Muting stops what is playing at once,
+// and every sound that was still loading or waiting for the audio system is dropped: nothing is heard after it is switched on again.
 
-/** Globally enable/disable sound effects (e.g. for a settings toggle). */
-export function setMuted(value: boolean): void {
-  muted = value;
+const MUTE_KEY = 'soundMuted';
+/** A sound that is later than this when the audio system is finally ready is dropped, not played late (after a background phase, a phone call, a slow load) */
+export const MAX_LATE_MS = 2000;
+
+let memoryMuted: boolean | null = null;   // the setting as set in this page: it holds even if storage refuses to save it (null: read the storage)
+let epoch = 0;                        // changes whenever pending sounds must be forgotten (mute, unmute, page hidden)
+const muteListeners = new Set<() => void>();
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+/** Whether the sound effects are switched off */
+export function isMuted(): boolean {
+  if (memoryMuted !== null) return memoryMuted;
+  try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
 }
 
-export function isMuted(): boolean {
-  return muted;
+/** Switch the sound effects on or off (the settings sheet and the table both call this). Muting silences everything that is playing or about to play. */
+export function setMuted(value: boolean): void {
+  if (value === isMuted()) return;
+  memoryMuted = value;
+  try { localStorage.setItem(MUTE_KEY, value ? '1' : '0'); } catch { /* the setting just lasts for this visit */ }
+  epoch++;
+  if (value) stopAllEffects();
+  muteListeners.forEach(notify => notify());
+}
+
+/** For useSyncExternalStore: tells when the setting changed here or in another tab */
+export function subscribeMuted(notify: () => void): () => void {
+  muteListeners.add(notify);
+  const onStorage = (e: StorageEvent) => { if (e.key === MUTE_KEY || e.key === null) { memoryMuted = null; epoch++; if (isMuted()) stopAllEffects(); notify(); } };
+  if (typeof window !== 'undefined') window.addEventListener('storage', onStorage);
+  return () => {
+    muteListeners.delete(notify);
+    if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage);
+  };
+}
+
+/** The effects setting as a hook, for the settings sheet and the table */
+export function useEffectsMuted(): boolean {
+  return useSyncExternalStore(subscribeMuted, isMuted, () => false);
+}
+
+/** A sound asked for at `startedAt` may still be played: nothing was muted or interrupted since, and it is not too late */
+function fresh(startedAt: number, ticket: number): boolean {
+  return ticket === epoch && !isMuted() && !pageHidden() && now() - startedAt <= MAX_LATE_MS;
+}
+/** A hidden page plays nothing, also not what arrives while it is hidden (an online event) */
+const pageHidden = () => typeof document !== 'undefined' && document.hidden === true;
+
+/** Resume an audio context without ever throwing or leaving a rejected promise behind */
+function resumeQuietly(ctx: AudioContext | null): Promise<void> {
+  if (!ctx || (ctx.state as string) === 'closed') return Promise.resolve();
+  try { return Promise.resolve(ctx.resume()).catch(() => {}); } catch { return Promise.resolve(); }
+}
+
+/**
+ * An audio context that is really running, or null. After a tap it resumes; in the background, after an interruption (a call, the lock screen)
+ * or without a tap it may not: then nothing is scheduled on it, because a sound started on a suspended context would be heard much later, when it wakes up.
+ */
+async function runningContext(startedAt: number, ticket: number, waking: Promise<void>): Promise<AudioContext | null> {
+  const ctx = bellAudioContext();
+  await waking;
+  if (ctx.state !== 'running') await resumeQuietly(ctx);
+  if (ctx.state !== 'running' || !fresh(startedAt, ticket)) return null;
+  return ctx;
+}
+
+/** Starts resuming the shared context right now, before any await: inside the first tap or key press, also when the context was only created in that handler */
+function wakeNow(): Promise<void> {
+  const ctx = bellAudioContext();
+  return ctx.state === 'running' ? Promise.resolve() : resumeQuietly(ctx);
+}
+
+const liveSources = new Set<AudioScheduledSourceNode>();
+function track<T extends AudioScheduledSourceNode>(source: T): T {
+  liveSources.add(source);
+  source.addEventListener?.('ended', () => liveSources.delete(source));
+  return source;
+}
+
+/** Stops every sound effect that is playing: buffers, oscillators and the plain audio elements of the fallback */
+function stopAllEffects(): void {
+  for (const source of liveSources) { try { source.stop(); } catch { /* already finished */ } }
+  liveSources.clear();
+  for (const audio of Object.values(cache)) { try { audio.pause(); audio.currentTime = 0; } catch { /* nothing to stop */ } }
+}
+
+let recoveryInstalled = false;
+/**
+ * Once per page: any tap, click or key press wakes a context that was suspended or interrupted (iOS), and a page that goes to the background
+ * forgets the sounds that were waiting, so nothing is heard late when it comes back.
+ */
+function installRecovery(): void {
+  if (recoveryInstalled || typeof window === 'undefined') return;
+  recoveryInstalled = true;
+  const wake = () => { void resumeQuietly(bellContext); void resumeQuietly(clickContext); };
+  for (const name of ['pointerdown', 'touchend', 'click', 'keydown'] as const) window.addEventListener(name, wake, { capture: true, passive: true });
+  const interrupt = () => { epoch++; stopAllEffects(); };
+  window.addEventListener('pagehide', interrupt);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); else wake(); });
 }
 
 /**
@@ -30,22 +128,24 @@ export function isMuted(): boolean {
  * silently no-ops when audio is unavailable or blocked by the browser.
  */
 export function playSound(name: SoundName): void {
-  if (muted) return;
+  if (isMuted() || pageHidden()) return;
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  const startedAt = now();
+  const ticket = epoch;
 
   if (name === 'correct') {
-    strikeCorrect().catch(() => playWithAudioElement(name));
+    strikeCorrect(startedAt, ticket).catch(() => playWithAudioElement(name, startedAt, ticket));
     return;
   }
   if (name === 'wrong') {
-    strikeWrong().catch(() => playWithAudioElement(name));
+    strikeWrong(startedAt, ticket).catch(() => playWithAudioElement(name, startedAt, ticket));
     return;
   }
-  playWithAudioElement(name);
+  playWithAudioElement(name, startedAt, ticket);
 }
 
-function playWithAudioElement(name: SoundName): void {
-
+function playWithAudioElement(name: SoundName, startedAt: number, ticket: number): void {
+  if (!fresh(startedAt, ticket)) return;   // muted, interrupted or too late while the first way was tried
   try {
     const files = SOUND_FILES[name];
     const file = files[Math.floor(Math.random() * files.length)];
@@ -58,10 +158,15 @@ function playWithAudioElement(name: SoundName): void {
     }
     // Rewind so rapid repeats still play from the start.
     audio.currentTime = 0;
+    const playId = (playIds.get(audio) ?? 0) + 1;
+    playIds.set(audio, playId);
     const p = audio.play();
     // play() returns a promise in modern browsers; swallow rejections
-    // (e.g. autoplay policy blocks before first user interaction).
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    // (e.g. autoplay policy blocks before first user interaction). If it only starts after the sound was muted or interrupted, it is stopped again.
+    if (p && typeof p.then === 'function') {
+      // (only the latest play of this element may stop it: an older one that resolves late must not cut a newer playback short)
+      p.then(() => { if (playIds.get(audio) === playId && (ticket !== epoch || isMuted() || pageHidden())) { audio.pause(); audio.currentTime = 0; } }, () => {});
+    }
   } catch {
     // Ignore — audio is non-essential.
   }
@@ -74,12 +179,24 @@ let clickContext: AudioContext | null = null;
 /** A soft wooden "tile on table" click for the menu. Respects the sound-effects setting. */
 export function playTileClick(): void {
   if (typeof window === 'undefined') return;
-  if (localStorage.getItem('soundMuted') === '1') return;
+  if (isMuted() || pageHidden()) return;
+  installRecovery();
+  const startedAt = now();
+  const ticket = epoch;
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    clickContext ??= new Ctx();
+    if (!clickContext) { clickContext = new Ctx(); watchState(clickContext); }
     const ctx = clickContext;
-    void ctx.resume();
+    // inside the tap the context is usually running at once; if it is not, the click is played only if it wakes up in time
+    if (ctx.state === 'running') { strikeClick(ctx); return; }
+    void resumeQuietly(ctx).then(() => { if (ctx.state === 'running' && fresh(startedAt, ticket)) strikeClick(ctx); });
+  } catch {
+    // audio is non-essential
+  }
+}
+
+function strikeClick(ctx: AudioContext): void {
+  try {
     const now = ctx.currentTime;
 
     // short burst of filtered noise: the click
@@ -96,7 +213,7 @@ export function playTileClick(): void {
     const noiseGain = ctx.createGain();
     noiseGain.gain.value = 0.28;
     noise.connect(band).connect(noiseGain).connect(ctx.destination);
-    noise.start(now);
+    track(noise).start(now);
 
     // a short low knock underneath
     const knock = ctx.createOscillator();
@@ -107,7 +224,7 @@ export function playTileClick(): void {
     knockGain.gain.setValueAtTime(0.18, now);
     knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     knock.connect(knockGain).connect(ctx.destination);
-    knock.start(now);
+    track(knock).start(now);
     knock.stop(now + 0.1);
   } catch {
     // audio is non-essential
@@ -126,9 +243,18 @@ let bellReady: Promise<{ buffer: AudioBuffer; offset: number }> | null = null;
 let bellSource: AudioBufferSourceNode | null = null;
 let bellPlayedFromMenu = false;
 
+/** A context that is no longer running (iOS: interrupted by a call or the lock screen) takes its sounds with it: they are stopped and the waiting ones forgotten */
+function watchState(ctx: AudioContext): void {
+  ctx.addEventListener?.('statechange', () => { if (ctx.state !== 'running') { epoch++; stopAllEffects(); } });
+}
+
 function bellAudioContext(): AudioContext {
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  bellContext ??= new Ctx();
+  if (!bellContext) {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    bellContext = new Ctx();
+    watchState(bellContext);
+  }
+  installRecovery();
   return bellContext;
 }
 
@@ -150,12 +276,16 @@ export function prepareGameStart(): void {
 
 async function strikeBell(): Promise<void> {
   if (typeof window === 'undefined') return;
-  if (localStorage.getItem('soundMuted') === '1') return;
+  if (isMuted() || pageHidden()) return;
+  const startedAt = now();
+  const ticket = epoch;
   try {
-    const ctx = bellAudioContext();
-    void ctx.resume();
+    const waking = wakeNow();
     prepareGameStart();
-    const { buffer, offset } = await bellReady!;
+    const loaded = await bellReady!;
+    const ctx = await runningContext(startedAt, ticket, waking);   // after the load: muted, interrupted or too late means no bell
+    if (!ctx) return;
+    const { buffer, offset } = loaded;
     try { bellSource?.stop(); } catch { /* already finished */ }
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -167,7 +297,7 @@ async function strikeBell(): Promise<void> {
     source.connect(gain).connect(ctx.destination);
     source.start(0, offset);
     source.stop(now + BELL_FADE_START + BELL_FADE_LENGTH + 0.1);
-    bellSource = source;
+    bellSource = track(source);
   } catch {
     // audio is non-essential
   }
@@ -198,7 +328,7 @@ export function unlockGameAudio(): void {
   if (typeof window === 'undefined') return;
   try {
     const ctx = bellAudioContext();
-    void ctx.resume();
+    void resumeQuietly(ctx);
     const silent = ctx.createBufferSource();
     silent.buffer = ctx.createBuffer(1, 1, 22050);
     silent.connect(ctx.destination);
@@ -235,12 +365,13 @@ export function prepareCorrectSound(): void {
   correctReady.catch(() => { correctReady = null; });
 }
 
-async function strikeCorrect(): Promise<void> {
-  if (localStorage.getItem('soundMuted') === '1') return;
-  const ctx = bellAudioContext();
-  void ctx.resume();
+async function strikeCorrect(startedAt: number, ticket: number): Promise<void> {
+  if (isMuted() || pageHidden()) return;
+  const waking = wakeNow();
   prepareCorrectSound();
   const { buffer, offset } = await correctReady!;
+  const ctx = await runningContext(startedAt, ticket, waking);   // after the load: muted, interrupted or too late means no sound
+  if (!ctx) return;
   try { correctSource?.stop(); } catch { /* already finished */ }
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -252,7 +383,7 @@ async function strikeCorrect(): Promise<void> {
   source.connect(gain).connect(ctx.destination);
   source.start(0, offset);
   source.stop(now + CORRECT_FADE_START + CORRECT_FADE_LENGTH + 0.1);
-  correctSource = source;
+  correctSource = track(source);
 }
 
 // ── Wrong word: xiaoluo gong ──────────────────────────────────────────────────
@@ -281,12 +412,13 @@ export function prepareWrongSound(): void {
   wrongReady.catch(() => { wrongReady = null; });
 }
 
-async function strikeWrong(): Promise<void> {
-  if (localStorage.getItem('soundMuted') === '1') return;
-  const ctx = bellAudioContext();
-  void ctx.resume();
+async function strikeWrong(startedAt: number, ticket: number): Promise<void> {
+  if (isMuted() || pageHidden()) return;
+  const waking = wakeNow();
   prepareWrongSound();
   const { buffer, offset, length } = await wrongReady!;
+  const ctx = await runningContext(startedAt, ticket, waking);   // after the load: muted, interrupted or too late means no sound
+  if (!ctx) return;
   try { wrongSource?.stop(); } catch { /* already finished */ }
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -298,5 +430,5 @@ async function strikeWrong(): Promise<void> {
   gain.gain.linearRampToValueAtTime(0, now + length);
   source.connect(gain).connect(ctx.destination);
   source.start(0, offset, length);
-  wrongSource = source;
+  wrongSource = track(source);
 }
