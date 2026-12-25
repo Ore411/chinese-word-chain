@@ -1,5 +1,8 @@
 /* The wooden title sign that hangs on gold chains (reusable on any screen) */
-.sign { position: relative; width: 100%; container-type: inline-size; }
+/* The width has zero specificity (:where): a class of the page that places the sign always wins, whatever order the two stylesheets are loaded in
+   (a client-side navigation in a production build loads them in another order than a direct visit, and the sign came out as wide as its parent). */
+:where(.sign) { width: 100%; }
+.sign { position: relative; container-type: inline-size; }
 .image { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55)); }
 /* The text stays inside the gold frame of the artwork (its lines sit at 50% and 87% of the height) */
 .text { position: absolute; inset: 52.5% 11% 14.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

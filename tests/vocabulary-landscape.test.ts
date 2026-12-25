@@ -13,6 +13,7 @@ const shellCss = read('src/components/teahouse/teahouseScreen.module.css');
 const dialog = read('src/components/teahouse/TeahouseDialog.tsx');
 const dialogCss = read('src/components/teahouse/teahouseDialog.module.css');
 const signCss = read('src/components/hangingSign.module.css');
+const strip = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
@@ -25,27 +26,18 @@ test('the sign: a compact sign only where it is asked for, with a rule that does
   assert.match(shell, /compactSign\?: boolean;/);
   assert.match(shell, /compactSign = false/);
   assert.match(shell, /compactSign \? styles\.compactSign : ''/);
-  // HangingSign has its own one-class `.sign { width: 100% }`; the shell's one-class rule loses or wins by load order
-  assert.match(signCss, /^\.sign \{ position: relative; width: 100%;/m);
-  assert.match(shellCss, /^\.sign \{ width: min\(70%, 300px, 30dvh\); \}/m);
-  // the vocabulary variant has two classes, so it wins in every order, in every orientation
-  const compact = shellCss.slice(shellCss.indexOf('/* compactSign (opt-in'), shellCss.indexOf(":global([data-typing]) .sign { display: none; }"));
-  assert.match(compact, /^\.compactSign \{ --sign-min: 186px; \}/m);
-  assert.match(compact, /^\.compactSign \.sign \{ width: max\(var\(--sign-min\), min\(70%, 300px, 30dvh\)\); \}/m);                       // upright and sideways, any pointer
-  assert.match(compact, /@media \(max-height: 620px\) and \(orientation: portrait\) \{\s+\.compactSign \.sign \{ width: max\(var\(--sign-min\), min\(70%, 300px, 24dvh\)\); \}/);
-  assert.match(compact, /@media \(orientation: landscape\) and \(pointer: coarse\) and \(min-height: 521px\) \{\s+\.compactSign \.sign \{ width: max\(var\(--sign-min\), min\(70%, 230px, 21dvh\)\); \}/);
-  // every sign width of the compact variant is more specific than one class and never below the minimum
-  const signWidths = [...compact.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(\S+)\s+\.sign\s*\{\s*width: ([^;]+);/g)];
-  assert.equal(signWidths.length, 3);
-  for (const m of signWidths) {
-    assert.match(m[1], /(^|\{)\.compactSign$/, m[0]);
-    assert.match(m[2], /^max\(var\(--sign-min\), /, m[0]);
-  }
+  // HangingSign's own width has no specificity (:where) since UI-20, and the shell's rule has two classes: neither depends on the load order
+  assert.match(signCss, /^:where\(\.sign\) \{ width: 100%; \}/m);
+  assert.match(shellCss, /^\.chrome \.sign \{ width: var\(--sign-w\); max-width: 100%; \}/m);
+  // since UI-20 the compact variant is only a different value of the one variable --sign-w (no width or position rule of its own); the width and the buttons read the variable
+  const compact = shellCss.slice(shellCss.indexOf('/* compactSign (My Vocabulary and Study)'), shellCss.indexOf(":global([data-typing]) .sign { display: none; }"));
+  assert.match(compact, /@media \(orientation: landscape\) and \(pointer: coarse\) and \(min-height: 521px\) \{\s+\.compactSign \{ --sign-w: max\(var\(--sign-min\), min\(calc\(\(100vw - 2 \* var\(--tea-space-4\)\) \* 0\.7\), 230px, 21dvh\)\); \}/);
+  assert.doesNotMatch(strip(compact), /\.sign \{|\.back|\.music|width:|top:/);
+  assert.match(shellCss, /^\.screen \{[^}]*--sign-min: 186px;[^}]*--sign-w: max\(var\(--sign-min\), min\(calc\(\(100vw - 2 \* var\(--tea-space-4\)\) \* 0\.7\), 300px, 30dvh\)\);/m);
+  assert.equal(shellCss.match(/--sign-w:/g)?.length, 3);                                  // declared three times: the screen, a low upright screen, and the compact touch case
   // 186 px is the least width at which the title (18 px) and the subtitle (11 px) both fit the text area, which is 33% of the sign's height (564/1100 of its width)
   const textArea = 186 * (564 / 1100) * (1 - 0.525 - 0.145);
   assert.ok(textArea >= 18 + 11 + 0.8 * 186 / 100, `text area ${textArea}`);
-  // the buttons beside the sign follow the same width in every case
-  assert.equal(compact.match(/\.compactSign\.withSign \.back, \.compactSign\.withSign \.music \{ top: calc\(max\(6px, env\(safe-area-inset-top\)\) \+ max\(var\(--sign-min\), min\(70%, (300|230)px, (30|24|21)dvh\)\) \* 0\.36\); \}/g)?.length, 3);
   // only My Vocabulary and its flashcards ask for it
   const users = sourceFiles('src').filter(f => /<TeahouseScreen[^>]*compactSign/.test(read(f)));
   assert.deepEqual(users.sort(), ['src/components/study/StudyScreen.tsx', 'src/components/vocabulary/VocabularyScreen.tsx']);   // My Vocabulary and its flashcards (UI-19)

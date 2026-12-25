@@ -83,7 +83,8 @@ test('both study screens use the compact sign of UI-18, and only the shell\'s op
   const css = read('src/components/study/studyScreen.module.css');
   assert.doesNotMatch(css, /\.sign\b|hangingSign|--sign-min/);                        // the sign is not styled here: the shared opt-in rule is more specific than HangingSign's and has the minimum width
   const shell = read('src/components/teahouse/teahouseScreen.module.css');
-  assert.match(shell, /^\.compactSign \.sign \{ width: max\(var\(--sign-min\), min\(70%, 300px, 30dvh\)\); \}/m);
+  assert.match(shell, /^\.chrome \.sign \{ width: var\(--sign-w\); max-width: 100%; \}/m);             // since UI-20 the width is one variable for every screen
+  assert.match(shell, /\.compactSign \{ --sign-w: max\(var\(--sign-min\), /);
 });
 
 test('a new card starts at the top of the scroll, whatever the last card\'s offset was', () => {

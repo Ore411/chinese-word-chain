@@ -44,7 +44,9 @@
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .overlay, .dialog { animation: none; } }
 
-.scrollContent { display: flex; flex-direction: column; max-height: calc(100dvh - 2 * var(--tea-space-4)); }
+.scrollContent { display: flex; flex-direction: column; max-height: calc(var(--app-height, 100dvh) - 2 * var(--tea-space-4)); }
+/* a dialog with scrollContent (Join Room, the word lists) sits in the visible part of the screen: with the on-screen keyboard open, --app-height and --app-top (ViewportHeight) are the area above it */
+.overlay:has(.scrollContent) { top: var(--app-top, 0px); bottom: auto; height: var(--app-height, 100dvh); }
 .scrollContent .title, .scrollContent .actions { flex: none; }
 
 @media (orientation: landscape) and (max-height: 520px) {
@@ -55,7 +57,7 @@
 
 @media (orientation: landscape) and (max-height: 240px) {
   .overlay:has(.scrollContent) { padding: var(--tea-space-1); }
-  .dialog.scrollContent { max-height: calc(100dvh - 2 * var(--tea-space-1)); padding-block: var(--tea-space-2); }
+  .dialog.scrollContent { max-height: calc(var(--app-height, 100dvh) - 2 * var(--tea-space-1)); padding-block: var(--tea-space-2); }
   .dialog.scrollContent .title { font-size: var(--tea-text-lg); margin-bottom: var(--tea-space-1); }
   .dialog.scrollContent .actions { margin-top: var(--tea-space-1); }
   .dialog.scrollContent { --tea-button-h: var(--tea-touch-min); --tea-button-h-sm: var(--tea-touch-min); }
