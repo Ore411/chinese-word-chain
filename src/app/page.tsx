@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import MenuMusic from '@/components/MenuMusic';
+import MenuTeaCup from '@/components/menu/MenuTeaCup';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
 import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
@@ -15,7 +16,7 @@ import type { ChainMode } from '@/lib/gameRules';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
-import { GAME_NAME, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
+import { GAME_NAME, GAME_NAME_PARTS, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 
@@ -133,7 +134,9 @@ export default function Home() {
   const signMenu = fresh(turn.sign) ?? stageTarget;
 
   return (
-    <main className={styles.scene}>
+    <main className={styles.scene} data-home={view === 'main' || undefined}>
+      {/* A decoration on the table to the right (UI-21); its steam moves only on the main menu itself, with no dialog open */}
+      {view === 'main' && <MenuTeaCup active={view === 'main' && !sheet && !joining && !pendingHref} />}
       <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>
         <div className={styles.topbar}>
           {view === 'main' ? <span /> : (
@@ -148,7 +151,7 @@ export default function Home() {
         {/* UI-05: the three menus (main, Play Online, Training) share the new sign and the shelf. Only the two setup pages (kept for the ruleset choice, off today) still use the earlier sign. */}
         <div className={`${styles.signWrap} ${stageTarget ? styles.signMain : view === 'computer' || view === 'pass' ? styles.signCompact : styles.signTraining}`}>
           {signMenu ? (
-            <TeahouseMenuSign title={signMenu.title} chinese={signMenu.chinese} logo={GAME_LOGO} />
+            <TeahouseMenuSign title={signMenu.title} chinese={signMenu.chinese} logo={GAME_LOGO} parts={signMenu.key === 'main' ? GAME_NAME_PARTS : undefined} />
           ) : (
             <>
               <Image src="/art/menu-sign.webp" alt="" width={1100} height={564} priority unoptimized className={styles.signImage} />
@@ -164,7 +167,7 @@ export default function Home() {
         {front && (
           <div key="stage" className={styles.view}>
             <div className={styles.mainStage}>
-              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} slotsRef={slotsRef} />
+              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} bare={front.key === 'main'} slotsRef={slotsRef} />
             </div>
             {/* The two buttons belong to the main menu; in the other menus their place stays empty so that nothing moves */}
             <div className={styles.mainActions} data-away={view !== 'main' || undefined} inert={view !== 'main' || undefined} aria-hidden={view !== 'main' || undefined}>

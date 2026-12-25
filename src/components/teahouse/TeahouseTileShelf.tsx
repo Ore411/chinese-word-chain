@@ -68,8 +68,10 @@ type Three = [TileShelfItem, TileShelfItem, TileShelfItem];
  * `back` and `phase` come from `useMenuTurn`: when a menu change runs, all three tiles turn together around their own upright axis,
  * `dir` 1 forward and -1 backward. Keyboard focus stays on the same place across the turn.
  */
-export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', dir = 1, slotsRef, className }: {
-  label: string; tiles: Three; back?: Three | null; phase?: TurnPhase; dir?: 1 | -1; slotsRef?: Ref<HTMLDivElement>; className?: string;
+export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', dir = 1, bare = false, slotsRef, className }: {
+  label: string; tiles: Three; back?: Three | null; phase?: TurnPhase; dir?: 1 | -1;
+  /** The tiles stand free on the table: no board, no rail, no rivets and no room for them; bigger tiles with more air between them (the main menu, UI-21) */
+  bare?: boolean; slotsRef?: Ref<HTMLDivElement>; className?: string;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   const focusSlot = useRef<number | null>(null);
@@ -89,14 +91,14 @@ export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', 
     <div className={[styles.measure, className ?? ''].filter(Boolean).join(' ')}>
       <div
         ref={root}
-        className={styles.shelf}
+        className={bare ? `${styles.shelf} ${styles.bare}` : styles.shelf}
         role="group"
         aria-label={label}
         aria-busy={turning || undefined}
         onFocusCapture={e => { const slot = (e.target as HTMLElement).closest('[data-slot]'); focusSlot.current = slot ? Number(slot.getAttribute('data-slot')) : null; }}
         onBlurCapture={e => { const next = e.relatedTarget as Node | null; if (next && !root.current?.contains(next)) focusSlot.current = null; }}
       >
-        <div className={styles.rail} aria-hidden="true"><span className={styles.inlay} /></div>
+        {!bare && <div className={styles.rail} aria-hidden="true"><span className={styles.inlay} /></div>}
         <div ref={slotsRef} className={styles.slots} inert={turning || undefined}>
           {tiles.map((tile, index) => <TileSlot key={index} front={tile} back={back ? back[index] : undefined} index={index} phase={phase} dir={dir} />)}
         </div>

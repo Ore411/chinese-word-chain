@@ -36,6 +36,9 @@
   color: var(--tea-ivory-bright);
   text-shadow: 0 2px 0 var(--tea-gold-800), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
+.brand { font-size: clamp(24px, 9.4cqw, 72px); letter-spacing: 0.02em; padding-left: 0; }   /* the capitals of the name, large like the writing of the reference */
+.ivory { color: var(--tea-sign-ivory); }
+.gold { color: var(--tea-sign-gold); }
 .chinese {
   margin: 0;
   font-family: var(--tea-font-serif);

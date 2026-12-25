@@ -1,0 +1,76 @@
+/* The jade tea cup on the table (UI-21). The picture is transparent, 600 × 400 (3 : 2), the tea at 20 % of its height; the cup stands with its middle at 85 % of the
+   width and 72 % of the height of the scene and is about 15 vw wide, saucer and transparent margin included. It is a decoration: no pointer, no focus (and inert in the markup).
+   The home layout reserves space beside the tiles in landscape. */
+.cup {
+  position: absolute;
+  z-index: 0;
+  left: 85%;
+  top: 72%;
+  display: none;
+  width: min(15vw, 360px);
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+  pointer-events: none;
+  user-select: none;
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) { .cup { display: block; } }
+
+.image { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the contact shadow: a soft dark ellipse under the saucer, on the table, so the cup does not float */
+.shadow {
+  position: absolute;
+  z-index: 0;
+  left: 14%;
+  right: 14%;
+  bottom: -2%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 75%);
+  filter: blur(3px);
+}
+
+/* the steam: three fine curved strands, rising from the tea (20 % from the top of the picture) to about 70 % of the cup's width above it */
+.steam {
+  position: absolute;
+  z-index: 2;
+  left: 36%;
+  width: 28%;
+  bottom: 80%;
+  height: 105%;
+  color: var(--tea-sign-ivory);
+  transition: opacity 600ms ease;
+}
+.thread {
+  position: absolute;
+  bottom: 0;
+  width: 34%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  filter: blur(1.1px);   /* soft edges */
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 22%, black 62%, transparent 100%);
+  mask-image: linear-gradient(to top, transparent 0%, black 22%, black 62%, transparent 100%);
+  animation: steamRise 9s ease-in-out infinite;   /* only transform and opacity move */
+}
+.thread path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.one { left: 4%; animation-duration: 9s; animation-delay: 0s; }
+.two { left: 33%; animation-duration: 11s; animation-delay: -3.7s; }
+.three { left: 62%; animation-duration: 10s; animation-delay: -7.1s; }
+
+@keyframes steamRise {
+  0%   { opacity: 0;    transform: translate3d(0, 14%, 0) scale(0.92, 0.85); }
+  18%  { opacity: 0.62; }
+  62%  { opacity: 0.4;  transform: translate3d(24%, -10%, 0) scale(1.02, 1.05); }
+  100% { opacity: 0;    transform: translate3d(-18%, -34%, 0) scale(1.12, 1.18); }
+}
+
+/* a sub menu, a dialog, a hidden page, no activity: the steam fades out and stands still */
+.cup[data-steam='off'] .steam { opacity: 0; }
+.cup[data-steam='off'] .thread { animation-play-state: paused; }
+
+/* reduced motion: no movement; the strands are simply there, faintly, while the steam is on */
+@media (prefers-reduced-motion: reduce) {
+  .thread { animation: none; opacity: 0.34; }
+}

@@ -13,6 +13,16 @@
   padding-bottom: calc(var(--w) * 0.2 + 12px);
 }
 
+/* ── bare (the main menu): the three tiles stand free on the table. No board, no gold rail, no rivets and none of the room they took (the padding under the tiles).
+   The gap is a fifth of a tile, so the row is 3.44 tiles wide; it is as wide as the parent allows (660 px at most) or as the height allows (--w-cap). ── */
+.shelf.bare {
+  --pad: 0px;
+  --w: min(calc(min(100cqw, 660px) / 3.44), var(--w-cap, 22dvh));
+  --gap: calc(var(--w) * 0.22);
+  padding-bottom: 6px;
+}
+.bare .plate { font-size: clamp(13px, calc(var(--w) * 0.15), 22px); }
+
 /* ── the shelf: a rosewood board with a gold edge, gold ends and a jade inlay ── */
 .rail {
   position: absolute;

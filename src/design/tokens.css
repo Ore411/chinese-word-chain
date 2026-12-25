@@ -23,6 +23,8 @@
   --tea-gold-200: #f3d79a;
   --tea-gold-edge-light: #f2d596;   /* the lit top edge of gold metal */
   --tea-gold-edge-deep: #8a5f24;    /* outline of gold buttons */
+  --tea-sign-ivory: #fff0d5;        /* the main menu sign: the syllables MAN and MI of the title (and the steam above the cup) ... */
+  --tea-sign-gold: #e5b74b;         /* ... and the syllables DO and NO */
   --tea-score-fill: #ffdc49;        /* the points that pop up after a hit: golden yellow ... */
   --tea-score-outline: #592405;     /* ... with a dark brown outline */
   --tea-score-rim-light: #fff5ae;   /* lit top rim of the figures */

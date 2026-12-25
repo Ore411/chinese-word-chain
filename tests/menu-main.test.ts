@@ -12,7 +12,7 @@ const signCss = read('src/components/teahouse/teahouseMenuSign.module.css');
 const sign = read('src/components/teahouse/TeahouseMenuSign.tsx');
 
 test('the main menu shows MandoMino and 蛮多接龙 on the new sign, without "Chinese Word Chain"', () => {
-  assert.match(page, /<TeahouseMenuSign title=\{signMenu\.title\} chinese=\{signMenu\.chinese\} logo=\{GAME_LOGO\} \/>/);
+  assert.match(page, /<TeahouseMenuSign title=\{signMenu\.title\} chinese=\{signMenu\.chinese\} logo=\{GAME_LOGO\} parts=\{signMenu\.key === 'main' \? GAME_NAME_PARTS : undefined\} \/>/);
   assert.match(page, /key: 'main', depth: 0, label: 'Main menu', title: GAME_NAME, chinese: GAME_NAME_ZH,/);
   assert.match(read('src/lib/brand.ts'), /GAME_NAME_ZH = '蛮多接龙'/);
   assert.doesNotMatch(sign, /GAME_TAGLINE|Chinese Word Chain/);
@@ -22,7 +22,7 @@ test('the main menu shows MandoMino and 蛮多接龙 on the new sign, without "C
 });
 
 test('the main menu has the three tiles Play Online, Training and My Vocabulary with their old destinations', () => {
-  assert.match(page, /<TeahouseTileShelf label=\{front\.label\} tiles=\{front\.tiles\}/);
+  assert.match(page, /<TeahouseTileShelf label=\{front\.label\} tiles=\{front\.tiles\}/);   // (UI-21: and bare for the main menu)
   assert.match(page, /label: 'Play Online', src: '\/art\/tile-dragon-gold\.webp'[^}]*onSelect: \(\) => go\('online'\)/);
   assert.match(page, /label: 'Training', src: '\/art\/tile-bamboo-panda\.webp'[^}]*onSelect: \(\) => go\('training'\)/);
   assert.match(page, /label: 'My Vocabulary', src: '\/art\/teahouse\/turtle-scroll\.webp'[^}]*href: '\/vocabulary'/);

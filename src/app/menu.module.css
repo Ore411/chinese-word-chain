@@ -170,3 +170,16 @@
   .signCompact { width: min(66%, 270px, 44dvh); }
   .signTraining { width: min(66%, 270px, 32dvh); }
 }
+
+/* Rear table edge at y ≈ 1080 in the 1170px wide artwork. Anchor it just
+   behind the saucer even when Safari's toolbars change the viewport. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+  .scene[data-home] { background-position: center calc(62dvh - 92vw); }
+  .scene[data-home] .mainStage { --w-cap: min(15vw, 22dvh); }
+  .scene[data-home] .mainActions {
+    width: min(36vw, 460px);
+    margin-bottom: min(8dvh, 100px);
+  }
+  .scene[data-home] .signMain { width: min(39vw, 520px, 50dvh); }
+  .scene[data-home] .menuStage { padding-top: max(5dvh, env(safe-area-inset-top)); }
+}

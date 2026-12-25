@@ -12,7 +12,7 @@ import WordHistory from '@/components/WordHistory';
 import { buildHistory } from '@/lib/wordHistory';
 import { continuationHint } from '@/lib/continuation';
 import styles from './designSystemPreview.module.css';
-import { GAME_NAME, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
+import { GAME_NAME, GAME_NAME_PARTS, GAME_NAME_ZH, GAME_LOGO } from '@/lib/brand';
 
 const COLOURS: { group: string; names: string[] }[] = [
   { group: 'Wood', names: ['--tea-wood-950', '--tea-wood-900', '--tea-wood-800', '--tea-wood-700', '--tea-wood-600'] },
@@ -319,10 +319,17 @@ export default function DesignSystemPreview() {
 
         <Section title="Menu: sign and tile shelf" note="The MandoMino menu (UI-05). The round logo overlaps the top of the sign; three tiles stand on one shelf, each tile with its jade label as one control. The three places stay put when the content changes.">
           <div style={{ maxWidth: 520, margin: '0 auto' }}>
-            <TeahouseMenuSign title={GAME_NAME} chinese={GAME_NAME_ZH} logo={GAME_LOGO} />
+            <TeahouseMenuSign title={GAME_NAME} chinese={GAME_NAME_ZH} logo={GAME_LOGO} parts={GAME_NAME_PARTS} />
           </div>
           <div style={{ marginTop: 8 }}>
             <TeahouseTileShelf label="Menu example" tiles={[
+              { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => {} },
+              { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 958, onSelect: () => {} },
+              { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, onSelect: () => {} },
+            ]} />
+          </div>
+          <div style={{ marginTop: 20 }}>
+            <TeahouseTileShelf label="Main menu example (bare)" bare tiles={[
               { label: 'Play Online', src: '/art/tile-dragon-gold.webp', width: 700, height: 939, onSelect: () => {} },
               { label: 'Training', src: '/art/tile-bamboo-panda.webp', width: 700, height: 958, onSelect: () => {} },
               { label: 'My Vocabulary', src: '/art/teahouse/turtle-scroll.webp', width: 700, height: 1007, onSelect: () => {} },
