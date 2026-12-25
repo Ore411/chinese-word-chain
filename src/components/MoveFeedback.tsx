@@ -29,10 +29,17 @@ interface Props {
 
 export default function MoveFeedback({ title, score, children }: Props) {
   return (
-    <div className={score === undefined ? 'mb-2' : 'typing:hidden mb-2'}>
-      <TeahouseNotification compact tone={score === undefined ? 'error' : 'success'} title={title} trailing={score === undefined ? undefined : `+${score}`}>
-        {children}
-      </TeahouseNotification>
-    </div>
+    <>
+      {score !== undefined && children && (
+        <div role="status" className="hidden typing:block mb-1 rounded-[var(--tea-radius-sm)] bg-[var(--tea-jade-900)] px-1 text-center text-xs md:text-sm leading-tight text-[var(--tea-gold-300)]">
+          {children}
+        </div>
+      )}
+      <div className={score === undefined ? 'mb-2' : 'typing:hidden mb-2'}>
+        <TeahouseNotification compact tone={score === undefined ? 'error' : 'success'} title={title} trailing={score === undefined ? undefined : `+${score}`}>
+          {children}
+        </TeahouseNotification>
+      </div>
+    </>
   );
 }

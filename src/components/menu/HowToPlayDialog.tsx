@@ -2,8 +2,8 @@
 
 import { TeahouseDialog, TeahouseButton, TeahousePanel, MahjongTile } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
-import { SINGLE_WORD_POINTS } from '@/lib/gameRules';
-import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS } from '@/lib/howToPlay';
+import { SINGLE_WORD_POINTS, wordBonus, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER } from '@/lib/gameRules';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
 import { MAX_TIMEOUTS, STARTING_LIVES, TIMEOUT_PENALTY } from '@/lib/timeoutRules';
 import { playTileClick } from '@/lib/sound';
 import styles from './howToPlay.module.css';
@@ -15,6 +15,8 @@ import styles from './howToPlay.module.css';
  */
 export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
   const close = () => { playTileClick(); onClose(); };
+  const example = wordBonus('一举两得');
+  const base = CONNECTION_POINTS.sameCharacter;
   return (
     <TeahouseDialog
       open
@@ -57,7 +59,7 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
           </ul>
 
           <p className={styles.note}>
-            Only the highest link counts, and there is no bonus for length. <b>Same character</b> works for any word with two or more syllables, whatever the reading or tone of the character. <b>Same pronunciation</b> means the same syllable, with or without the same tone.
+            Only the highest link counts. <b>Same character</b> works for any word with two or more syllables, whatever the reading or tone of the character. <b>Same pronunciation</b> means the same syllable, with or without the same tone.
           </p>
           <p className={styles.note}>
             <b>Same group + final:</b> the first sound of the new word must be in the same group as the last sound of the previous word, and the final must be the same or a close one. The groups are {GROUPS_TEXT.join(' · ')}. Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng. Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).
@@ -69,10 +71,13 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
             The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.
           </p>
           <p className={styles.note}>
+            <b>Word bonus</b> · Only the highest bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no bonus. 公共汽车 earns +{wordBonus('公共汽车').points}. 一举两得 earns +{example.points}.
+          </p>
+          <p className={styles.note}>
             <b>One-character words</b> must be on the list of everyday words and connect by sound; they are worth {SINGLE_WORD_POINTS} point, times the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points). Copying the last character is never allowed.
           </p>
           <p className={styles.note}>
-            <b>Speed</b> multiplies the points of the link. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red). On a 30-second clock the multiplier changes at 20 and 10 seconds left. A same-character link in the first third earns {MOST_POINTS} points.
+            <b>Speed</b> multiplies the link and the word bonus together. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red). On a 30-second clock the multiplier changes at 20 and 10 seconds left. The most a move can earn is {MOST_POINTS} points. For example, 第一 → 一举两得 earns ({base} + {example.points}) × {MAX_SPEED_MULTIPLIER} = {(base + example.points) * MAX_SPEED_MULTIPLIER} in the first third.
           </p>
           <p className={styles.note}>
             <b>New Chain – 新的接龙:</b> when no unused word can follow the last one, or when every player runs out of time on the same word, the table starts a fresh chain. Nobody loses a life for a dead end, and points, lives and the words already played stay.

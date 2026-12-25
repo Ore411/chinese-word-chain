@@ -2,10 +2,10 @@
 
 Where the connection between two words is decided: `src/lib/gameRules.ts` (`scoreConnection`, `evaluateMove`, `findValidMoves`), with the sound rules in `src/lib/phonetics/` (re-exported by `src/lib/pinyin.ts`: `spelling`, `display`, `syllable`, `groups`). The hint at the table is `src/lib/continuation.ts`, New Chain is `src/lib/newChain.ts`. The browser (every mode) and the Cloudflare Worker use the same files, so a rule change reaches players only when **both** Vercel and the Worker (`npm run server:deploy`) are deployed.
 
-These are the final rules (GAME-09, 25.12.2026; GAME-10 splits Retroflex from Tongue Tip, 25.12.2026). They replace the earlier point tables, the older initial groups and the length bonus.
+These are the final rules (GAME-09, 25.12.2026; GAME-10 splits Retroflex from Tongue Tip, 25.12.2026). They replace the earlier point tables and the older initial groups; GAME-11 adds the word bonus.
 
 ## How two words connect
-The last character of the previous word is compared with the first character of the new word. Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Only the **highest** tier that applies counts, never a sum, and there is **no length bonus**.
+The last character of the previous word is compared with the first character of the new word. Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Only the **highest** tier that applies counts, never a sum. The **word bonus** (GAME-11, below) comes on top of the link.
 
 | Tier | Points | Rule | Example |
 | --- | --- | --- | --- |
@@ -17,7 +17,21 @@ The last character of the previous word is compared with the first character of 
 
 Then the **time factor**: the turn is split into thirds. On a 30 s turn, 30–21 s left → ×3, 20–11 s → ×2, 10–1 s → ×1 (15 s and 60 s turns use the same thirds). The number is the whole second shown on the clock; the Worker and the browser both start at the full time and tick once per second. The factor also applies to a one-character word (1 × 3 / 2 / 1).
 
-**Total = points × time factor**, always a whole number between 1 and 12. 音乐 → 乐器 at 25 s: 4 × 3 = 12; 森林 → 您好 at 15 s: 2 × 2 = 4. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
+### Word bonus (GAME-11)
+A valid move earns, besides its link, **one word bonus**, looked up once from the word it plays; only the **highest** applies, never a sum. Han characters are counted by Unicode (`\p{Unified_Ideograph}`), not syllables and not UTF-16 units:
+
+| Word | Bonus | Name in the feedback |
+| --- | --- | --- |
+| 1–2 Han characters | +0 | – |
+| 3–4 Han characters | **+1** | Word length |
+| a **verified Chengyu** (3–4 characters) | **+2** (replaces the +1) | Chengyu |
+| 5 or more Han characters | **+3**, always (a Chengyu or not) | Word length |
+
+“Verified” means `isVerifiedChengyu(hanzi)` in `src/lib/chengyu.ts` (the reviewed lexicon). The dictionary field `isChengyu` is only a guess from the English gloss and is used neither for the bonus nor for the Chengyu count of the results. Examples (bonus only): 朋友 0, 图书馆 1, 公共汽车 1, 一举两得 2, 电子计算机 3, 不可再生资源 3.
+
+**Total = (link + word bonus) × time factor**, the bonus added once before the factor, always a whole number between 1 and 21. 音乐 → 乐器 at 25 s: 4 × 3 = 12; 森林 → 您好 at 15 s: 2 × 2 = 4; 统一 → 一举两得 at 25 s: (4 + 2) × 3 = 18; 中国 → 国家图书馆 at 25 s: (4 + 3) × 3 = 21. A one-character word never has a bonus. The rule is the same for every mode, the computer and the Worker (`evaluateMove`); the Worker also sends `bonusScore` and `bonusType` with each move so the clients can show them.
+
+**Feedback.** Every valid move shows its line (also inside the New Chain message, and in the review): `3 × 2 speed = +6 pts` without a bonus, `Chengyu bonus +2 · (3 + 2) ×2 = +10` with one; the review caption reads `Same character +4 · Word length +3 · ×2`. Chains saved before GAME-11 have no bonus fields and show no bonus. The Chengyu count of the results counts verified Chengyu only. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
 
 ## Groups (initials)
 | Group | Initials |

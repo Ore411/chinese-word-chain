@@ -94,9 +94,13 @@ export default function MultiplayerBoard({
   const scored = current.playedBy !== 'start' ? current : current.newChain === 'dead-end' ? chain[chain.length - 2] : undefined;
   const connection = scored?.connectionType ?? '';
   const points = scored ? linkPoints(connection as ConnectionType, scored.word.wordLength) : 0;
-  const success = scored !== undefined && scored.playedBy !== 'start' && scored.playerIndex === myIndex &&
+  // the word bonus the server added (GAME-11); a move saved before it has none
+  const bonus = scored?.bonusScore ?? 0;
+  const bonusType = scored?.bonusType ?? 'none';
+  const success = scored !== undefined && scored.playedBy !== 'start' &&
     connection !== 'invalid' && Object.hasOwn(CONNECTION_LABELS, connection);
 
+  const scoreTitle = scored && success ? `${nameOf(scored.playerIndex)} · ${CONNECTION_LABELS[connection as ConnectionType]} +${points}` : '';
   return (
     <TeahouseTable
       subtitle={`Table ${roomId.toUpperCase()} · ${turnSeconds}s per move${targetScore ? ` · first to ${targetScore}` : ''}`}
@@ -123,12 +127,12 @@ export default function MultiplayerBoard({
       onLeave={onLeave}
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : current.newChain ? (
-          // One message: a New Chain, with the points of your own move that ended the chain
-          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored ? { label: `${CONNECTION_LABELS[connection as ConnectionType]} +${points}`, breakdown: moveBreakdown(points, scored.speedMultiplier, scored.score), points: scored.score } : null} />
+          // One message: a New Chain, with the points of the move that ended the chain
+          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored ? { label: scoreTitle, breakdown: moveBreakdown(points, scored.speedMultiplier, scored.score, bonus, bonusType), points: scored.score } : null} />
         )
         : success && scored && (
-          <MoveFeedback key={chain.length} title={CONNECTION_LABELS[connection as ConnectionType]} score={scored.score}>
-            {moveBreakdown(points, scored.speedMultiplier, scored.score)}
+          <MoveFeedback key={chain.length} title={scoreTitle} score={scored.score}>
+            {moveBreakdown(points, scored.speedMultiplier, scored.score, bonus, bonusType)}
           </MoveFeedback>
         )}
       wrong={error || null}

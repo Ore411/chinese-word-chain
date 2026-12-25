@@ -1,5 +1,5 @@
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
-import { BLOCKED_WORD_MESSAGE, evaluateMove, type WordEntry, type ChainMode } from '../../src/lib/gameRules';
+import { BLOCKED_WORD_MESSAGE, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
 import { MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
 import { isPastDeadline, secondsLeft, tickLeft } from '../../src/lib/turnClock';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type NewChainReason } from '../../src/lib/newChain';
@@ -20,6 +20,9 @@ interface ChainEntry {
   score: number;
   connectionType: string;
   speedMultiplier: number;
+  /** The word bonus inside `score` (GAME-11); missing on moves saved before it: 0 */
+  bonusScore?: number;
+  bonusType?: WordBonusType;
   /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain). Scores nothing. */
   newChain?: NewChainReason;
 }
@@ -359,6 +362,7 @@ export class GameRoom extends Server<Env> {
     this.state.chain.push({
       word: entry, playedBy: player.id, playerIndex: player.index,
       score, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+      bonusScore: result.bonusScore, bonusType: result.bonusType,
     });
     this.usedWords.add(simplified);
     this.state.players[player.index].score += score;

@@ -36,7 +36,7 @@ test('every phonetic link of a whitelisted one-character word gives 1 point time
   ]) {
     for (const [time, factor] of [[1, 1], [10, 1], [11, 2], [20, 2], [21, 3], [30, 3]]) {
       assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30), {
-        valid: true, connectionType: kind, baseScore: 1, totalScore: factor,
+        valid: true, connectionType: kind, baseScore: 1, bonusScore: 0, bonusType: 'none', totalScore: factor,
         speedMultiplier: factor,
       });
     }

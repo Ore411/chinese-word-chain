@@ -1,0 +1,871 @@
+{
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "CC-CEDICT contributors via cedict-json 1.2.0, https://www.mdbg.net/chinese/dictionary?page=cc-cedict — selection and classification by MandoMino. https://creativecommons.org/licenses/by-sa/4.0/",
+  "entries": [
+    {
+      "hanzi": "一举两得",
+      "traditional": "一舉兩得",
+      "pinyin": "yi1 ju3 liang3 de2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=423"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "一石二鸟",
+      "traditional": "一石二鳥",
+      "pinyin": "yi1 shi2 er4 niao3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "画蛇添足",
+      "traditional": "畫蛇添足",
+      "pinyin": "hua4 she2 tian1 zu2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "守株待兔",
+      "traditional": "守株待兔",
+      "pinyin": "shou3 zhu1 dai4 tu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "井底之蛙",
+      "traditional": "井底之蛙",
+      "pinyin": "jing3 di3 zhi1 wa1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "亡羊补牢",
+      "traditional": "亡羊補牢",
+      "pinyin": "wang2 yang2 bu3 lao2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "拔苗助长",
+      "traditional": "拔苗助長",
+      "pinyin": "ba2 miao2 zhu4 zhang3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "画龙点睛",
+      "traditional": "畫龍點睛",
+      "pinyin": "hua4 long2 dian3 jing1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "对牛弹琴",
+      "traditional": "對牛彈琴",
+      "pinyin": "dui4 niu2 tan2 qin2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "自相矛盾",
+      "traditional": "自相矛盾",
+      "pinyin": "zi4 xiang1 mao2 dun4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=89"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "掩耳盗铃",
+      "traditional": "掩耳盜鈴",
+      "pinyin": "yan3 er3 dao4 ling2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "刻舟求剑",
+      "traditional": "刻舟求劍",
+      "pinyin": "ke4 zhou1 qiu2 jian4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "杯弓蛇影",
+      "traditional": "杯弓蛇影",
+      "pinyin": "bei1 gong1 she2 ying3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "狐假虎威",
+      "traditional": "狐假虎威",
+      "pinyin": "hu2 jia3 hu3 wei1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "盲人摸象",
+      "traditional": "盲人摸象",
+      "pinyin": "mang2 ren2 mo1 xiang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "叶公好龙",
+      "traditional": "葉公好龍",
+      "pinyin": "Ye4 Gong1 hao4 long2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "塞翁失马",
+      "traditional": "塞翁失馬",
+      "pinyin": "sai4 weng1 shi1 ma3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "滥竽充数",
+      "traditional": "濫竽充數",
+      "pinyin": "lan4 yu2 chong1 shu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "走马观花",
+      "traditional": "走馬觀花",
+      "pinyin": "zou3 ma3 guan1 hua1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "纸上谈兵",
+      "traditional": "紙上談兵",
+      "pinyin": "zhi3 shang4 tan2 bing1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "四面楚歌",
+      "traditional": "四面楚歌",
+      "pinyin": "si4 mian4 Chu3 ge1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "胸有成竹",
+      "traditional": "胸有成竹",
+      "pinyin": "xiong1 you3 cheng2 zhu2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "半途而废",
+      "traditional": "半途而廢",
+      "pinyin": "ban4 tu2 er2 fei4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "事半功倍",
+      "traditional": "事半功倍",
+      "pinyin": "shi4 ban4 gong1 bei4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "熟能生巧",
+      "traditional": "熟能生巧",
+      "pinyin": "shu2 neng2 sheng1 qiao3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "见义勇为",
+      "traditional": "見義勇為",
+      "pinyin": "jian4 yi4 yong3 wei2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "名副其实",
+      "traditional": "名副其實",
+      "pinyin": "ming2 fu4 qi2 shi2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "迫不及待",
+      "traditional": "迫不及待",
+      "pinyin": "po4 bu4 ji2 dai4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "恍然大悟",
+      "traditional": "恍然大悟",
+      "pinyin": "huang3 ran2 da4 wu4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=478"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "一见钟情",
+      "traditional": "一見鍾情",
+      "pinyin": "yi1 jian4 zhong1 qing2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "一目了然",
+      "traditional": "一目了然",
+      "pinyin": "yi1 mu4 liao3 ran2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "一模一样",
+      "traditional": "一模一樣",
+      "pinyin": "yi1 mu2 yi1 yang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "七上八下",
+      "traditional": "七上八下",
+      "pinyin": "qi1 shang4 ba1 xia4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=416"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "三心二意",
+      "traditional": "三心二意",
+      "pinyin": "san1 xin1 er4 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "千方百计",
+      "traditional": "千方百計",
+      "pinyin": "qian1 fang1 bai3 ji4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "乱七八糟",
+      "traditional": "亂七八糟",
+      "pinyin": "luan4 qi1 ba1 zao1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "说三道四",
+      "traditional": "說三道四",
+      "pinyin": "shuo1 san1 dao4 si4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "一心一意",
+      "traditional": "一心一意",
+      "pinyin": "yi1 xin1 yi1 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-1333"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "一言为定",
+      "traditional": "一言為定",
+      "pinyin": "yi1 yan2 wei2 ding4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "一帆风顺",
+      "traditional": "一帆風順",
+      "pinyin": "yi1 fan1 feng1 shun4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "一鸣惊人",
+      "traditional": "一鳴驚人",
+      "pinyin": "yi1 ming2 jing1 ren2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "一箭双雕",
+      "traditional": "一箭雙鵰",
+      "pinyin": "yi1 jian4 shuang1 diao1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "一无所有",
+      "traditional": "一無所有",
+      "pinyin": "yi1 wu2 suo3 you3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "一视同仁",
+      "traditional": "一視同仁",
+      "pinyin": "yi1 shi4 tong2 ren2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "一丝不苟",
+      "traditional": "一絲不苟",
+      "pinyin": "yi1 si1 bu4 gou3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "一窍不通",
+      "traditional": "一竅不通",
+      "pinyin": "yi1 qiao4 bu4 tong1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "learning"
+      ]
+    },
+    {
+      "hanzi": "十全十美",
+      "traditional": "十全十美",
+      "pinyin": "shi2 quan2 shi2 mei3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "水到渠成",
+      "traditional": "水到渠成",
+      "pinyin": "shui3 dao4 qu2 cheng2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "decisions"
+      ]
+    },
+    {
+      "hanzi": "雪中送炭",
+      "traditional": "雪中送炭",
+      "pinyin": "xue3 zhong1 song4 tan4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "锦上添花",
+      "traditional": "錦上添花",
+      "pinyin": "jin3 shang4 tian1 hua1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "雨后春笋",
+      "traditional": "雨後春筍",
+      "pinyin": "yu3 hou4 chun1 sun3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "大吃一惊",
+      "traditional": "大吃一驚",
+      "pinyin": "da4 chi1 yi1 jing1",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "大惊小怪",
+      "traditional": "大驚小怪",
+      "pinyin": "da4 jing1 xiao3 guai4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "东张西望",
+      "traditional": "東張西望",
+      "pinyin": "dong1 zhang1 xi1 wang4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "爱不释手",
+      "traditional": "愛不釋手",
+      "pinyin": "ai4 bu4 shi4 shou3",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "心想事成",
+      "traditional": "心想事成",
+      "pinyin": "xin1 xiang3 shi4 cheng2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "井井有条",
+      "traditional": "井井有條",
+      "pinyin": "jing3 jing3 you3 tiao2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "出乎意料",
+      "traditional": "出乎意料",
+      "pinyin": "chu1 hu1 yi4 liao4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "change"
+      ]
+    },
+    {
+      "hanzi": "理所当然",
+      "traditional": "理所當然",
+      "pinyin": "li3 suo3 dang1 ran2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "莫名其妙",
+      "traditional": "莫名其妙",
+      "pinyin": "mo4 ming2 qi2 miao4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "无能为力",
+      "traditional": "無能為力",
+      "pinyin": "wu2 neng2 wei2 li4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "不约而同",
+      "traditional": "不約而同",
+      "pinyin": "bu4 yue1 er2 tong2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "小题大做",
+      "traditional": "小題大做",
+      "pinyin": "xiao3 ti2 da4 zuo4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "emotions"
+      ]
+    },
+    {
+      "hanzi": "入乡随俗",
+      "traditional": "入鄉隨俗",
+      "pinyin": "ru4 xiang1 sui2 su2",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "relationships"
+      ]
+    },
+    {
+      "hanzi": "因人而异",
+      "traditional": "因人而異",
+      "pinyin": "yin1 ren2 er2 yi4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT"
+      ],
+      "themes": [
+        "description"
+      ]
+    },
+    {
+      "hanzi": "百闻不如一见",
+      "traditional": "百聞不如一見",
+      "pinyin": "bai3 wen2 bu4 ru2 yi1 jian4",
+      "type": "chengyu",
+      "verificationStatus": "verified",
+      "sources": [
+        "CC-CEDICT",
+        "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1389"
+      ],
+      "themes": [
+        "learning"
+      ]
+    }
+  ]
+}

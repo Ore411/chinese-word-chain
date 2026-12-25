@@ -24,5 +24,9 @@
 .compact .title { font-size: var(--tea-text-md); }
 .compact .detail { margin-top: 0; font-size: var(--tea-text-xs); line-height: var(--tea-leading-tight); }
 
+@container game (min-width: 1100px) {
+  .compact.success .detail { font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
+}
+
 @keyframes pop { 0% { transform: scale(0.94); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .notice { animation: none; } }

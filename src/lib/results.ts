@@ -4,7 +4,8 @@
 
 import { formatDefinition } from './definition';
 import { toToneMarks } from './pinyin';
-import { CONNECTION_LABELS, linkPoints, type ChainMode, type ConnectionType } from './gameRules';
+import { isVerifiedChengyu } from './chengyu';
+import { CONNECTION_LABELS, WORD_BONUS_LABELS, linkPoints, type ChainMode, type ConnectionType, type WordBonusType } from './gameRules';
 
 export type ResultTone = 'victory' | 'defeat' | 'draw' | 'practice';
 
@@ -17,6 +18,9 @@ export interface ResultChainEntry {
   connectionType: string;
   /** The time factor the move was scored with (1, 2 or 3). Optional: older chains do not have it. */
   speedMultiplier?: number;
+  /** The word bonus inside `score` (GAME-11). Optional: older chains do not have it, which counts as 0. */
+  bonusScore?: number;
+  bonusType?: WordBonusType | string;
   /** Set on a starting word the game chose after the first one (a New Chain): 'dead-end' or 'all-failed' */
   newChain?: string;
 }
@@ -129,7 +133,7 @@ export function deriveResultStats(chain: ResultChainEntry[]): ResultStats {
     wordsPlayed: played.length,
     longestWord: longest ? { hanzi: longest.word.simplified, length: longest.word.wordLength } : null,
     bestWord: best && best.score > 0 ? { hanzi: best.word.simplified, score: best.score } : null,
-    chengyuCount: played.filter(e => e.word.isChengyu).length,
+    chengyuCount: played.filter(e => isVerifiedChengyu(e.word.simplified)).length,   // the verified list, not the dictionary's isChengyu guess
     chainScore: played.reduce((sum, e) => sum + e.score, 0),
   };
 }
@@ -153,12 +157,14 @@ export function shortMeaning(english: string, n = 2): string {
   return formatDefinition(english, n);
 }
 
-/** How a word scored, in the order of the rule: the link, then the time factor ("Same character +4 · ×2"). */
+/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time factor ("Same character +4 · Chengyu +2 · ×2"). */
 export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
   void _chainMode;
   const type = entry.connectionType as ConnectionType;
   if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
   let text = `${CONNECTION_LABELS[type]} +${linkPoints(type, entry.word.wordLength)}`;
+  const bonusType = entry.bonusType as Exclude<WordBonusType, 'none'>;
+  if (entry.bonusScore && entry.bonusScore > 0 && WORD_BONUS_LABELS[bonusType]) text += ` · ${WORD_BONUS_LABELS[bonusType]} +${entry.bonusScore}`;
   if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;
   return text;
 }

@@ -12,11 +12,11 @@ import { buildHistory } from '@/lib/wordHistory';
 import { CONNECTION_LABELS, moveBreakdown, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
-function FeedbackBanner({ result }: { result: MoveResult }) {
+function FeedbackBanner({ result, actor }: { result: MoveResult; actor: string }) {
   if (result.valid) {
     return (
-      <MoveFeedback title={`${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
-        {moveBreakdown(result.baseScore, result.speedMultiplier, result.totalScore)}
+      <MoveFeedback title={`${actor}${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
+        {moveBreakdown(result.baseScore, result.speedMultiplier, result.totalScore, result.bonusScore, result.bonusType)}
       </MoveFeedback>
     );
   }
@@ -177,13 +177,15 @@ export default function GameBoard({
     computerLevel != null ? `HSK ≤${computerLevel}` : null,
   ].filter(Boolean).join(' · ');
 
-  // One message at a time. A New Chain is told once (after a dead end it carries the points of the move that caused it, when that was yours);
+  // One message at a time. A New Chain is told once (after a dead end it carries the points of the move that caused it, including computer moves);
   // a word that was refused after it replaces the message, because that one needs an answer.
   const ender = currentWord.newChain === 'dead-end' ? chain[chain.length - 2] : undefined;
-  const ownMove = ender && ender.playedBy !== 'start' && (mode !== 'vs-computer' || ender.playedBy === 0) && lastMoveResult?.valid ? lastMoveResult : null;
+  const author = (ender ?? currentWord).playedBy;
+  const actor = author !== 'start' && mode !== 'solo' ? `${playerName(author)} · ` : '';
+  const ownMove = ender && author !== 'start' && lastMoveResult?.valid ? lastMoveResult : null;
   const notice = currentWord.newChain && !(lastMoveResult && !lastMoveResult.valid)
-    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${CONNECTION_LABELS[ownMove.connectionType]} +${ownMove.baseScore}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore), points: ownMove.totalScore }} />
-    : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} />;
+    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${CONNECTION_LABELS[ownMove.connectionType]} +${ownMove.baseScore}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType), points: ownMove.totalScore }} />
+    : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} actor={actor} />;
 
   const seats = (mode === 'solo' ? [0] as const : [0, 1] as const).map(p => ({
     key: String(p),

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   evaluateMove, scoreConnection, calcSpeedMultiplier, moveBreakdown, findValidMoves,
-  CONNECTION_POINTS, SINGLE_WORD_POINTS, type WordEntry,
+  CONNECTION_POINTS, SINGLE_WORD_POINTS, wordBonus, type WordEntry,
 } from '../src/lib/gameRules';
 import { parseDictionary } from '../party/src/dictionary';
 import { connectionCaption, type ResultChainEntry } from '../src/lib/results';
@@ -12,8 +12,8 @@ import { popupLabel, popupPoints } from '../src/lib/scorePopup';
 
 // The final scoring (GAME-09), checked against the real dictionary with real Chinese words:
 //   link: same character 4 · same syllable (tone ignored) 3 · same group with the same or a similar final 2 · whitelisted one-character word 1 (best hit only)
-//   no length bonus, whatever the length of the word
-//   points × time factor: a 30 s turn gives ×3 for 30–21, ×2 for 20–11, ×1 for 10–1 (thirds for other lengths), one-character words included
+//   word bonus (GAME-11), once, only the highest: 1–2 Han characters +0 · 3–4 +1 · verified Chengyu +2 · 5 or more +3
+//   (link + word bonus) × time factor: a 30 s turn gives ×3 for 30–21, ×2 for 20–11, ×1 for 10–1 (thirds for other lengths), one-character words included
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const json = JSON.parse(read('public/dictionary.json')) as WordEntry[];
@@ -57,11 +57,11 @@ test('15 s and 60 s turns use the same thirds (15–11 / 10–6 / 5–1 and 60�
 
 // ── Concrete Chinese examples ─────────────────────────────────────────────────
 
-test('same character (4): 音乐 → 乐器 · 快乐 → 乐器, and words of any length after 国 at ×3 → 12', () => {
+test('same character (4): 音乐 → 乐器 · 快乐 → 乐器 at ×3 → 12; the word bonus comes on top of the link: 国家 12, 国务院 (4+1)×3, 5 and 6 characters (4+3)×3', () => {
   assert.deepEqual([play('音乐', '乐器').connectionType, play('音乐', '乐器').totalScore], ['sameCharacter', 12]);
   assert.deepEqual([play('快乐', '乐器').connectionType, play('快乐', '乐器').totalScore], ['sameCharacter', 12]);
-  const totals = ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值'].map(w => play('中国', w).totalScore);
-  assert.deepEqual(totals, [12, 12, 12, 12, 12]);
+  const totals = ['国家', '国务院', '国家图书馆', '国内生产总值'].map(w => play('中国', w).totalScore);
+  assert.deepEqual(totals, [12, 15, 21, 21]);
 });
 
 test('same syllable, tone ignored (3): 森林 → 临时 · 女儿 → 耳机 at ×3, ×2, ×1 → 9 / 6 / 3', () => {
@@ -79,24 +79,23 @@ test('same group + final (2): 森林 → 您好 · 灵活 · 周末 → 我们 �
   }
 });
 
-test('there is no length bonus and no chengyu bonus: an idiom and a plain word with the same link score the same', () => {
-  const idiom = real('国泰民安');
-  assert.equal(idiom.isChengyu, true);
-  const r = play('中国', '国泰民安');
-  assert.deepEqual([r.baseScore, r.speedMultiplier, r.totalScore], [4, 3, 12]);
-  assert.ok(!('lengthBonus' in r) && !('chengyuBonus' in r));
-  const plain = evaluateMove(real('中国'), { ...idiom, isChengyu: false }, new Set(), 30, 30);
-  assert.equal(plain.totalScore, r.totalScore);
-  assert.equal(play('中国', '国家图书馆', 10).totalScore, 4);
+test('the word bonus is added to the link once, before the time factor, and the dictionary flag isChengyu never decides it', () => {
+  const r = play('中国', '国务院');
+  assert.deepEqual([r.baseScore, r.bonusScore, r.bonusType, r.speedMultiplier, r.totalScore], [4, 1, 'length', 3, 15]);
+  assert.equal(play('中国', '国务院', 10).totalScore, 5);
+  // the same word with the guess flag turned around scores the same: only the verified list counts
+  const word = real('国务院');
+  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: true }, new Set(), 30, 30).totalScore, 15);
+  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: false }, new Set(), 30, 30).totalScore, 15);
 });
 
-test('the best a move can earn is 12: the best link (4) in the first third (×3)', () => {
+test('the best a move can earn is 21: the best link (4) plus the best word bonus (3) in the first third (×3)', () => {
   let best = 0;
   for (const w of json) {
     if (scoreConnection(real('中国'), w).type === 'invalid') continue;
     best = Math.max(best, evaluateMove(real('中国'), w, new Set(), 30, 30).totalScore);
   }
-  assert.equal(best, 12);
+  assert.equal(best, 21);
 });
 
 // ── One-character words ───────────────────────────────────────────────────────
@@ -140,7 +139,7 @@ test('the computer never plays a copied one-character word', () => {
 
 // ── Totals are whole numbers and the full table is consistent ───────────────────
 
-test('every link × every second: total = points × factor, a whole number between 1 and 12', () => {
+test('every link × every second: total = (points + word bonus) × factor, a whole number between 1 and 21', () => {
   const prev = real('时间');
   for (const w of json) {
     const link = scoreConnection(prev, w);
@@ -148,8 +147,8 @@ test('every link × every second: total = points × factor, a whole number betwe
     assert.ok([1, 2, 3, 4].includes(link.points), w.simplified);
     for (const left of [30, 25, 21, 20, 15, 11, 10, 5, 1]) {
       const r = evaluateMove(prev, w, new Set(), left, 30);
-      assert.equal(r.totalScore, link.points * calcSpeedMultiplier(left, 30));
-      assert.ok(Number.isInteger(r.totalScore) && r.totalScore >= 1 && r.totalScore <= 12);
+      assert.equal(r.totalScore, (link.points + wordBonus(w.simplified).points) * calcSpeedMultiplier(left, 30));
+      assert.ok(Number.isInteger(r.totalScore) && r.totalScore >= 1 && r.totalScore <= 21);
     }
   }
 });
@@ -166,18 +165,20 @@ test('the points line is built in one place and reads like the calculation', () 
   assert.equal(moveBreakdown(4, 3, 12), '4 × 3 speed = +12 pts');
   assert.equal(moveBreakdown(2, 2, 4), '2 × 2 speed = +4 pts');
   assert.equal(moveBreakdown(1, 1, 1), '1 × 1 speed = +1 pts');
-  assert.match(read('src/components/GameBoard.tsx'), /moveBreakdown\(result\.baseScore, result\.speedMultiplier, result\.totalScore\)/);
+  assert.equal(moveBreakdown(3, 2, 10, 2, 'chengyu'), 'Chengyu bonus +2 · (3 + 2) ×2 = +10');
+  assert.match(read('src/components/GameBoard.tsx'), /moveBreakdown\(result\.baseScore, result\.speedMultiplier, result\.totalScore, result\.bonusScore, result\.bonusType\)/);
   const online = read('src/components/MultiplayerBoard.tsx');
   assert.match(online, /linkPoints\(connection as ConnectionType, scored\.word\.wordLength\)/);
-  assert.match(online, /moveBreakdown\(points, scored\.speedMultiplier, scored\.score\)/);
+  assert.match(online, /moveBreakdown\(points, scored\.speedMultiplier, scored\.score, bonus, bonusType\)/);
 });
 
-test('the review caption names the link and the time factor, and no length', () => {
+test('the review caption names the link, the word bonus if there is one, and the time factor', () => {
   const e = (word: string, extra: Partial<ResultChainEntry> = {}): ResultChainEntry => {
     const w = real(word);
     return { word: { simplified: w.simplified, pinyin: w.pinyin, english: w.english, wordLength: w.wordLength, isChengyu: w.isChengyu, hskLevel: w.hskLevel }, playedBy: 0, score: 0, connectionType: 'sameCharacter', ...extra };
   };
-  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2 })), 'Same character +4 · ×2');
+  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2, bonusScore: 3, bonusType: 'long' })), 'Same character +4 · Word length +3 · ×2');
+  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2 })), 'Same character +4 · ×2');   // a chain saved before the bonus has none
   assert.equal(connectionCaption(e('国家', { speedMultiplier: 3 })), 'Same character +4 · ×3');
   assert.equal(connectionCaption(e('国家')), 'Same character +4');
   assert.equal(connectionCaption(e('话', { connectionType: 'samePronunciation', score: 3 })), 'Same pronunciation +1');
@@ -192,7 +193,7 @@ test('no old numbers are left in the player-facing text or the docs of the rules
   ];
   for (const f of files) {
     const text = read(f);
-    assert.ok(!/1–5 point|1-5 point|2\.9|toFixed\(1\)|ADVANCED_BONUSES|ADVANCED_TEXT|成语 \+|first two seconds|1\.5 \/ 1 \/ 0\.5|\(3 \+ 1 length\)|length \+\d|six (initial )?groups/i.test(text), f);
+    assert.ok(!/1–5 point|1-5 point|2\.9|toFixed\(1\)|ADVANCED_BONUSES|ADVANCED_TEXT|成语 \+|first two seconds|1\.5 \/ 1 \/ 0\.5|\(3 \+ 1 length\)|length \+(?:2|[4-9])|six (initial )?groups/i.test(text), f);
   }
 });
 

@@ -22,6 +22,9 @@ export interface ChainEntry {
   score: number;
   connectionType: string;
   speedMultiplier: number;
+  /** The word bonus inside `score` (GAME-11); missing on moves of a room that began before it: 0 */
+  bonusScore?: number;
+  bonusType?: 'none' | 'length' | 'chengyu' | 'long';
   /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain) */
   newChain?: 'dead-end' | 'all-failed';
 }

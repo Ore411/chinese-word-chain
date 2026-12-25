@@ -29,6 +29,11 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
       <div className={styles.credits}>
         <p>Music: “A Peaceful Morning” by kaazoom, via Pixabay. Dictionary: CC-CEDICT.</p>
         <p>
+          MandoMino Chengyu Lexicon · 成语词典. Selected, classified and tagged by MandoMino using data from{' '}
+          <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT contributors</a>{' '}
+          under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+        </p>
+        <p>
           Gong sound “xiaoluo_65” by ajaysm (Queen Mary University of London), from{' '}
           <a href="https://freesound.org/s/222361/" target="_blank" rel="noopener noreferrer">Freesound</a>,{' '}
           licensed{' '}

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { scoreConnection, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
-import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS } from '../src/lib/howToPlay';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '../src/lib/howToPlay';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 
@@ -41,7 +41,8 @@ test('the help text about groups, finals, speed and one-character words comes fr
   assert.equal(FINAL_PAIRS_TEXT, 'an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong');
   assert.equal(MAX_SPEED_TEXT, String(MAX_SPEED_MULTIPLIER));
   assert.deepEqual(SINGLE_SPEED_POINTS, [3, 2, 1]);
-  assert.equal(MOST_POINTS, 12);
+  assert.equal(MOST_POINTS, 21);   // (4 + 3) × 3
+  assert.deepEqual(WORD_BONUS_TEXT, { length: '3–4 characters +1', chengyu: 'a verified Chengyu +2', long: '5 or more characters +3' });
 });
 
 test('How to play: shared dialog, parchment, the example, new scoring rules, Close in jade and in view', () => {
@@ -53,7 +54,9 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
     'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
     '<b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.',
-    'there is no bonus for length',
+    'Only the highest link counts.',
+    '<b>Word bonus</b> · Only the highest bonus counts.',
+    '<b>Speed</b> multiplies the link and the word bonus together.',
     '<b>Same group + final:</b>',
     'Syllables without an initial (a, an, e, er …) only link to each other',
     '<b>The stones at the table</b> show every sound that connects',

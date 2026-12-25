@@ -1,3 +1,4 @@
+import { isVerifiedChengyu } from './chengyu';
 import { compatible } from './phonetics/groups';
 import { firstSyllableOf, lastSyllableOf, initialKey } from './pinyin';
 import { SINGLE_WORDS } from './singleWords';
@@ -10,6 +11,7 @@ export interface WordEntry {
   firstChar: string;
   lastChar: string;
   wordLength: number;
+  /** Legacy CC-CEDICT candidate flag only. Use isVerifiedChengyu for classification. */
   isChengyu: boolean;
   hskLevel: number | null;
 }
@@ -35,8 +37,12 @@ export type InvalidReason = 'not-found' | 'blocked' | 'already-used' | 'no-conne
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, before the time factor. */
+  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, before the word bonus and the time factor. */
   baseScore: number;
+  /** The word bonus (0–3) added to the link before the time factor; 0 for most words. */
+  bonusScore: number;
+  /** Which word bonus it is, so the feedback can name it. */
+  bonusType: WordBonusType;
   /** 1, 2 or 3 by third of the turn (a one-character word gets it too). */
   speedMultiplier: number;
   totalScore: number;
@@ -58,7 +64,7 @@ export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number):
 /** A whitelisted one-character word whose sound connects is worth 1 point, whichever tier the link would be (the time factor applies as usual). */
 export const SINGLE_WORD_POINTS = 1;
 
-/** Link points. Only the highest applicable tier counts, never a sum; there is no length bonus. */
+/** Link points. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) is separate and comes on top. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
   sameCharacter: 4,      // 音乐 → 乐器, 快乐 → 乐器: the last character is the first character of a word with two or more syllables
   samePronunciation: 3,  // 森林 → 临时   (lín → lín)
@@ -73,8 +79,58 @@ export function linkPoints(type: ConnectionType, wordLength: number): number {
   return wordLength === 1 && CONNECTION_POINTS[type] > 0 ? SINGLE_WORD_POINTS : CONNECTION_POINTS[type];
 }
 
-/** The line under a scored word, the same offline and online: "3 × 2 speed = +6 pts". */
-export function moveBreakdown(link: number, speed: number, total: number): string {
+// ── The word bonus (GAME-11) ──────────────────────────────────────────────────────────────────────────────
+
+/** Which bonus a word earned: its length (3–4 Han characters), a verified Chengyu, or a long word (5 or more). */
+export type WordBonusType = 'none' | 'length' | 'chengyu' | 'long';
+
+export interface WordBonus {
+  type: WordBonusType;
+  points: number;
+}
+
+export const LENGTH_BONUS_POINTS = 1;    // 3–4 Han characters
+export const CHENGYU_BONUS_POINTS = 2;   // a verified Chengyu (3–4 Han characters)
+export const LONG_BONUS_POINTS = 3;      // 5 or more Han characters, whatever the word is
+export const LONG_WORD_MIN = 5;
+export const LENGTH_BONUS_MIN = 3;
+
+/** Player-facing names of the bonuses, shared by the feedback, the review and the help. */
+export const WORD_BONUS_LABELS: Record<Exclude<WordBonusType, 'none'>, string> = {
+  length: 'Word length',
+  chengyu: 'Chengyu',
+  long: 'Word length',
+};
+
+/** The number of Han characters of a text, counted by Unicode (not by UTF-16 units, not by the syllables of the pinyin). */
+export function hanCount(text: string): number {
+  let n = 0;
+  for (const ch of text) if (/\p{Unified_Ideograph}/u.test(ch)) n++;
+  return n;
+}
+
+/**
+ * The word bonus, added once to the link points before the time factor. Only the highest bonus counts, never a sum:
+ *   1–2 Han characters  +0
+ *   3–4                 +1 (length)
+ *   a verified Chengyu  +2 (3–4 characters; it replaces the +1)
+ *   5 or more           +3 (long word, always, a Chengyu or not)
+ * “Verified” is the list of `isVerifiedChengyu` (src/lib/chengyu.ts); the dictionary flag `isChengyu` is only a guess and plays no part here.
+ */
+export function wordBonus(hanzi: string): WordBonus {
+  const n = hanCount(hanzi);
+  if (n >= LONG_WORD_MIN) return { type: 'long', points: LONG_BONUS_POINTS };
+  if (n < LENGTH_BONUS_MIN) return { type: 'none', points: 0 };
+  if (isVerifiedChengyu(hanzi)) return { type: 'chengyu', points: CHENGYU_BONUS_POINTS };
+  return { type: 'length', points: LENGTH_BONUS_POINTS };
+}
+
+/**
+ * The line under a scored word, the same offline and online: "3 × 2 speed = +6 pts", and with a word bonus
+ * "Chengyu bonus +2 · (3 + 2) ×2 = +10". `bonus` is 0 or left out for a word without one.
+ */
+export function moveBreakdown(link: number, speed: number, total: number, bonus = 0, bonusType: WordBonusType = 'none'): string {
+  if (bonus > 0 && bonusType !== 'none') return `${WORD_BONUS_LABELS[bonusType]} bonus +${bonus} · (${link} + ${bonus}) ×${speed} = +${total}`;
   return `${link} × ${speed} speed = +${total} pts`;
 }
 
@@ -147,7 +203,7 @@ export function evaluateMove(
   turnSeconds = 30,
 ): MoveResult {
   const invalid = (reason: InvalidReason): MoveResult =>
-    ({ valid: false, connectionType: 'invalid', baseScore: 0, speedMultiplier: 1, totalScore: 0, reason });
+    ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
 
   if (BLOCKED_WORDS.has(next.simplified)) return invalid('blocked');
   if (!isPlayableWord(next.simplified)) return invalid('not-found');
@@ -159,15 +215,19 @@ export function evaluateMove(
   }
 
   const baseScore = connection.points;
+  // the word bonus is looked up once, for a valid move only
+  const bonus = wordBonus(next.simplified);
   const mult = calcSpeedMultiplier(timeRemaining, turnSeconds);
 
   return {
     valid: true,
     connectionType: connection.type,
     baseScore,
+    bonusScore: bonus.points,
+    bonusType: bonus.type,
     speedMultiplier: mult,
-    // base × time factor, nothing is rounded: always a whole number (1–4 times 1–3)
-    totalScore: baseScore * mult,
+    // (link + word bonus) × time factor, once, nothing is rounded: always a whole number
+    totalScore: (baseScore + bonus.points) * mult,
   };
 }
 

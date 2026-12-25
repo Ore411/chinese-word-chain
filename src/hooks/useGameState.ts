@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
-import type { WordEntry, MoveResult, ConnectionType, ChainMode } from '@/lib/gameRules';
+import type { WordEntry, MoveResult, ConnectionType, ChainMode, WordBonusType } from '@/lib/gameRules';
 import { evaluateMove } from '@/lib/gameRules';
 import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
@@ -25,6 +25,9 @@ export interface ChainEntry {
   score: number;
   connectionType: ConnectionType | '';
   speedMultiplier: number;
+  /** The word bonus that was part of `score` (GAME-11). Optional: a chain saved before the bonus has none, which counts as 0. */
+  bonusScore?: number;
+  bonusType?: WordBonusType;
   /** Only on a starting word the game chose after the first one: why the chain was replaced (a New Chain). Scores nothing. */
   newChain?: NewChainReason;
 }
@@ -216,9 +219,11 @@ export function useGameState() {
         const ts = turnSecondsRef.current;
         const computerTimeRemaining = ts - 2;
         const result = evaluateMove(afterWord, move, afterUsed, computerTimeRemaining, ts);
+        setLastMoveResult(result);
         const entry: ChainEntry = {
           word: move, playedBy: 1,
           score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+          bonusScore: result.bonusScore, bonusType: result.bonusType,
         };
         const newChain = [...afterChain, entry];
         const newScores: [number, number] = [afterScores[0], afterScores[1] + result.totalScore];
@@ -346,7 +351,7 @@ export function useGameState() {
 
     const entry = lookupWord(simplified);
     if (!entry) {
-      reject({ valid: false, connectionType: 'invalid', baseScore: 0, speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
+      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
       return;
     }
 
@@ -366,7 +371,10 @@ export function useGameState() {
     failedRef.current = [];
 
     const player = currentPlayerRef.current;
-    const newEntry: ChainEntry = { word: entry, playedBy: player, score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier };
+    const newEntry: ChainEntry = {
+      word: entry, playedBy: player, score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+      bonusScore: result.bonusScore, bonusType: result.bonusType,
+    };
     const newChain = [...prevChain, newEntry];
     const newUsed = new Set([...used, simplified]);
     const newScores: [number, number] = [...scoresRef.current] as [number, number];

@@ -106,10 +106,11 @@ test('the same character scores 4 even when the two words read it differently, a
   for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) assert.equal(connect('中国', next).points, 4, next);
 });
 
-test('the length of the new word never changes the points (2 to 6 syllables)', () => {
+test('the length of the new word never changes the link points (2 to 6 syllables); the word bonus is a separate part of the result (GAME-11)', () => {
   for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) {
     const r = evaluateMove(real('中国'), real(next), new Set(), 30, 30);
-    assert.deepEqual([r.baseScore, r.speedMultiplier, r.totalScore], [4, 3, 12], next);
+    assert.deepEqual([r.baseScore, r.speedMultiplier], [4, 3], next);
+    assert.equal(r.totalScore, (4 + r.bonusScore) * 3, next);
     assert.ok(!('lengthBonus' in r));
   }
   assert.deepEqual(['森林→临时', '森林→临时关系'].length, 2);
