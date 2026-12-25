@@ -53,7 +53,7 @@ test('the player name is asked only for words somebody played, so offline and on
 test('both boards feed the same history to the one table, and the table no longer has a "previous word" line', () => {
   assert.match(read('src/components/GameBoard.tsx'), /buildHistory\(chain, entry => playerName\(entry\.playedBy as 0 \| 1\)\)/);
   assert.match(read('src/components/MultiplayerBoard.tsx'), /buildHistory\(chain, entry => nameOf\(entry\.playerIndex\)\)/);
-  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} \/>/);
+  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} finish=\{finish\} \/>/);
   assert.doesNotMatch(table, /previous/);
   assert.doesNotMatch(css, /\.previous|\.previousText|\.smallTiles/);
 });

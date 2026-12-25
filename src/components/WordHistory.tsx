@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
 import type { HistoryItem } from '@/lib/wordHistory';
@@ -13,8 +13,9 @@ const START_LABEL = { start: 'Chain start', 'new-chain': 'New chain' } as const;
  * "Word history": a jade mat with every earlier word, newest first, without the word on the table: the characters, the pinyin, the translation, and who played
  * it for how many points (a chain start shows a tag instead). The list scrolls inside the mat. In the three-column layout and on a wide portrait screen the mat is
  * always open; on a phone, and when the screen is too narrow for three columns, a bar opens and closes it (aria-expanded). `className` places it on the table.
+ * `finish` (Solo only: Stop & Review Vocabulary) is an optional control fixed at the bottom of the panel, after the list or the empty text.
  */
-export default function WordHistory({ items, className }: { items: HistoryItem[]; className?: string }) {
+export default function WordHistory({ items, className, finish }: { items: HistoryItem[]; className?: string; finish?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const root = useRef<HTMLElement>(null);
@@ -52,6 +53,7 @@ export default function WordHistory({ items, className }: { items: HistoryItem[]
               ))}
             </ol>
           )}
+          {finish && <div className={styles.finish}>{finish}</div>}
         </div>
       </MahjongMat>
     </section>

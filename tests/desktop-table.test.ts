@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SPACIOUS_MIN_HEIGHT, isSpacious } from '../src/lib/viewport';
 
 // UI-15 and UI-16: on every roomy screen (desktop windows and tablets, whatever the pointer, with or without the on-screen keyboard) the whole “Continue from” block
-// stands directly under the input, centred, and Stop & Review (Solo) sits at the bottom of the word mat. Phones keep the compact layouts of UI-14.
+// stands directly under the input, centred, and Stop & Review (Solo) sits at the bottom of history. Phones keep the compact layouts of UI-14.
 // (UI-15 had this for a desktop with a mouse only, without the keyboard: that assumption is replaced.)
 
 const read = (p: string) => readFileSync(p, 'utf-8');
@@ -48,7 +48,7 @@ test('the swap is for the three columns (sideways, 900 px and wider) and the upr
   // the pointer decides nothing in the CSS any more, and the keyboard does not switch the swap off
   assert.doesNotMatch(code, /@media|hover|pointer|:not\(\[data-typing\]\)/);
   // outside the block the copies are hidden, so a phone looks exactly like UI-14
-  assert.match(code, /\.deskContinue, \.finishDesk \{ display: none; \}/);
+  assert.match(code, /\.deskContinue \{ display: none; \}/);
 });
 
 // ── What moves ─────────────────────────────────────────────────────────────────
@@ -75,20 +75,22 @@ test('with the keyboard open the block has no “Continue from” heading and no
   assert.match(code, /\.deskContinue \.ruleNote \{ display: block; \}/);
 });
 
-test('Stop & Review: the same button on the word mat on a roomy screen (also with the keyboard open), and under the input everywhere else, only in Solo with onFinish', () => {
+test('Stop & Review: the same button in history on a roomy screen (also with the keyboard open), and under the input everywhere else, only in Solo with onFinish', () => {
   assert.match(board, /finish=\{mode === 'solo' && onFinish \? <TeahouseButton variant="secondary" size="sm" fullWidth onClick=\{onFinish\}>Stop & Review Vocabulary<\/TeahouseButton> : undefined\}/);
   assert.equal(board.match(/Stop & Review Vocabulary/g)?.length, 1);
-  assert.match(table, /\{finish && <div className=\{styles\.finishDesk\}>\{finish\}<\/div>\}/);                  // after the scrolling region, inside the mat, no typing:hidden
+  const history = read('src/components/WordHistory.tsx');
+  assert.match(history, /<\/ol>\s*\)\}\s*\{finish && <div className=\{styles\.finish\}>\{finish\}<\/div>\}/);
   assert.match(table, /\{finish && <div className=\{`\$\{styles\.finishInline\} typing:hidden mt-2 short:mt-1 short:\[--tea-button-h-sm:44px\]`\}>\{finish\}<\/div>\}/);
   assert.match(code, /\.finishInline \{ display: none; \}/);
-  assert.match(code, /\.finishDesk \{ display: block; flex: none; align-self: center;/);                           // horizontally centred
-  assert.doesNotMatch(table.slice(table.indexOf('styles.finishDesk') - 60, table.indexOf('styles.finishDesk') + 60), /typing:hidden/);
+  assert.equal(code.match(/\.history \{ --history-review: block; \}/g)?.length, 2);
+  assert.match(read('src/components/wordHistory.module.css'), /\.finish \{\s*display: var\(--history-review, none\);\s*flex: none;/);
+  assert.doesNotMatch(table, /styles\.finishDesk/);
   assert.doesNotMatch(read('src/components/MultiplayerBoard.tsx'), /finish=/);
 });
 
 test('no control or hint is there twice for a screen reader: the copy that is not shown is display: none in the layout where the other is shown', () => {
   assert.match(code, /\.mat \.continue \{ display: none; \}/);
-  assert.match(code, /\.deskContinue, \.finishDesk \{ display: none; \}/);
+  assert.match(code, /\.deskContinue \{ display: none; \}/);
   assert.match(css, /\.typingHint \{ display: none !important; \}/);   // the strip above the input of a narrow phone is off in the three columns
 });
 
@@ -113,7 +115,7 @@ test('a tablet sideways with the keyboard (1510 × 342, 1180 × 267, 1024 × 260
   assert.match(css, /:global\(\[data-typing\]\) \.inputWrap \{ --tea-input-h: 46px; \}/);
   assert.equal(table.match(/<Countdown /g)?.length, 1);
   assert.equal(table.match(/<TeahouseInput/g)?.length, 1);
-  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} \/>/);                         // the history is as it was
+  assert.match(table, /<WordHistory items=\{history\} className=\{styles\.history\} finish=\{finish\} \/>/);                         // history receives the Solo action
 });
 
 test('an upright tablet with the keyboard: header, seats and history give way as in UI-14, the block under the input keeps the room, the table scrolls', () => {

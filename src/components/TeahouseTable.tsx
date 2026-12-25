@@ -52,7 +52,7 @@ interface Props {
   notice?: ReactNode;
   /** Extra hints below the input (the IME hint) */
   footer?: ReactNode;
-  /** The Stop & Review button of Solo Practice. Under the input everywhere, except on a desktop (UI-15) where it sits at the bottom left of the word mat. */
+  /** The Stop & Review button of Solo Practice. In the history footer on roomy layouts, under the input on compact screens. */
   finish?: ReactNode;
   /** Changes whenever a word is rejected; the mat and input flash a brief cinnabar glow */
   wrong?: string | number | null;
@@ -193,8 +193,6 @@ export default function TeahouseTable({
             </div>
             <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} />
           </div>
-          {/* A desktop (UI-15): Stop & Review at the bottom left of the mat. Everywhere else it is under the input, and this copy is hidden. */}
-          {finish && <div className={styles.finishDesk}>{finish}</div>}
         </MahjongMat>
 
         {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
@@ -243,7 +241,7 @@ export default function TeahouseTable({
           </div>
         </div>
 
-        <WordHistory items={history} className={styles.history} />
+        <WordHistory items={history} className={styles.history} finish={finish} />
       </div>
     </div>
   );

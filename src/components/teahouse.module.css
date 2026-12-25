@@ -362,13 +362,13 @@
   }
 }
 
-/* ══ Help under the input, Stop on the word mat (UI-15, UI-16) ═══════════════════════════════════════
+/* ══ Help under the input, Stop in history (UI-17) ═══════════════════════════════════════
    For every roomy screen (data-spacious on <html>: a window at least 500 px high without the keyboard, or a desktop pointer; a phone is never roomy), in the
    three-column layout (sideways, 900 px and wider) and on an upright tablet (700 px and wider), with or without the on-screen keyboard, whatever the pointer:
-   the whole “Continue from” block moves from the word mat to directly under the input, centred, and Stop & Review (Solo) sits at the bottom of the word mat, centred,
+   the whole “Continue from” block moves from the word mat to directly under the input, centred, and Stop & Review (Solo) sits at the bottom of the history, centred,
    also while the keyboard is open. Phones keep the compact layouts of UI-14 and the hint on the mat.
    The same components, only placed in another spot: the copy that is not shown has display: none, so no control is there twice for a screen reader. */
-.deskContinue, .finishDesk { display: none; }
+.deskContinue { display: none; }
 @container game (min-width: 900px) {
   :global([data-orientation='landscape'][data-spacious]) .mat .continue { display: none; }
   :global([data-orientation='landscape'][data-spacious]) .deskContinue {
@@ -382,7 +382,7 @@
   :global([data-orientation='landscape'][data-spacious]) .deskContinue .ruleNote { display: block; }
   :global([data-orientation='landscape'][data-spacious]) .deskContinue .ruleTiles { --small-tile-width: 30px; gap: 6px; }
   :global([data-orientation='landscape'][data-spacious]) .finishInline { display: none; }
-  :global([data-orientation='landscape'][data-spacious]) .finishDesk { display: block; flex: none; align-self: center; width: min(18rem, calc(100% - 36px)); margin: 0 18px 14px; }
+  :global([data-orientation='landscape'][data-spacious]) .history { --history-review: block; }
   /* with the keyboard open there is no “Continue from” heading and no group name: the stones and the same-character option are the help */
   :global([data-orientation='landscape'][data-spacious][data-typing]) .deskContinue .continueFrom,
   :global([data-orientation='landscape'][data-spacious][data-typing]) .deskContinue .ruleLabel { display: none; }
@@ -400,7 +400,7 @@
   :global([data-orientation='portrait'][data-spacious]) .deskContinue .ruleNote { display: block; }
   :global([data-orientation='portrait'][data-spacious]) .deskContinue .ruleTiles { --small-tile-width: 30px; gap: 6px; }
   :global([data-orientation='portrait'][data-spacious]) .finishInline { display: none; }
-  :global([data-orientation='portrait'][data-spacious]) .finishDesk { display: block; flex: none; align-self: center; width: min(18rem, calc(100% - 36px)); margin: 0 18px 14px; }
+  :global([data-orientation='portrait'][data-spacious]) .history { --history-review: block; }
   /* with the keyboard open there is no “Continue from” heading and no group name: the stones and the same-character option are the help */
   :global([data-orientation='portrait'][data-spacious][data-typing]) .deskContinue .continueFrom,
   :global([data-orientation='portrait'][data-spacious][data-typing]) .deskContinue .ruleLabel { display: none; }

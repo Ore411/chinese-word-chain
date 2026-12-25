@@ -88,3 +88,38 @@
   .hanzi { font-size: var(--tea-text-xl); }
   .title { font-size: var(--tea-text-md); padding-bottom: 4px; }
 }
+
+/* The table enables the Solo footer only where history stays open. */
+.finish {
+  display: var(--history-review, none);
+  flex: none;
+  align-self: center;
+  width: min(88%, 23rem);
+  margin-top: 8px;
+}
+.finish button { padding-inline: 8px; min-height: clamp(44px, 4vw, 56px); font-size: clamp(16px, 1.4vw, 21px); white-space: normal; }
+:global([data-spacious]) .panel:has(.finish) .empty {
+  min-height: 0;
+  max-width: 32ch;
+  overflow-y: auto;
+  padding-block: 4px;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+
+@container game (max-width: 1100px) {
+  .finish { width: 100%; }
+  .finish button { font-size: var(--tea-text-sm); }
+}
+
+/* Short portrait panels keep the list and review action side by side. */
+@container game (min-width: 700px) and (max-height: 740px) {
+  :global([data-orientation='portrait'][data-spacious]) .panel:has(.finish) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36%;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 12px;
+    padding-block: 6px;
+  }
+  .panel:has(.finish) .finish { grid-area: 1 / 2 / 3; margin: 0; }
+  .panel:has(.finish) .title { padding-block: 0 2px; font-size: var(--tea-text-md); }
+}
