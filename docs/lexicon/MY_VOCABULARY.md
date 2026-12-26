@@ -1,0 +1,9 @@
+# My Vocabulary · LANG-08 · 2026-12-26
+
+Read-only learning overlay for the saved-word scroll. Stable mm: IDs are joined in memory. Neither vocabularyDisplay nor myVocabulary gains new fields. Nothing goes into rooms, game validation, or scheduling. An unavailable overlay leaves legacy lookup and study usable.
+
+- Original examples by Claude Code in lexicon/everyday.psv and Codex in lexicon/learning/core.psv. Columns are spelling, sense in context, topic, Chinese sentence, marked Pinyin and English, separated by pipes. One example per spelling. The explicit gloss describes this use only. A different saved gloss or reading is preserved.
+- Codex estimates in lexicon/learning/estimates.psv use level, confidence, communicative task and space-separated spellings. v1 uses broad pedagogical judgement against existing estimates and task complexity. Basic introductions and concrete needs at 1, routine exchanges at 2, explanations and less predictable situations at 3, specific instructions at 4. Low marks uncertain boundaries. No measured accuracy or official status. Do not infer levels from rarity. Keep unsupported terms unclassified.
+- 215 new provisional estimates (173 low, 42 medium), plus 1,303 playable legacy estimates. 102 examples. No restricted list, external API, or modification of frozen benchmarks. Before scaling, check ambiguous senses and flagged boundaries with a teacher. Split larger projections by stable ID as they grow.
+- Regenerate with `node --import tsx scripts/lexicon/learning.ts`. Verify with `node --import tsx --test tests/learning.test.ts`. Ship public/learning-v1.json together with the view. Requires existing scripts/lexicon/identity.ts from the local lexicon work.
+- Smoke test with saved 你好, 成功, 小汽车, 草莓. Expand examples and learning goals, filter by estimate or examples, hide and reveal translations, verify the original SRS record after reload. No saved word is uploaded.

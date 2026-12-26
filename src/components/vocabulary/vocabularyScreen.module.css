@@ -86,3 +86,16 @@
 
 /* an open keyboard: nothing but the search and the words */
 :global([data-typing]) .study, :global([data-typing]) .count { display: none; }
+
+/* Optional reading notes span both columns of the paper row. */
+.level, .reading { grid-column: 1 / -1; font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.reading { scroll-margin-block: 5px 18px; line-height: 1.45; overflow-wrap: anywhere; }
+.reading summary { cursor: pointer; min-height: var(--tea-touch-min); align-content: center; color: var(--tea-jade-800); font-weight: 700; }
+.reading summary:focus-visible { outline: 2px solid var(--tea-jade-700); outline-offset: -2px; }
+.reading .level { font-weight: 400; }
+.reading p { padding-inline: var(--tea-space-3); margin: 0; border-inline-start: 2px solid var(--tea-jade-600); }
+.reading p:lang(zh-Hans) { font-family: var(--tea-font-hanzi); font-size: 21px; color: var(--tea-ink); }
+.reading strong { color: var(--tea-jade-700); text-decoration: underline; text-underline-offset: 3px; }
+.reading p:lang(zh-Latn) { font-size: var(--tea-text-md); }
+.reading p:last-child { padding-bottom: 4px; }
+.reading .goal { padding-top: 4px; font-style: italic; }

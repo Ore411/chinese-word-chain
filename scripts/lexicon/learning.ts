@@ -1,0 +1,47 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { isPlayableWord, type WordEntry } from '../../src/lib/gameRules';
+import type { LearningIndex } from '../../src/components/vocabulary/learning';
+import { lexicalId } from './identity';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+function rows(text: string, width: number) {
+  return text.trim().split(/\r?\n/).map(line => {
+    const fields = line.split('|');
+    if (fields.length !== width || fields.some(v => !v || v.trim() !== v)) throw Error('Invalid row: ' + line);
+    return fields;
+  });
+}
+
+// Only original learning material goes into this optional projection. Never rewrite game entries.
+export function compileLearning(
+  estimates = read('lexicon/learning/estimates.psv'),
+  examples = read('lexicon/learning/core.psv') + '\n' + read('lexicon/everyday.psv'),
+) {
+  const base = JSON.parse(read('public/hsk-levels.json'));
+  const words = new Set((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(w => w.simplified));
+  const index: LearningIndex = {};
+  function entry(word: string) {
+    if (!words.has(word) || !isPlayableWord(word)) throw Error('Not playable: ' + word);
+    return index[lexicalId(word)] ??= {};
+  }
+  for (const [value, confidence, task, group] of rows(estimates, 4)) {
+    if (!/^[1-6]$/.test(value) || (confidence !== 'low' && confidence !== 'medium')) throw Error('Invalid estimate');
+    for (const word of group.split(' ')) {
+      const item = entry(word);
+      if (base[word] || item.estimate) throw Error('Duplicate estimate: ' + word);
+      item.estimate = { level: Number(value), confidence, task };
+    }
+  }
+  for (const [word, sense, topic, sentence, pinyin, english] of rows(examples.replace(/\r?\n\r?\n/g, '\n'), 6)) {
+    const item = entry(word);
+    if (item.example || !sentence.includes(word) || !/[\u0300\u0301\u0304\u030c]/u.test(pinyin.normalize('NFD')) ||
+        /[0-9\p{Script=Han}]/u.test(pinyin) || !/[A-Za-z]/.test(english)) throw Error('Invalid example: ' + word);
+    item.example = { sense, topic, sentence, pinyin, english };
+  }
+  return index;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  writeFileSync('public/learning-v1.json', JSON.stringify(compileLearning()) + '\n');
+}

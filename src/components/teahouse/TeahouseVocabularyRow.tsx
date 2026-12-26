@@ -16,6 +16,7 @@ export interface TeahouseVocabularyRowProps {
   onToggleReveal?: () => void;
   /** The three-dot menu */
   onMenu: () => void;
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -24,7 +25,7 @@ export interface TeahouseVocabularyRowProps {
  * them, a quiet three-dot menu on the right, and a fine ink line underneath. No card, no box. Words of four or
  * more characters give the characters a line of their own, so nothing is squeezed or cut off. Use inside a `<ul>`.
  */
-export default function TeahouseVocabularyRow({ hanzi, pinyin, meaning, showPinyin = true, showTranslation = true, revealed = false, onToggleReveal, onMenu, className }: TeahouseVocabularyRowProps) {
+export default function TeahouseVocabularyRow({ hanzi, pinyin, meaning, showPinyin = true, showTranslation = true, revealed = false, onToggleReveal, onMenu, children, className }: TeahouseVocabularyRowProps) {
   const { size, stacked } = hanziLayout(hanzi);
   const hidden = !showPinyin || !showTranslation;
   const pinyinShown = showPinyin || revealed;
@@ -51,6 +52,7 @@ export default function TeahouseVocabularyRow({ hanzi, pinyin, meaning, showPiny
       <button type="button" className={styles.menu} aria-label={`Options for ${hanzi}`} aria-haspopup="dialog" onClick={onMenu}>
         <TeahouseIcon name="dots" size={22} />
       </button>
+      {children}
     </li>
   );
 }
