@@ -16,7 +16,12 @@ function rows(text: string, width: number) {
 // Only original learning material goes into this optional projection. Never rewrite game entries.
 export function compileLearning(
   estimates = read('lexicon/learning/estimates.psv'),
-  examples = read('lexicon/learning/core.psv') + '\n' + read('lexicon/everyday.psv'),
+  examples = [
+    'lexicon/learning/core.psv',
+    'lexicon/everyday.psv',
+    'lexicon/learning/openings.psv',
+    'lexicon/learning/connections.psv',
+  ].map(path => read(path).trim()).join('\n'),
 ) {
   const base = JSON.parse(read('public/hsk-levels.json'));
   const words = new Set((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(w => w.simplified));

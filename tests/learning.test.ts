@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { toToneMarks } from '../src/lib/phonetics/display';
+import type { WordEntry } from '../src/lib/gameRules';
 import { compileLearning } from '../scripts/lexicon/learning';
 import { levelLabel } from '../src/components/vocabulary/learning';
 import { lexicalId } from '../scripts/lexicon/identity';
@@ -14,8 +16,8 @@ test('learning projection is reproducible, additive and sense-specific', () => {
   assert.match(data['mm:块'].example!.sense, /pieces/);
   assert.match(data['mm:种'].example!.pinyin, /zhǒng/);
   assert.equal(data['mm:成功'].estimate, undefined);
-  assert.ok(Object.values(data).filter(x => x.example).length >= 102);
-  assert.ok(Object.values(data).filter(x => x.estimate).length >= 215);
+  assert.ok(Object.values(data).filter(x => x.example).length >= 242);
+  assert.ok(Object.values(data).filter(x => x.estimate).length >= 275);
 });
 
 test('both legacy and new learning levels are estimates', () => {
@@ -33,4 +35,24 @@ test('generation refuses duplicate estimates, invalid examples and excluded expr
   for (const row of [example + '\n' + example, example.replace('你好！', '早！'), example.replace('Nǐ hǎo', 'Ni3 hao3')]) {
     assert.throws(() => compileLearning(line, row));
   }
+});
+
+test('opening replies and common connections have both an estimate and the intended reading in context', () => {
+  const dictionary: WordEntry[] = JSON.parse(readFileSync('public/dictionary.json', 'utf8'));
+  const words = new Map(dictionary.map(w => [w.simplified, w]));
+  for (const group of ['openings', 'connections']) {
+    const rows = readFileSync('lexicon/learning/' + group + '.psv', 'utf8').trim().split('\n');
+    for (const row of rows) {
+      const key = row.split('|')[0];
+      const word = words.get(key)!;
+      const item = data[lexicalId(key)];
+      assert.ok(item.example, key);
+      assert.ok(word.hskLevel ?? item.estimate?.level, key);
+      if (group === 'connections') assert.ok(item.estimate, key);
+      // 一 before a fourth tone takes the second tone in connected speech.
+      const reading = key === '一切' ? 'yíqiè' : toToneMarks(word.pinyin).toLowerCase().replaceAll(' ', '');
+      assert.ok(item.example.pinyin.toLowerCase().replaceAll(' ', '').includes(reading), key);
+    }
+  }
+  assert.match(data['mm:便宜'].example!.pinyin, /biànyí/);
 });
