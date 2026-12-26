@@ -21,7 +21,7 @@ test('exactly 哎唷, 哎哟 and 啊哟 are blocked, nothing else', () => {
 });
 
 test('the dictionary data is unchanged: the blocked words are still there, in both formats', () => {
-  assert.equal(words.length, 106918);
+  assert.equal(words.length, 106968);
   for (const w of BLOCKED) {
     assert.ok(get(w), w);
     const row = [w, get(w).pinyin, get(w).english, '', get(w).hskLevel ?? ''].join('\t');

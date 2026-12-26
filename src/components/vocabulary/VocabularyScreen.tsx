@@ -15,7 +15,7 @@ import {
 } from '@/lib/vocabularyView';
 import { coreRank, withinFrequency } from '@/lib/coreVocabulary';
 import ReadingNote from './ReadingNote';
-import { levelLabel, type LearningIndex } from './learning';
+import { usageLabels, levelLabel, type LearningIndex } from './learning';
 import { lexicalId } from '../../../scripts/lexicon/identity';
 import styles from './vocabularyScreen.module.css';
 
@@ -63,6 +63,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const [levels, setLevels] = useState<Record<string, number> | null>(null);
   const [learningFailed, setLearningFailed] = useState(false);
   const [learning, setLearning] = useState<LearningIndex | null>(null);
+  const [usage, setUsage] = useState<'all' | keyof typeof usageLabels>('all');
   const [frequency, setFrequency] = useState(0);
   const [examplesOnly, setExamplesOnly] = useState(false);
   const [levelsFailed, setLevelsFailed] = useState(false);
@@ -105,12 +106,13 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
     levels?.[hanzi] ?? learning?.[lexicalId(hanzi)]?.estimate?.level ?? null, [levels, learning]);
 
   const shown = useMemo(() => sortWords(filterWords(words, applied, hsk, hskOf)
+    .filter(w => usage === 'all' || learning?.[lexicalId(w.hanzi)]?.usage === usage)
     .filter(w => withinFrequency(w.hanzi, frequency))
     .filter(w => !examplesOnly || learning?.[lexicalId(w.hanzi)]?.example), sort, hskOf),
-    [words, applied, hsk, sort, hskOf, examplesOnly, learning, frequency]);
+    [words, applied, hsk, sort, hskOf, examplesOnly, learning, frequency, usage]);
 
   // A new search, filter or sort starts at the top of the scroll
-  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [applied, hsk, sort, examplesOnly, frequency]);
+  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [applied, hsk, sort, examplesOnly, frequency, usage]);
 
   useEffect(() => {
     if (!notice) return;
@@ -125,7 +127,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   };
 
   const clearSearch = () => { setQuery(''); setApplied(''); searchRef.current?.focus(); };
-  const filtersActive = frequency !== 0 || examplesOnly || hsk !== 'all' || sort !== 'recent' || !display.showPinyin || !display.showTranslation;
+  const filtersActive = usage !== 'all' || frequency !== 0 || examplesOnly || hsk !== 'all' || sort !== 'recent' || !display.showPinyin || !display.showTranslation;
 
   const confirmDelete = (word: SavedWord) => {
     store.deleteWord(word.hanzi);
@@ -200,7 +202,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         {noMatches && (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>No matching words found.</p>
-            <TeahouseButton variant="secondary" size="sm" onClick={() => { if (applied !== '' || query !== '') clearSearch(); setHsk('all'); setExamplesOnly(false); setFrequency(0); }}>
+            <TeahouseButton variant="secondary" size="sm" onClick={() => { if (applied !== '' || query !== '') clearSearch(); setHsk('all'); setExamplesOnly(false); setFrequency(0); setUsage('all'); }}>
               {applied !== '' || query !== '' ? 'Clear Search' : 'Show all words'}
             </TeahouseButton>
           </div>
@@ -290,7 +292,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         actions={
           <>
             <TeahouseButton data-autofocus onClick={() => setDialog(null)}>Done</TeahouseButton>
-            {filtersActive && <TeahouseButton variant="secondary" size="sm" onClick={() => { setHsk('all'); setExamplesOnly(false); setFrequency(0); setSort('recent'); updateDisplay(DEFAULT_DISPLAY); }}>Reset</TeahouseButton>}
+            {filtersActive && <TeahouseButton variant="secondary" size="sm" onClick={() => { setHsk('all'); setExamplesOnly(false); setFrequency(0); setUsage('all'); setSort('recent'); updateDisplay(DEFAULT_DISPLAY); }}>Reset</TeahouseButton>}
           </>
         }
       >
@@ -317,6 +319,15 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
             </div>
             <p className={styles.optionsNote}>UD Chinese GSDSimp · Wikipedia usage. Ties share a rank. <a href="/core-sources.txt" target="_blank" rel="noreferrer">Sources</a></p>
           </section>
+          {learning && <section aria-labelledby="opt-usage">
+            <h3 id="opt-usage" className={styles.optionsTitle}>Word collection</h3>
+            <div className={styles.chips} role="group" aria-label="Word collection">
+              {(['all', 'modern', 'slang'] as const).map(value => (
+                <button key={value} type="button" className={styles.chip} aria-pressed={usage === value}
+                  onClick={() => setUsage(value)}>{value === 'all' ? 'All words' : usageLabels[value]}</button>
+              ))}
+            </div>
+          </section>}
           <section aria-labelledby="opt-sort">
             <h3 id="opt-sort" className={styles.optionsTitle}>Sort by</h3>
             <div className={styles.chips} role="group" aria-label="Sort order">

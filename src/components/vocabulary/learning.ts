@@ -1,7 +1,9 @@
 import { bandText } from './band';
 
 export type Example = { sense: string; topic: string; sentence: string; pinyin: string; english: string };
+export const usageLabels = { modern: 'Modern everyday', slang: 'Internet slang' };
 export type Learning = {
+  usage?: keyof typeof usageLabels;
   estimate?: { level: number; confidence: 'medium' | 'low'; task?: string };
   reading?: string;
   example?: Example;

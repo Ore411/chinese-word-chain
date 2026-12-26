@@ -1,6 +1,6 @@
 import { coreRank } from '@/lib/coreVocabulary';
 import type { DisplayPrefs } from '@/lib/vocabularyView';
-import { levelLabel, type Learning } from './learning';
+import { usageLabels, levelLabel, type Learning } from './learning';
 import styles from './vocabularyScreen.module.css';
 
 export default function ReadingNote({ word, item, level, display, revealed }: {
@@ -8,7 +8,7 @@ export default function ReadingNote({ word, item, level, display, revealed }: {
 }) {
   const rank = coreRank(word);
   if (!level && !item && !rank) return null;
-  const label = [level && levelLabel(level, item?.estimate), rank && 'Rank #' + rank].filter(Boolean).join(' · ');
+  const label = [item?.usage && usageLabels[item.usage], level && levelLabel(level, item?.estimate), rank && 'Rank #' + rank].filter(Boolean).join(' · ');
   if (!item) return <span className={styles.level}>{label}</span>;
   const { example, estimate } = item;
   const translate = display.showTranslation || revealed;

@@ -1,4 +1,5 @@
 import idioms from '../data/chengyu-lexicon.json';
+import { modern } from './modern';
 import additions from '../lexicon/additions.json';
 import approved from '../lexicon/approved.json';
 import exclusions from '../lexicon/exclusions.json';
@@ -27,7 +28,7 @@ type Sources = {
   learning: Metadata[];
   pending: RecordBase[];
 };
-export const editorial: Sources = { additions, approved, exclusions, overrides, learning, pending };
+export const editorial: Sources = { additions: [...additions, ...modern.map(row => row.addition)], approved, exclusions, overrides, learning, pending };
 
 function check(value: unknown, word: string): asserts value {
   if (!value) throw new Error('Invalid or conflicting lexicon record: ' + word);

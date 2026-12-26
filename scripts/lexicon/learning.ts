@@ -1,3 +1,5 @@
+import { modern } from '../modern';
+import { checkSentence } from './core-check';
 import { projectCore, writeCore } from './core';
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -46,6 +48,15 @@ export function baseLearning(
     item.example = { sense, topic, sentence, pinyin, english };
   }
 
+  if (!arguments.length) {
+    for (const {addition,usage,example} of modern) {
+      const item = entry(addition.word);
+      if (item.example || checkSentence(example.sentence, example.pinyin))
+        throw Error('Check modern example: '+addition.word);
+      item.usage = usage;
+      item.example = example;
+    }
+  }
   return index;
 }
 

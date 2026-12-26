@@ -21,3 +21,9 @@ npm run build
 ```
 
 Änderungen an Anzahl, Differenzlisten, HSK-Abdeckung, Anschlusszahlen und Quellen prüfen. Tests und Changelog pro Freigabe ergänzen. Tests mit historischen Beispielzahlen nur nach Vergleich anpassen. Browser und Worker aus derselben Generation bereitstellen, erst nach Freigabe.
+
+## Moderne Wörter und Netzslang · 1.1.0
+
+lexicon/modern.psv ist eine zusätzliche Quelle für die bestehenden additions. Eine Zeile pro etabliertem Begriff, ohne Kopfzeile. Kurzzeichen | nummeriertes Pinyin | englische Bedeutung | modern oder slang | englisches Thema | eigener Beispielsatz | Satzpinyin | englische Übersetzung. Keine Leerzeichen am Feldrand. Erste Sammlung von Claude Code und Codex, redaktionelle Eigenleistung vom 26.12.2026 (LANG-11), inklusive der Spielermeldung 瑜伽垫. Register und Thema beziehen sich auf den gezeigten Sinn. Bei künftigen Chargen die Herkunft und das Datum getrennt in scripts/modern.ts erfassen. Bei einem späteren Treffer in CC-CEDICT den Konflikt manuell klären. Keine Dubletten in additions.json anlegen.
+
+Nach Änderungen npm run dictionary und node --import tsx scripts/lexicon/learning.ts ausführen, dann npm test. Die Web-App liest das erzeugte Wörterbuch und den Lernindex, der Worker erhält die kompakten TSV-Daten. Bei Veröffentlichung beide aktualisieren.

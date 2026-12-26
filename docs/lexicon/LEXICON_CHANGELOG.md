@@ -5,3 +5,7 @@ Basis 606b203. Redaktion über CC-CEDICT, getrennte Lern- und Prüfdaten, gemein
 [Messwerte und Quellen](DICTIONARY_AUDIT.md) · [Architektur](LEXICON_ARCHITECTURE.md) · [Pflege](../../lexicon/README.md) · [Maßstab](VOCABULARY_ACCEPTANCE_POLICY.md) · [Meldungen](REJECTION_MESSAGES.md) · [Feedback-Entwurf](COMMUNITY_FEEDBACK_PLAN.md)
 
 Abnahme lokal mit 663 Tests, TypeScript, Worker-Check, Lint (eine bekannte Warnung), Build. WebKit und Chromium mit fünf Größen, simulierte Tastaturhöhen im Solo-Test, zwei WebSocket-Clients am lokalen Worker. Keine physische Geräteprüfung, keine Veröffentlichung.
+
+## 1.1.0 · LANG-11 · 26.12.2026
+
+Erste kuratierte Ergänzung mit 36 modernen Alltagswörtern und 14 Netzslang-Begriffen. 瑜伽垫 fehlte bereits in der installierten CC-CEDICT-Quelle. 106.968 Einträge, davon 106.965 spielbar. Alle bisherigen Einträge und die Core-10K-Auswahl bleiben erhalten. Kategorien in My Vocabulary filtern die gekennzeichnete Sammlung. Keine automatische Anerkennung beliebiger Wortgruppen, keine erfundenen Ränge oder HSK-Stufen.

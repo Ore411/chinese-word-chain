@@ -206,7 +206,7 @@ function serverDictionary(): Map<string, WordEntry> {
   return parseDictionary(tsv);
 }
 
-test('the Worker reads the same words as the browser: every score field that matters is identical for all 106,919 entries', () => {
+test('the Worker reads the same words as the browser: every score field that matters is identical for all dictionary entries', () => {
   const server = serverDictionary();
   assert.equal(server.size, json.length);
   for (const w of json) {
@@ -218,7 +218,7 @@ test('the Worker reads the same words as the browser: every score field that mat
 test('offline and online give identical results for the same move at every second (browser dictionary vs Worker dictionary)', () => {
   const server = serverDictionary();
   const pairs: [string, string][] = [
-    ['中国', '国家'], ['中国', '国家图书馆'], ['时间', '坚信'], ['时间', '见到'], ['时间', '前世'], ['时间', '年下'], ['时间', '年度股东大会'],
+    ['金鱼', '瑜伽垫'], ['瑜伽垫', '垫子'], ['中国', '国家'], ['中国', '国家图书馆'], ['时间', '坚信'], ['时间', '见到'], ['时间', '前世'], ['时间', '年下'], ['时间', '年度股东大会'],
     ['文化', '话'], ['话', '话题'], ['中国', '国'], ['中国', '火车站'], ['中国', '干杯'], ['银行', '行走'], ['森林', '您'], ['什么', '模型'], ['女儿', '耳机'],
   ];
   for (const turn of [15, 30, 60]) for (const [a, b] of pairs) for (let left = 0; left <= turn; left++) {

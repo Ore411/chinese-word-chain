@@ -49,7 +49,7 @@ test('the build chooses the wanted reading explicitly and stops if it is missing
 });
 
 test('the dictionary retains its word, single-character, idiom and HSK counts', () => {
-  assert.equal(words.length, 106918);
+  assert.equal(words.length, 106968);
   assert.equal(words.filter(w => w.wordLength === 1).length, 1120);
   assert.equal(words.filter(w => w.isChengyu).length, 4692);
   assert.equal(words.filter(w => w.hskLevel !== null).length, 1303);
