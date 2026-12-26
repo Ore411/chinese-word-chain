@@ -10,10 +10,10 @@ The filter in My Vocabulary applies to saved words only. All players can submit 
 | Sports & fitness | 101 | 65 |
 | Food & drinks | 93 | 55 |
 | Work & business | 99 | 86 |
-| Health & medicine | 90 | 61 |
+| Health & medicine | 89 | 60 |
 | Technology & AI | 101 | 66 |
 
-398 previously playable spellings tagged in lexicon/collection-tags.json. 50 existing LANG-11 records mapped by topic and register. 240 new spellings and original examples by Claude Code and Codex in lexicon/collections, 30 per collection. No paid data. Include only established terms and conventional expressions. No automatic phrase builder. No inferred medical advice or official HSK status. Sense of 老板 corrected from a variant pointer to the business sense of CC-CEDICT. For slang, review context and regional usage over time.
+397 previously playable spellings tagged in lexicon/collection-tags.json. 50 existing LANG-11 records mapped by topic and register. 240 new spellings and original examples by Claude Code and Codex in lexicon/collections, 30 per collection. No paid data. Include only established terms and conventional expressions. No automatic phrase builder. No inferred medical advice or official HSK status. Sense of 老板 corrected from a variant pointer to the business sense of CC-CEDICT. For slang, review context and regional usage over time.
 
 ## Usage references
 

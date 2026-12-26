@@ -95,7 +95,9 @@
     "教学",
     "便宜",
     "故事",
-    "地方"
+    "地方",
+    "大夫",
+    "孙子"
   ],
   "notes": "Codex reviewed these example contexts and readings. Estimates remain provisional. 体系: initial 6, revised by author to 5, retained 6 for uncertainty review.",
   "alternatives": {
@@ -228,8 +230,6 @@
     "生意": "生意|4|medium|NOUN|Work|business|最近店里的生意怎么样？|Zuìjìn diàn li de shēngyi zěnmeyàng?|How has business been at the shop lately?",
     "告诉": "告诉|3|medium|VERB|Communication|to tell|请告诉我你的名字。|Qǐng gàosu wǒ nǐ de míngzi.|Please tell me your name.",
     "东西": "东西|1|medium|NOUN|Daily life|thing|你的东西在这里。|Nǐ de dōngxi zài zhèlǐ.|Your things are here.",
-    "大夫": "大夫|3|medium|NOUN|health|doctor|大夫说我需要多休息。|Dàifu shuō wǒ xūyào duō xiūxi.|The doctor said I need more rest.",
-    "孙子": "孙子|4|medium|NOUN|family|grandson|奶奶带孙子去公园。|Nǎinai dài sūnzi qù gōngyuán.|Grandma takes her grandson to the park.",
     "多少": "多少|1|medium|PRON|shopping|how much; how many|这把伞多少钱？|Zhè bǎ sǎn duōshao qián?|How much is this umbrella?",
     "越": "越|4|medium|ADV|daily life|the more … the more|这首歌越听越好听。|Zhè shǒu gē yuè tīng yuè hǎotīng.|The more I listen to this song, the better it sounds.",
     "小姐": "小姐|1|medium|NOUN|society|Miss; young lady|王小姐，有人找您。|Wáng xiǎojie, yǒu rén zhǎo nín.|Miss Wang, there’s someone to see you.",
@@ -498,5 +498,16 @@
     "去年": "medium",
     "后悔": "medium",
     "活跃": "low"
+  },
+  "alternateSenses": {
+    "大夫": {
+      "reading": "dài fu",
+      "collection": "health",
+      "record": "大夫|3|medium|NOUN|health|doctor|大夫说我需要多休息。|Dàifu shuō wǒ xūyào duō xiūxi.|The doctor said I need more rest."
+    },
+    "孙子": {
+      "reading": "sūn zi",
+      "record": "孙子|4|medium|NOUN|family|grandson|奶奶带孙子去公园。|Nǎinai dài sūnzi qù gōngyuán.|Grandma takes her grandson to the park."
+    }
   }
 }

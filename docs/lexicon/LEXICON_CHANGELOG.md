@@ -13,3 +13,5 @@ Erste kuratierte Ergänzung mit 36 modernen Alltagswörtern und 14 Netzslang-Beg
 ## 1.2.0 · LANG-12 · 26.12.2026
 
 Bis acht Zeichen, weiterhin +3 ab fünf Zeichen. 971 längere CC-CEDICT-Einträge und 240 neue redaktionelle Wörter. 108.179 Einträge, 108.176 spielbar. [Acht Sammlungen und Quellen](COLLECTIONS.md). Bestehende Sperren, Spielverlauf und gespeicherte Lernstände bleiben erhalten.
+
+Korrektur nach Entscheidung von Horst: 东西 zeigt jetzt dōngxi „thing; stuff“ statt dōngxī „east and west“ (lexicon/overrides.json). Ebenso 重点 zhòngdiǎn „main point; focus“, 告诉 gàosu „to tell; to inform“ und 生意 shēngyi „business“. 孙子, 大夫, 地道, 人家 und 柚木 bleiben auf seinen Wunsch unverändert. Die Lernbeispiele von 孙子 (Sūnzǐ, „Sun Tzu“) und 大夫 (dàfū, „senior official“) folgen nun ebenfalls dem Wörterbuch, 大夫 steht nicht mehr in der Sammlung Health. Die Lesarten sūnzi „grandson“ und dàifu „doctor“ bleiben unter alternateSenses in lexicon/core/review.json erhalten.
