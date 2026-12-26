@@ -29,10 +29,30 @@ const singles = new Map<string, [string, string]>(Object.entries(
 const WANTED_READINGS = new Map<string, string>([
   ['成功', 'cheng2 gong1'],   // to succeed; success; successful; fruitful, not the town Cheng2 gong1 in Taitung
 ]);
+
+// Words whose first entry is a proper noun (现代 Hyundai) although CC-CEDICT also has the ordinary word with the very same reading (modern times).
+// Each one was reviewed by hand (BUG-06). Only the meaning and the capitals of the pinyin come from the ordinary entry; the place in the file,
+// the isChengyu guess and everything else stay as the first entry gives them.
+type CedictEntry = { traditional: string; simplified: string; pinyin: string; english: string[] };
+const learnerWords = new Set<string>(JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'learner-senses.json'), 'utf8')));
+const ordinaryEntries = new Map<string, CedictEntry[]>();
+for (const entry of cedict as CedictEntry[]) {
+  if (!learnerWords.has(entry.simplified) || entry.pinyin !== entry.pinyin.toLowerCase()) continue;
+  ordinaryEntries.set(entry.simplified, [...(ordinaryEntries.get(entry.simplified) ?? []), entry]);
+}
+
+/** The ordinary entry of a reviewed word: exactly one, with the same reading as its proper noun. The build stops if the data no longer fits. */
+function learnerEntry(simplified: string, pinyin: string): CedictEntry | undefined {
+  if (!learnerWords.has(simplified)) return undefined;
+  const matches = (ordinaryEntries.get(simplified) ?? []).filter(e => e.pinyin === pinyin.toLowerCase());
+  if (pinyin === pinyin.toLowerCase() || matches.length !== 1) throw new Error(`Check the learner sense of ${simplified} (${pinyin})`);
+  return matches[0];
+}
+
 const results: WordEntry[] = [];
 const seen = new Set<string>();
 
-for (const entry of cedict as { traditional: string; simplified: string; pinyin: string; english: string[] }[]) {
+for (const entry of cedict as CedictEntry[]) {
   const { simplified, pinyin, english } = entry;
 
   if (!CHINESE_ONLY.test(simplified)) continue;
@@ -53,13 +73,15 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
   seen.add(simplified);
 
   const englishFull = single?.[1] ?? (Array.isArray(english) ? english.join('; ') : String(english));
-  const englishStr = englishFull.length > 100 ? englishFull.slice(0, 97) + '…' : englishFull;
+  const learner = learnerEntry(simplified, pinyin);
+  const shown = learner ? learner.english.join('; ') : englishFull;
+  const englishStr = shown.length > 100 ? shown.slice(0, 97) + '…' : shown;
   const isChengyu = wordLength === 4 &&
     englishFull.toLowerCase().split(/[/;,]/).some(d => /\bidiom\b|\bchengyu\b|\bset phrase\b/i.test(d));
 
   results.push({
     simplified,
-    pinyin,
+    pinyin: learner?.pinyin ?? pinyin,
     english: englishStr,
     firstChar: simplified[0],
     lastChar: simplified[wordLength - 1],
@@ -71,6 +93,9 @@ for (const entry of cedict as { traditional: string; simplified: string; pinyin:
 
 for (const [word, reading] of WANTED_READINGS) {
   if (!results.some(r => r.simplified === word && r.pinyin === reading)) throw new Error(`CC-CEDICT has no entry ${word} with the reading ${reading}`);
+}
+for (const word of learnerWords) {
+  if (!seen.has(word)) throw new Error(`CC-CEDICT has no usable entry for ${word}`);
 }
 for (const word of singles.keys()) {
   if (word.length !== 1 || !seen.has(word)) throw new Error(`Check single word and reading: ${word}`);
