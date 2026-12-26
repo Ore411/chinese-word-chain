@@ -1,3 +1,4 @@
+import { isExcluded, type LookupReason } from './lexicon';
 import { isVerifiedChengyu } from './chengyu';
 import { compatible } from './phonetics/groups';
 import { firstSyllableOf, lastSyllableOf, initialKey } from './pinyin';
@@ -32,7 +33,7 @@ export type ConnectionType =
   | 'sameFinal'
   | 'invalid';
 
-export type InvalidReason = 'not-found' | 'blocked' | 'already-used' | 'no-connection' | 'copied-character';
+export type InvalidReason = LookupReason | 'blocked' | 'already-used' | 'no-connection' | 'copied-character';
 
 export interface MoveResult {
   valid: boolean;
@@ -187,13 +188,25 @@ export const BLOCKED_WORDS: ReadonlySet<string> = new Set(['哎唷', '哎哟', '
 
 /** False for the blocked words and for a one-character word that is not on the whitelist. The one check behind the start word, the computer's moves, the valid follow-ups and a typed word (browser and Worker). */
 export function isPlayableWord(simplified: string): boolean {
-  if (simplified.length === 0) return false;
+  if (simplified.length === 0 || isExcluded(simplified)) return false;
   if (simplified.length === 1) return SINGLE_WORDS.has(simplified);
   return !BLOCKED_WORDS.has(simplified);
 }
 
 /** What a player is told when they type a blocked word: it exists, but the game does not accept it. The same text offline and online. */
 export const BLOCKED_WORD_MESSAGE = 'Word not allowed: no possible follow-up';
+
+export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
+  'multiple-words': 'Please enter a single word.',
+  'not-found': 'Word not found in our dictionary.',
+  'too-long': 'Maximum word length is 6 characters.',
+  'invalid-characters': 'Please enter Chinese characters only.',
+  'single-not-allowed': 'This character cannot be played alone.',
+  'copied-character': 'Don’t repeat the last character alone.',
+  'already-used': 'This word has already been played.',
+  'no-connection': 'This word doesn’t match the previous tile.',
+  'blocked': BLOCKED_WORD_MESSAGE,
+};
 
 export function evaluateMove(
   prev: WordEntry,
@@ -205,8 +218,9 @@ export function evaluateMove(
   const invalid = (reason: InvalidReason): MoveResult =>
     ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
 
+  if (isExcluded(next.simplified)) return invalid('multiple-words');
   if (BLOCKED_WORDS.has(next.simplified)) return invalid('blocked');
-  if (!isPlayableWord(next.simplified)) return invalid('not-found');
+  if (!isPlayableWord(next.simplified)) return invalid(next.simplified.length === 1 ? 'single-not-allowed' : 'not-found');
   if (usedWords.has(next.simplified)) return invalid('already-used');
 
   const connection = scoreConnection(prev, next);

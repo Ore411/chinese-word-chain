@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dictionary": "node --import tsx scripts/preprocess-dictionary.ts && node scripts/build-hsk-levels.mjs && npm run server:dictionary",
+    "audit:dictionary": "node --import tsx scripts/audit-dictionary.ts",
     "lexicon": "node --import tsx scripts/build-chengyu.ts",
     "predev": "npm run lexicon",
     "prebuild": "npm run lexicon",

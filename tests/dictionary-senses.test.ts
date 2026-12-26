@@ -44,12 +44,12 @@ test('the display shows tone marks and the learner definition, not the place nam
 test('the build chooses the wanted reading explicitly and stops if it is missing', () => {
   const src = readFileSync('scripts/preprocess-dictionary.ts', 'utf-8');
   assert.match(src, /const WANTED_READINGS = new Map<string, string>\(\[\s*\['成功', 'cheng2 gong1'\],/);
-  assert.match(src, /if \(wanted !== undefined && pinyin !== wanted\) continue;/);
+  assert.match(src, /if \(wanted !== undefined && pinyin !== wanted\) \{ skip\('reading'\); continue;/);
   assert.match(src, /throw new Error\(`CC-CEDICT has no entry \$\{word\} with the reading \$\{reading\}`\)/);
 });
 
 test('the dictionary retains its word, single-character, idiom and HSK counts', () => {
-  assert.equal(words.length, 106919);
+  assert.equal(words.length, 106918);
   assert.equal(words.filter(w => w.wordLength === 1).length, 1120);
   assert.equal(words.filter(w => w.isChengyu).length, 4692);
   assert.equal(words.filter(w => w.hskLevel !== null).length, 1303);

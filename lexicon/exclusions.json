@@ -1,0 +1,155 @@
+[
+  {
+    "word": "很好",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "很",
+        "hěn",
+        "very"
+      ],
+      [
+        "好",
+        "hǎo",
+        "good"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "不知道",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "不",
+        "bù",
+        "not"
+      ],
+      [
+        "知道",
+        "zhīdào",
+        "to know"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "红苹果",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "红",
+        "hóng",
+        "red"
+      ],
+      [
+        "苹果",
+        "píngguǒ",
+        "apple"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "大房子",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "大",
+        "dà",
+        "big"
+      ],
+      [
+        "房子",
+        "fángzi",
+        "house"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "喝水",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "喝",
+        "hē",
+        "to drink"
+      ],
+      [
+        "水",
+        "shuǐ",
+        "water"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "喝茶",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "喝",
+        "hē",
+        "to drink"
+      ],
+      [
+        "茶",
+        "chá",
+        "tea"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "打球",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "打",
+        "dǎ",
+        "to play"
+      ],
+      [
+        "球",
+        "qiú",
+        "ball"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "打网球",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "打",
+        "dǎ",
+        "to play"
+      ],
+      [
+        "网球",
+        "wǎngqiú",
+        "tennis"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "看电影",
+    "reason": "MULTIPLE_WORDS",
+    "parts": [
+      [
+        "看",
+        "kàn",
+        "to watch"
+      ],
+      [
+        "电影",
+        "diànyǐng",
+        "movie"
+      ]
+    ],
+    "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  }
+]

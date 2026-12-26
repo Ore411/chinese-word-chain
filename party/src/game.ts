@@ -1,5 +1,6 @@
+import { lookupSubmission } from '../../src/lib/lexicon';
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
-import { BLOCKED_WORD_MESSAGE, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
+import { MOVE_ERROR_TEXT, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
 import { MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
 import { isPastDeadline, secondsLeft, tickLeft } from '../../src/lib/turnClock';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type NewChainReason } from '../../src/lib/newChain';
@@ -332,9 +333,9 @@ export class GameRoom extends Server<Env> {
     }
     // From here until the move is applied nothing waits, so a second word cannot be checked against the same turn
 
-    const entry = this.words.get(simplified);
+    const { entry, reason } = lookupSubmission(simplified, word => this.words.get(word));
     if (!entry) {
-      this.state.lastMoveError = 'Word not found in dictionary';
+      this.state.lastMoveError = MOVE_ERROR_TEXT[reason];
       this.broadcastState();
       return;
     }
@@ -344,11 +345,7 @@ export class GameRoom extends Server<Env> {
     const timeLeft = this.state.turnDeadline === null ? this.state.timeRemaining : Math.min(this.state.timeRemaining, secondsLeft(this.state.turnDeadline, Date.now()));
     const result = evaluateMove(prevWord, entry, this.usedWords, timeLeft, this.state.turnSeconds);
     if (!result.valid) {
-      this.state.lastMoveError =
-        result.reason === 'blocked' ? BLOCKED_WORD_MESSAGE :
-        result.reason === 'already-used' ? 'Word already used' :
-        result.reason === 'copied-character' ? 'Copied character' :
-        'Invalid connection';
+      this.state.lastMoveError = MOVE_ERROR_TEXT[result.reason ?? 'no-connection'];
       this.broadcastState();
       return;
     }

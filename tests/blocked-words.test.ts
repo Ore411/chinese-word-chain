@@ -21,7 +21,7 @@ test('exactly 哎唷, 哎哟 and 啊哟 are blocked, nothing else', () => {
 });
 
 test('the dictionary data is unchanged: the blocked words are still there, in both formats', () => {
-  assert.equal(words.length, 106919);
+  assert.equal(words.length, 106918);
   for (const w of BLOCKED) {
     assert.ok(get(w), w);
     const row = [w, get(w).pinyin, get(w).english, '', get(w).hskLevel ?? ''].join('\t');
@@ -128,10 +128,10 @@ test('start words: neither the opening word nor a New Chain ever picks a blocked
   for (const file of ['src/hooks/useGameState.ts', 'party/src/game.ts']) assert.match(readFileSync(file, 'utf8'), /pickOpeningWord|pickNewChainWord/, file);
 });
 
-test('the Worker uses the shared rule and answers a blocked word like an unknown one', () => {
+test('the Worker uses the shared rule and distinguishes blocked and unknown words', () => {
   const src = readFileSync('party/src/game.ts', 'utf8');
   assert.match(src, /from '\.\.\/\.\.\/src\/lib\/gameRules'/);
-  assert.match(src, /result\.reason === 'blocked' \? BLOCKED_WORD_MESSAGE/);
+  assert.match(src, /MOVE_ERROR_TEXT\[result\.reason/);
   assert.doesNotMatch(src, /result\.reason === 'not-found'/);
 });
 
@@ -140,9 +140,9 @@ test('the message says what is true: allowed in the dictionary, not allowed in t
   assert.doesNotMatch(BLOCKED_WORD_MESSAGE, /not found/i);
   // MoveFeedback imports React components (CSS modules), so it is checked as source like the other UI tests
   const feedback = readFileSync('src/components/MoveFeedback.tsx', 'utf8');
-  assert.match(feedback, /'blocked': BLOCKED_WORD_MESSAGE,/);
+  assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'blocked': BLOCKED_WORD_MESSAGE,/);
   assert.match(feedback, /case BLOCKED_WORD_MESSAGE: return MOVE_ERROR_TEXT\['blocked'\];/);
-  assert.match(feedback, /'not-found': 'Not found in the dictionary'/);
+  assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'not-found': 'Word not found in our dictionary.'/);
   assert.match(feedback, /case 'Word not found in dictionary': return MOVE_ERROR_TEXT\['not-found'\];/);
   // the offline board and the online board both show MOVE_ERROR_TEXT, so one text for the reason 'blocked'
   assert.match(readFileSync('src/components/GameBoard.tsx', 'utf8'), /MOVE_ERROR_TEXT\[/);

@@ -71,9 +71,9 @@ test('the input keeps its handlers, label and unset autofill attributes (Pinyin 
 });
 
 test('local and online moves share wording and show the authoritative points', () => {
-  assert.match(feedback, /'not-found': 'Not found in the dictionary'/);
-  assert.match(feedback, /'already-used': 'Already used in this chain'/);
-  assert.match(feedback, /'no-connection': 'Doesn’t connect to the previous word'/);
+  assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'not-found': 'Word not found in our dictionary.'/);
+  assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'already-used': 'This word has already been played.'/);
+  assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'no-connection': 'This word doesn’t match the previous tile.'/);
   assert.match(online, /onlineMoveErrorText\(error\)/);
   assert.match(online, /score=\{scored\.score\}/);
   assert.match(board, /moveBreakdown\(result\.baseScore, result\.speedMultiplier, result\.totalScore, result\.bonusScore, result\.bonusType\)/);

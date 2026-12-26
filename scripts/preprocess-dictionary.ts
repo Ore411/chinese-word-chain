@@ -1,3 +1,4 @@
+import { resolveDictionary } from './editorial';
 import cedict from 'cedict-json';
 import { writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -49,62 +50,66 @@ function learnerEntry(simplified: string, pinyin: string): CedictEntry | undefin
   return matches[0];
 }
 
-const results: WordEntry[] = [];
-const seen = new Set<string>();
+export function generateBase(skipped: Record<string, number> = {}) {
+  const skip = (reason: string) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
+  const base: WordEntry[] = [];
+  const seen = new Set<string>();
 
-for (const entry of cedict as CedictEntry[]) {
-  const { simplified, pinyin, english } = entry;
+  for (const entry of cedict as CedictEntry[]) {
+    const { simplified, pinyin, english } = entry;
 
-  if (!CHINESE_ONLY.test(simplified)) continue;
+    if (!CHINESE_ONLY.test(simplified)) { skip('characters'); continue; }
 
-  const wordLength = [...simplified].length;
-  if (wordLength > 6) continue;
-  const single = singles.get(simplified);
-  if (wordLength === 1 && single?.[0] !== pinyin) continue;
-  const wanted = WANTED_READINGS.get(simplified);
-  if (wanted !== undefined && pinyin !== wanted) continue;
+    const wordLength = [...simplified].length;
+    if (wordLength > 6) { skip('length'); continue; }
+    const single = singles.get(simplified);
+    if (wordLength === 1 && single?.[0] !== pinyin) { skip('single'); continue; }
+    const wanted = WANTED_READINGS.get(simplified);
+    if (wanted !== undefined && pinyin !== wanted) { skip('reading'); continue; }
 
-  // Skip duplicates (keep the first usable entry). A word is only marked as seen once it has passed the syllable check:
-  // an earlier entry with the wrong number of syllables must not hide a later, correct one (中意, 中欧).
-  if (seen.has(simplified)) continue;
+    // Skip duplicates (keep the first usable entry). A word is only marked as seen once it has passed the syllable check:
+    // an earlier entry with the wrong number of syllables must not hide a later, correct one (中意, 中欧).
+    if (seen.has(simplified)) { skip('duplicates'); continue; }
 
-  const syllables = pinyin.trim().split(/\s+/);
-  if (syllables.length !== wordLength) continue;
-  seen.add(simplified);
+    const syllables = pinyin.trim().split(/\s+/);
+    if (syllables.length !== wordLength) { skip('alignment'); continue; }
+    seen.add(simplified);
 
-  const englishFull = single?.[1] ?? (Array.isArray(english) ? english.join('; ') : String(english));
-  const learner = learnerEntry(simplified, pinyin);
-  const shown = learner ? learner.english.join('; ') : englishFull;
-  const englishStr = shown.length > 100 ? shown.slice(0, 97) + '…' : shown;
-  const isChengyu = wordLength === 4 &&
-    englishFull.toLowerCase().split(/[/;,]/).some(d => /\bidiom\b|\bchengyu\b|\bset phrase\b/i.test(d));
+    const englishFull = single?.[1] ?? (Array.isArray(english) ? english.join('; ') : String(english));
+    const learner = learnerEntry(simplified, pinyin);
+    const shown = learner ? learner.english.join('; ') : englishFull;
+    const englishStr = shown.length > 100 ? shown.slice(0, 97) + '…' : shown;
+    const isChengyu = wordLength === 4 &&
+      englishFull.toLowerCase().split(/[/;,]/).some(d => /\bidiom\b|\bchengyu\b|\bset phrase\b/i.test(d));
 
-  results.push({
-    simplified,
-    pinyin: learner?.pinyin ?? pinyin,
-    english: englishStr,
-    firstChar: simplified[0],
-    lastChar: simplified[wordLength - 1],
-    wordLength,
-    isChengyu,
-    hskLevel: HSK_VOCAB[simplified] ?? null,
-  });
+    base.push({
+      simplified,
+      pinyin: learner?.pinyin ?? pinyin,
+      english: englishStr,
+      firstChar: simplified[0],
+      lastChar: simplified[wordLength - 1],
+      wordLength,
+      isChengyu,
+      hskLevel: HSK_VOCAB[simplified] ?? null,
+    });
+  }
+
+  for (const [word, reading] of WANTED_READINGS) {
+    if (!base.some(r => r.simplified === word && r.pinyin === reading)) throw new Error(`CC-CEDICT has no entry ${word} with the reading ${reading}`);
+  }
+  for (const word of learnerWords) {
+    if (!seen.has(word)) throw new Error(`CC-CEDICT has no usable entry for ${word}`);
+  }
+  for (const word of singles.keys()) {
+    if (word.length !== 1 || !seen.has(word)) throw new Error(`Check single word and reading: ${word}`);
+  }
+  return base;
 }
 
-for (const [word, reading] of WANTED_READINGS) {
-  if (!results.some(r => r.simplified === word && r.pinyin === reading)) throw new Error(`CC-CEDICT has no entry ${word} with the reading ${reading}`);
+if (process.argv[1]?.endsWith('preprocess-dictionary.ts')) {
+  const {entries, policy} = resolveDictionary(generateBase());
+  const out = join(process.cwd(), 'public');
+  writeFileSync(join(out, 'dictionary.json'), JSON.stringify(entries));
+  writeFileSync(join(out, 'lexicon-policy.json'), JSON.stringify(policy) + '\n');
+  console.log(`Wrote ${entries.length} entries to public/dictionary.json`);
 }
-for (const word of learnerWords) {
-  if (!seen.has(word)) throw new Error(`CC-CEDICT has no usable entry for ${word}`);
-}
-for (const word of singles.keys()) {
-  if (word.length !== 1 || !seen.has(word)) throw new Error(`Check single word and reading: ${word}`);
-}
-
-const outPath = join(process.cwd(), 'public', 'dictionary.json');
-writeFileSync(outPath, JSON.stringify(results));
-
-console.log(`Wrote ${results.length} entries to ${outPath}`);
-console.log(`Chengyu: ${results.filter(e => e.isChengyu).length}`);
-console.log(`By length: ${[1,2,3,4,5,6].map(n => `${n}-char: ${results.filter(e => e.wordLength === n).length}`).join(', ')}`);
-console.log(`HSK coverage: ${[1,2,3,4,5,6].map(l => `L${l}: ${results.filter(e => e.hskLevel === l).length}`).join(', ')}, untagged: ${results.filter(e => e.hskLevel === null).length}`);

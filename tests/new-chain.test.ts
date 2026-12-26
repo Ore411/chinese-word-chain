@@ -212,7 +212,8 @@ test('browser: all modes go through one flow; a dead end is a New Chain at once,
   assert.match(hook, /if \(allFailed\) \{\s+flow\.newChain\('all-failed', next/);
   assert.match(hook, /failedRef\.current = \[\];/);
   // a refused word is only shown: it never ends the turn, costs a life or touches the series
-  const reject = hook.slice(hook.indexOf('const reject ='), hook.indexOf('const entry = lookupWord'));
+  const reject = hook.slice(hook.indexOf('const reject ='), hook.indexOf('lookupSubmission(simplified'));
+  assert.ok(reject.includes('setLastMoveResult'));
   assert.ok(!/handleTimeout|failedRef|setLives|newChain/.test(reject));
   const submit = hook.slice(hook.indexOf('const submitWord'), hook.indexOf('const finishGame'));
   assert.ok(!/isLivesMode/.test(submit));

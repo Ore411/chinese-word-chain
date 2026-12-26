@@ -1,3 +1,4 @@
+import { canStart } from './lexicon';
 import { isPlayableWord, scoreConnection, type WordEntry } from './gameRules';
 import { compatible, firstSyllableOf, initialKey, isNeutralMe, lastSyllableOf, type Syllable } from './pinyin';
 
@@ -64,9 +65,15 @@ const indexes = new WeakMap<readonly WordEntry[], FollowerIndex>();
 export function followerIndex(dictionary: readonly WordEntry[]): FollowerIndex {
   const cached = indexes.get(dictionary);
   if (cached) return cached;
+  const index = buildFollowerIndex(dictionary.filter(w => isPlayableWord(w.simplified)));
+  indexes.set(dictionary, index);
+  return index;
+}
+
+/** For comparing historical dictionaries. Caller supplies the exact playable pool. */
+export function buildFollowerIndex(dictionary: readonly WordEntry[]) {
   const index: FollowerIndex = { byWord: new Map(), byKey: new Map(), keySyllable: new Map(), byChar: new Map(), compatKeys: new Map(), rawCounts: new Map() };
   for (const word of dictionary) {
-    if (!isPlayableWord(word.simplified)) continue;
     index.byWord.set(word.simplified, word);
     const known = isKnown(word);
     const first = firstSyllableOf(word.pinyin);
@@ -84,7 +91,6 @@ export function followerIndex(dictionary: readonly WordEntry[]): FollowerIndex {
       if (key) bump(info.multiByKey, key, known);
     }
   }
-  indexes.set(dictionary, index);
   return index;
 }
 
@@ -138,7 +144,10 @@ function rawFollowers(index: FollowerIndex, word: WordEntry): Followers {
  * offered again, and neither is `word` itself: a word that is the only one left cannot follow itself.
  */
 export function followerCounts(dictionary: readonly WordEntry[], word: WordEntry, used: ReadonlySet<string>): Followers {
-  const index = followerIndex(dictionary);
+  return indexedFollowers(followerIndex(dictionary), word, used);
+}
+
+export function indexedFollowers(index: FollowerIndex, word: WordEntry, used: ReadonlySet<string>): Followers {
   const raw = rawFollowers(index, word);
   const total = { all: raw.all, known: raw.known };
   const spend = (entry: WordEntry | undefined) => {
@@ -175,7 +184,7 @@ const TOP_CHOICES = 10;
 function rankedStarts(dictionary: readonly WordEntry[], used: ReadonlySet<string>, inPool: (w: WordEntry) => boolean, random: () => number) {
   const index = followerIndex(dictionary);
   return dictionary
-    .filter(w => inPool(w) && isPlayableWord(w.simplified) && !used.has(w.simplified))
+    .filter(w => inPool(w) && isPlayableWord(w.simplified) && canStart(w.simplified) && !used.has(w.simplified))
     .map(word => ({ word, raw: rawFollowers(index, word), tie: random() }))
     .filter(c => c.raw.all > 0)
     .sort((a, b) => (b.raw.known - a.raw.known) || (b.raw.all - a.raw.all) || (a.tie - b.tie));
@@ -213,7 +222,7 @@ export function pickNewChainWord(dictionary: readonly WordEntry[], used: Readonl
 
 /** The word a game opens with: a random two-syllable HSK 1–4 word that has at least one follow-up (so no game starts in a dead end). null when there is none. */
 export function pickOpeningWord(dictionary: readonly WordEntry[], used: ReadonlySet<string> = new Set(), random: () => number = Math.random): WordEntry | null {
-  const pool = dictionary.filter(w => w.wordLength === 2 && isKnown(w) && isPlayableWord(w.simplified) && !used.has(w.simplified));
+  const pool = dictionary.filter(w => w.wordLength === 2 && isKnown(w) && isPlayableWord(w.simplified) && canStart(w.simplified) && !used.has(w.simplified));
   for (let tries = 0; tries < 200 && pool.length > 0; tries++) {
     const word = pool[Math.floor(random() * pool.length)];
     if (countFollowers(dictionary, word, used) > 0) return word;

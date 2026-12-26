@@ -202,7 +202,7 @@ export default function TeahouseTable({
           </div>
 
           <div className={styles.entry} data-score-anchor="entry">
-            {notice}
+            <div className={styles.messageSlot}>{notice}</div>
             {/* One countdown, always above the input: the bar, the seconds and the multiplier */}
             <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
             <div className={styles.entryRow}>

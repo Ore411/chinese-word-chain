@@ -6,14 +6,14 @@ function applyTone(syllable: string, tone: number): string {
   const s = normalizeUmlaut(syllable);
   if (tone === 5 || tone === 0) return s; // neutral tone: no mark
   const t = tone - 1;
-  if (/a|e/.test(s)) return s.replace(/[ae]/, m => TONE_MARKS[m][t]);
-  if (s.includes('ou')) return s.replace('o', TONE_MARKS['o'][t]);
-  const vowels = ['ü', 'a', 'e', 'i', 'o', 'u'];
-  for (let i = s.length - 1; i >= 0; i--) {
-    const c = s[i];
-    if (vowels.includes(c)) return s.slice(0, i) + TONE_MARKS[c][t] + s.slice(i + 1);
-  }
-  return s;
+  const lower = s.toLowerCase();
+  let index = lower.search(/[ae]/);
+  if (index < 0) index = lower.indexOf('ou');
+  if (index < 0) index = lower.search(/[üaeiou](?!.*[üaeiou])/);
+  if (index < 0) return s;
+  const vowel = lower[index];
+  const marked = TONE_MARKS[vowel][t];
+  return s.slice(0, index) + (vowel === s[index] ? marked : marked.toUpperCase()) + s.slice(index + 1);
 }
 
 function convertSyllable(syl: string): string {

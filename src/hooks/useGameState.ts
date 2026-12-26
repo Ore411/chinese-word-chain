@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { lookupSubmission } from '@/lib/lexicon';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import type { WordEntry, MoveResult, ConnectionType, ChainMode, WordBonusType } from '@/lib/gameRules';
 import { evaluateMove } from '@/lib/gameRules';
@@ -353,9 +354,9 @@ export function useGameState() {
       setLastMoveResult(result);
     };
 
-    const entry = lookupWord(simplified);
+    const { entry, reason } = lookupSubmission(simplified, lookupWord);
     if (!entry) {
-      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason: 'not-found' });
+      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
       return;
     }
 

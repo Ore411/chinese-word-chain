@@ -463,3 +463,9 @@
   :global([data-orientation='portrait'][data-spacious][data-typing]) .deskContinue .ruleNote { flex-basis: 100%; }
   :global([data-orientation='portrait'][data-spacious][data-typing]) .deskContinue .ruleSameMore { display: none; }
 }
+
+/* Reserve two short lines so a rejection never pushes the timer or the IME field. */
+.messageSlot { min-height: 38px; display: grid; align-items: end; }
+.messageSlot > :has(> [role="alert"]) { margin-bottom: 3px; }
+.messageSlot [role="alert"] { padding: 2px 6px; align-items: center; gap: 4px; }
+.messageSlot [role="alert"] p { font-size: 13px; line-height: 14px; }

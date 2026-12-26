@@ -1,3 +1,4 @@
+import { computerSuitable } from './lexicon';
 import type { WordEntry } from './gameRules';
 import { findValidMoves } from './gameRules';
 
@@ -7,7 +8,7 @@ export function pickComputerMove(
   usedWords: Set<string>,
   maxHskLevel?: number | null,
 ): WordEntry | null {
-  let pool = findValidMoves(prev, dictionary, usedWords);
+  let pool = findValidMoves(prev, dictionary, usedWords).filter(w => computerSuitable(w.simplified));
   if (pool.length === 0) return null;
 
   if (maxHskLevel != null) {
