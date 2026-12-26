@@ -13,6 +13,7 @@ import {
   filterWords, sortWords, countText, parseDisplayPrefs, meaningsOf, DISPLAY_KEY, DEFAULT_DISPLAY, HSK_FILTERS, SORT_KEYS,
   type HskFilter, type SortKey, type DisplayPrefs,
 } from '@/lib/vocabularyView';
+import { coreRank, withinFrequency } from '@/lib/coreVocabulary';
 import ReadingNote from './ReadingNote';
 import { levelLabel, type LearningIndex } from './learning';
 import { lexicalId } from '../../../scripts/lexicon/identity';
@@ -62,6 +63,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const [levels, setLevels] = useState<Record<string, number> | null>(null);
   const [learningFailed, setLearningFailed] = useState(false);
   const [learning, setLearning] = useState<LearningIndex | null>(null);
+  const [frequency, setFrequency] = useState(0);
   const [examplesOnly, setExamplesOnly] = useState(false);
   const [levelsFailed, setLevelsFailed] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -103,11 +105,12 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
     levels?.[hanzi] ?? learning?.[lexicalId(hanzi)]?.estimate?.level ?? null, [levels, learning]);
 
   const shown = useMemo(() => sortWords(filterWords(words, applied, hsk, hskOf)
+    .filter(w => withinFrequency(w.hanzi, frequency))
     .filter(w => !examplesOnly || learning?.[lexicalId(w.hanzi)]?.example), sort, hskOf),
-    [words, applied, hsk, sort, hskOf, examplesOnly, learning]);
+    [words, applied, hsk, sort, hskOf, examplesOnly, learning, frequency]);
 
   // A new search, filter or sort starts at the top of the scroll
-  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [applied, hsk, sort, examplesOnly]);
+  useEffect(() => { viewportRef.current?.scrollTo({ top: 0 }); }, [applied, hsk, sort, examplesOnly, frequency]);
 
   useEffect(() => {
     if (!notice) return;
@@ -122,7 +125,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   };
 
   const clearSearch = () => { setQuery(''); setApplied(''); searchRef.current?.focus(); };
-  const filtersActive = examplesOnly || hsk !== 'all' || sort !== 'recent' || !display.showPinyin || !display.showTranslation;
+  const filtersActive = frequency !== 0 || examplesOnly || hsk !== 'all' || sort !== 'recent' || !display.showPinyin || !display.showTranslation;
 
   const confirmDelete = (word: SavedWord) => {
     store.deleteWord(word.hanzi);
@@ -197,7 +200,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         {noMatches && (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>No matching words found.</p>
-            <TeahouseButton variant="secondary" size="sm" onClick={() => { if (applied !== '' || query !== '') clearSearch(); setHsk('all'); setExamplesOnly(false); }}>
+            <TeahouseButton variant="secondary" size="sm" onClick={() => { if (applied !== '' || query !== '') clearSearch(); setHsk('all'); setExamplesOnly(false); setFrequency(0); }}>
               {applied !== '' || query !== '' ? 'Clear Search' : 'Show all words'}
             </TeahouseButton>
           </div>
@@ -287,7 +290,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
         actions={
           <>
             <TeahouseButton data-autofocus onClick={() => setDialog(null)}>Done</TeahouseButton>
-            {filtersActive && <TeahouseButton variant="secondary" size="sm" onClick={() => { setHsk('all'); setExamplesOnly(false); setSort('recent'); updateDisplay(DEFAULT_DISPLAY); }}>Reset</TeahouseButton>}
+            {filtersActive && <TeahouseButton variant="secondary" size="sm" onClick={() => { setHsk('all'); setExamplesOnly(false); setFrequency(0); setSort('recent'); updateDisplay(DEFAULT_DISPLAY); }}>Reset</TeahouseButton>}
           </>
         }
       >
@@ -296,13 +299,23 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
             <h3 id="opt-hsk" className={styles.optionsTitle}>Estimated HSK level</h3>
             <div className={styles.chips} role="group" aria-label="HSK level">
               {HSK_FILTERS.map(f => (
-                <button key={String(f.value)} type="button" className={styles.chip} aria-pressed={hsk === f.value} disabled={f.value !== 'all' && (!levels || (!learning && !learningFailed))} onClick={() => setHsk(f.value)}>{f.value === 'other' ? (learningFailed ? 'No available estimate' : 'Unclassified') : f.label}</button>
+                <button key={String(f.value)} type="button" className={styles.chip} aria-pressed={hsk === f.value} disabled={f.value !== 'all' && (!levels || (!learning && !learningFailed))} onClick={() => setHsk(f.value)}>{f.value === 'other' ? (learningFailed ? 'No available estimate' : 'Unclassified') : typeof f.value === 'number' ? '≈ ' + f.label : f.label}</button>
               ))}
             </div>
             {learning
               ? <TeahouseToggle checked={examplesOnly} onChange={setExamplesOnly}>With examples only</TeahouseToggle>
               : learningFailed && <p className={styles.optionsNote}>Examples and additional estimates unavailable. HSK filters use the available estimates only.</p>}
             {levelsFailed && <p className={styles.optionsNote}>HSK levels could not be loaded, so the HSK filter and sort are unavailable.</p>}
+          </section>
+          <section aria-labelledby="opt-frequency">
+            <h3 id="opt-frequency" className={styles.optionsTitle}>Frequency rank</h3>
+            <div className={styles.chips} role="group" aria-label="Frequency rank">
+              {([0, 1000, 5000, 10000]).map(limit => (
+                <button key={limit} type="button" className={styles.chip} aria-pressed={frequency === limit}
+                  onClick={() => setFrequency(limit)}>{limit === 0 ? 'Any' : limit === 10000 ? 'Core 10K' : 'Rank ≤ ' + limit}</button>
+              ))}
+            </div>
+            <p className={styles.optionsNote}>UD Chinese GSDSimp · Wikipedia usage. Ties share a rank. <a href="/core-sources.txt" target="_blank" rel="noreferrer">Sources</a></p>
           </section>
           <section aria-labelledby="opt-sort">
             <h3 id="opt-sort" className={styles.optionsTitle}>Sort by</h3>
@@ -336,6 +349,7 @@ function WordSummary({ word }: { word: SavedWord }) {
 }
 
 function WordDetails({ word, now, levels, levelsFailed, item, pending, unavailable }: { pending: boolean; unavailable: boolean; item?: LearningIndex[string]; word: SavedWord; now: number; levels: Record<string, number> | null; levelsFailed: boolean }) {
+  const rank = coreRank(word.hanzi);
   const meanings = meaningsOf(word.meaning);
   const saved = dateText(word.savedAt);
   const srs = ensureSrs(word);
@@ -353,6 +367,7 @@ function WordDetails({ word, now, levels, levelsFailed, item, pending, unavailab
         <dt>{meanings.length > 1 ? 'Meanings' : 'Meaning'}</dt>
         <dd>{meanings.length > 1 ? <ol className={styles.meanings}>{meanings.map(m => <li key={m}>{m}</li>)}</ol> : word.meaning}</dd>
         {hskText && <><dt>HSK level</dt><dd>{hskText}</dd></>}
+        {rank && <><dt>Core 10K</dt><dd>Frequency rank #{rank}</dd></>}
         {saved && <><dt>Saved</dt><dd>{saved}</dd></>}
         <dt>Flashcards</dt>
         <dd>

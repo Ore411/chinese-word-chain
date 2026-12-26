@@ -1,3 +1,4 @@
+import { weightedChoice } from './coreVocabulary';
 import { canStart } from './lexicon';
 import { isPlayableWord, scoreConnection, type WordEntry } from './gameRules';
 import { compatible, firstSyllableOf, initialKey, isNeutralMe, lastSyllableOf, type Syllable } from './pinyin';
@@ -215,7 +216,7 @@ export function pickNewChainWord(dictionary: readonly WordEntry[], used: Readonl
     if (exact.length === 0) continue;
     exact.sort((a, b) => (b.f.known - a.f.known) || (b.f.all - a.f.all) || (a.tie - b.tie));
     const top = exact.slice(0, TOP_CHOICES);
-    return top[Math.min(top.length - 1, Math.floor(random() * top.length))].word;
+    return weightedChoice(top.map(c => c.word), random);
   }
   return null;
 }
@@ -224,7 +225,7 @@ export function pickNewChainWord(dictionary: readonly WordEntry[], used: Readonl
 export function pickOpeningWord(dictionary: readonly WordEntry[], used: ReadonlySet<string> = new Set(), random: () => number = Math.random): WordEntry | null {
   const pool = dictionary.filter(w => w.wordLength === 2 && isKnown(w) && isPlayableWord(w.simplified) && canStart(w.simplified) && !used.has(w.simplified));
   for (let tries = 0; tries < 200 && pool.length > 0; tries++) {
-    const word = pool[Math.floor(random() * pool.length)];
+    const word = weightedChoice(pool, random);
     if (countFollowers(dictionary, word, used) > 0) return word;
   }
   return pickNewChainWord(dictionary, used, random);

@@ -1,3 +1,4 @@
+import { weightedChoice } from './coreVocabulary';
 import { computerSuitable } from './lexicon';
 import type { WordEntry } from './gameRules';
 import { findValidMoves } from './gameRules';
@@ -17,5 +18,5 @@ export function pickComputerMove(
     if (filtered.length > 0) pool = filtered;
   }
 
-  return pool[Math.floor(Math.random() * pool.length)];
+  return weightedChoice(pool, Math.random);
 }

@@ -2,6 +2,7 @@
 
 import { Fragment, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
+import { playedBand } from './vocabulary/band';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
@@ -156,6 +157,7 @@ export default function TeahouseTable({
   };
 
   const characters = [...current.simplified];
+  const band = playedBand(current.simplified, current.hskLevel);
   // What the next word may start with: the same character, or a syllable of the same group with this final (or a directly similar one).
   // The hint comes from the same phonetic rules that score the move.
   const hint = continuationHint(current.pinyin, current.lastChar);
@@ -182,7 +184,7 @@ export default function TeahouseTable({
                 {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
               </div>
               <div className={styles.gloss}>
-                <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}</p>
+                <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}{band && <small className={styles.band} lang="en">{band}</small>}</p>
                 <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
               </div>
             </div>

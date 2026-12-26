@@ -1,0 +1,12 @@
+MandoMino Core Vocabulary · v1
+Counts, part-of-speech observations and ranks adapted from UD Chinese GSDSimp r2.17
+by Peng Qi and Koichi Yasuoka, Universal Dependencies.
+https://github.com/UniversalDependencies/UD_Chinese-GSDSimp/tree/r2.17
+MandoMino counted exact tokens in train, dev and test (Wikipedia), selected playable
+forms, sorted by count and assigned shared ranks to ties. At the 10,000 word cutoff
+equal counts are ordered by spelling (UTF-16). This is not a spoken frequency list.
+UD-derived data and adaptations: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Word data adapted from CC-CEDICT contributors via cedict-json 1.2.0, CC BY-SA 4.0.
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+Levels are MandoMino estimates. No official HSK endorsement. Example sentences
+were written for MandoMino, not taken from the frequency corpus.

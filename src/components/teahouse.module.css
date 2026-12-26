@@ -81,6 +81,7 @@
   gap: 10px;
 }
 .gloss { margin-top: 20px; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+.band { display: inline-block; margin-inline-start: var(--tea-space-2); font-size: var(--tea-text-xs); color: var(--tea-ivory); white-space: nowrap; vertical-align: middle; }
 .pinyin { font-size: var(--tea-text-xl); color: var(--tea-gold-300); }
 .meaning { font-size: var(--tea-text-lg); line-height: 1.35; color: var(--tea-ivory); }
 .continue {

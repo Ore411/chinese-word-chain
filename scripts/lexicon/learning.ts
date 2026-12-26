@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { projectCore, writeCore } from './core';
+import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { isPlayableWord, type WordEntry } from '../../src/lib/gameRules';
 import type { LearningIndex } from '../../src/components/vocabulary/learning';
@@ -14,7 +15,7 @@ function rows(text: string, width: number) {
 }
 
 // Only original learning material goes into this optional projection. Never rewrite game entries.
-export function compileLearning(
+export function baseLearning(
   estimates = read('lexicon/learning/estimates.psv'),
   examples = [
     'lexicon/learning/core.psv',
@@ -44,9 +45,19 @@ export function compileLearning(
         /[0-9\p{Script=Han}]/u.test(pinyin) || !/[A-Za-z]/.test(english)) throw Error('Invalid example: ' + word);
     item.example = { sense, topic, sentence, pinyin, english };
   }
+
+  return index;
+}
+
+export function compileLearning(...args: Parameters<typeof baseLearning>) {
+  const index = baseLearning(...args);
+  if (!args.length) projectCore(index);
   return index;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync('public/learning-v1.json', JSON.stringify(compileLearning()) + '\n');
+  const index = baseLearning();
+  writeCore(projectCore(index));
+  writeFileSync('public/learning-v1.json.tmp', JSON.stringify(index) + '\n');
+  renameSync('public/learning-v1.json.tmp','public/learning-v1.json');
 }

@@ -40,13 +40,14 @@ export function matchesQuery(word: ViewWord, query: string): boolean {
   return pinyin !== '' && normalizePinyin(word.pinyin).includes(pinyin);
 }
 
-export type HskFilter = 'all' | 1 | 2 | 3 | 4 | 5 | 6 | 'other';
+export type HskFilter = 'all' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'other';
 export type SortKey = 'recent' | 'pinyin' | 'hsk';
 
 export const HSK_FILTERS: { value: HskFilter; label: string }[] = [
   { value: 'all', label: 'All words' },
   { value: 1, label: 'HSK 1' }, { value: 2, label: 'HSK 2' }, { value: 3, label: 'HSK 3' },
   { value: 4, label: 'HSK 4' }, { value: 5, label: 'HSK 5' }, { value: 6, label: 'HSK 6' },
+  { value: 7, label: 'HSK 7–9' },
   { value: 'other', label: 'Other' },
 ];
 

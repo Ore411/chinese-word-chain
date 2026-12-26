@@ -50,9 +50,9 @@ test('opening replies and common connections have both an estimate and the inten
       assert.ok(word.hskLevel ?? item.estimate?.level, key);
       if (group === 'connections') assert.ok(item.estimate, key);
       // 一 before a fourth tone takes the second tone in connected speech.
-      const reading = key === '一切' ? 'yíqiè' : toToneMarks(word.pinyin).toLowerCase().replaceAll(' ', '');
+      const reading = key === '一切' ? 'yíqiè' : (item.reading ?? toToneMarks(word.pinyin)).toLowerCase().replaceAll(' ', '');
       assert.ok(item.example.pinyin.toLowerCase().replaceAll(' ', '').includes(reading), key);
     }
   }
-  assert.match(data['mm:便宜'].example!.pinyin, /biànyí/);
+  assert.match(data['mm:便宜'].example!.pinyin, /piányi/);
 });
