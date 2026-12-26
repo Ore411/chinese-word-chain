@@ -53,7 +53,8 @@ export function projectCore(learning: LearningIndex) {
   const selected = ranked.slice(0,10000);
   if (selected.length!==10000) throw Error('Insufficient eligible forms');
   const checked = new Set([...review.sample, ...review.reading, ...Object.keys(review.sentences), ...Object.keys(review.corrections)]);
-  const allowed = new Map(selected.map(x=>[x.word,x]));
+  // Keep learning material for previously selected words when the cutoff moves.
+  const allowed = new Map(ranked.map(x=>[x.word,x]));
   const used = new Set(Object.values(learning).flatMap(x => x.example ? [x.example.sentence] : []));
   const origins = new Map<string,string>();
   const batches = [];
@@ -79,6 +80,7 @@ export function projectCore(learning: LearningIndex) {
         conflicts.set(word,proposal);
         item.estimate = {...item.estimate,level:old,confidence:'low'};
       }
+      if (checkSentence(example.sentence,example.pinyin)) throw Error('Check batch reading: '+word);
       used.add(example.sentence);
       origins.set(word,name);
       authorConfidence.set(word,confidence);
@@ -103,7 +105,7 @@ export function projectCore(learning: LearningIndex) {
     const confidence = item?.estimate?.confidence ?? authorConfidence.get(word) ?? prior ?? (level ? 'legacy-unverified' : null);
     // Surface uncertainty for legacy levels too, without changing their value.
     if (item && level && confidence === 'low' && !item.estimate) item.estimate = { level, confidence };
-    if (example) {
+    if (example && !origins.has(word)) {
       const mismatch = checkSentence(example.sentence,example.pinyin);
       if (mismatch) throw Error('Check sentence reading at '+mismatch+' for '+word);
     }

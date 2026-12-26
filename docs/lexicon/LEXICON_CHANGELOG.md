@@ -9,3 +9,7 @@ Abnahme lokal mit 663 Tests, TypeScript, Worker-Check, Lint (eine bekannte Warnu
 ## 1.1.0 · LANG-11 · 26.12.2026
 
 Erste kuratierte Ergänzung mit 36 modernen Alltagswörtern und 14 Netzslang-Begriffen. 瑜伽垫 fehlte bereits in der installierten CC-CEDICT-Quelle. 106.968 Einträge, davon 106.965 spielbar. Alle bisherigen Einträge und die Core-10K-Auswahl bleiben erhalten. Kategorien in My Vocabulary filtern die gekennzeichnete Sammlung. Keine automatische Anerkennung beliebiger Wortgruppen, keine erfundenen Ränge oder HSK-Stufen.
+
+## 1.2.0 · LANG-12 · 26.12.2026
+
+Bis acht Zeichen, weiterhin +3 ab fünf Zeichen. 971 längere CC-CEDICT-Einträge und 240 neue redaktionelle Wörter. 108.179 Einträge, 108.176 spielbar. [Acht Sammlungen und Quellen](COLLECTIONS.md). Bestehende Sperren, Spielverlauf und gespeicherte Lernstände bleiben erhalten.

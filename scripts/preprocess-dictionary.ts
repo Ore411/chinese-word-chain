@@ -1,3 +1,4 @@
+import { MAX_WORD_LENGTH } from '../src/lib/wordLength';
 import { resolveDictionary } from './editorial';
 import cedict from 'cedict-json';
 import { writeFileSync, readFileSync } from 'fs';
@@ -61,7 +62,7 @@ export function generateBase(skipped: Record<string, number> = {}) {
     if (!CHINESE_ONLY.test(simplified)) { skip('characters'); continue; }
 
     const wordLength = [...simplified].length;
-    if (wordLength > 6) { skip('length'); continue; }
+    if (wordLength > MAX_WORD_LENGTH) { skip('length'); continue; }
     const single = singles.get(simplified);
     if (wordLength === 1 && single?.[0] !== pinyin) { skip('single'); continue; }
     const wanted = WANTED_READINGS.get(simplified);

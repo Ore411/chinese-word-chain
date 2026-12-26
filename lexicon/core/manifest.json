@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "selectionHash": "4e2f26a6708b889af12e76439a5eca33b717b081bbe5e2ead33d40e86dd89e39",
-  "dictionaryHash": "1c8e8723874870efc13b606645e5bdf8ff1717537a86dc03de0a0c68d6cd7ec2",
-  "recordsHash": "f3acdb6012f3b983a95566e6dc02ffdae7f289d0167741ea9dfabb76f8692739",
+  "selectionHash": "9ca421eab9a1ded7147f207d9e7841cc828d29aeeb36857baf740e19bffb14f9",
+  "dictionaryHash": "49afec618cd61d88791b8d480a46b0bb8fb2544888999ff687048f917aadf4c4",
+  "recordsHash": "8b35b1efc15b355a3cf6e3cdd484062dc799b59acf16b71e2f5bbe4a1235c3ae",
   "attribution": "UD Chinese GSDSimp r2.17, Peng Qi and Koichi Yasuoka, Universal Dependencies. Aggregated token and UPOS counts by MandoMino.",
   "url": "https://github.com/UniversalDependencies/UD_Chinese-GSDSimp/tree/r2.17",
   "license": "https://creativecommons.org/licenses/by-sa/4.0/",
   "sourceHash": "17e1182d7485911c495a6115f3f7ea9cf718c0f248abab9f149541988783c569",
   "ranking": "Eligible exact forms by descending count. Equal counts share rank. UTF-16 order breaks selection ties only.",
   "tokens": 123289,
-  "eligible": 11965,
+  "eligible": 11968,
   "selected": 10000,
   "assessed": 10000,
   "examples": 10000,
   "complete": 10000,
   "sampleChecked": 305,
   "disagreements": 1,
-  "uncertain": 4226,
+  "uncertain": 4228,
   "legacyUnverified": 0,
   "remaining": 0,
   "batches": [
@@ -1004,6 +1004,11 @@
       "name": "codex-751.psv",
       "rows": 50,
       "sha256": "1a0ad7424a11cb398c5a9ef025749c6ed7ee1be878b410eb48d2a1b8eedf2530"
+    },
+    {
+      "name": "places-12.psv",
+      "rows": 2,
+      "sha256": "f68bcb15544392b2822274f3399c573057d6214aba42cfe6ab1d14d3ed0fd0e7"
     }
   ]
 }

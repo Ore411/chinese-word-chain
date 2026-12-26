@@ -15,7 +15,8 @@ import {
 } from '@/lib/vocabularyView';
 import { coreRank, withinFrequency } from '@/lib/coreVocabulary';
 import ReadingNote from './ReadingNote';
-import { usageLabels, levelLabel, type LearningIndex } from './learning';
+import { collectionLabels, type Collection } from '@/lib/collections';
+import { levelLabel, type LearningIndex } from './learning';
 import { lexicalId } from '../../../scripts/lexicon/identity';
 import styles from './vocabularyScreen.module.css';
 
@@ -63,7 +64,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const [levels, setLevels] = useState<Record<string, number> | null>(null);
   const [learningFailed, setLearningFailed] = useState(false);
   const [learning, setLearning] = useState<LearningIndex | null>(null);
-  const [usage, setUsage] = useState<'all' | keyof typeof usageLabels>('all');
+  const [usage, setUsage] = useState<'all' | 'modern' | Collection>('all');
   const [frequency, setFrequency] = useState(0);
   const [examplesOnly, setExamplesOnly] = useState(false);
   const [levelsFailed, setLevelsFailed] = useState(false);
@@ -106,7 +107,9 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
     levels?.[hanzi] ?? learning?.[lexicalId(hanzi)]?.estimate?.level ?? null, [levels, learning]);
 
   const shown = useMemo(() => sortWords(filterWords(words, applied, hsk, hskOf)
-    .filter(w => usage === 'all' || learning?.[lexicalId(w.hanzi)]?.usage === usage)
+    .filter(w => usage === 'all' || (usage === 'modern'
+      ? learning?.[lexicalId(w.hanzi)]?.usage === 'modern'
+      : learning?.[lexicalId(w.hanzi)]?.collection === usage))
     .filter(w => withinFrequency(w.hanzi, frequency))
     .filter(w => !examplesOnly || learning?.[lexicalId(w.hanzi)]?.example), sort, hskOf),
     [words, applied, hsk, sort, hskOf, examplesOnly, learning, frequency, usage]);
@@ -322,9 +325,9 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
           {learning && <section aria-labelledby="opt-usage">
             <h3 id="opt-usage" className={styles.optionsTitle}>Word collection</h3>
             <div className={styles.chips} role="group" aria-label="Word collection">
-              {(['all', 'modern', 'slang'] as const).map(value => (
+              {(['all', 'modern', ...Object.keys(collectionLabels) as Collection[]] as const).map(value => (
                 <button key={value} type="button" className={styles.chip} aria-pressed={usage === value}
-                  onClick={() => setUsage(value)}>{value === 'all' ? 'All words' : usageLabels[value]}</button>
+                  onClick={() => setUsage(value)}>{value === 'all' ? 'All words' : value === 'modern' ? 'Modern everyday' : collectionLabels[value]}</button>
               ))}
             </div>
           </section>}
@@ -377,6 +380,7 @@ function WordDetails({ word, now, levels, levelsFailed, item, pending, unavailab
         <dt>Pinyin</dt><dd>{word.pinyin}</dd>
         <dt>{meanings.length > 1 ? 'Meanings' : 'Meaning'}</dt>
         <dd>{meanings.length > 1 ? <ol className={styles.meanings}>{meanings.map(m => <li key={m}>{m}</li>)}</ol> : word.meaning}</dd>
+        {item?.collection && <><dt>Collection</dt><dd>{collectionLabels[item.collection]}</dd></>}
         {hskText && <><dt>HSK level</dt><dd>{hskText}</dd></>}
         {rank && <><dt>Core 10K</dt><dd>Frequency rank #{rank}</dd></>}
         {saved && <><dt>Saved</dt><dd>{saved}</dd></>}

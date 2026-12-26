@@ -1,3 +1,4 @@
+import { MAX_WORD_LENGTH, tooLong } from './wordLength';
 import { isExcluded, type LookupReason } from './lexicon';
 import { isVerifiedChengyu } from './chengyu';
 import { compatible } from './phonetics/groups';
@@ -188,7 +189,7 @@ export const BLOCKED_WORDS: ReadonlySet<string> = new Set(['哎唷', '哎哟', '
 
 /** False for the blocked words and for a one-character word that is not on the whitelist. The one check behind the start word, the computer's moves, the valid follow-ups and a typed word (browser and Worker). */
 export function isPlayableWord(simplified: string): boolean {
-  if (simplified.length === 0 || isExcluded(simplified)) return false;
+  if (simplified.length === 0 || tooLong(simplified) || isExcluded(simplified)) return false;
   if (simplified.length === 1) return SINGLE_WORDS.has(simplified);
   return !BLOCKED_WORDS.has(simplified);
 }
@@ -199,7 +200,7 @@ export const BLOCKED_WORD_MESSAGE = 'Word not allowed: no possible follow-up';
 export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
   'multiple-words': 'Please enter a single word.',
   'not-found': 'Word not found in our dictionary.',
-  'too-long': 'Maximum word length is 6 characters.',
+  'too-long': 'Maximum word length is ' + MAX_WORD_LENGTH + ' characters.',
   'invalid-characters': 'Please enter Chinese characters only.',
   'single-not-allowed': 'This character cannot be played alone.',
   'copied-character': 'Don’t repeat the last character alone.',
@@ -218,6 +219,7 @@ export function evaluateMove(
   const invalid = (reason: InvalidReason): MoveResult =>
     ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
 
+  if (tooLong(next.simplified)) return invalid('too-long');
   if (isExcluded(next.simplified)) return invalid('multiple-words');
   if (BLOCKED_WORDS.has(next.simplified)) return invalid('blocked');
   if (!isPlayableWord(next.simplified)) return invalid(next.simplified.length === 1 ? 'single-not-allowed' : 'not-found');

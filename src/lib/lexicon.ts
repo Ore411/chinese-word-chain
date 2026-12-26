@@ -1,9 +1,10 @@
 // Only the small generated policy enters the browser and Worker bundles.
+import { tooLong } from './wordLength';
 import policy from '../../public/lexicon-policy.json';
 import { SINGLE_WORDS } from './singleWords';
 import type { WordEntry } from './gameRules';
 
-export const LEXICON_VERSION = '1.1.0';
+export const LEXICON_VERSION = '1.2.0';
 const excluded = new Set<string>(policy.excluded);
 const noStart = new Set<string>(policy.noStart);
 const noComputer = new Set<string>(policy.noComputer);
@@ -15,7 +16,7 @@ export type LookupReason = 'multiple-words' | 'not-found' | 'too-long' | 'invali
 export function lookupSubmission(word: string, lookup: (word: string) => WordEntry | undefined):
   { entry: WordEntry; reason?: never } | { entry?: never; reason: LookupReason } {
   if (typeof word !== 'string' || !/^\p{Script=Han}+$/u.test(word)) return { reason: 'invalid-characters' };
-  if ([...word].length > 6) return { reason: 'too-long' };
+  if (tooLong(word)) return { reason: 'too-long' };
   if (isExcluded(word)) return { reason: 'multiple-words' };
   if (word.length === 1 && !SINGLE_WORDS.has(word)) return { reason: 'single-not-allowed' };
   const entry = lookup(word);

@@ -1,3 +1,4 @@
+import { MAX_WORD_LENGTH } from '../src/lib/wordLength';
 import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import assert from 'node:assert/strict';
@@ -70,7 +71,7 @@ const pinyin = current.filter(w=>{
   return /[0-9:]/.test(display) || display.toLowerCase() !== toToneMarks(w.pinyin.toLowerCase());
 });
 const prior = new Set(previous.map(w=>w.simplified));
-const alignmentMisses = cedict.filter(w => /^[一-鿿]{2,6}$/.test(w.simplified) && !prior.has(w.simplified)
+const alignmentMisses = cedict.filter(w => w.simplified.length <= MAX_WORD_LENGTH && /^[一-鿿]{2,}$/.test(w.simplified) && !prior.has(w.simplified)
   && w.pinyin.trim().split(/\s+/).length !== w.simplified.length);
 const separators = alignmentMisses.filter(w => w.pinyin.trim().split(/\s+/).filter(t=>t!=='-').length === w.simplified.length);
 const heap = process.memoryUsage().heapUsed;
@@ -95,7 +96,7 @@ console.log(JSON.stringify({
   playableWithMultipleSourceReadings:current.filter(w=>(readings.get(w.simplified)?.size??0)>1).length,
   repeated, before, after, added:current.filter(w=>!prior.has(w.simplified)).map(w=>w.simplified),
   removed:previous.filter(w=>!map.has(w.simplified)).map(w=>w.simplified),
-  byLength:[1,2,3,4,5,6].map(n=>current.filter(w=>w.wordLength===n).length),
+  byLength:Array.from({length: MAX_WORD_LENGTH}, (_,i)=>i+1).map(n=>current.filter(w=>w.wordLength===n).length),
   verified:current.filter(w=>isVerifiedChengyu(w.simplified)).length, candidates:current.filter(w=>w.isChengyu).length,
   alignmentMisses:alignmentMisses.length, separators:separators.length,
   separatorWords:[...new Set(separators.map(w=>w.simplified))],

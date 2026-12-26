@@ -180,7 +180,7 @@ test('all acceptance totals, extended lengths and replay protection including re
   const examples: [string, number[]][] = [
     ['朋友', [4, 8, 12]], ['图书馆', [5, 10, 15]], ['公共汽车', [5, 10, 15]],
     ['一举两得', [6, 12, 18]], ['电子计算机', [7, 14, 21]], ['不可再生资源', [7, 14, 21]],
-    ['百闻不如一见', [7, 14, 21]],
+    ['百闻不如一见', [7, 14, 21]], ['醉翁之意不在酒', [7, 14, 21]], ['一家人不说两家话', [7, 14, 21]],
   ];
   for (const [hanzi, totals] of examples) {
     const word = real(hanzi);
@@ -195,7 +195,7 @@ test('all acceptance totals, extended lengths and replay protection including re
       assert.equal(stats.bestWord?.score, totals[i]);
     }
   }
-  for (const phrase of ['醉翁之意不在酒', '一日不见如隔三秋']) {
+  for (const phrase of ['一日不见如隔三秋', '一二三四五六七八九']) {
     assert.equal(wordBonus(phrase).points, 3);
     assert.equal(dictionary.has(phrase), false);
   }

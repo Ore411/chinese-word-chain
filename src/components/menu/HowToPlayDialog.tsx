@@ -1,5 +1,6 @@
 'use client';
 
+import { MAX_WORD_LENGTH } from '@/lib/wordLength';
 import { TeahouseDialog, TeahouseButton, TeahousePanel, MahjongTile } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { SINGLE_WORD_POINTS, wordBonus, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER } from '@/lib/gameRules';
@@ -27,7 +28,7 @@ export default function HowToPlayDialog({ onClose }: { onClose: () => void }) {
       <div className={styles.scroll} role="region" aria-label="Rules of the game" tabIndex={0}>
         <TeahousePanel variant="parchment" padding="md" className={styles.paper}>
           <p className={styles.lead}>
-            Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.
+            Use dictionary words of up to {MAX_WORD_LENGTH} Chinese characters. Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.
           </p>
           <div className={styles.example} aria-hidden="true">
             <span className={styles.pair}><MahjongTile char="中" index={0} /><MahjongTile char="国" index={1} last /></span>

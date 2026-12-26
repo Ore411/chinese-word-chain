@@ -1,3 +1,5 @@
+import tags from '../../lexicon/collection-tags.json';
+import { collectionLabels, type Collection } from '../../src/lib/collections';
 import { modern } from '../modern';
 import { checkSentence } from './core-check';
 import { projectCore, writeCore } from './core';
@@ -49,11 +51,19 @@ export function baseLearning(
   }
 
   if (!arguments.length) {
-    for (const {addition,usage,example} of modern) {
+    for (const collection of Object.keys(collectionLabels) as Collection[]) {
+      for (const word of tags[collection]) {
+        const item = entry(word);
+        if (item.collection) throw Error('Duplicate collection tag: '+word);
+        item.collection = collection;
+      }
+    }
+    for (const {addition,usage,example,collection} of modern) {
       const item = entry(addition.word);
-      if (item.example || checkSentence(example.sentence, example.pinyin))
+      if (item.collection || item.example || checkSentence(example.sentence, example.pinyin))
         throw Error('Check modern example: '+addition.word);
       item.usage = usage;
+      item.collection = collection;
       item.example = example;
     }
   }

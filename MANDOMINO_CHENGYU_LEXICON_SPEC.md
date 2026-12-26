@@ -69,9 +69,9 @@ Zusätzliche Quellen sind [成語典](https://dict.idioms.moe.edu.tw/), [码谱]
 
 Im installierten CC-CEDICT haben 1.779 Datensätze mehr als sechs Unicode-Codepunkte im vereinfachten Feld. Davon enthalten 1.660 mehr als sechs Han-Ideogramme. 1.220 Datensätze bestehen ausschließlich aus mehr als sechs Zeichen des bisherigen Spielalphabets. Das sind 1.219 unterschiedliche Schreibweisen und nach der bisherigen Silbenprüfung 1.218. Die Zahlen beschreiben das Rohmaterial, keine zugelassenen Ergänzungen.
 
-**Der Import bleibt auf sechs Zeichen begrenzt.** 醉翁之意不在酒 illustriert einen ausgeschlossenen Siebenzeichner mit übertragener Bedeutung. Auch 不可思议, 九牛一毛 und 一成不变 sind in diesem Datenstand unspielbar. Ihre Pinyin-Felder enthalten ein separates Bindestrich-Token, wodurch die Zahl der Tokens von der Zeichenzahl abweicht. Die Prüfung dieser Beispiele ist keine vollständige Erhebung aller unspielbaren Chengyu.
+**Seit LANG-12 sind bis zu acht Zeichen zulässig.** 醉翁之意不在酒 ist jetzt als Siebenzeichner spielbar. Für sieben und acht Zeichen gilt der bestehende Längenbonus von drei Punkten. Die bisherige Silbenprüfung bleibt erhalten. 不可思议, 九牛一毛 und 一成不变 sind in diesem Datenstand unspielbar. Ihre Pinyin-Felder enthalten ein separates Bindestrich-Token, wodurch die Zahl der Tokens von der Zeichenzahl abweicht. Die Prüfung dieser Beispiele ist keine vollständige Erhebung aller unspielbaren Chengyu.
 
-Empfehlung für einen gesonderten Auftrag ist eine Positivliste etablierter Wendungen mit geprüfter Lesung, verständlicher Bedeutung und geeigneten Anschlüssen. Zuerst Silbentrenner separat prüfen. Für längere Wörter vor Freigabe Darstellung, Eingabezeit und Spielbalance testen. Keine automatische Freigabe beliebiger Sätze, Institutionsnamen oder aller langen Einträge.
+Empfehlung für einen gesonderten Auftrag ist eine Positivliste etablierter Wendungen mit geprüfter Lesung, verständlicher Bedeutung und geeigneten Anschlüssen. Zuerst Silbentrenner separat prüfen. Für Wörter jenseits der Acht-Zeichen-Grenze vor Freigabe Darstellung, Eingabezeit und Spielbalance testen. Keine automatische Freigabe beliebiger Sätze, Institutionsnamen oder aller langen Einträge.
 
 ## Pflege und Auslieferung
 

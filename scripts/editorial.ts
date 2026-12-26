@@ -1,3 +1,4 @@
+import { tooLong } from '../src/lib/wordLength';
 import idioms from '../data/chengyu-lexicon.json';
 import { modern } from './modern';
 import additions from '../lexicon/additions.json';
@@ -44,7 +45,7 @@ export function resolveDictionary(base: WordEntry[], src: Sources = editorial) {
   for (const rows of Object.values(src) as RecordBase[][]) {
     const seen = new Set<string>();
     for (const {word, source} of rows) {
-      check(/^[一-鿿]{1,6}$/.test(word) && source?.trim() && !seen.has(word), word);
+      check(!tooLong(word) && /^[一-鿿]+$/.test(word) && source?.trim() && !seen.has(word), word);
       seen.add(word);
     }
   }

@@ -54,7 +54,7 @@ test('explicit rejection wins over stale hits, computer, openings and restarts',
 });
 
 test('existing game restrictions, alternative readings, tones and bonuses still apply', () => {
-  for (const [key,code] of [['拼1','invalid-characters'],['一二三四五六七','too-long'],['林','single-not-allowed']])
+  for (const [key,code] of [['拼1','invalid-characters'],['一二三四五六七八九','too-long'],['林','single-not-allowed']])
     assert.equal(lookupSubmission(key,get).reason,code);
   assert.equal(evaluateMove(get('我的'),get('的'),used).reason,'copied-character');
   assert.equal(evaluateMove(get('什么'),get('我'),used).baseScore,1);

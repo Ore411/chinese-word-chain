@@ -1,5 +1,6 @@
 import { coreRank } from '@/lib/coreVocabulary';
 import type { DisplayPrefs } from '@/lib/vocabularyView';
+import { collectionLabels } from '@/lib/collections';
 import { usageLabels, levelLabel, type Learning } from './learning';
 import styles from './vocabularyScreen.module.css';
 
@@ -8,8 +9,8 @@ export default function ReadingNote({ word, item, level, display, revealed }: {
 }) {
   const rank = coreRank(word);
   if (!level && !item && !rank) return null;
-  const label = [item?.usage && usageLabels[item.usage], level && levelLabel(level, item?.estimate), rank && 'Rank #' + rank].filter(Boolean).join(' · ');
-  if (!item) return <span className={styles.level}>{label}</span>;
+  const label = [item?.collection ? collectionLabels[item.collection] : item?.usage && usageLabels[item.usage], level && levelLabel(level, item?.estimate), rank && 'Rank #' + rank].filter(Boolean).join(' · ');
+  if (!item?.example && !item?.estimate?.task) return <span className={styles.level}>{label}</span>;
   const { example, estimate } = item;
   const translate = display.showTranslation || revealed;
   const [before, ...after] = example?.sentence.split(word) ?? [];
@@ -25,7 +26,7 @@ export default function ReadingNote({ word, item, level, display, revealed }: {
       </summary>
       {item.reading && (display.showPinyin || revealed) && <p>In this example · {item.reading}</p>}
       {example && <>
-        {translate && <p>{example.topic[0].toUpperCase() + example.topic.slice(1)} · {example.sense}</p>}
+        {translate && <p>{item.collection ? 'Meaning' : example.topic[0].toUpperCase() + example.topic.slice(1)} · {example.sense}</p>}
         <p lang="zh-Hans">{before}<strong>{word}</strong>{after.join(word)}</p>
         {(display.showPinyin || revealed) && <p lang="zh-Latn">{example.pinyin}</p>}
         {translate && <p>{example.english}</p>}
