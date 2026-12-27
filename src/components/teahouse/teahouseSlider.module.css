@@ -1,0 +1,9 @@
+/* A recessed wooden groove and a golden knob */
+.slider { display: flex; flex-direction: column; font-family: var(--tea-font-serif); font-size: var(--tea-text-md); }
+.line { display: flex; justify-content: space-between; gap: var(--tea-space-3); font-variant-numeric: tabular-nums; }
+.range { width: 100%; height: var(--tea-touch-min); margin: 0; appearance: none; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 12px; border-radius: var(--tea-radius-pill); background: var(--tea-wood-950); box-shadow: var(--tea-shadow-groove); }
+.range::-moz-range-track { height: 12px; border-radius: var(--tea-radius-pill); background: var(--tea-wood-950); box-shadow: var(--tea-shadow-groove); }
+.range::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -8px; appearance: none; border: 2px solid var(--tea-gold-edge-deep); border-radius: 50%; background: var(--tea-surface-gold); box-shadow: var(--tea-shadow-pressed); }
+.range::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--tea-gold-edge-deep); border-radius: 50%; background: var(--tea-surface-gold); box-shadow: var(--tea-shadow-pressed); }
+.range:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; border-radius: var(--tea-radius-sm); }

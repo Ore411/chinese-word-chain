@@ -24,6 +24,8 @@ export interface TeahouseDialogProps {
   corners?: boolean;
   /** Lets a dense list scroll independently of the title and actions. */
   scrollContent?: boolean;
+  /** wide = a room of its own on tablets and desktops (the Academy); a phone looks the same either way */
+  size?: 'default' | 'wide';
   /**
    * Opt-in (default false, so every other dialog is exactly as before): render the dialog directly in <body>, outside the screen it was opened from.
    * A screen is its own stacking context (its hanging sign has a higher z-index than the screen's content), so a dialog inside it can be covered by the sign;
@@ -56,7 +58,7 @@ function moveFocus(node: HTMLElement | null, backwards: boolean) {
  * Focus moves into the dialog (to the element marked `data-autofocus`, else the first control),
  * Tab stays inside, Escape closes, and focus returns to what opened it.
  */
-export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true, corners = false, scrollContent = false, portal = false }: TeahouseDialogProps) {
+export default function TeahouseDialog({ open, onClose, title, description, children, actions, tone = 'default', placement = 'center', dismissible = true, corners = false, scrollContent = false, size = 'default', portal = false }: TeahouseDialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   // Safari does not focus a button that was tapped or clicked, so then nothing says what opened a portal dialog: the last control pressed before it opened does.
@@ -127,7 +129,7 @@ export default function TeahouseDialog({ open, onClose, title, description, chil
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''} ${corners ? styles.corners : ''} ${scrollContent ? styles.scrollContent : ''}`}
+        className={`${styles.dialog} ${tone === 'danger' ? styles.danger : ''} ${corners ? styles.corners : ''} ${scrollContent ? styles.scrollContent : ''} ${size === 'wide' ? styles.wide : ''}`}
         onClick={e => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >

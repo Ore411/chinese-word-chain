@@ -470,3 +470,13 @@
 .messageSlot > :has(> [role="alert"]) { margin-bottom: 3px; }
 .messageSlot [role="alert"] { padding: 2px 6px; align-items: center; gap: 4px; }
 .messageSlot [role="alert"] p { font-size: 13px; line-height: 14px; }
+
+/* Introduce the sound stones in lesson three, and the running clock in lesson six. */
+.table:has([data-lesson]:not([data-lesson='clock'])) .timer { display: none; }
+.table:has([data-lesson='character'], [data-lesson='syllable']) :is(.continue, .deskContinue, .typingHint) { display: none; }
+@container game (max-width: 559px) {
+  .table:has([data-lesson]) { gap: 6px; }
+  .table:has([data-lesson]) .sign { width: min(65%, 24cqh); }
+  .table:has([data-lesson]) .info { padding-block: 3px; }
+  .table:has([data-lesson='character'], [data-lesson='syllable']) .mat { min-height: 148px; }
+}

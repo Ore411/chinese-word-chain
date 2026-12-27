@@ -36,7 +36,7 @@ test('the stage is shared: the scene, its background and the sizes of the sign, 
 });
 
 test('the tea cup is part of the stage: mounted all the time, shown in all three menus, fading with the stage; only its steam follows the main menu and its dialogs', () => {
-  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref\} \/>/);
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref && !welcome\} \/>/);
   assert.doesNotMatch(page, /\{view === 'main' && <MenuTeaCup/);                                    // never taken out of the page for a turn
   assert.match(cup, /data-shown=\{shown\}/);
   assert.match(cupCss, /^\.cup\[data-shown='true'\] \{ opacity: 1; visibility: visible; transition: opacity 420ms ease, visibility 0s; \}/m);

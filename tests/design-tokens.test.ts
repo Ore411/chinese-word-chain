@@ -49,6 +49,10 @@ const TEXT_PAIRS: [string, string, number, string][] = [
   ['muted', 'jade-800', 4.5, '"Continue from" on the mat'],
   ['cinnabar-300', 'cinnabar-900', 4.5, 'error message on its cinnabar plate'],
   ['gold-300', 'jade-900', 4.5, 'points on the success message'],
+  ['sound-initial', 'parchment-bottom', 4.5, 'the initial of a syllable in the Academy'],
+  ['sound-final', 'parchment-bottom', 4.5, 'the final of a syllable in the Academy'],
+  ['sound-tone', 'parchment-bottom', 4.5, 'the tone of a syllable in the Academy'],
+  ['ink-soft', 'parchment-top', 4.5, 'the second line of a choice'],
   ['muted', 'wood-800', 4.5, 'previous word and the waiting field at the game table'],
 ];
 for (const [fg, bg, min, use] of TEXT_PAIRS) {
@@ -71,7 +75,7 @@ test('the touch target token meets the 44 px guideline and the primary button is
 });
 
 test('every component CSS module uses design tokens for colours it shares (no stray bright primaries)', () => {
-  const files = ['TeahouseButton', 'TeahousePanel', 'TeahouseInput', 'TeahouseDialog', 'TeahouseNotification', 'TeahousePlayerRow', 'TeahouseStat', 'TeahouseProgress', 'TeahouseEmptyState', 'TeahouseControls', 'TeahouseScreen', 'TeahouseSeats', 'TeahouseCodeInput'];
+  const files = ['TeahouseButton', 'TeahousePanel', 'TeahouseInput', 'TeahouseDialog', 'TeahouseNotification', 'TeahousePlayerRow', 'TeahouseStat', 'TeahouseProgress', 'TeahouseEmptyState', 'TeahouseControls', 'TeahouseScreen', 'TeahouseSeats', 'TeahouseCodeInput', 'TeahouseChoices', 'TeahouseSlider', 'TeahouseTileRow'];
   for (const f of files) {
     const name = f.charAt(0).toLowerCase() + f.slice(1);
     const text = readFileSync(`src/components/teahouse/${name}.module.css`, 'utf-8');

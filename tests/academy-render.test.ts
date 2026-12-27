@@ -1,0 +1,86 @@
+import * as nodeModule from 'node:module';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createElement as h, type ComponentType } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { CHAPTERS, type AcademyView } from '../src/lib/academy/chapters';
+import { ONBOARDING_STEPS } from '../src/lib/academy';
+
+// The rooms of the Academy, rendered to HTML without a browser: they come up without an error and show what they are for.
+// CSS modules become objects that return the class name itself.
+type Load = (url: string, context: unknown) => unknown;
+const { registerHooks } = nodeModule as unknown as { registerHooks: (hooks: { load: (url: string, context: unknown, next: Load) => unknown }) => void };   // newer than the installed Node types
+registerHooks({
+  load(url, context, next) {
+    if (url.endsWith('.css')) return { format: 'module', shortCircuit: true, source: 'export default new Proxy({}, { get: (_, k) => typeof k === "string" && k !== "then" ? k : undefined });' };
+    return next(url, context);
+  },
+});
+
+const load = async <P extends object>(file: string) => (await import(`../src/components/academy/${file}`)).default as ComponentType<P>;
+const read = (p: string) => readFileSync(p, 'utf8');
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+const EXPECT: Record<AcademyView, RegExp> = {
+  'menu': /guided match.*Watch the film.*Quick Start.*How characters work.*Matching Rules.*Valid Words.*Scoring.*Match Rules.*Practice.*Phonetics Lab.*All rules.*welcome again/,
+  'rules': /Only the best matching link counts/,
+  'quick-start': /^(?!.*China.*China).*Which word can follow 中国\?.*国家 guó jiā country.*朋友 péng you friend/,
+  'characters': /Chinese characters/,
+  'matching': /Same character · 4 points/,
+  'words': /Would the game accept it\?/,
+  'scoring': /Same character 4 No word bonus \+ 0 Speed × 3 Total 12/,
+  'match': /Solo.*Computer.*Pass &amp; Play.*Online/,
+  'practice': /Question 1 of 10/,
+  'phonetics': /g uó.*Initial 声母.*Final 韵母.*Tone 声调/,
+};
+
+test('every room of the Academy renders and shows its lesson', async () => {
+  const Academy = await load<{ view: AcademyView; onOpen: () => void; onReplayWelcome: () => void }>('Academy');
+  for (const view of ['menu', 'rules', ...CHAPTERS.map(c => c.id)] as AcademyView[]) {
+    const html = renderToStaticMarkup(h(Academy, { view, onOpen: () => {}, onReplayWelcome: () => {} }));
+    assert.match(text(html), EXPECT[view], view);
+    assert.doesNotMatch(html, /undefined|\[object Object\]|NaN/, view);
+  }
+});
+
+test('the welcome renders with its first step, Skip and Next', async () => {
+  const Onboarding = await load<{ onClose: () => void; onMenu: () => void }>('Onboarding');
+  const html = text(renderToStaticMarkup(h(Onboarding, { onClose: () => {}, onMenu: () => {} })));
+  assert.ok(html.includes(ONBOARDING_STEPS[0].title));
+  assert.match(html, /Step 1 of 5/);
+  assert.match(html, /Skip Next/);
+  assert.match(html, /Zhōng g uó China.*→.*g uó jiā country/);
+});
+
+test('the guided match opens on the real table: first lesson, three words with pinyin and meaning, a hint, no running clock', async () => {
+  const Match = await load('GuidedMatch');
+  const router = { push: () => {} } as unknown as AppRouterInstance;
+  const html = text(renderToStaticMarkup(h(AppRouterContext.Provider, { value: router }, h(Match))));
+  assert.match(html, /Lesson 1 of 6 /);
+  assert.match(html, /Same character\. .*No time limit. Tap a word or type your own/);
+  assert.match(read('src/components/academy/GuidedMatch.tsx'), /isRight=\{isRight\}/);   // jade is computed from the goal, not from the tap
+  assert.match(html, /Continue from/);
+  assert.match(html, /生日 shēng rì birthday/);
+  assert.match(html, /Hint Skip lesson/);
+  assert.doesNotMatch(html, /Start the clock/);
+});
+
+test('a mouth diagram for each of the six places, each with its own tongue', async () => {
+  const Mouth = await load<{ place: string; label: string }>('MouthDiagram');
+  const drawings = ['lips', 'ridge', 'back', 'palate', 'curled', 'teeth'].map(place => renderToStaticMarkup(h(Mouth, { place, label: place })));
+  assert.equal(new Set(drawings).size, 6);
+  for (const d of drawings) assert.match(d, /role="img" aria-label="Side view/);
+});
+
+test('every class the Academy uses exists in the stylesheet it comes from', () => {
+  const classes = (sheet: string) => new Set([...read(`src/components/academy/${sheet}`).matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
+  for (const f of readdirSync('src/components/academy').filter(x => x.endsWith('.tsx'))) {
+    const source = read(`src/components/academy/${f}`);
+    const sheet = source.match(/from '\.\/(\w+\.module\.css)'/)?.[1];
+    if (!sheet) continue;
+    const defined = classes(sheet);
+    for (const [, name] of source.matchAll(/styles\.(\w+)/g)) assert.ok(defined.has(name), `${f}: ${name}`);
+  }
+});

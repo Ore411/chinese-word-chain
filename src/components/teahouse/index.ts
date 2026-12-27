@@ -15,6 +15,10 @@ export { default as TeahouseProgress } from './TeahouseProgress';
 export { default as TeahouseEmptyState } from './TeahouseEmptyState';
 export { default as TeahouseCheckbox } from './TeahouseCheckbox';
 export { default as TeahouseToggle } from './TeahouseToggle';
+export { default as TeahouseChoices } from './TeahouseChoices';
+export type { TeahouseChoice } from './TeahouseChoices';
+export { default as TeahouseSlider } from './TeahouseSlider';
+export { default as TeahouseTileRow } from './TeahouseTileRow';
 export { default as TeahouseIcon } from './icons';
 
 // Existing game-table components, reused as they are

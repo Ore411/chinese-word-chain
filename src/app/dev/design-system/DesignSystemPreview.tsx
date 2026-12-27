@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseSeats, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
-  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf, HangingSign,
+  TeahouseStat, TeahouseProgress, TeahouseEmptyState, TeahouseCheckbox, TeahouseToggle, TeahouseChoices, TeahouseSlider, TeahouseTileRow, TeahouseIcon, MahjongTile, MahjongMat, TeahouseMenuSign, TeahouseTileShelf, HangingSign,
 } from '@/components/teahouse';
 import KeepWordsDialog from '@/components/results/KeepWordsDialog';
 import { ScorePopupView } from '@/components/ScorePopup';
@@ -40,6 +40,25 @@ function Swatch({ name }: { name: string }) {
         <span ref={el => { if (el) el.textContent = getComputedStyle(el).getPropertyValue(name).trim(); }} />
       </span>
     </div>
+  );
+}
+
+/** The controls the Academy added: plates to choose from, a slider, a row with a tile, and the wide dialog */
+function AcademyPieces() {
+  const [mode, setMode] = useState('solo');
+  const [answer, setAnswer] = useState<string | null>('国家');
+  const [seconds, setSeconds] = useState(25);
+  const [wide, setWide] = useState(false);
+  return (
+    <Section title="Choices, slider, tile row, wide dialog" note="Made for the Academy. An answer says right or wrong with an icon and hidden text, not only with its colour.">
+      <TeahouseChoices label="Mode" value={mode} onChange={setMode} options={[{ value: 'solo', label: 'Solo' }, { value: 'pass', label: 'Pass & Play' }, { value: 'online', label: 'Online' }]} />
+      <br />
+      <TeahouseChoices label="Answer" layout="grid" lang="zh-CN" value={answer} onChange={setAnswer} options={[{ value: '国家', label: '国家', detail: 'guó jiā · country', mark: 'right' }, { value: '朋友', label: '朋友', detail: 'péng you · friend', mark: 'wrong' }, { value: '你好', label: '你好', detail: 'nǐ hǎo · hello' }]} />
+      <br />
+      <TeahouseSlider label="Time left" min={1} max={30} value={seconds} onChange={setSeconds} valueText={`${seconds} seconds`} />
+      <TeahouseTileRow tile="接" title="Matching Rules" text="Every way two words connect" onClick={() => setWide(true)} />
+      <TeahouseDialog open={wide} onClose={() => setWide(false)} size="wide" scrollContent title="A wide dialog" description="Up to 820 px, for a room of its own." actions={<TeahouseButton onClick={() => setWide(false)}>Close</TeahouseButton>} />
+    </Section>
   );
 }
 
@@ -172,6 +191,8 @@ export default function DesignSystemPreview() {
             />
           </div>
         </Section>
+
+        <AcademyPieces />
 
         <Section title="Room code tiles" note="Four Mahjong tiles, one real field underneath. Type, paste, delete: the golden tile is where the next character goes. Join stays off until all four are filled.">
           <div className={styles.col}>

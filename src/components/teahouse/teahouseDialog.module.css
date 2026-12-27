@@ -62,3 +62,6 @@
   .dialog.scrollContent .actions { margin-top: var(--tea-space-1); }
   .dialog.scrollContent { --tea-button-h: var(--tea-touch-min); --tea-button-h-sm: var(--tea-touch-min); }
 }
+
+/* size="wide": after the rules above, so it also wins over the landscape width of scrollContent */
+.dialog.wide { width: min(100%, 820px); }

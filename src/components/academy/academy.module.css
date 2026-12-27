@@ -1,0 +1,106 @@
+/* The Academy. Everything sits on parchment (ink on paper) except the menu, which lies on the wood of the dialog. Colours come from the Teahouse tokens only. */
+
+/* ── Menu ── */
+.menu { display: flex; flex-direction: column; gap: var(--tea-space-3); padding: 2px; }
+.startHere { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-2); flex-wrap: wrap; }
+.startHere > :is(a,button) { flex: 1 1 14rem; }
+.next button, .menu .buttons button, .page .buttons button { white-space: normal; max-width: 100%; line-height: 1.2; padding-inline: var(--tea-space-3); }
+.intro { margin: 0; text-align: center; color: var(--tea-ivory); }
+.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--tea-space-2); margin: 0; padding: 0; list-style: none; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tea-space-2); margin-block: var(--tea-space-2); }
+
+/* ── A room ── */
+.page { font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ink); overflow-wrap: anywhere; }
+.page p { margin: 0 0 var(--tea-space-3); }
+.page [role='group'] { margin-bottom: var(--tea-space-3); }
+.page .heading { margin: var(--tea-space-4) 0 var(--tea-space-2); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); line-height: var(--tea-leading-tight); }
+.next { margin-top: var(--tea-space-5); padding-top: var(--tea-space-3); border-top: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); text-align: center; }
+.count { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.list { margin: 0 0 var(--tea-space-3); padding-inline-start: 1.25em; list-style: disc; }
+.list li { margin-bottom: var(--tea-space-1); }
+.slip { border: 1px solid color-mix(in srgb, var(--tea-ink) 35%, transparent); background: color-mix(in srgb, var(--tea-parchment-bottom) 75%, transparent); box-shadow: none; color: var(--tea-ink); }
+.slip b { color: var(--tea-ink-soft); }
+.details summary { min-height: var(--tea-touch-min); display: flex; align-items: center; font-weight: var(--tea-weight-bold); cursor: pointer; }
+.details ul { margin: 0; padding-inline-start: 1.25em; list-style: disc; font-size: var(--tea-text-sm); }
+
+/* ── Words on tiles ── */
+.tiles { --w: clamp(36px, 11vw, 52px); display: flex; justify-content: center; gap: 4px; padding-bottom: 6px; }
+.word { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; margin-block: var(--tea-space-2); text-align: center; }
+.word[data-long] .tiles { --w: clamp(26px, 8vw, 40px); }
+.pinyin { font-size: var(--tea-text-lg); }
+.meaning { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.typed { font-size: var(--tea-text-xl); font-weight: var(--tea-weight-bold); }
+.arrow { align-self: center; font-size: var(--tea-text-xl); color: var(--tea-gold-800); }
+.chain { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
+.chain li { display: flex; align-items: center; gap: var(--tea-space-2); }
+.speak { min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); padding-inline: var(--tea-space-3); }
+.speak[data-speaking] { filter: brightness(1.35); }
+.speechNote:empty { display: none; }
+.speechNote { padding: var(--tea-space-2) var(--tea-space-3); border: 1px dashed var(--tea-gold-800); border-radius: var(--tea-radius-md); font-size: var(--tea-text-sm); }
+
+/* ── A move and its verdict ── */
+.move { margin-bottom: var(--tea-space-4); padding: var(--tea-space-3); border: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); border-radius: var(--tea-radius-md); }
+.moveWords { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--tea-space-2) var(--tea-space-3); }
+.page .verdict { display: flex; width: fit-content; align-items: center; gap: var(--tea-space-2); margin: var(--tea-space-2) auto; padding: var(--tea-space-1) var(--tea-space-3); border-radius: var(--tea-radius-md); background: var(--tea-jade-800); color: var(--tea-ivory-bright); font-weight: var(--tea-weight-bold); }
+.page .verdict[data-right='false'] { background: var(--tea-cinnabar-800); }
+.verdict svg { flex: none; }
+.page .why { max-width: 60ch; margin-inline: auto; }
+.move .why { margin-bottom: 0; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-2); margin-block: var(--tea-space-3); text-align: center; }
+
+/* ── The parts of a syllable: one colour each, and a line of its own kind below, so nobody has to tell the colours apart ── */
+.initial { color: var(--tea-sound-initial); font-weight: var(--tea-weight-black); text-decoration: underline double; text-underline-offset: 4px; }
+.final { color: var(--tea-sound-final); font-weight: var(--tea-weight-black); text-decoration: underline; text-underline-offset: 4px; }
+.tone { color: var(--tea-sound-tone); font-weight: var(--tea-weight-black); }
+.syllable { white-space: nowrap; }
+.key { display: flex; flex-wrap: wrap; gap: var(--tea-space-4); font-size: var(--tea-text-sm); }
+.page .big { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-4); font-size: var(--tea-text-display); line-height: 1.3; }
+.anatomy { display: grid; gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); }
+.anatomy > div { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; text-decoration: none; }
+.anatomy dt { font-size: var(--tea-text-2xl); text-align: center; }
+.anatomy dd { margin: 0; color: var(--tea-ink); font-weight: var(--tea-weight-regular); }
+
+/* ── Phonetics Lab ── */
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 var(--tea-space-4); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
+.examples li { display: flex; align-items: center; gap: var(--tea-space-3); padding-block: var(--tea-space-2); border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 18%, transparent); }
+.sound { min-width: 2.6rem; font-size: var(--tea-text-lg); }
+.exampleText { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.han { font-size: var(--tea-text-lg); }
+.toneLine { width: 48px; height: 32px; flex: none; fill: none; stroke: var(--tea-sound-tone); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mouth { display: block; width: min(100%, 280px); margin: 0 auto var(--tea-space-3); }
+.flesh { fill: var(--tea-gold-200); stroke: var(--tea-ink-soft); stroke-width: 1.5; }
+.tongue { fill: var(--tea-cinnabar-300); stroke: var(--tea-cinnabar-800); stroke-width: 2; }
+.lip { fill: var(--tea-cinnabar-600); stroke: var(--tea-cinnabar-800); stroke-width: 1.5; }
+.tooth { fill: var(--tea-ivory-bright); stroke: var(--tea-ink-soft); stroke-width: 1.5; }
+.spot { fill: var(--tea-gold-400); stroke: var(--tea-ink); stroke-width: 2; }
+.page .gameRule { padding: var(--tea-space-2) var(--tea-space-3); border-inline-start: 4px solid var(--tea-gold-700); background: color-mix(in srgb, var(--tea-gold-400) 18%, transparent); }
+.groups { display: grid; gap: var(--tea-space-3); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
+.stones { --small-tile-width: 32px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--tea-space-1); }
+.spellings { margin: 0 0 var(--tea-space-3); }
+.spellings > div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--tea-space-2); padding-block: var(--tea-space-1); }
+.spellings dt { font-weight: var(--tea-weight-bold); }
+.spellings dd { margin: 0; }
+
+/* ── Scoring and match rules ── */
+.sum { margin: var(--tea-space-3) auto; max-width: 26rem; font-variant-numeric: tabular-nums; }
+.sum > div { display: flex; justify-content: space-between; gap: var(--tea-space-3); padding-block: var(--tea-space-1); }
+.sum dd { margin: 0; font-weight: var(--tea-weight-bold); }
+.sum .total { border-top: 2px solid var(--tea-ink); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); }
+/* The seats and messages of the table are made for wood, so they lie on a board */
+.table { display: grid; gap: var(--tea-space-3); padding: var(--tea-space-3); border-radius: var(--tea-radius-lg); background: var(--tea-surface-wood); color: var(--tea-ivory); }
+.table p { margin: 0; }
+
+/* ── The welcome ── */
+.welcome { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: var(--tea-space-3); overflow-y: auto; overscroll-behavior: contain; }
+.progress { display: flex; align-items: center; gap: var(--tea-space-3); font-size: var(--tea-text-sm); }
+.progress > :first-child { flex: 1; }
+.steps { display: flex; gap: var(--tea-space-2); }
+.steps > * { flex: 1; min-width: 0; padding-inline: var(--tea-space-2); }
+.moves { margin: 0; padding: 0; list-style: none; }
+.moves li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--tea-space-2); padding-block: var(--tea-space-2); border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 18%, transparent); }
+.points { font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); }
+
+@media (orientation: landscape) and (max-height: 520px) { .tiles { --w: 36px; } }
+
+.listenSyllable { min-height:var(--tea-touch-min); min-width:var(--tea-touch-min); border:var(--tea-border-gold-thin); background:var(--tea-surface-parchment); border-radius:var(--tea-radius-sm); cursor:pointer; padding-inline:4px; }
+.listenSyllable:focus-visible { outline:3px solid var(--tea-jade-800); }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -13,11 +14,15 @@ import SettingsDialog from '@/components/menu/SettingsDialog';
 import JoinRoomDialog from '@/components/menu/JoinRoomDialog';
 import { TeahouseButton, TeahouseIcon, TeahouseMenuSign, TeahouseTileShelf, useMenuTurn, type TileShelfItem } from '@/components/teahouse';
 import type { ChainMode } from '@/lib/gameRules';
+import { closeWelcome, isWelcomeOpen, replayWelcome, subscribeWelcome } from '@/lib/academy/newcomer';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import styles from './menu.module.css';
 import { GAME_NAME, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
 import { SIGN_TITLES, type SignTitlePart } from '@/lib/signTitle';
+
+// Only new players see the welcome, so only they fetch it. If it cannot be fetched, the menu simply goes on without it.
+const Onboarding = dynamic(() => import('@/components/academy/Onboarding').catch(() => ({ default: () => null })), { ssr: false });
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
 
@@ -80,6 +85,9 @@ export default function Home() {
   // Start Game tapped while the Pinyin reminder is still on: wait for the player's answer
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
+  // The welcome for new players (once per device; the Academy can show it again)
+  const welcome = useSyncExternalStore(subscribeWelcome, isWelcomeOpen, () => false);
+
   useEffect(() => { BACK_PICTURES.forEach(src => { const img = new window.Image(); img.src = src; }); }, []);
 
   const go = (next: View) => { playTileClick(); setView(next); };
@@ -139,7 +147,7 @@ export default function Home() {
   return (
     <main className={styles.scene} data-stage={stageTarget ? '' : undefined}>
       {/* A decoration on the table to the right (UI-21), part of the stage that the three menus share (main menu, Play Online, Training): it stays mounted and in place across the turns; its steam moves only on the main menu itself, with no dialog open */}
-      <MenuTeaCup shown={!!stageTarget} active={view === 'main' && !sheet && !joining && !pendingHref} />
+      <MenuTeaCup shown={!!stageTarget} active={view === 'main' && !sheet && !joining && !pendingHref && !welcome} />
       <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>
         <div className={styles.topbar}>
           {/* The back plaque stays in the page and fades in and out (nothing is added or removed, so nothing moves); it is out of reach while it is hidden */}
@@ -208,7 +216,8 @@ export default function Home() {
 
       {joining && <JoinRoomDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
       {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
-      {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} />}
+      {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} onReplayWelcome={() => { playTileClick(); setSheet(null); replayWelcome(); }} />}
+      {welcome && !sheet && !joining && !pendingHref && <Onboarding onClose={closeWelcome} onMenu={menu => { closeWelcome(); setView(menu); }} />}
       {sheet === 'settings' && <SettingsDialog onClose={() => setSheet(null)} />}
     </main>
   );

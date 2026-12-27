@@ -1,0 +1,17 @@
+/* Ivory plates to choose from; the chosen one is polished jade */
+.choices { display: flex; flex-wrap: wrap; gap: var(--tea-space-2); font-family: var(--tea-font-serif); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+.choice { display: inline-flex; min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); align-items: center; justify-content: center; gap: var(--tea-space-2); padding: var(--tea-space-2) var(--tea-space-3); border: 2px solid var(--tea-gold-600); border-radius: var(--tea-radius-md); background: var(--tea-surface-parchment); box-shadow: var(--tea-shadow-inset), var(--tea-shadow-pressed); color: var(--tea-ink); font-size: var(--tea-text-md); font-weight: var(--tea-weight-bold); line-height: var(--tea-leading-tight); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter var(--tea-duration-fast) ease; }
+.text { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; }
+.label { overflow-wrap: anywhere; }
+.label:lang(zh) { font-size: var(--tea-text-xl); }
+.detail { font-size: var(--tea-text-sm); font-weight: var(--tea-weight-regular); color: var(--tea-ink-soft); }
+.choice[aria-pressed='true'], .choice[data-mark='right'] { border-color: var(--tea-gold-400); background: var(--tea-jade-600); box-shadow: var(--tea-shadow-pressed); color: var(--tea-ivory-bright); }
+.choice[data-mark='wrong'] { border-color: var(--tea-cinnabar-400); background: var(--tea-cinnabar-700); box-shadow: var(--tea-shadow-pressed); color: var(--tea-ivory-bright); }
+.choice[aria-pressed='true'] .detail, .choice[data-mark] .detail { color: inherit; }
+.choice:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; box-shadow: 0 0 0 2px var(--tea-wood-900); }
+.choice:disabled { cursor: default; }
+.choice:disabled:not([data-mark], [aria-pressed='true']) { opacity: 0.6; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .choice:not(:disabled):hover { filter: brightness(1.05); } }
+@media (prefers-reduced-motion: reduce) { .choice { transition: none; } }

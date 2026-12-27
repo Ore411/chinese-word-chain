@@ -32,8 +32,8 @@ test('every example in the help really is that kind of link (checked with the re
   assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
   assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
   assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
-  assert.ok(read('src/components/menu/HowToPlayDialog.tsx').includes('森林 → 您 → 您好'));
-  assert.ok(read('src/components/menu/HowToPlayDialog.tsx').includes('什么 → 模型'));
+  assert.ok(read('src/components/academy/RulesReference.tsx').includes('森林 → 您 → 您好'));
+  assert.ok(read('src/components/academy/RulesReference.tsx').includes('什么 → 模型'));
 });
 
 test('the help text about groups, finals, speed and one-character words comes from the rules, so it cannot drift', () => {
@@ -46,9 +46,11 @@ test('the help text about groups, finals, speed and one-character words comes fr
 });
 
 test('How to play: shared dialog, parchment, the example, new scoring rules, Close in jade and in view', () => {
-  const dlg = read('src/components/menu/HowToPlayDialog.tsx');
-  assert.match(dlg, /<TeahouseDialog/);
-  assert.match(dlg, /<TeahousePanel variant="parchment"/);
+  // Since the Academy the dialog is only the frame; the rules it always showed are its page “All rules”
+  const frame = read('src/components/menu/HowToPlayDialog.tsx');
+  assert.match(frame, /<TeahouseDialog/);
+  assert.match(read('src/components/academy/Academy.tsx'), /<TeahousePanel variant="parchment"/);
+  const dlg = read('src/components/academy/RulesReference.tsx');
   assert.match(dlg, /<MahjongTile char="中"[\s\S]*?<MahjongTile char="国"[\s\S]*?<MahjongTile char="家"/);   // the 中国 → 国家 example
   for (const sentence of [
     'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
@@ -76,7 +78,8 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     'Online: you lose {TIMEOUT_PENALTY} points, plus a life in a lives game, or a strike in the other games ({MAX_TIMEOUTS} strikes put you out)',
   ]) assert.ok(dlg.includes(sentence), sentence);
   assert.match(dlg, /<PinyinInstructions/);                              // the device-specific keyboard steps are kept
-  assert.match(dlg, /data-autofocus className=\{styles\.close\} onClick=\{close\}>Close/);   // Close: the primary (jade) button
+  assert.match(frame, /<TeahouseButton onClick=\{close\}>Close/);         // Close: the primary (jade) button, outside the part that scrolls
+  assert.ok(frame.indexOf('actions={(') < frame.indexOf('>Close') && frame.indexOf('>Close') < frame.indexOf('className={styles.scroll}'));
   const css = read('src/components/menu/howToPlay.module.css');
   assert.match(css, /\.scroll \{[^}]*overflow-y: auto/);                 // the long text scrolls inside the dialog
   assert.match(css, /overscroll-behavior: contain/);

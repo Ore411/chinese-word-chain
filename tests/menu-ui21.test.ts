@@ -94,7 +94,7 @@ test('the cup: the transparent picture 600 × 400, middle at 85 % × 72 %, about
   assert.match(cupCss, /^\.steam \{[^}]*bottom: 80%;/m);                                                // the tea is at 20 % from the top: 80 % from the bottom
   assert.doesNotMatch(cupCss, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(cupCss, /color: var\(--tea-sign-ivory\);/);
-  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref\} \/>/);   // UI-22: part of the stage of all three menus
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref && !welcome\} \/>/);   // UI-22: part of the stage of all three menus
   assert.ok(page.indexOf('<MenuTeaCup') < page.indexOf('<div className={`${styles.menu}'));              // behind the menu, a decoration of the scene
 });
 

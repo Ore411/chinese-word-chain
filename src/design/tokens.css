@@ -63,6 +63,11 @@
   --tea-cinnabar-400: #c25a46;      /* quiet outlines */
   --tea-cinnabar-300: #eba08f;      /* error text on wood */
 
+  /* ── Colour: the parts of a syllable (the Academy), as ink on parchment ── */
+  --tea-sound-initial: #1f4668;     /* 声母, the initial: indigo ink */
+  --tea-sound-final: #1d4e36;       /* 韵母, the final: jade ink */
+  --tea-sound-tone: #7a2f5c;        /* 声调, the tone: plum ink */
+
   /* ── Typography ─────────────────────────────────────────── */
   --tea-font-serif: 'Songti SC', 'Noto Serif SC', STSong, Georgia, serif;
   --tea-font-hanzi: 'Teahouse Kai', var(--tea-font-serif);   /* LXGW WenKai (OFL), only for the large Hanzi of the vocabulary; any character it lacks falls back to the serif stack */

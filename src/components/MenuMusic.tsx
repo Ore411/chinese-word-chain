@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { isListening, subscribeListening } from '@/lib/academy/quietRoom';
 import { usePathname } from 'next/navigation';
 import { chooseTrack, createMusicController, GAME_TRACKS, MUSIC_KEY, startLoop, type LoopContext, readMusicMuted, subscribeMusicMuted, writeMusicMuted, type MusicTrack } from '@/lib/music';
 import { readGameMusic, subscribeGameMusic } from '@/lib/gameMusic';
@@ -35,7 +36,8 @@ export function setMusicMuted(value: boolean): void {
 export function MusicPlayer() {
   const muted = useMusicMuted();
   const pathname = usePathname();
-  const active = MUSIC_PAGES.includes(pathname);
+  const listening = useSyncExternalStore(subscribeListening, isListening, () => false);
+  const active = MUSIC_PAGES.includes(pathname) && !listening;
   const gameTrack = useSyncExternalStore(subscribeGameMusic, readGameMusic, () => null);
   // one mute switch for all tracks
   const wantedTrack: MusicTrack | null = chooseTrack({ muted, gameTrack, menuPage: active });

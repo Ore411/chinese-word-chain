@@ -188,7 +188,7 @@ test('the review caption names the link, the word bonus if there is one, and the
 
 test('no old numbers are left in the player-facing text or the docs of the rules', () => {
   const files = [
-    'src/components/menu/HowToPlayDialog.tsx', 'src/components/ModeTiles.tsx', 'src/components/GameBoard.tsx', 'src/components/MultiplayerBoard.tsx',
+    'src/components/menu/HowToPlayDialog.tsx', 'src/components/academy/RulesReference.tsx', 'src/components/ModeTiles.tsx', 'src/components/GameBoard.tsx', 'src/components/MultiplayerBoard.tsx',
     'src/components/TeahouseTable.tsx', 'src/lib/howToPlay.ts', 'src/lib/results.ts', 'src/lib/features.ts', 'PINYIN-RULES.md',
   ];
   for (const f of files) {

@@ -1,0 +1,17 @@
+.lab { --w:clamp(44px,12vw,58px); color:var(--tea-ink); text-align:center; background:var(--tea-art-parchment),var(--tea-parchment-top); border-radius:var(--tea-radius-md); padding:clamp(8px,2vw,18px); line-height:1.4; }
+.lab h3 { font-size:var(--tea-text-xl); font-weight:bold; color:var(--tea-jade-800); margin:4px auto; }
+.lab p { max-width:40ch; margin:8px auto; }
+.row,.grid {display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin:14px auto 6px}
+.grid {align-items:stretch;max-width:420px}
+.grid button,.piece,.result {display:grid;justify-items:center;align-content:center;}
+.grid button,.piece {min-width:0;border-radius:var(--tea-radius-md);color:var(--tea-ink);border:1px solid var(--tea-gold-800);padding:6px;font:inherit}
+.grid button {flex:1 0 26%; background:var(--tea-surface-parchment);box-shadow:0 3px var(--tea-gold-800);cursor:pointer;}
+.grid button:first-child:nth-last-child(4),.grid button:first-child:nth-last-child(4) ~ button {flex-basis:42%}
+.grid button[aria-pressed=true] {background:var(--tea-jade-800); color:var(--tea-ivory-bright)}
+.grid button[data-wrong=true] { background:var(--tea-cinnabar-700); color:var(--tea-ivory-bright); }
+.lab .row > button {max-width:100%; white-space:normal; padding-inline:12px}
+.lab [role=status] button {max-width:100%; white-space:normal; padding-inline:8px}
+.grid button:focus-visible {outline:3px solid var(--tea-jade-800);outline-offset:3px}
+.piece {border-style:dashed;width:max(60px,var(--w));min-height:76px;background:var(--tea-parchment-top)}
+.lab strong {font-size:clamp(25px,7vw,36px);line-height:1.25;font-family:var(--tea-font-serif)}
+.result {gap:4px;color:var(--tea-jade-800);font-weight:bold}
