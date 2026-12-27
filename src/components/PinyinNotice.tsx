@@ -71,7 +71,8 @@ export function PinyinInstructions({ showDevice = true, className }: { showDevic
  * (type “zhong”, pick 中). `onCancel` adds a back button; without it the dialog only confirms.
  * Built on the shared TeahouseDialog.
  */
-export default function PinyinNotice({ confirmLabel, onConfirm, onCancel }: {
+export default function PinyinNotice({ confirmLabel, onConfirm, onCancel, local }: {
+  local?: boolean;
   confirmLabel: string; onConfirm: () => void; onCancel?: () => void;
 }) {
   const [dontShow, setDontShow] = useState(false);
@@ -82,7 +83,7 @@ export default function PinyinNotice({ confirmLabel, onConfirm, onCancel }: {
       open
       onClose={onCancel ?? (() => undefined)}
       dismissible={onCancel !== undefined}
-      title="Turn on your Pinyin keyboard"
+      title={local ? 'How to enter a word' : 'Turn on your Pinyin keyboard'}
       actions={(
         <>
           <TeahouseButton data-autofocus fullWidth onClick={confirm}>{confirmLabel}</TeahouseButton>
@@ -90,10 +91,15 @@ export default function PinyinNotice({ confirmLabel, onConfirm, onCancel }: {
         </>
       )}
     >
-      <p className={styles.lead}>
+      {local ? <div className={styles.lead}>
+        <p>Use your usual keyboard. For example, to enter “country”:</p>
+        <p><b>1.</b> Type <b>guojia</b> without tones and press Find.</p>
+        <p><b>2.</b> Choose <b>国家</b> (guó jiā) and press Play.</p>
+        <p>You can also type Chinese characters directly. The clock keeps running while you choose.</p>
+      </div> : <><p className={styles.lead}>
         You type Chinese words with the <b>Pinyin keyboard</b>: type <i>zhong</i> and pick <span lang="zh">中</span>. Switch it on before you start.
       </p>
-      <PinyinInstructions />
+      <PinyinInstructions /></>}
       <TeahouseCheckbox checked={dontShow} onChange={e => setDontShow(e.target.checked)}>Don’t show this again</TeahouseCheckbox>
     </TeahouseDialog>
   );

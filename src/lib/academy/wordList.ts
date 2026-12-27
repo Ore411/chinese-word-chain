@@ -16,6 +16,7 @@ export function academyWordList(): string[] {
   for (const s of QUICK_STEPS) add(s.prev, ...s.choices);
   for (const l of MATCH_LESSONS) addMoves(l.moves);
   for (const c of WORD_CASES) add(c.prev, c.typed, ...(c.used ?? []));
+  add('文明', '明天');
   addMoves(SCORING_MOVES);
   addMoves(ONBOARDING_MOVES);
   addMoves([ONBOARDING_SCORE]);

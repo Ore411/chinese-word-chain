@@ -74,7 +74,7 @@ test('the shared dialog only renders in <body> when asked to; every other dialog
   assert.match(dialog, /return portal && typeof document !== 'undefined' \? createPortal\(dialog, document\.body\) : dialog;/);
   assert.match(dialogCss, /^\.portaled \{ overscroll-behavior: contain; \}/m);
   const users = sourceFiles('src').filter(f => /<TeahouseDialog[\s\S]*?\bportal\b/.test(read(f)) && !f.endsWith('TeahouseDialog.tsx'));
-  assert.deepEqual(users, ['src/components/vocabulary/VocabularyScreen.tsx']);
+  assert.deepEqual(users.sort(), ['src/components/PinyinPicker.tsx', 'src/components/vocabulary/VocabularyScreen.tsx']);
   // the cause of the bug: the sign sits above the content's stacking layer, so a dialog inside the screen cannot cover it
   assert.match(shellCss, /^\.chrome \{[^}]*z-index: var\(--tea-z-chrome\);/m);
   assert.match(shellCss, /^\.content \{[^}]*z-index: 1;/m);

@@ -215,7 +215,7 @@ export default function Home() {
       </div>
 
       {joining && <JoinRoomDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
-      {pendingHref && <PinyinNotice confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
+      {pendingHref && <PinyinNotice local confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
       {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} onReplayWelcome={() => { playTileClick(); setSheet(null); replayWelcome(); }} />}
       {welcome && !sheet && !joining && !pendingHref && <Onboarding onClose={closeWelcome} onMenu={menu => { closeWelcome(); setView(menu); }} />}
       {sheet === 'settings' && <SettingsDialog onClose={() => setSheet(null)} />}

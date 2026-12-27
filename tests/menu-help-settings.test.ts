@@ -55,7 +55,7 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
   for (const sentence of [
     'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
     'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
-    '<b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.',
+    '<b>Typing Chinese:</b> In local games type <i>guojia</i>, press Find, choose <span lang="zh-CN">国家</span> and press Play. Online, use a Chinese keyboard.',
     'Only the highest link counts.',
     '<b>Word bonus</b> · Only the highest bonus counts.',
     '<b>Speed</b> multiplies the link and the word bonus together.',

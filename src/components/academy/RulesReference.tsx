@@ -25,7 +25,7 @@ export default function RulesReference() {
       </div>
       <p className={styles.text}>Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span></p>
 
-      <p className={styles.text}><b>Typing Chinese:</b> you need a Pinyin keyboard. Type <i>zhong</i> and pick <span lang="zh-CN">中</span>.</p>
+      <p className={styles.text}><b>Typing Chinese:</b> In local games type <i>guojia</i>, press Find, choose <span lang="zh-CN">国家</span> and press Play. Online, use a Chinese keyboard.</p>
       <PinyinInstructions className={styles.steps} />
 
       <ul className={styles.links} aria-label="Links and points">

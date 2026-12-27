@@ -199,7 +199,7 @@ test('Enter while an IME composes never submits: Chrome (isComposing), Safari (k
 
 test('the table filters Enter with the composition state before any board sees it, and both boards keep their own 229 guard', () => {
   assert.match(table, /import \{ isSubmitEnter \} from '@\/lib\/ime';/);
-  assert.match(table, /if \(e\.key === 'Enter' && !isSubmitEnter\(e, composing\.current, compositionEnded\.current < 0 \? -1 : performance\.now\(\) - compositionEnded\.current\)\) return;\s+onKey\(e\);/);
+  assert.match(table, /if \(e\.key === 'Enter' && !isSubmitEnter\(e, composing\.current, compositionEnded\.current < 0 \? -1 : performance\.now\(\) - compositionEnded\.current\)\) return;\s+if \(latin && e\.key === 'Enter'\) \{ e\.preventDefault\(\); find\(\); return; \}\s+onKey\(e\);/);
   assert.match(table, /onCompositionStart=\{\(\) => \{ composing\.current = true; \}\}/);
   assert.match(table, /onCompositionEnd=\{\(\) => \{ composing\.current = false; compositionEnded\.current = performance\.now\(\); \}\}/);
   for (const board of ['src/components/GameBoard.tsx', 'src/components/MultiplayerBoard.tsx']) {

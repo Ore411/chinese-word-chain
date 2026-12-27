@@ -36,9 +36,10 @@ export default function Academy({ view, onOpen, onReplayWelcome }: AcademyProps)
   if (view === 'menu') {
     return (
       <div className={styles.menu}>
-        <p className={styles.intro}>New to Chinese? Tap a word to play. No Chinese keyboard needed here.</p>
+        <p className={styles.intro}>New here? Open Quick Start, play a guided match, then try two moves on your own.</p>
         <div className={styles.startHere}>
           <TeahouseButton size="sm" href="/academy/match">Play a guided match</TeahouseButton>
+          <TeahouseButton size="sm" variant="secondary" href="/academy/challenge">Try without choices</TeahouseButton>
           <AcademyFilm />
         </div>
         <ul className={styles.rooms} aria-label="Chapters">

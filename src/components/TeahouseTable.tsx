@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { playedBand } from './vocabulary/band';
 import { toToneMarks } from '@/lib/pinyin';
@@ -9,6 +9,7 @@ import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import type { HistoryItem } from '@/lib/wordHistory';
 import { isSubmitEnter } from '@/lib/ime';
 import { setMuted, useEffectsMuted } from '@/lib/sound';
+import PinyinPicker from './PinyinPicker';
 import HangingSign from '@/components/HangingSign';
 import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
@@ -41,6 +42,8 @@ interface Props {
   current: WordEntry;
   /** Every earlier word, newest first, without the current one (buildHistory) */
   history: HistoryItem[];
+  localPinyin?: boolean;
+  untimed?: boolean;
   input: string;
   inputRef: RefObject<HTMLInputElement | null>;
   placeholder: string;
@@ -143,16 +146,21 @@ function ContinueBlock({ className, hint, lastChar }: { className: string; hint:
 
 export default function TeahouseTable({
   subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, history,
-  input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
+  localPinyin, untimed, input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
   // The one setting of the sound effects, shared with the settings sheet; switching it off silences what is playing at once
   const soundOff = useEffectsMuted();
 
   // IME: an Enter that confirms a composition (compositionstart … compositionend, and Safari's keyCode 229 after it) never reaches the submit handler
+  const [picker, setPicker] = useState<{word: WordEntry; text: string} | null>(null);
+  const latin = localPinyin && /^[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(input.trim());
   const composing = useRef(false);
+  const find = () => { if (!composing.current) setPicker({ word: current, text: input }); };
   const compositionEnded = useRef(-1);
+  if (picker && (inputDisabled || picker.word !== current || picker.text !== input)) setPicker(null);
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !isSubmitEnter(e, composing.current, compositionEnded.current < 0 ? -1 : performance.now() - compositionEnded.current)) return;
+    if (latin && e.key === 'Enter') { e.preventDefault(); find(); return; }
     onKey(e);
   };
 
@@ -206,7 +214,7 @@ export default function TeahouseTable({
           <div className={styles.entry} data-score-anchor="entry">
             <div className={styles.messageSlot}>{notice}</div>
             {/* One countdown, always above the input: the bar, the seconds and the multiplier */}
-            <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />
+            {!untimed && <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />}
             <div className={styles.entryRow}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}
@@ -229,8 +237,11 @@ export default function TeahouseTable({
                 />
                 <span key={String(wrong ?? '')} className={wrong ? styles.inputWrong : undefined} aria-hidden="true" />
               </div>
-              <TeahouseButton className={styles.play} onClick={onPlay} disabled={inputDisabled || !input.trim()} aria-label="Play word">落子</TeahouseButton>
+              <TeahouseButton className={styles.play} onClick={latin ? find : onPlay} disabled={inputDisabled || !input.trim()} aria-label={latin ? 'Find Chinese words' : 'Play word'}>{latin ? 'Find' : 'Play'}</TeahouseButton>
             </div>
+            {picker && latin &&
+              <PinyinPicker query={input} seconds={timerPaused ? undefined : timeRemaining}
+                close={() => setPicker(null)} onPick={word => { setPicker(null); onInput(word); }} />}
             {/* A desktop (UI-15): the whole “Continue from” block, centred directly under the input. Elsewhere it is on the word mat, and this copy is hidden. */}
             <ContinueBlock className={styles.deskContinue} hint={hint} lastChar={current.lastChar} />
             {footer}

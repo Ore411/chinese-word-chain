@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { TeahouseButton, TeahouseDialog, TeahousePanel, TeahouseProgress, TeahouseSeats } from '@/components/teahouse';
 import { moveBreakdown } from '@/lib/gameRules';
-import { academyWord, explain, gloss, judge, linkLabel, ONBOARDING_CHOICE, ONBOARDING_MOVES, ONBOARDING_SCORE, ONBOARDING_STEPS, type OnboardingStep } from '@/lib/academy';
+import { academyWord, explain, gloss, judge, ONBOARDING_CHOICE, ONBOARDING_MOVE_NAMES, ONBOARDING_MOVES, ONBOARDING_SCORE, ONBOARDING_STEPS, type OnboardingStep } from '@/lib/academy';
 import { useQuietRoom } from '@/lib/academy/quietRoom';
 import { stopSpeaking } from '@/lib/academy/speech';
 import { playTileClick } from '@/lib/sound';
@@ -68,18 +68,18 @@ function StepContent({ id, onClose, onMenu }: OnboardingProps & { id: Onboarding
     case 'connect': return <ConnectStep />;
     case 'rules': return (
       <ul className={styles.moves}>
-        {ONBOARDING_MOVES.map(m => {
+        {ONBOARDING_MOVES.map((m, i) => {
           const prev = academyWord(m.prev);
           const { entry, move } = judge(prev, m.next);
           return (
             <li key={m.prev}>
               <span>
-                <b>{entry && linkLabel(entry, move)}</b><br />
+                <b>{ONBOARDING_MOVE_NAMES[i]}</b><br />
                 <span className={styles.han} lang="zh-CN">{m.prev} → {m.next}</span><br />
                 <Pinyin entry={prev} mark="last" /> → {entry && <Pinyin entry={entry} mark="first" />}<br />
                 <span className={styles.meaning}>{gloss(m.prev)?.meaning} → {gloss(m.next)?.meaning}</span>
               </span>
-              <span className={styles.points}>+{move.baseScore}</span>
+              <span className={styles.points} aria-label={`${move.baseScore} points`}>+{move.baseScore}</span>
             </li>
           );
         })}

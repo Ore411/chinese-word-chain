@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, KeyboardEvent } from 'react';
+import SoloClue from './SoloClue';
 import TeahouseTable from '@/components/TeahouseTable';
 import { TeahouseButton } from '@/components/teahouse';
 import MoveFeedback, { MOVE_ERROR_TEXT } from './MoveFeedback';
@@ -9,10 +10,11 @@ import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/li
 import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
+import { continuationHint } from '@/lib/continuation';
 import { CONNECTION_LABELS, moveBreakdown, type MoveResult } from '@/lib/gameRules';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
-function FeedbackBanner({ result, actor }: { result: MoveResult; actor: string }) {
+function FeedbackBanner({ result, actor, retry }: { result: MoveResult; actor: string; retry: string }) {
   if (result.valid) {
     return (
       <MoveFeedback title={`${actor}${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
@@ -21,7 +23,7 @@ function FeedbackBanner({ result, actor }: { result: MoveResult; actor: string }
     );
   }
   // A rejected word only says why: the clock keeps running, nothing is lost
-  return <MoveFeedback title={MOVE_ERROR_TEXT[result.reason ?? 'no-connection']} />;
+  return <MoveFeedback title={MOVE_ERROR_TEXT[result.reason ?? 'no-connection']}>{retry}</MoveFeedback>;
 }
 
 const SUBMODE_LABELS: Record<VsSubmode, string> = {
@@ -74,18 +76,7 @@ export default function GameBoard({
   }
   const feedbackKey = feedback.key;
 
-  const imeHint = (() => {
-    if (typeof navigator === 'undefined') return null;
-    const ua = navigator.userAgent;
-    const isMac = /Mac/.test(navigator.platform ?? ua);
-    const isWin = /Win/.test(navigator.platform ?? ua);
-    const isIOS = /iPhone|iPad|iPod/.test(ua);
-    const isAndroid = /Android/.test(ua);
-    if (isIOS || isAndroid) return 'Hold the globe key to switch to Chinese keyboard';
-    if (isMac) return 'Switch to Chinese: Ctrl+Space (or Caps Lock if configured)';
-    if (isWin) return 'Switch to Chinese: Win+Space';
-    return 'Switch to Chinese: check your OS input method settings';
-  })();
+  const imeHint = 'Type a whole word in pinyin → Find → choose characters → Play.';
 
   function handleSubmit() {
     if (!input.trim()) return;
@@ -140,7 +131,7 @@ export default function GameBoard({
     const meta = [
       mode === 'pass-and-play' ? 'Pass & Play' : null,
       vsSubmode ? SUBMODE_LABELS[vsSubmode] : null,
-      computerLevel != null ? `Computer HSK ≤${computerLevel}` : null,
+      computerLevel != null ? `Computer prefers HSK ≤${computerLevel}` : null,
       chainMode === 'advanced' ? 'Advanced' : null,
     ].filter(Boolean).join(' · ');
 
@@ -174,7 +165,7 @@ export default function GameBoard({
       : vsSubmode === 'lives' ? '3 lives'
       : `${turnSeconds}s per move`,
     chainMode === 'advanced' ? 'Advanced' : null,
-    computerLevel != null ? `HSK ≤${computerLevel}` : null,
+    computerLevel != null ? `HSK ${computerLevel}` : null,
   ].filter(Boolean).join(' · ');
 
   // One message at a time. A New Chain is told once (after a dead end it carries the points of the move that caused it, including computer moves);
@@ -183,9 +174,12 @@ export default function GameBoard({
   const author = (ender ?? currentWord).playedBy;
   const actor = author !== 'start' && mode !== 'solo' ? `${playerName(author)} · ` : '';
   const ownMove = ender && author !== 'start' && lastMoveResult?.valid ? lastMoveResult : null;
+  const tile = currentWord.word;
+  const sound = lastMoveResult && !lastMoveResult.valid ? continuationHint(tile.pinyin, tile.lastChar)?.syllable : null;
+  const retry = 'Start a word of two or more characters with ' + tile.lastChar + (sound ? ' or the sound ' + sound + ' in any tone.' : '.');
   const notice = currentWord.newChain && !(lastMoveResult && !lastMoveResult.valid)
     ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${CONNECTION_LABELS[ownMove.connectionType]} +${ownMove.baseScore}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType), points: ownMove.totalScore }} />
-    : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} actor={actor} />;
+    : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} actor={actor} retry={retry} />;
 
   const seats = (mode === 'solo' ? [0] as const : [0, 1] as const).map(p => ({
     key: String(p),
@@ -199,7 +193,7 @@ export default function GameBoard({
   }));
 
   return (
-    <TeahouseTable
+    <TeahouseTable localPinyin
       subtitle={subtitle}
       seats={seats}
       timerPaused={isComputerThinking}
@@ -211,7 +205,7 @@ export default function GameBoard({
       inputRef={inputRef}
       placeholder={isComputerThinking ? 'Computer thinking…'
         : mode === 'pass-and-play' ? `${playerName(currentPlayer)}: type a word…`
-        : 'Type a Chinese word…'}
+        : 'Chinese or pinyin…'}
       inputDisabled={isComputerThinking || status !== 'playing'}
       onInput={setInput}
       onKey={handleKey}
@@ -221,6 +215,7 @@ export default function GameBoard({
       wrong={lastMoveResult && !lastMoveResult.valid ? feedbackKey : null}
       footer={
         <>
+          {mode === 'solo' && <SoloClue key={chain.length} chain={chain} />}
           {imeHint && <div className="mt-2 text-center rounded-[var(--tea-radius-sm)] bg-[var(--tea-wood-950)] px-2 py-1 text-xs text-[var(--tea-muted)] short:hidden typing:hidden">{imeHint}</div>}
         </>
       }

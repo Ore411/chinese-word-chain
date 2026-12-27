@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import MoveFeedback, { MOVE_ERROR_TEXT } from '@/components/MoveFeedback';
+import IndependentPlay from './IndependentPlay';
 import ScorePopup from '@/components/ScorePopup';
 import TeahouseTable from '@/components/TeahouseTable';
 import { TeahouseButton, TeahouseDialog, TeahouseNotification } from '@/components/teahouse';
@@ -51,6 +52,7 @@ export default function GuidedMatch() {
   const [lives, setLives] = useState(STARTING_LIVES);
   const [seconds, setSeconds] = useState(TURN);
   const [running, setRunning] = useState(false);
+  const [trial,setTrial] = useState(false);
   const [finished, setFinished] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -130,10 +132,12 @@ export default function GuidedMatch() {
     return entry !== null && reachesGoal(lesson.id, move, entry);
   };
 
+  if (trial) return <IndependentPlay back={() => setTrial(false)} />;
+
   const coach = (
     <div className={styles.coach} data-lesson={lesson.id}>
       <p aria-live="polite"><b>{done ? 'Well done.' : `${lesson.title}.`}</b> {said.kind === 'done' ? explain(said.prev, said.judged) : lesson.task}</p>
-      {!done && !running && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice speed ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
+      {!done && !running && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice points ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
       {said.kind === 'refused' && <p role="status">{explain(said.prev, said.judged)}</p>}
       {!done && hints > 0 && <p role="status">Hint: {lesson.hints[hints - 1]}</p>}
     </div>
@@ -142,7 +146,7 @@ export default function GuidedMatch() {
   return (
     <>
       <ScorePopup key={at} mode="solo" chain={chain} />
-      <TeahouseTable
+      <TeahouseTable localPinyin untimed={!lesson.clock}
         subtitle={`Lesson ${at + 1} of ${LESSONS.length}`}
         seats={[{ key: 'you', name: 'You', score, isMe: true, active: true, lives: lesson.clock ? lives : undefined }]}
         timeRemaining={lesson.clock ? seconds : CALM_SECONDS}
@@ -152,7 +156,7 @@ export default function GuidedMatch() {
         history={buildHistory(chain, () => 'You')}
         input={input}
         inputRef={inputRef}
-        placeholder={busy ? 'Looking…' : 'Type a word…'}
+        placeholder={busy ? 'Looking…' : 'Chinese or pinyin…'}
         inputDisabled={locked}
         onInput={setInput}
         onKey={e => { if (isSubmitEnter(e, false, -1)) void play(input.trim()); }}
@@ -177,18 +181,19 @@ export default function GuidedMatch() {
         open={finished}
         onClose={() => setFinished(false)}
         dismissible={false}
-        title="You are ready to play"
+        title={played.length === LESSONS.length ? 'Six lessons solved' : 'Your practice so far'}
         scrollContent
         actions={(
           <>
-            <TeahouseButton data-autofocus fullWidth href="/">Choose a game</TeahouseButton>
+            <TeahouseButton data-autofocus fullWidth onClick={() => { stopSpeaking(); setTrial(true); }}>Try without choices</TeahouseButton>
+            <TeahouseButton variant="secondary" size="sm" fullWidth href="/">Choose a game</TeahouseButton>
             <TeahouseButton variant="secondary" size="sm" fullWidth onClick={() => begin(0, true)}>Play again</TeahouseButton>
           </>
         )}
       >
         <div className={styles.review}>
           <p>{played.length} of {LESSONS.length} lessons solved · {score} practice points. Nothing was saved.</p>
-          <p>Listen again. Can you say the words before you tap?</p>
+          <p>Can you make two links without answer cards? Try it at your own pace before playing against the clock.</p>
           <ul>
             {played.map(({word}) => (
               <li key={word.simplified}>
