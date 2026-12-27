@@ -35,8 +35,8 @@ test('the stage is shared: the scene, its background and the sizes of the sign, 
   assert.match(signTag, /parts=\{signMenu\.parts\}/);
 });
 
-test('the tea cup is part of the stage: mounted all the time, shown in all three menus, fading with the stage; only its steam follows the main menu and its dialogs', () => {
-  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref && !welcome\} \/>/);
+test('the tea cup is part of the stage: mounted all the time, shown in all three menus, fading with the stage; its steam goes on through the turns and stops only for a dialog, a hidden page or nobody there', () => {
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{!!stageTarget && !sheet && !joining && !pendingHref && !welcome\} \/>/);
   assert.doesNotMatch(page, /\{view === 'main' && <MenuTeaCup/);                                    // never taken out of the page for a turn
   assert.match(cup, /data-shown=\{shown\}/);
   assert.match(cupCss, /^\.cup\[data-shown='true'\] \{ opacity: 1; visibility: visible; transition: opacity 420ms ease, visibility 0s; \}/m);
@@ -46,7 +46,7 @@ test('the tea cup is part of the stage: mounted all the time, shown in all three
   assert.equal(STEAM_IDLE_MS, 60_000);
   assert.equal(steamRuns({ active: true, pageVisible: true, idle: false }), true);
   assert.equal(steamRuns({ active: true, pageVisible: true, idle: true }), false);
-  assert.equal(steamRuns({ active: false, pageVisible: true, idle: false }), false);                 // a sub menu or a dialog
+  assert.equal(steamRuns({ active: false, pageVisible: true, idle: false }), false);                 // a dialog, or a page without the shelf
   assert.match(cup, /const steaming = steamRuns\(\{ active, pageVisible: visible, idle \}\);/);
 });
 

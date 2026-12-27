@@ -146,8 +146,8 @@ export default function Home() {
 
   return (
     <main className={styles.scene} data-stage={stageTarget ? '' : undefined}>
-      {/* A decoration on the table to the right (UI-21), part of the stage that the three menus share (main menu, Play Online, Training): it stays mounted and in place across the turns; its steam moves only on the main menu itself, with no dialog open */}
-      <MenuTeaCup shown={!!stageTarget} active={view === 'main' && !sheet && !joining && !pendingHref && !welcome} />
+      {/* A decoration on the table to the right (UI-21), part of the stage that the three menus share (main menu, Play Online, Training): it stays mounted and in place across the turns; its steam goes on through the turns (UI-24) and stops only behind a dialog */}
+      <MenuTeaCup shown={!!stageTarget} active={!!stageTarget && !sheet && !joining && !pendingHref && !welcome} />
       <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>
         <div className={styles.topbar}>
           {/* The back plaque stays in the page and fades in and out (nothing is added or removed, so nothing moves); it is out of reach while it is hidden */}

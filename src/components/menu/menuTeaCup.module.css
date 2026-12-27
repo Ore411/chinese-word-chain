@@ -71,7 +71,7 @@
   100% { opacity: 0;    transform: translate3d(-18%, -34%, 0) scale(1.12, 1.18); }
 }
 
-/* a sub menu, a dialog, a hidden page, no activity: the steam fades out and stands still */
+/* a page without the shelf, a dialog, a hidden page, no activity: the steam fades out and stands still */
 .cup[data-steam='off'] .steam { opacity: 0; }
 .cup[data-steam='off'] .thread { animation-play-state: paused; }
 

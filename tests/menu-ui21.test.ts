@@ -94,7 +94,7 @@ test('the cup: the transparent picture 600 × 400, middle at 85 % × 72 %, about
   assert.match(cupCss, /^\.steam \{[^}]*bottom: 80%;/m);                                                // the tea is at 20 % from the top: 80 % from the bottom
   assert.doesNotMatch(cupCss, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(cupCss, /color: var\(--tea-sign-ivory\);/);
-  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{view === 'main' && !sheet && !joining && !pendingHref && !welcome\} \/>/);   // UI-22: part of the stage of all three menus
+  assert.match(page, /<MenuTeaCup shown=\{!!stageTarget\} active=\{!!stageTarget && !sheet && !joining && !pendingHref && !welcome\} \/>/);   // UI-22: part of the stage of all three menus
   assert.ok(page.indexOf('<MenuTeaCup') < page.indexOf('<div className={`${styles.menu}'));              // behind the menu, a decoration of the scene
 });
 
@@ -117,7 +117,7 @@ test('three fine curved strands with soft edges, moved by CSS transform and opac
   assert.equal(new Set([9, 11, 10]).size, 3);
 });
 
-test('the steam stops in a sub menu, behind a dialog, on a hidden page and when nobody is there; reduced motion has no movement', () => {
+test('the steam stops behind a dialog, on a hidden page and when nobody is there; reduced motion has no movement', () => {
   assert.equal(STEAM_IDLE_MS, 60_000);
   for (const active of [true, false]) for (const pageVisible of [true, false]) for (const idle of [true, false]) assert.equal(steamRuns({ active, pageVisible, idle }), active && pageVisible && !idle);
   assert.match(cup, /data-steam=\{steaming \? 'on' : 'off'\}/);

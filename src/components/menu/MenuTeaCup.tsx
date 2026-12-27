@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { STEAM_IDLE_MS, steamRuns } from '@/lib/menuSteam';
 import styles from './menuTeaCup.module.css';
 
-/** The jade tea cup on the table to the right of the main menu (UI-21): a transparent picture, 600 × 400, the tea at 20 % of its height */
+/** The jade tea cup on the table to the right of the three menus (UI-21): a transparent picture, 600 × 400, the tea at 20 % of its height */
 export const TEA_CUP_SRC = '/art/teahouse/jade-cup.webp';
 
 /** Three fine strands of steam; each has its own bend, so the three never look alike */
@@ -17,8 +17,8 @@ const STRANDS = [
 
 /**
  * A decoration, nothing to use: the cup stands on the table, a little steam rises from the tea. It takes no pointer, no focus and is hidden from screen readers.
- * The cup stays on the table across all three menus. Only the steam fades when leaving the main menu.
- * The steam only moves while `active` (the main menu itself: no sub menu, no dialog), while the page is visible and while somebody is using it; after that it fades out and stops.
+ * The cup stays on the table across all three menus (main menu, Play Online, Training), and its steam goes on without a break when one turns into another (UI-24).
+ * The steam only moves while `active` (one of the three menus, no dialog open), while the page is visible and while somebody is using it; after that it fades out and stops.
  * It is shown only where there is room beside the tiles (see the CSS); a picture that is not there leaves no gap and no broken image.
  */
 export default function MenuTeaCup({ shown = true, active }: { shown?: boolean; active: boolean }) {
