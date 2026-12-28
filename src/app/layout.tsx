@@ -4,6 +4,7 @@ import "./globals.css";
 import ViewportHeight from "@/components/ViewportHeight";
 import { MusicPlayer } from "@/components/MenuMusic";
 import { GAME_NAME, GAME_TAGLINE, GAME_DESCRIPTION } from "@/lib/brand";
+import { SITE_ORIGIN } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,11 +16,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// No canonical address and no og:url here: every page would inherit them, and a shared room link would lead to the main menu. The main menu names its own (page.tsx).
 export const metadata: Metadata = {
+  ...(SITE_ORIGIN && { metadataBase: new URL(SITE_ORIGIN) }),   // makes the address of the preview picture (opengraph-image.png) absolute
   title: `${GAME_NAME} · ${GAME_TAGLINE}`,
   description: GAME_DESCRIPTION,
   applicationName: GAME_NAME,
   openGraph: { title: `${GAME_NAME} · ${GAME_TAGLINE}`, description: GAME_DESCRIPTION, siteName: GAME_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

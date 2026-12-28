@@ -18,6 +18,7 @@ import type { ChainMode } from '@/lib/gameRules';
 import { closeWelcome, isWelcomeOpen, replayWelcome, subscribeWelcome } from '@/lib/academy/newcomer';
 import { RULESET_CHOICE } from '@/lib/features';
 import { keepPictures } from '@/lib/pictures';
+import { SITE_ORIGIN } from '@/lib/site';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import plaque from '@/components/teahouse/backPlaque.module.css';
 import styles from './menu.module.css';
@@ -150,6 +151,7 @@ export default function Home() {
 
   return (
     <main className={styles.scene} data-stage={stageTarget ? '' : undefined}>
+      {SITE_ORIGIN && <link rel="canonical" href={`${SITE_ORIGIN}/`} />}{/* React puts it into the head, only while the main menu is shown */}
       {/* A decoration on the table to the right (UI-21), part of the stage that the three menus share (main menu, Play Online, Training): it stays mounted and in place across the turns; its steam goes on through the turns (UI-24) and stops only behind a dialog */}
       <MenuTeaCup shown={!!stageTarget} active={!!stageTarget && !sheet && !joining && !pendingHref && !welcome} />
       <div className={`${styles.menu} ${stageTarget ? styles.menuStage : ''}`}>

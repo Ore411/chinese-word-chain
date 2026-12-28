@@ -1,0 +1,6 @@
+.body { display: flex; flex-direction: column; gap: var(--tea-space-3); line-height: var(--tea-leading-normal); }
+.title { margin: 0; font-size: var(--tea-text-lg); color: var(--tea-gold-200); }
+.body p { margin: 0; }
+.list { margin: 0; padding-left: 1.25em; list-style: disc; }
+.quiet { font-size: var(--tea-text-sm); color: var(--tea-muted); }
+.address { overflow-wrap: anywhere; color: var(--tea-gold-200); }
