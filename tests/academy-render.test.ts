@@ -24,22 +24,24 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 const EXPECT: Record<AcademyView, RegExp> = {
-  'menu': /guided match.*Watch the film.*Quick Start.*How characters work.*Matching Rules.*Valid Words.*Scoring.*Match Rules.*Practice.*Phonetics Lab.*All rules.*welcome again/,
-  'rules': /Only the best matching link counts.*Same Character.*Same Pinyin.*Similar Sound.*One-character Word.*Detailed Explanation.*Similar Sound:/,
-  'quick-start': /^(?!.*China.*China).*Which word can follow 中国\?.*国家 guó jiā country.*朋友 péng you friend/,
-  'characters': /Chinese characters/,
-  'matching': /Beginner Detailed Explanation.*Same Character .*\+4.*Same Pinyin Tones don&#x27;t matter\. .*\+3.*Similar Sound .*\+2.*One-character Word .*\+1.*Your turn · 1 of 4/,
+  'menu': /guided match.*Quick Start.*How characters work.*Matching Rules.*Valid Words.*Scoring.*Match Rules.*Practice.*Phonetics Lab.*Watch the film.*All rules.*welcome again/,
+  'rules': /Only the best matching link counts.*Same Character.*Same Pinyin.*Similar Sound.*One-character Word.*How to win.*100 points.*Exact: Similar Sound/,
+  'quick-start': /China.*Which word can follow 中国\?.*国家 guó jiā country.*朋友 péng you friend/,
+  'characters': /Two lights.*明.*forest.*sound/i,
+  'matching': /Beginner Detailed Explanation.*Same Character .*\+4.*Same Pinyin .*\+3 .*Tones don&#x27;t matter\..*Similar Sound .*\+2.*One-character Word .*\+1.*Your turn · 1 of 4/,
   'words': /Would the game accept it\?/,
   'scoring': /Same Character 4 Speed × 3 Total 12/,
   'match': /Solo.*Computer.*Pass &amp; Play.*Online/,
   'practice': /Beginner Detailed Explanation.*Question 1 of 7/,
-  'phonetics': /g uó.*Initial 声母.*Final 韵母.*Tone 声调/,
+  'phonetics': /Syllable.*Listening.*Tones.*Initials.*Finals.*Game groups.*Special rules/,
 };
 
 test('every room of the Academy renders and shows its lesson', async () => {
-  const Academy = await load<{ view: AcademyView; onOpen: () => void; onReplayWelcome: () => void }>('Academy');
+  const Academy = await load<{ view: AcademyView; onClose: () => void; onOpen: () => void; onReplayWelcome: () => void }>('Academy');
   for (const view of ['menu', 'rules', ...CHAPTERS.map(c => c.id)] as AcademyView[]) {
-    const html = renderToStaticMarkup(h(Academy, { view, onOpen: () => {}, onReplayWelcome: () => {} }));
+    const html = renderToStaticMarkup(h(Academy, { view, onOpen: () => {}, onClose: () => {}, onReplayWelcome: () => {} }));
+    assert.match(html, /data-deck=/, view);
+    assert.match(text(html), /Back .*1 of [0-9]+ Next/, view);
     assert.match(text(html), EXPECT[view], view);
     assert.doesNotMatch(html, /undefined|\[object Object\]|NaN/, view);
   }
@@ -49,8 +51,8 @@ test('the welcome renders with its first step, Skip and Next', async () => {
   const Onboarding = await load<{ onClose: () => void; onMenu: () => void }>('Onboarding');
   const html = text(renderToStaticMarkup(h(Onboarding, { onClose: () => {}, onMenu: () => {} })));
   assert.ok(html.includes(ONBOARDING_STEPS[0].title));
-  assert.match(html, /Step 1 of 5/);
-  assert.match(html, /Skip Next/);
+  assert.match(html, /Skip .*Back .*1 of 6 Next/);
+  assert.match(html, /100 points.*lvyou.*lvse.*nver/);
   assert.match(html, /Zhōng g uó China.*→.*g uó jiā country/);
 });
 

@@ -1,6 +1,6 @@
 // Pure helpers behind the post-game screens: who won, how the players are ranked, which statistics can be
 // derived from the chain, and which words can be saved. No React and no storage in here, so it is all unit-tested.
-// Scoring, ranking and winner rules are the ones the old results screens already used; nothing is changed here.
+// The server supplies the winner for online games. Active players rank ahead of eliminated ones.
 
 import { formatDefinition } from './definition';
 import { toToneMarks } from './pinyin';
@@ -27,6 +27,7 @@ export interface ResultChainEntry {
 }
 
 export interface RankInput {
+  eliminated?: boolean;
   id: string;
   name: string;
   score: number;
@@ -46,21 +47,23 @@ export interface RankedPlayer<T extends RankInput> {
  * that player goes first and nobody shares a place.
  */
 export function rankPlayers<T extends RankInput>(players: T[], winnerId?: string | null): { ranked: RankedPlayer<T>[]; winnerId: string | null } {
+  // Explicit null is a draw declared by the server. Undefined keeps score-based ranking.
   const sorted = [...players].sort((a, b) => {
     if (winnerId) {
       if (a.id === winnerId) return -1;
       if (b.id === winnerId) return 1;
     }
+    if (!!a.eliminated !== !!b.eliminated) return a.eliminated ? 1 : -1;
     return b.score - a.score;
   });
 
   let decided: string | null = null;
   if (winnerId) decided = winnerId;
-  else if (sorted.length > 0 && sorted[0].score > (sorted[1]?.score ?? 0)) decided = sorted[0].id;   // same test as the old online list
+  else if (winnerId === undefined && sorted.length > 0 && sorted[0].score > (sorted[1]?.score ?? 0)) decided = sorted[0].id;   // same test as the old online list
 
   const ranked = sorted.map((player, i) => {
     let position = i + 1;
-    if (!winnerId && i > 0 && player.score === sorted[i - 1].score) position = 0;   // filled in below: shares the place above
+    if (!winnerId && i > 0 && !!player.eliminated === !!sorted[i - 1].eliminated && player.score === sorted[i - 1].score) position = 0;   // filled in below: shares the place above
     return { player, position, isWinner: decided !== null && player.id === decided };
   });
   for (let i = 0; i < ranked.length; i++) if (ranked[i].position === 0) ranked[i].position = ranked[i - 1].position;

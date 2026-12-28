@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { TeahouseScreen, TeahousePanel, TeahouseButton, TeahousePlayerRow, TeahouseNotification } from '@/components/teahouse';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
+import { STARTING_LIVES } from '@/lib/timeoutRules';
 import PinyinNotice, { usePinyinNoticeHidden } from '@/components/PinyinNotice';
 import RoomCodeTiles from '@/components/lobby/RoomCodeTiles';
 import { RULESET_CHOICE } from '@/lib/features';
@@ -91,7 +93,7 @@ export default function Lobby({ roomId, roomState, myIndex, isHost, connected, o
               </li>
             ))}
           </ul>
-          <p className={styles.rules}>3 lives · 30 seconds per turn · all words</p>
+          <p className={styles.rules}>First to {DEFAULT_TARGET_SCORE} or last standing · {STARTING_LIVES} lives · 30s</p>
         </TeahousePanel>
 
         {RULESET_CHOICE && (
@@ -106,7 +108,7 @@ export default function Lobby({ roomId, roomState, myIndex, isHost, connected, o
             <TeahouseButton
               fullWidth
               disabled={!canStart || !connected}
-              onClick={() => { unlockGameAudio(); onStart(30, null, 3, RULESET_CHOICE ? roomState.chainMode : 'learner'); }}
+              onClick={() => { unlockGameAudio(); onStart(30, DEFAULT_TARGET_SCORE, STARTING_LIVES, RULESET_CHOICE ? roomState.chainMode : 'learner'); }}
             >
               {canStart ? 'Start Game' : 'Waiting for a second player…'}
             </TeahouseButton>

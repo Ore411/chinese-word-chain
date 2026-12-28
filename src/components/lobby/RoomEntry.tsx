@@ -25,7 +25,7 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
             ref={el => {
               inputRef.current = el;
               // Fill in the remembered name once (an uncontrolled field avoids a state update in an effect)
-              if (el && !el.dataset.filled) { el.dataset.filled = '1'; el.value = localStorage.getItem('playerName') ?? ''; }
+              if (el && !el.dataset.filled) { el.dataset.filled = '1'; if (!el.value) el.value = localStorage.getItem('playerName') ?? ''; }
             }}
             label="Your name"
             placeholder="Your name"

@@ -1,38 +1,17 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { MahjongTile, TeahouseButton, TeahouseChoices, TeahouseIcon } from '@/components/teahouse';
-import { MOVE_ERROR_TEXT, moveBreakdown } from '@/lib/gameRules';
+import { MOVE_ERROR_TEXT } from '@/lib/gameRules';
 import type { WordEntry } from '@/lib/gameRules';
-import { academyLookup, academyWord, connectingIndex, explain, gloss, judge, linkLabel, pinyinTokens, syllableParts, type JudgeOptions, type Level } from '@/lib/academy';
+import { academyLookup, academyWord, connectingIndex, explain, gloss, judge, pinyinTokens, syllableParts, type JudgeOptions, type Level } from '@/lib/academy';
 import { linkTitle } from '@/lib/linkCategory';
 import { speak, SPEECH_PROBLEM_TEXT, useSpeech } from '@/lib/academy/speech';
 import { toToneMarks } from '@/lib/pinyin';
+import { Split } from './SlideDeck';
 import styles from './academy.module.css';
 
 // The pieces every chapter is built from: a word with its pinyin and meaning, a move with its verdict, words to choose from, and the listen button.
-
-/** Reveal newly inserted feedback inside the scrollable dialog. Opening a chapter leaves the reader at the top. */
-export function useExerciseView(at: number, picked: string | null) {
-  const question = useRef<HTMLDivElement>(null);
-  const feedback = useRef<HTMLDivElement>(null);
-  const previous = useRef(at);
-  useEffect(() => {
-    if (picked !== null) {
-      feedback.current?.scrollIntoView({ block: 'nearest' });
-    } else if (previous.current !== at) {
-      question.current?.focus({ preventScroll: true });
-      question.current?.scrollIntoView({ block: 'nearest' });
-    }
-    previous.current = at;
-  }, [at, picked]);
-  return { question, feedback };
-}
-
-/** One heading inside a chapter */
-export function Heading({ children }: { children: ReactNode }) {
-  return <h3 className={styles.heading}>{children}</h3>;
-}
 
 /** The two depths of a chapter. It always opens on Beginner; the rest is one tap away. */
 export function LevelTabs({ value, onChange }: { value: Level; onChange: (level: Level) => void }) {
@@ -81,44 +60,60 @@ export function Pinyin({ entry, mark }: { entry: WordEntry; mark?: 'first' | 'la
   );
 }
 
-/** A word on Mahjong tiles with pinyin and meaning. The tile at the connection has the golden edge. */
-export function Word({ word, mark, sound = true }: { word: string; mark?: 'first' | 'last'; sound?: boolean }) {
+/** A word on Mahjong tiles with pinyin and meaning. The tile at the connection has the golden edge. The whole word is the button that says it. */
+export function Word({ word, mark, sound = true, small = false }: { word: string; mark?: 'first' | 'last'; sound?: boolean; /** Small tiles, where several words stand together */ small?: boolean }) {
+  const { speaking } = useSpeech();
   const entry = academyLookup(word);
   const info = gloss(word);
   const chars = [...word];
   const marked = mark === 'first' ? 0 : mark === 'last' ? chars.length - 1 : -1;
-  return (
-    <div className={styles.word} data-long={chars.length > 3 || undefined}>
-      <span className={styles.tiles} role="img" aria-label={word} lang="zh-CN">
-        {chars.map((char, i) => <MahjongTile key={i} char={char} index={i} last={i === marked} />)}
+  const spoken = sound && info !== null;
+  const look = { 'data-long': chars.length > 3 || undefined, 'data-small': small || undefined };
+  const content = (
+    <>
+      <span className={styles.tiles} role={spoken ? undefined : 'img'} aria-label={spoken ? undefined : word} lang="zh-CN">
+        {chars.map((char, i) => <span key={i} className={i === marked ? styles.linkTile : undefined} data-side={mark}><MahjongTile char={char} index={i} last={i === marked} small={small} /></span>)}
       </span>
-      {entry ? <Pinyin entry={entry} mark={mark} /> : info && <span className={styles.pinyin} lang="zh-Latn-pinyin">{info.pinyin}</span>}
+      <span className={styles.reading}>
+        {entry ? <Pinyin entry={entry} mark={mark} /> : info && <span className={styles.pinyin} lang="zh-Latn-pinyin">{info.pinyin}</span>}
+        {spoken && <TeahouseIcon name="sound" size={16} />}
+      </span>
       {info && <span className={styles.meaning}>{info.meaning}</span>}
-      {sound && info && <SpeakButton word={word} />}
+    </>
+  );
+  if (!spoken) return <div className={styles.word} {...look}>{content}</div>;
+  return <button type="button" className={styles.word} {...look} data-speaking={speaking === word || undefined} aria-label={`Hear ${word}, ${info.pinyin}, ${info.meaning}`} onClick={() => speak(word)}>{content}</button>;
+}
+
+/** Two words of a chain with the arrow between them */
+export function WordPair({ prev, next, children }: { prev: string; next?: string; /** Instead of the second word */ children?: ReactNode }) {
+  return (
+    <div className={styles.moveWords}>
+      <Word word={prev} mark="last" />
+      <span className={styles.arrow} aria-hidden="true">→</span>
+      {next ? <Word word={next} mark="first" /> : children}
     </div>
   );
 }
 
 /** What the game says to a move, and why. The verdict, the points and the reason all come from the rules. */
-export function MoveCard({ prev, next, options, full = false }: { prev: string; next: string; options?: JudgeOptions; /** Show the whole sum with the speed factor, not only the link */ full?: boolean }) {
+export function MoveCard({ prev, next, options }: { prev: string; next: string; options?: JudgeOptions }) {
   const before = academyWord(prev);
   const judged = judge(before, next, options);
   const { entry, move } = judged;
   return (
     <article className={styles.move} aria-label={`${prev}, then ${next}`}>
-      <div className={styles.moveWords}>
-        <Word word={prev} mark="last" />
-        <span className={styles.arrow} aria-hidden="true">→</span>
-        <Word word={next} mark="first" />
-      </div>
-      <Verdict right={move.valid}>
-        {move.valid && entry
-          ? full ? `${linkLabel(move)} · ${moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}` : linkTitle(move.connectionType, move.baseScore)
-          : MOVE_ERROR_TEXT[move.reason ?? 'no-connection']}
-      </Verdict>
-      <p className={styles.why}>{explain(before, judged)}</p>
+      <Split>
+        <WordPair prev={prev} next={next} />
+        <Feedback right={move.valid} title={move.valid && entry ? linkTitle(move.connectionType, move.baseScore) : MOVE_ERROR_TEXT[move.reason ?? 'no-connection']}>{explain(before, judged)}</Feedback>
+      </Split>
     </article>
   );
+}
+
+/** What is said after an answer */
+export function Feedback({ right, title, children }: { right: boolean; title: ReactNode; children?: ReactNode }) {
+  return <><Verdict right={right}>{title}</Verdict>{children && <p className={styles.why}>{children}</p>}</>;
 }
 
 /** Jade with a tick, or cinnabar with a cross */
@@ -132,11 +127,12 @@ export function Verdict({ right, children }: { right: boolean; children: ReactNo
 }
 
 /** Words to choose from, each with its pinyin and a plain meaning from the start */
-export function WordChoices({ label, words, picked, isRight, onPick, disabled }: {
-  label: string; words: readonly string[]; picked: string | null; /** Whether the picked word is a right answer; leave it out to show no mark */ isRight?: (word: string) => boolean; onPick: (word: string) => void; disabled?: boolean;
+export function WordChoices({ label, words, picked, isRight, onPick, disabled, columns = 3 }: {
+  label: string; words: readonly string[]; picked: string | null; /** Whether the picked word is a right answer; leave it out to show no mark */ isRight?: (word: string) => boolean; onPick: (word: string) => void; disabled?: boolean; columns?: 2 | 3;
 }) {
   return (
     <TeahouseChoices
+      className={columns === 2 ? styles.two : styles.three}
       label={label}
       layout="grid"
       lang="zh-CN"
@@ -147,16 +143,5 @@ export function WordChoices({ label, words, picked, isRight, onPick, disabled }:
         return { value: word, label: word, disabled, detail: info && <><span lang="zh-Latn-pinyin">{info.pinyin}</span><br />{info.meaning}</>, mark: isRight && word === picked ? (isRight(word) ? 'right' as const : 'wrong' as const) : undefined };
       })}
     />
-  );
-}
-
-/** “3 of 10” with two buttons: used where a chapter goes through a list one by one */
-export function Pager({ at, count, onGo, nextLabel = 'Next', name }: { at: number; count: number; onGo: (to: number) => void; nextLabel?: string; name: string }) {
-  return (
-    <div className={styles.pager}>
-      <TeahouseButton size="sm" variant="secondary" disabled={at === 0} onClick={() => onGo(at - 1)}>Previous</TeahouseButton>
-      <span aria-live="polite">{name} {at + 1} of {count}</span>
-      <TeahouseButton size="sm" disabled={at === count - 1} onClick={() => onGo(at + 1)}>{nextLabel}</TeahouseButton>
-    </div>
   );
 }

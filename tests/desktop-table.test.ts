@@ -12,7 +12,7 @@ const css = read('src/components/teahouse.module.css');
 const table = read('src/components/TeahouseTable.tsx');
 const board = read('src/components/GameBoard.tsx');
 const viewportHook = read('src/components/ViewportHeight.tsx');
-const swapCss = css.slice(css.indexOf('/* ══ Help under the input'));
+const swapCss = css.slice(css.indexOf('/* ══ Help under the input'), css.indexOf('/* Academy tables'));
 const code = swapCss.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // ── Which screens ──────────────────────────────────────────────────────────────

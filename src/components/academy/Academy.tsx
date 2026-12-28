@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, type ComponentType } from 'react';
-import { TeahouseButton, TeahousePanel, TeahouseTileRow } from '@/components/teahouse';
-import { CHAPTERS, nextChapter, type AcademyView, type ChapterId } from '@/lib/academy/chapters';
+import { useState, type ComponentType } from 'react';
+import { TeahouseButton, TeahouseTileRow } from '@/components/teahouse';
+import { CHAPTERS, type AcademyView, type ChapterId } from '@/lib/academy/chapters';
 import { useQuietRoom } from '@/lib/academy/quietRoom';
-import { stopSpeaking } from '@/lib/academy/speech';
 import AcademyFilm from '@/components/academy/AcademyFilm';
 import CharacterLab from '@/components/academy/CharacterLab';
 import MatchingRules from './MatchingRules';
@@ -12,6 +11,7 @@ import MatchRules from './MatchRules';
 import PhoneticsLab from './PhoneticsLab';
 import Practice from './Practice';
 import QuickStart from './QuickStart';
+import { RememberedDeck, RoomContext, useRoom } from './Room';
 import RulesReference from './RulesReference';
 import Scoring from './Scoring';
 import ValidWords from './ValidWords';
@@ -24,44 +24,43 @@ const ROOMS: Record<ChapterId | 'rules', ComponentType> = {
 export interface AcademyProps {
   view: AcademyView;
   onOpen: (view: AcademyView) => void;
+  onClose: () => void;
   onReplayWelcome: () => void;
 }
 
-/** The Academy: a list of rooms, and the room that is open. Loaded only when How to Play is opened. */
-export default function Academy({ view, onOpen, onReplayWelcome }: AcademyProps) {
+/** The Academy: the pages of the menu, or the pages of the room that is open. Loaded only when How to Play is opened. Every deck opens again where it was left. */
+export default function Academy({ view, onOpen, onClose, onReplayWelcome }: AcademyProps) {
   useQuietRoom();
-  // No voice goes on talking after its room was left or the dialog was closed
-  useEffect(() => stopSpeaking, [view]);
+  const [places] = useState(() => new Map<string, string>());
+  const Room = view === 'menu' ? null : ROOMS[view];
+  return (
+    <RoomContext.Provider value={{ view, onOpen, places }}>
+      {Room ? <Room key={view} /> : <Menu onClose={onClose} onReplayWelcome={onReplayWelcome} />}
+    </RoomContext.Provider>
+  );
+}
 
-  if (view === 'menu') {
-    return (
-      <div className={styles.menu}>
-        <p className={styles.intro}>New here? Open Quick Start, play a guided match, then try two moves on your own.</p>
-        <div className={styles.startHere}>
-          <TeahouseButton size="sm" href="/academy/match">Play a guided match</TeahouseButton>
+function Menu({ onClose, onReplayWelcome }: { onClose: () => void; onReplayWelcome: () => void }) {
+  const { onOpen } = useRoom();
+  // A new film for every visit to its page: turning the page also stops it
+  const [filmVisit, setFilmVisit] = useState(0);
+  return (
+    <RememberedDeck id="menu" name="Academy menu" wood onFinish={onClose} finishLabel="Close" onTurn={() => setFilmVisit(n => n + 1)} slides={[
+      { id: 'start', title: 'Start here', parts: [
+        <p key="intro">New here? Open Quick Start, play a guided match, then try two moves on your own.</p>,
+        <div key="ways" className={styles.ways}>
+          <TeahouseButton size="sm" onClick={() => onOpen('quick-start')}>Quick Start</TeahouseButton>
+          <TeahouseButton size="sm" variant="secondary" href="/academy/match">Play a guided match</TeahouseButton>
           <TeahouseButton size="sm" variant="secondary" href="/academy/challenge">Try without choices</TeahouseButton>
-          <AcademyFilm />
-        </div>
-        <ul className={styles.rooms} aria-label="Chapters">
-          {CHAPTERS.map(c => <li key={c.id}><TeahouseTileRow tile={c.tile} title={c.title} text={c.text} onClick={() => onOpen(c.id)} /></li>)}
-        </ul>
-        <div className={styles.buttons}>
+        </div>,
+      ] },
+      { id: 'chapters', title: 'Chapters', layout: 'grid', parts: CHAPTERS.map(c => <TeahouseTileRow key={c.id} tile={c.tile} title={c.title} text={c.text} onClick={() => onOpen(c.id)} />) },
+      { id: 'more', title: 'Film and all rules', parts: [
+        <AcademyFilm key={filmVisit}>
           <TeahouseButton size="sm" variant="secondary" onClick={() => onOpen('rules')}>All rules</TeahouseButton>
           <TeahouseButton size="sm" variant="secondary" onClick={onReplayWelcome}>Watch the welcome again</TeahouseButton>
-        </div>
-      </div>
-    );
-  }
-
-  const Room = ROOMS[view];
-  const next = nextChapter(view);
-  const onward = next && <div className={styles.next}><TeahouseButton size="sm" variant="secondary" onClick={() => onOpen(next.id)}>Next · {next.title}</TeahouseButton></div>;
-  // The character lab brings its own sheet of parchment
-  if (view === 'characters') return <><Room />{onward}</>;
-  return (
-    <TeahousePanel variant="parchment" padding="md" className={styles.page}>
-      <Room />
-      {onward}
-    </TeahousePanel>
+        </AcademyFilm>,
+      ] },
+    ]} />
   );
 }

@@ -1,3 +1,4 @@
+import { SINGLE_WORDS } from '../src/lib/singleWords';
 import * as nodeModule from 'node:module';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,18 +51,20 @@ test('no screen has names of its own: the old labels are gone and the feedback a
 
 /** The words of the four cards, written out by hand: what a teacher would expect to read under them */
 const CARDS: [prev: string, prevPinyin: string, prevMeaning: string, next: string, nextPinyin: string, nextMeaning: string, title: string][] = [
-  ['学生', 'xué sheng', 'student', '生日', 'shēng rì', 'birthday', 'Same Character +4'],
-  ['老师', 'lǎo shī', 'teacher', '时间', 'shí jiān', 'time', 'Same Pinyin +3'],
-  ['飞机', 'fēi jī', 'airplane', '汽车', 'qì chē', 'car', 'Similar Sound +2'],
-  ['朋友', 'péng you', 'friend', '有', 'yǒu', 'to have', 'One-character Word +1'],
+  ['今天', 'jīn tiān', 'today', '天气', 'tiān qì', 'weather', 'Same Character +4'],
+  ['今天', 'jīn tiān', 'today', '甜点', 'tián diǎn', 'dessert', 'Same Pinyin +3'],
+  ['今天', 'jīn tiān', 'today', '电脑', 'diàn nǎo', 'computer', 'Similar Sound +2'],
+  ['今天', 'jīn tiān', 'today', '电', 'diàn', 'electricity', 'One-character Word +1'],
 ];
 
 test('the four examples: in the dictionary, judged by the engine, read and translated as expected', () => {
+  assert.ok(SINGLE_WORDS.has('电'));
   assert.deepEqual(Object.values(A.LINK_EXAMPLES).map(m => [m.prev, m.next]), CARDS.map(c => [c[0], c[3]]));
   for (const [prev, p1, m1, next, p2, m2, title] of CARDS) {
     const move = play(prev, next);
     assert.ok(move.valid);
     assert.equal(linkTitle(move.connectionType, move.baseScore), title);
+    assert.equal(move.baseScore, Number(title.at(-1)));
     assert.deepEqual(A.gloss(prev), { pinyin: p1, meaning: m1 });
     assert.equal(A.gloss(next)!.pinyin, p2);
     assert.ok(A.gloss(next)!.meaning.startsWith(m2), next);
@@ -72,10 +75,11 @@ test('the cards show names, points, pinyin, meanings and what connects', async (
   const { default: LinkCards } = await import('../src/components/academy/LinkCards');
   const html = renderToStaticMarkup(h(LinkCards));
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
-  assert.equal((html.match(/<li /g) ?? []).length, 4);
-  assert.match(text, /Same Character .*\+4 .*生 = 生.*Same Pinyin Tones don't matter\. \+3 .*shi = shi.*Similar Sound .*\+2 .*ji ≈ qi.*One-character Word .*\+1 .*you = you/);
-  assert.equal((html.match(/class="linkTile"/g) ?? []).length, 8);   // one coloured character in each word
-  for (const c of CARDS) assert.ok(html.includes(`Hear ${c[0]}, ${c[1]}, ${c[2]}`), c[0]);
+  assert.equal((html.match(/<li[ >]/g) ?? []).length, 4);
+  assert.match(text, /\+4 Same Character .*\+3 Same Pinyin Tones don't matter\. .*\+2 Similar Sound .*\+1 One-character Word/);
+  assert.equal((html.match(/class="linkTile"/g) ?? []).length, 5); // one shared start and four answers
+  assert.ok(html.includes('Hear 今天, jīn tiān, today'));
+  for (const c of CARDS) assert.ok(html.includes(`Hear ${c[3]}, ${c[4]}, ${c[5]}`), c[3]);
   const css = read('src/components/academy/academy.module.css');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.linkTile \{ animation: none; \} \}/);
 });
@@ -93,6 +97,7 @@ test('each drill has exactly one word that fits, and it is of the kind it stands
 const BEGINNER: Record<string, [pinyin: string, meaning: RegExp]> = {
   中国: ['Zhōng guó', /China/], 国家: ['guó jiā', /country/], 国王: ['guó wáng', /king/], 王子: ['wáng zǐ', /prince/], 家人: ['jiā rén', /family/], 朋友: ['péng you', /friend/], 学生: ['xué sheng', /student/], 你好: ['nǐ hǎo', /hello/i],
   生日: ['shēng rì', /birthday/], 生气: ['shēng qì', /angry/], 学习: ['xué xí', /learn|study/], 老师: ['lǎo shī', /teacher/], 时间: ['shí jiān', /time/], 事情: ['shì qing', /matter/], 今天: ['jīn tiān', /today/], 明天: ['míng tiān', /tomorrow/],
+  甜点: ['tián diǎn', /dessert/], 电脑: ['diàn nǎo', /computer/], 电: ['diàn', /electricity/],
   天气: ['tiān qì', /weather/], 今年: ['jīn nián', /this year/], 电影: ['diàn yǐng', /movie|film/], 电视: ['diàn shì', /television|TV/], 电话: ['diàn huà', /telephone/], 电影院: ['diàn yǐng yuàn', /cinema/], 电视机: ['diàn shì jī', /television/], 商店: ['shāng diàn', /store|shop/],
   飞机: ['fēi jī', /airplane/], 机场: ['jī chǎng', /airport/], 鸡蛋: ['jī dàn', /egg/], 手机: ['shǒu jī', /phone/], 汽车: ['qì chē', /car/], 有: ['yǒu', /have/], 九: ['jiǔ', /nine/], 五: ['wǔ', /five/], 是: ['shì', /to be/], 我: ['wǒ', /\bI\b|me/], 你: ['nǐ', /you/], 爱好: ['ài hào', /hobby/],
 };

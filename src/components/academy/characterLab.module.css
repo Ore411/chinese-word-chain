@@ -1,17 +1,19 @@
-.lab { --w:clamp(44px,12vw,58px); color:var(--tea-ink); text-align:center; background:var(--tea-art-parchment),var(--tea-parchment-top); border-radius:var(--tea-radius-md); padding:clamp(8px,2vw,18px); line-height:1.4; }
-.lab h3 { font-size:var(--tea-text-xl); font-weight:bold; color:var(--tea-jade-800); margin:4px auto; }
-.lab p { max-width:40ch; margin:8px auto; }
-.row,.grid {display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin:14px auto 6px}
-.grid {align-items:stretch;max-width:420px}
-.grid button,.piece,.result {display:grid;justify-items:center;align-content:center;}
-.grid button,.piece {min-width:0;border-radius:var(--tea-radius-md);color:var(--tea-ink);border:1px solid var(--tea-gold-800);padding:6px;font:inherit}
-.grid button {flex:1 0 26%; background:var(--tea-surface-parchment);box-shadow:0 3px var(--tea-gold-800);cursor:pointer;}
-.grid button:first-child:nth-last-child(4),.grid button:first-child:nth-last-child(4) ~ button {flex-basis:42%}
-.grid button[aria-pressed=true] {background:var(--tea-jade-800); color:var(--tea-ivory-bright)}
-.grid button[data-wrong=true] { background:var(--tea-cinnabar-700); color:var(--tea-ivory-bright); }
-.lab .row > button {max-width:100%; white-space:normal; padding-inline:12px}
-.lab [role=status] button {max-width:100%; white-space:normal; padding-inline:8px}
-.grid button:focus-visible {outline:3px solid var(--tea-jade-800);outline-offset:3px}
-.piece {border-style:dashed;width:max(60px,var(--w));min-height:76px;background:var(--tea-parchment-top)}
-.lab strong {font-size:clamp(25px,7vw,36px);line-height:1.25;font-family:var(--tea-font-serif)}
-.result {gap:4px;color:var(--tea-jade-800);font-weight:bold}
+/* The character puzzles: pieces of a character, the finished tile, and plates to choose from */
+.lab { --w: clamp(42px, 13cqw, 60px); text-align: center; }
+.lab p { max-width: 44ch; margin: 0 auto var(--tea-space-2); }
+.row, .grid { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-2); margin: var(--tea-space-2) auto; }
+.grid { max-width: 420px; flex-wrap: wrap; align-items: stretch; }
+.grid button, .piece, .result { display: grid; align-content: center; justify-items: center; }
+.grid button, .piece { min-width: 0; padding: 4px; border: 1px solid var(--tea-gold-800); border-radius: var(--tea-radius-md); color: var(--tea-ink); font: inherit; line-height: 1.25; }
+.grid button { min-height: var(--tea-touch-min); flex: 1 0 26%; background: var(--tea-surface-parchment); box-shadow: 0 3px var(--tea-gold-800); cursor: pointer; }
+.grid button:first-child:nth-last-child(4), .grid button:first-child:nth-last-child(4) ~ button { flex-basis: 42%; }
+.grid button[aria-pressed='true'] { background: var(--tea-jade-800); color: var(--tea-ivory-bright); }
+.grid button[data-wrong='true'] { background: var(--tea-cinnabar-700); color: var(--tea-ivory-bright); }
+.grid button:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offset: 3px; }
+.words button { grid-template-columns: auto auto; column-gap: var(--tea-space-2); }
+.words button > :last-child { grid-column: 1 / -1; }
+.piece { width: max(60px, var(--w)); min-height: 74px; border-style: dashed; background: var(--tea-parchment-top); }
+.lab strong { font-family: var(--tea-font-serif); font-size: clamp(24px, 7cqw, 34px); line-height: 1.2; }
+.result { gap: 4px; color: var(--tea-jade-800); font-weight: bold; }
+@container stage (max-height: 340px) { .lab { --w: 42px; } .lab p { margin-bottom: var(--tea-space-1); } .grid button { line-height: 1.1; padding-block: 0; } .lab strong { font-size: 22px; } .row, .grid { margin-block: var(--tea-space-1); } }
+@container stage (max-width: 300px) { .lab { --w: 36px; } .lab button[aria-label^='Hear'] { flex-direction: row; gap: var(--tea-space-2); } .lab strong { font-size: 22px; } .lab p { margin-bottom: var(--tea-space-1); } .row, .grid { gap: 5px; margin-block: 2px; } .piece { min-height: 60px; padding: 0; } .grid button { line-height: 1.1; padding: 2px; } }

@@ -6,6 +6,7 @@ export interface TeahouseSeat {
   key: string;
   name: string;
   score: number;
+  targetScore?: number | null;
   /** The player looking at the screen: jade */
   isYou?: boolean;
   /** The player whose turn it is: gold edge and a gold pennant */
@@ -40,7 +41,7 @@ export default function TeahouseSeats({ seats, label = 'Players', className }: {
               {seat.isYou && <span className={styles.you} role="img" aria-label="you" />}
               <span className={styles.name} title={seat.name}>{seat.name}</span>
             </span>
-            <span className={styles.score}>{seat.score}</span>
+            <span className={styles.score}>{seat.score}{seat.targetScore && <small className={styles.goal}> / {seat.targetScore}</small>}</span>
           </span>
           <span className={styles.state}>
             {!!seat.lives && seat.lives > 0 && (

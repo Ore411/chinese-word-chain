@@ -9,6 +9,7 @@ const PLAIN: Readonly<Record<string, string>> = {
   爱好: 'hobby', 爸爸: 'dad', 妈妈: 'mum', 时间: 'time', 临时: 'temporary', 四季: 'the four seasons', 上海: 'Shanghai', 车站: 'station', 早上: 'morning',
   名字: 'name', 鸡蛋: 'egg', 米饭: 'rice', 三明治: 'sandwich', 春天: 'spring', 外国: 'foreign country', 一下儿: 'a moment', 本子: 'notebook', 轻松: 'relaxed',
   一起: 'together', 那么: 'then, so', 运动: 'sport', 牛奶: 'milk', 谢谢: 'thank you', 请问: 'may I ask', 一举两得: 'two gains in one move', 什么: 'what', 怎么: 'how',
+  心情: 'mood', 甜点: 'dessert', 电脑: 'computer', 电: 'electricity',
   哎哟: 'ouch', 马上: 'right away', 您: 'you (polite)', 骂: 'to scold', 广播: 'broadcast', 子女: 'sons and daughters', 事情: 'matter, thing', 口语: 'spoken language',
 };
 

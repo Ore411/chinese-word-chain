@@ -1,72 +1,87 @@
-import { MahjongTile } from '@/components/teahouse';
+'use client';
+
+import KeyboardTip from '@/components/KeyboardTip';
 import { PinyinInstructions } from '@/components/PinyinNotice';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { MAX_WORD_LENGTH } from '@/lib/wordLength';
 import { SINGLE_WORD_POINTS, wordBonus, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER } from '@/lib/gameRules';
 import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
+import { GOAL_TEXT } from '@/lib/academy/matchDemo';
 import { MAX_TIMEOUTS, STARTING_LIVES, TIMEOUT_PENALTY } from '@/lib/timeoutRules';
 import LinkCards from './LinkCards';
-import { SpeechNote } from './parts';
-import styles from './rulesReference.module.css';
+import { SpeechNote, WordPair } from './parts';
+import { RememberedDeck, useRoom } from './Room';
+import type { Slide } from './SlideDeck';
+import styles from './academy.module.css';
 
-/**
- * All rules on one page, for looking something up. First the idea with the 中国 → 国家 example, the four kinds of link and how a turn goes; the exact sound rules,
- * the word bonus and the special cases are in the Detailed Explanation below. The points and bonuses come from the rules.
- */
+/** All rules, for looking something up: the short version first, then the exact rules page by page. The points and bonuses come from the rules. */
 export default function RulesReference() {
+  const { onOpen } = useRoom();
   const example = wordBonus('一举两得');
   const base = CONNECTION_POINTS.sameCharacter;
-  return (
-    <div className={styles.paper}>
-      <p className={styles.lead}>
-        Use dictionary words of up to {MAX_WORD_LENGTH} Chinese characters. Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.
-      </p>
-      <div className={styles.example} aria-hidden="true">
-        <span className={styles.pair}><MahjongTile char="中" index={0} /><MahjongTile char="国" index={1} last /></span>
-        <span className={styles.arrow}>→</span>
-        <span className={styles.pair}><MahjongTile char="国" index={2} last /><MahjongTile char="家" index={3} /></span>
-      </div>
-      <p className={styles.text}>Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span></p>
-
-      <LinkCards />
-      <SpeechNote />
-
-      <p className={styles.text}><b>Typing Chinese:</b> In local games type <i>guojia</i>, press Find, choose <span lang="zh-CN">国家</span> and press Play. Online, use a Chinese keyboard.</p>
-      <PinyinInstructions className={styles.steps} />
-
-      <p className={styles.note}>
-        <b>Speed</b> multiplies your points. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red). On a 30-second clock the multiplier changes at 20 and 10 seconds left.
-      </p>
-      <p className={styles.note}>
-        <b>A word that is not accepted</b> (not in the dictionary, already used, no connection, a copy of the last character) never ends your turn. The message says why, nothing is lost, and the clock keeps running: you can type another word in the same turn until time is up.
-      </p>
-      <p className={styles.note}>
-        <b>Running out of time</b> depends on the game. Practice: no life is lost, and a New Chain starts. Play vs Computer: in First to 50 and 10 Rounds the game ends; in the 3 Lives game you lose a life and the computer answers the word. Pass &amp; Play: you lose a life of your {STARTING_LIVES} and the other player gets the same word; the game ends when someone has none left. Online: you lose {TIMEOUT_PENALTY} points, plus a life in a lives game, or a strike in the other games ({MAX_TIMEOUTS} strikes put you out), and the word goes to the next player.
-      </p>
-      <p className={styles.note}>
-        <b>New Chain – 新的接龙:</b> when no unused word can follow the last one, or when every player runs out of time on the same word, the table starts a fresh chain. Nobody loses a life for a dead end, and points, lives and the words already played stay.
-      </p>
-
-      <details className={styles.details}>
-        <summary>Detailed Explanation</summary>
-        <p className={styles.note}>
-          Only the highest link counts. <b>Same Character</b> works for any word with two or more syllables, whatever the reading or tone of the character. <b>Same Pinyin</b> means another character with the same syllable, with or without the same tone.
-        </p>
-        <p className={styles.note}>
-          <b>Similar Sound:</b> the first sound of the new word must be in the same group as the last sound of the previous word, and the final must be the same or a close one. The groups are {GROUPS_TEXT.join(' · ')}. Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng. Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).
-        </p>
-        <p className={styles.note}>
-          <b>The stones at the table</b> show every sound that connects: the first sounds, a plus and the ending, and a slash between choices (<i>b p m f + en / eng</i>). The stone with the last character is the <b>Same Character</b> option: any word of two or more syllables that starts with it, in any reading.
-        </p>
-        <p className={styles.note}>
-          The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.
-        </p>
-        <p className={styles.note}>
-          A <b>One-character Word</b> must be on the list of everyday words and connect by sound. It is worth {SINGLE_WORD_POINTS} point, times the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points). Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{SINGLE_WORD_POINTS}, then +{base}.
-        </p>
-        <p className={styles.note}>
-          <b>Word bonus</b> · Only the highest bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no bonus. 公共汽车 earns +{wordBonus('公共汽车').points}. 一举两得 earns +{example.points}. The speed multiplies the link and the word bonus together. For example, 第一 → 一举两得 earns ({base} + {example.points}) × {MAX_SPEED_MULTIPLIER} = {(base + example.points) * MAX_SPEED_MULTIPLIER} in the first third. The most a move can earn is {MOST_POINTS} points.
-        </p>
-      </details>
-    </div>
-  );
+  const slides: Slide[] = [
+    { id: 'idea', title: 'The idea', parts: [
+      <p key="idea">Use dictionary words of up to {MAX_WORD_LENGTH} Chinese characters. Each word must start with a character that connects to the <b>last character</b> of the previous word.</p>,
+      <div key="example"><WordPair prev="中国" next="国家" /><p><span lang="zh-CN">中国 → 国家 → 家人 → 人口</span></p></div>,
+      <p key="once">Only the best matching link counts, and a word can be used once per game.</p>,
+      <SpeechNote key="note" />,
+    ] },
+    { id: 'links', title: 'Four ways to connect', parts: [<LinkCards key="cards" />] },
+    { id: 'win', title: 'How to win', parts: [
+      <p key="goal" className={styles.formula}><b>{GOAL_TEXT}</b></p>,
+      <p key="modes">Computer, Pass &amp; Play and Online all use this goal. Every player has {STARTING_LIVES} lives; the computer has unlimited lives. More than {DEFAULT_TARGET_SCORE} points win too. Whoever is out of lives cannot win any more, even with the highest score.</p>,
+      <p key="solo">Solo Practice and the Academy have no goal.</p>,
+    ] },
+    { id: 'speed', title: 'Speed', parts: [
+      <p key="speed"><b>Speed</b> multiplies your points. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red).</p>,
+      <p key="clock">On a 30-second clock the multiplier changes at 20 and 10 seconds left.</p>,
+    ] },
+    { id: 'refused', title: 'A word that is not accepted', parts: [
+      <p key="why">It is not in the dictionary, was already used, does not connect, or only copies the last character. The message says why.</p>,
+      <p key="cost">Nothing is lost and your turn goes on. The clock keeps running: you can type another word until time is up.</p>,
+    ] },
+    { id: 'timeout', title: 'Running out of time', parts: [
+      <p key="solo"><b>Practice:</b> no life is lost, and a New Chain starts.</p>,
+      <p key="computer"><b>Play vs Computer:</b> you lose a life and the computer answers the word.</p>,
+      <p key="pass"><b>Pass &amp; Play:</b> you lose a life, and the other player gets the same word.</p>,
+      <p key="online"><b>Online:</b> you lose {TIMEOUT_PENALTY} points and a life, and the word goes to the next player.</p>,
+      <p key="old" className={styles.meaning}>An online room opened before this goal existed keeps its own rules. Without lives, {MAX_TIMEOUTS} missed turns put you out.</p>,
+    ] },
+    { id: 'chain', title: 'New Chain · 新的接龙', parts: [
+      <p key="when">When no unused word can follow the last one, or when every player runs out of time on the same word, the table starts a fresh chain.</p>,
+      <p key="cost">Nobody loses a life for a dead end, and points, lives and the words already played stay.</p>,
+    ] },
+    { id: 'typing', title: 'Typing Chinese', parts: [
+      <p key="local"><b>In local games</b> type <i>guojia</i>, tap Find, choose <span lang="zh-CN">国家</span> and tap Play. Enter plays Chinese characters only; it clears Latin letters.</p>,
+      <p key="online"><b>Online</b>, use a Chinese keyboard.</p>,
+      <PinyinInstructions key="steps" className={styles.slip} />,
+      <div key="tip" className={styles.tip}><KeyboardTip /></div>,
+    ] },
+    { id: 'exact', title: 'Exact: which link counts', parts: [
+      <p key="best">Only the highest link counts.</p>,
+      <p key="character"><b>Same Character</b> works for any word with two or more syllables, whatever the reading or tone of the character.</p>,
+      <p key="pinyin"><b>Same Pinyin</b> means another character with the same syllable, with or without the same tone.</p>,
+    ] },
+    { id: 'similar', title: 'Exact: Similar Sound', parts: [
+      <p key="rule">The first sound of the new word must be in the same group as the last sound of the previous word, and the final must be the same or a close one.</p>,
+      <div key="groups"><p>The groups:</p><ul className={styles.list}>{GROUPS_TEXT.map(g => <li key={g}>{g}</li>)}</ul></div>,
+      <p key="close">Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng.</p>,
+      <p key="none">Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).</p>,
+      <p key="me">The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.</p>,
+    ] },
+    { id: 'stones', title: 'Exact: the stones at the table', parts: [
+      <p key="stones">They show every sound that connects: the first sounds, a plus and the ending, and a slash between choices (<i>b p m f + en / eng</i>).</p>,
+      <p key="same">The stone with the last character is the <b>Same Character</b> option: any word of two or more syllables that starts with it, in any reading.</p>,
+    ] },
+    { id: 'single', title: 'Exact: One-character Word', parts: [
+      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {SINGLE_WORD_POINTS} point, times the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points).</p>,
+      <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{SINGLE_WORD_POINTS}, then +{base}.</p>,
+    ] },
+    { id: 'bonus', title: 'Exact: word bonus', parts: [
+      <p key="rule">Only the highest bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no bonus.</p>,
+      <p key="words"><span lang="zh-CN">公共汽车</span> earns +{wordBonus('公共汽车').points}. <span lang="zh-CN">一举两得</span> earns +{example.points}.</p>,
+      <p key="sum">The speed multiplies the link and the word bonus together. For example, <span lang="zh-CN">第一 → 一举两得</span> earns ({base} + {example.points}) × {MAX_SPEED_MULTIPLIER} = {(base + example.points) * MAX_SPEED_MULTIPLIER} in the first third. The most a move can earn is {MOST_POINTS} points.</p>,
+    ] },
+  ];
+  return <RememberedDeck id="rules" name="All rules" slides={slides} onBack={() => onOpen('menu')} onFinish={() => onOpen('menu')} />;
 }

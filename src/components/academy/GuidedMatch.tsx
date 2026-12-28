@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import MoveFeedback, { MOVE_ERROR_TEXT } from '@/components/MoveFeedback';
+import LessonMenu, { ChoicePages } from './LessonMenu';
 import IndependentPlay from './IndependentPlay';
 import ScorePopup from '@/components/ScorePopup';
 import TeahouseTable from '@/components/TeahouseTable';
@@ -14,15 +15,18 @@ import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import { calcSpeedMultiplier, moveBreakdown, type WordEntry } from '@/lib/gameRules';
 import { linkTitle } from '@/lib/linkCategory';
 import { isSubmitEnter } from '@/lib/ime';
-import { playCountdownTick, playSound, playTileClick, playTimeoutGong } from '@/lib/sound';
+import { playCountdownTick, playMoveReward, playSound, playTileClick, playTimeoutGong } from '@/lib/sound';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
 import { buildHistory } from '@/lib/wordHistory';
 import { gloss } from '@/lib/academy/gloss';
 import { stopSpeaking } from '@/lib/academy/speech';
 import { toToneMarks } from '@/lib/pinyin';
 import { formatDefinition } from '@/lib/definition';
+import Frame from './Frame';
 import { SpeakButton, SpeechNote, WordChoices } from './parts';
+import SlideDeck from './SlideDeck';
 import styles from './guidedMatch.module.css';
+import looks from './academy.module.css';
 
 const TURN = 30;
 /** Lessons without a clock are scored as if half of the time were left: ×2 */
@@ -52,6 +56,7 @@ export default function GuidedMatch() {
   const [busy, setBusy] = useState(false);
   const [lives, setLives] = useState(STARTING_LIVES);
   const [seconds, setSeconds] = useState(TURN);
+  const [reviewing, setReviewing] = useState(false);
   const [running, setRunning] = useState(false);
   const [trial,setTrial] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -67,7 +72,7 @@ export default function GuidedMatch() {
   const score = chain.reduce((sum, e) => sum + e.score, 0);
 
   useEffect(() => {
-    if (!running || busy) return;
+    if (!running || busy || reviewing) return;
     const timer = setTimeout(() => {
       const next = seconds - 1;
       const cue = clockCue(next);
@@ -83,7 +88,7 @@ export default function GuidedMatch() {
       setInput('');
     }, 1000);
     return () => clearTimeout(timer);
-  }, [running, busy, seconds, lives]);
+  }, [running, busy, seconds, lives, reviewing]);
 
   const begin = (to: number, fresh = false) => {
     setAt(to);
@@ -121,7 +126,7 @@ export default function GuidedMatch() {
       return;
     }
     if (!reachesGoal(lesson.id, move, entry)) { setSaid({ kind: 'other', prev, judged }); return; }
-    playSound('correct');
+    playMoveReward(move);
     setRunning(false);
     setChain([...chain, { word: entry, playedBy: 0, score: move.totalScore, connectionType: move.connectionType, speedMultiplier: move.speedMultiplier, bonusScore: move.bonusScore, bonusType: move.bonusType }]);
     setSaid({ kind: 'done', prev, judged });
@@ -138,16 +143,16 @@ export default function GuidedMatch() {
   const coach = (
     <div className={styles.coach} data-lesson={lesson.id}>
       <p aria-live="polite"><b>{done ? 'Well done.' : `${lesson.title}.`}</b> {said.kind === 'done' ? explainSimply(said.prev, said.judged) : lesson.task}</p>
-      {!done && !running && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice points ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
+      {!done && !running && !hints && said.kind === 'task' && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice points ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
       {said.kind === 'refused' && <p role="status">{explainSimply(said.prev, said.judged)}</p>}
-      {!done && hints > 0 && <p role="status">Hint: {lesson.hints[hints - 1]}</p>}
+      {!done && hints > 0 && said.kind === 'task' && <p role="status">Hint: {lesson.hints[hints - 1]}</p>}
     </div>
   );
 
   return (
     <>
       <ScorePopup key={at} mode="solo" chain={chain} />
-      <TeahouseTable localPinyin untimed={!lesson.clock}
+      <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} onStudyMenu={setReviewing} localPinyin untimed={!lesson.clock}
         subtitle={`Lesson ${at + 1} of ${LESSONS.length}`}
         seats={[{ key: 'you', name: 'You', score, isMe: true, active: true, lives: lesson.clock ? lives : undefined }]}
         timeRemaining={lesson.clock ? seconds : CALM_SECONDS}
@@ -171,42 +176,35 @@ export default function GuidedMatch() {
             <div className={styles.coachRow}>
               {done && <TeahouseButton size="sm" onClick={() => { playTileClick(); if (at + 1 === LESSONS.length) setFinished(true); else begin(at + 1); }}>{at + 1 === LESSONS.length ? 'Finish' : 'Next lesson'}</TeahouseButton>}
               {waiting && <TeahouseButton size="sm" onClick={() => { setSaid({ kind: 'task' }); setSeconds(TURN); setRunning(true); }}>Start the clock</TeahouseButton>}
-              {running && seconds > 4 && <TeahouseButton size="sm" variant="secondary" onClick={() => setSeconds(4)}>Skip to the last 3 seconds</TeahouseButton>}
-              {!done && !waiting && !busy && hints < lesson.hints.length && <TeahouseButton size="sm" variant="secondary" onClick={() => setHints(hints + 1)}>{hints === 0 ? 'Hint' : 'Another hint'}</TeahouseButton>}
+              {running && seconds > 4 && <TeahouseButton size="sm" variant="secondary" onClick={() => setSeconds(4)}>Last 3 seconds</TeahouseButton>}
+              {!done && !waiting && !busy && hints < lesson.hints.length && <TeahouseButton size="sm" variant="secondary" onClick={() => { setHints(hints + 1); setSaid({ kind: 'task' }); }}>{hints === 0 ? 'Hint' : 'Another hint'}</TeahouseButton>}
               {!lesson.clock && !busy && !done && <TeahouseButton size="sm" variant="secondary" onClick={() => begin(at + 1)}>Skip lesson</TeahouseButton>}
             </div>
           </div>
         )}
       />
-      <TeahouseDialog
-        open={finished}
-        onClose={() => setFinished(false)}
-        dismissible={false}
-        title={played.length === LESSONS.length ? 'Six lessons solved' : 'Your practice so far'}
-        scrollContent
-        actions={(
-          <>
-            <TeahouseButton data-autofocus fullWidth onClick={() => { stopSpeaking(); setTrial(true); }}>Try without choices</TeahouseButton>
-            <TeahouseButton variant="secondary" size="sm" fullWidth href="/">Choose a game</TeahouseButton>
-            <TeahouseButton variant="secondary" size="sm" fullWidth onClick={() => begin(0, true)}>Play again</TeahouseButton>
-          </>
-        )}
-      >
-        <div className={styles.review}>
-          <p>{played.length} of {LESSONS.length} lessons solved · {score} practice points. Nothing was saved.</p>
-          <p>Can you make two links without answer cards? Try it at your own pace before playing against the clock.</p>
-          <ul>
-            {played.map(({word}) => (
-              <li key={word.simplified}>
-                <div><b lang="zh-CN">{word.simplified}</b> · {toToneMarks(word.pinyin)}<br/>
-                  {gloss(word.simplified)?.meaning ?? formatDefinition(word.english, 1)}
+      <TeahouseDialog open={finished} portal onClose={() => setFinished(false)} dismissible={false} scrollContent title="Guided match">
+        <Frame label="Your guided match" right={{ text: 'Close', onClick: () => setFinished(false) }}>
+          <SlideDeck name="Your guided match" onFinish={() => { playTileClick(); router.push('/'); }} finishLabel="Menu" slides={[
+            { id: 'result', title: played.length === LESSONS.length ? 'Six lessons solved' : 'Your practice so far', parts: [
+              <p key="sum">{played.length} of {LESSONS.length} lessons solved · {score} practice points. Nothing was saved.</p>,
+              <p key="next">Can you make two links without answer cards? Try it at your own pace before playing against the clock.</p>,
+              <div key="ways" className={looks.ways}>
+                <TeahouseButton size="sm" onClick={() => { stopSpeaking(); setTrial(true); }}>Try without choices</TeahouseButton>
+                <TeahouseButton size="sm" variant="secondary" onClick={() => begin(0, true)}>Play again</TeahouseButton>
+              </div>,
+            ] },
+            ...(played.length > 0 ? [{ id: 'words', title: 'Your words', layout: 'grid' as const, parts: [
+              ...played.map(({ word }) => (
+                <div key={word.simplified} className={styles.played}>
+                  <span><b lang="zh-CN">{word.simplified}</b> · {toToneMarks(word.pinyin)}<br />{gloss(word.simplified)?.meaning ?? formatDefinition(word.english, 1)}</span>
+                  <SpeakButton word={word.simplified} />
                 </div>
-                <SpeakButton word={word.simplified} />
-              </li>
-            ))}
-          </ul>
-          <SpeechNote />
-        </div>
+              )),
+              <SpeechNote key="note" />,
+            ] }] : []),
+          ]} />
+        </Frame>
       </TeahouseDialog>
     </>
   );
@@ -218,7 +216,7 @@ function Notice({ said, other }: { said: Said; other: string }) {
     case 'offline': return <TeahouseNotification compact tone="error" title="The dictionary could not be loaded">Try again, or tap one of the words below.</TeahouseNotification>;
     case 'timeout': return (
       <TeahouseNotification compact tone="error" title="Time is up: one life lost">
-        {said.refilled ? 'That was your last life. A real game would end here; in this lesson you get all of them back.' : 'In a lives game this costs one heart. Start the clock and try again.'}
+        {said.refilled ? 'Last life. A match ends here. In practice you get all three back.' : 'Start the clock and try again.'}
       </TeahouseNotification>
     );
     case 'refused': return <MoveFeedback title={MOVE_ERROR_TEXT[said.judged.move.reason ?? 'no-connection']} />;

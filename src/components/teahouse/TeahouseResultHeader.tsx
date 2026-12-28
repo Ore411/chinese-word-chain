@@ -10,7 +10,7 @@ export interface TeahouseResultHeaderProps {
   title: string;
   /** Why the game ended: "Out of lives", "Target reached"… */
   detail?: string;
-  /** Mode details such as "First to 50 · Computer HSK ≤2" */
+  /** Mode details such as "First to 100 · Computer HSK ≤2" */
   meta?: string;
   /** A kind line for a defeat */
   encouragement?: string;

@@ -14,17 +14,20 @@ export interface ExampleMove {
 /** What a beginner meets first, and what stays one tap away for those who want to know more */
 export type Level = 'beginner' | 'detailed';
 
-/** The four examples that stand for the four kinds of link, everywhere: the welcome, the Matching Rules, All rules. Everyday words, one rule each. */
+/** The word all four examples start from, so that the four kinds of link can be compared directly (ACA-10) */
+export const LINK_START = '今天';
+
+/** The four examples that stand for the four kinds of link, everywhere: the welcome, Matching Rules, Scoring, All rules. 电脑 and 电 show the same sound as a longer word and alone. */
 export const LINK_EXAMPLES: Readonly<Record<LinkCategoryId, ExampleMove>> = {
-  character: { prev: '学生', next: '生日' },
-  pinyin: { prev: '老师', next: '时间' },
-  similar: { prev: '飞机', next: '汽车' },
-  single: { prev: '朋友', next: '有' },
+  character: { prev: LINK_START, next: '天气' },
+  pinyin: { prev: LINK_START, next: '甜点' },
+  similar: { prev: LINK_START, next: '电脑' },
+  single: { prev: LINK_START, next: '电' },
 };
 
 /** One tap for each kind of link; exactly one word fits */
 export const LINK_DRILLS: readonly { category: LinkCategoryId; ask: string; prev: string; choices: readonly string[] }[] = [
-  { category: 'character', ask: 'Find the same character.', prev: '今天', choices: ['你好', '天气', '朋友'] },
+  { category: 'character', ask: 'Find the same character.', prev: '学生', choices: ['你好', '生日', '朋友'] },
   { category: 'pinyin', ask: 'Find the same pinyin.', prev: '飞机', choices: ['鸡蛋', '国家', '你好'] },
   { category: 'similar', ask: 'Find a similar sound.', prev: '今天', choices: ['朋友', '国家', '电影'] },
   { category: 'single', ask: 'Which one-character word fits?', prev: '老师', choices: ['我', '是', '你'] },
@@ -109,7 +112,7 @@ export const WORD_CASES: readonly WordCase[] = [
   { level: 'detailed', prev: '中国', typed: '国家图书馆', expects: 'valid', title: 'A longer compound', why: '“National library” is a fixed name with its own dictionary entry.' },
   { level: 'detailed', prev: '广播', typed: '国家', expects: 'no-connection', title: 'Close, but in another sound group', why: 'bo and guo have close endings, but b and g are in different sound groups.' },
   { level: 'detailed', prev: '可爱', typed: '哎哟', expects: 'blocked', title: 'A word nobody could follow', why: 'It ends in yo, and no word starts with that sound. Three such words are kept out of the game.' },
-  { level: 'detailed', prev: '中国', typed: 'guojia', expects: 'invalid-characters', title: 'Letters instead of characters', why: 'Pinyin has to become characters first. In local games press Find and choose the word; online use a Chinese keyboard.' },
+  { level: 'detailed', prev: '中国', typed: 'guojia', expects: 'invalid-characters', title: 'Letters instead of characters', why: 'Pinyin has to become characters first. In local games tap Find and choose the word. Online, use a Chinese keyboard.' },
   { level: 'detailed', prev: '中国', typed: '国家图书馆在哪里呢', expects: 'too-long', title: 'Too long', why: 'A whole sentence is not a word. Eight characters is the limit.' },
 ];
 

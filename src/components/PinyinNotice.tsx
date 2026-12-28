@@ -1,5 +1,6 @@
 'use client';
 
+import KeyboardTip from './KeyboardTip';
 import { useState, useSyncExternalStore } from 'react';
 import { TeahouseDialog, TeahouseButton, TeahouseCheckbox } from '@/components/teahouse';
 import styles from './pinyinNotice.module.css';
@@ -100,6 +101,10 @@ export default function PinyinNotice({ confirmLabel, onConfirm, onCancel, local 
         You type Chinese words with the <b>Pinyin keyboard</b>: type <i>zhong</i> and pick <span lang="zh">中</span>. Switch it on before you start.
       </p>
       <PinyinInstructions /></>}
+      <details className={styles.steps}>
+        <summary>Type v for ü · examples</summary>
+        <KeyboardTip />
+      </details>
       <TeahouseCheckbox checked={dontShow} onChange={e => setDontShow(e.target.checked)}>Don’t show this again</TeahouseCheckbox>
     </TeahouseDialog>
   );

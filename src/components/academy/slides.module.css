@@ -1,0 +1,79 @@
+/* The pages of the Academy (components/academy/SlideDeck) and the frame that holds them. Colours come from the Teahouse tokens only. */
+
+/* ── The frame: fills the dialog, so Back and Next stay where they are on every page ── */
+.frame { display: flex; min-height: 0; flex: 1 1 min(100dvh, 46rem); flex-direction: column; gap: var(--tea-space-2); outline: none; }
+.frame:focus-visible { outline: 2px solid var(--tea-gold-400); outline-offset: 4px; border-radius: var(--tea-radius-md); }
+/* A dialog with this frame is a room, not a message: slimmer edges, more page */
+[role='dialog']:has(> .frame.frame) { overflow: auto; max-height: calc(var(--app-height, 100dvh) - 2 * var(--tea-space-2)); padding: var(--tea-space-3); }
+div:has(> [role='dialog'] > .frame.frame) { padding: max(var(--tea-space-2), env(safe-area-inset-top)) max(var(--tea-space-2), env(safe-area-inset-right)) max(var(--tea-space-2), env(safe-area-inset-bottom)) max(var(--tea-space-2), env(safe-area-inset-left)); }
+[role='dialog']:has(> .frame.frame) > h2 { display: flex; min-height: var(--tea-touch-min); align-items: center; justify-content: center; margin: 0 5.6rem var(--tea-space-2); font-size: var(--tea-text-lg); line-height: var(--tea-leading-tight); }
+[role='dialog']:has(> .frame.frame.quiet) > h2 { margin-inline: 0; }
+/* Chapters on the left of the title, Close on the right */
+.corner { position: absolute; top: var(--tea-space-3); z-index: 1; }
+.corner button { min-height: var(--tea-touch-min); margin: 0; padding-inline: var(--tea-space-3); font-size: var(--tea-text-sm); }
+.left { left: var(--tea-space-3); }
+.right { right: var(--tea-space-3); }
+
+/* ── The page ── */
+.sheet { display: flex; min-height: 0; flex: 1 1 0; padding: var(--tea-space-3); }
+.wood { padding: 0; }
+/* The size of the page decides the size of what is on it. It scrolls only if one single part is taller than the page (strongly enlarged text). */
+.stage { container: stage / size; min-width: 0; flex: 1 1 0; overflow: auto; overscroll-behavior: contain; font-size: var(--tea-text-md); line-height: 1.35; overflow-wrap: anywhere; }
+.stage:focus-visible { outline: 3px solid var(--tea-jade-800); }
+.book { display: flex; min-height: 100%; flex-direction: column; }
+.slide { display: flex; flex: 1 0 auto; flex-direction: column; animation: turn 260ms ease-out; }
+.slide[data-off], .part[data-off] { display: none; }
+.book[data-measuring] .slide { display: flex; flex: none; }
+.book[data-measuring] .part { display: block; }
+.heading { margin: 0; padding-bottom: var(--tea-space-2); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); line-height: var(--tea-leading-tight); text-align: center; text-wrap: balance; }
+.parts { display: flex; margin-block: auto; flex-direction: column; gap: var(--tea-space-3); }
+.slide[data-layout='top'] .parts { margin-block: 0; }
+.slide[data-layout='grid'] .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--tea-space-2) var(--tea-space-4); }
+.book[data-measuring] .parts { margin-block: 0; }
+.part { min-width: 0; }
+.part p { margin: 0 auto; max-width: 62ch; }
+.part p + p { margin-top: var(--tea-space-2); }
+@keyframes turn { from { opacity: 0.3; transform: scale(0.99); } }
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+
+.split { display: grid; gap: var(--tea-space-3); }
+.split > div { min-width: 0; }
+
+/* ── Back, progress, Next ── */
+.nav { display: grid; flex: none; grid-template-columns: 1fr minmax(0, 1.2fr) 1fr; align-items: center; gap: var(--tea-space-2); }
+.nav button { width: 100%; min-width: 0; padding-inline: var(--tea-space-2); white-space: normal; line-height: 1.1; }
+.progress { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: var(--tea-space-1); color: var(--tea-ivory); }
+.dots { display: flex; gap: 5px; }
+.dots > span { width: 8px; height: 8px; border: 1px solid var(--tea-gold-500); border-radius: 50%; }
+.dots > [data-on] { background: var(--tea-gold-400); }
+.bar { display: block; width: 100%; }
+.count { font-size: var(--tea-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A phone on its side: two columns, and every bar a little slimmer */
+@container stage (min-width: 480px) and (max-height: 340px) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .slide[data-layout='top'] .split { align-items: start; }
+  .parts { gap: var(--tea-space-2); }
+  .heading { font-size: var(--tea-text-lg); padding-bottom: var(--tea-space-1); }
+}
+@media (max-height: 430px) {
+  .frame { gap: var(--tea-space-1); }
+  .sheet:not(.wood) { padding: var(--tea-space-2) var(--tea-space-3); }
+  [role='dialog']:has(> .frame.frame) { max-height: calc(var(--app-height, 100dvh) - 2 * var(--tea-space-1)); padding-block: var(--tea-space-1); }
+  div:has(> [role='dialog'] > .frame.frame) { padding-block: max(var(--tea-space-1), env(safe-area-inset-top)) max(var(--tea-space-1), env(safe-area-inset-bottom)); }
+  [role='dialog']:has(> .frame.frame) > h2 { margin-bottom: var(--tea-space-1); }
+  .corner { top: var(--tea-space-1); }
+  .nav { --tea-button-h-sm: var(--tea-touch-min); }
+}
+@container stage (max-width: 300px) { .split { gap: var(--tea-space-1); } }
+@media (max-width: 359px) {
+  .sheet:not(.wood) { padding: var(--tea-space-2); }
+  .heading { padding-bottom: var(--tea-space-1); font-size: var(--tea-text-lg); }
+}
+/* An extremely small window (strong zoom): the whole dialog scrolls, so the page keeps a usable height and the buttons stay reachable */
+@media (max-height: 300px) { .sheet { min-height: 9rem; flex-shrink: 0; } }
+/* In a list with columns, an introduction goes across all of them */
+.slide[data-layout='grid'] .part:has(> [data-wide]) { grid-column: 1 / -1; }
+/* While measuring no scrollbar may take width away */
+.stage:has(> .book[data-measuring]) { overflow: hidden; }

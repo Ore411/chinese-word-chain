@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import type { GameResultsProps } from '@/components/results/GameResults';
+import { DEFAULT_TARGET_SCORE, activeWinner } from '@/lib/matchGoal';
 import { rankPlayers, onlineTone } from '@/lib/results';
 import type { LeaderboardEntry } from '@/components/teahouse';
 import { makeChain } from './fixtures';
@@ -16,7 +17,7 @@ const noop = () => undefined;
 
 function online(players: { name: string; score: number; lives?: number; out?: boolean }[], myIndex: number, opts: { host?: boolean; reason?: string; target?: number; wordCount?: number } = {}): GameResultsProps {
   const list = players.map((p, i) => ({ id: `p${i}`, name: p.name, score: p.score, index: i, lives: p.lives ?? 3, eliminated: p.out ?? false }));
-  const { ranked, winnerId } = rankPlayers(list);
+  const { ranked, winnerId } = rankPlayers(list, activeWinner(list));
   const winner = ranked.find(r => r.isWinner)?.player;
   const entries: LeaderboardEntry[] = ranked.map(r => ({
     id: r.player.id, name: r.player.name, position: r.position, score: r.player.score, isYou: r.player.index === myIndex, isWinner: r.isWinner,
@@ -34,11 +35,11 @@ function online(players: { name: string; score: number; lives?: number; out?: bo
 const NAMES10 = ['Lin', '王小明', 'Wolfgang Amadeus Mozart the Third', 'Ana', 'Ben', '小林', 'Dara', 'Eli', '李华', 'Fay'];
 
 const SCENARIOS: Record<string, Scenario> = {
-  'online-victory': { label: 'Online: victory (host)', props: () => online([{ name: 'Lin', score: 24 }, { name: '小林', score: 41, lives: 2 }, { name: 'Ana', score: -5, lives: 0, out: true }], 1, { host: true, reason: '小林 is the last player standing!' }) },
+  'online-victory': { label: 'Online: victory (host)', props: () => online([{ name: 'Lin', score: 24, lives: 0, out: true }, { name: '小林', score: 41, lives: 2 }, { name: 'Ana', score: -5, lives: 0, out: true }], 1, { host: true, reason: '小林 is the last player standing!' }) },
   'online-long': { label: 'Online: vocabulary scroll (22 words)', props: () => online([{ name: 'Lin', score: 32 }, { name: 'Ana', score: 49 }], 1, { host: true, wordCount: 22 }) },
   'online-defeat': { label: 'Online: defeat (guest)', props: () => online([{ name: 'Lin', score: 36 }, { name: '王小明', score: -15, lives: 0, out: true }, { name: '小林', score: -15, lives: 0, out: true }], 2, { reason: 'Lin is the last player standing!' }) },
   'online-draw': { label: 'Online: draw', props: () => online([{ name: 'Lin', score: 18, lives: 1 }, { name: '小林', score: 18, lives: 1 }], 1, { host: true, reason: 'Time ran out' }) },
-  'online-ten': { label: 'Online: 10 players', props: () => online(NAMES10.map((name, i) => ({ name, score: 60 - i * 7, lives: Math.max(0, 3 - Math.floor(i / 3)), out: i > 7 })), 5, { host: true, target: 50, reason: 'Ana reached 50 points!' }) },
+  'online-ten': { label: 'Online: 10 players', props: () => online(NAMES10.map((name, i) => ({ name, score: i === 3 ? DEFAULT_TARGET_SCORE + 2 : 60 - i * 7, lives: Math.max(0, 3 - Math.floor(i / 3)), out: i > 7 })), 5, { host: true, target: DEFAULT_TARGET_SCORE, reason: `Ana reached ${DEFAULT_TARGET_SCORE} points!` }) },
   'online-ten-win': { label: 'Online: 10 players, you win', props: () => online(NAMES10.map((name, i) => ({ name, score: i === 5 ? 80 : 50 - i * 5, lives: 2 })), 5, { host: true }) },
   'computer-victory': { label: 'Computer: you win', props: () => ({ kind: 'competitive', tone: 'victory', title: 'You win!', detail: 'Computer ran out of time', meta: '10 Rounds · Computer HSK ≤2', entries: [
     { id: '0', name: 'You', position: 1, score: 64, isYou: true, isWinner: true }, { id: '1', name: 'Computer', position: 2, score: 47 }], chain: makeChain(8, ['0', '1']), playAgain: noop, onMenu: noop }) },

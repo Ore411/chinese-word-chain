@@ -8,6 +8,7 @@ import Image from 'next/image';
 import MenuMusic from '@/components/MenuMusic';
 import MenuTeaCup from '@/components/menu/MenuTeaCup';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
 import SettingsDialog from '@/components/menu/SettingsDialog';
@@ -43,7 +44,7 @@ function SetupPanel({ title, hint, chainMode, onChainMode, href, onStart }: {
       <p className={`${styles.panelHint} ${styles.setupHint}`}>{hint}</p>
       <ModeTiles value={chainMode} onChange={onChainMode} />
       <p className={styles.modeText} aria-live="polite">{chainModeDescription(chainMode)}</p>
-      <p className={styles.rulesLine}>3 lives · 30 seconds per turn · all words</p>
+      <p className={styles.rulesLine}>First to {DEFAULT_TARGET_SCORE} or last standing · 3 lives · 30s</p>
       <Link className={styles.start} href={href} onClick={onStart}>Start Game</Link>
     </div>
   );

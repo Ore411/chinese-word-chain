@@ -130,7 +130,9 @@ test('placement: on the score panel, above the input while the keyboard is open,
   const src = read('src/components/ScorePopup.tsx');
   assert.match(src, /visible\('panel'\)/);
   assert.match(src, /panel \? null : visible\('entry'\)/);                       // the panel is hidden while typing, then the strip above the input
-  assert.deepEqual([...table.matchAll(/data-score-anchor="(\w+)"/g)].map(m => m[1]), ['panel', 'entry']);   // the mat, its tiles and the input are never an anchor
+  assert.match(table, /StudyMenu\s+\? <div className=\{styles\.tools\} data-score-anchor="panel">/);
+  assert.match(table, /!StudyMenu && <div className=\{styles\.info\}/); // only one panel is mounted
+  assert.deepEqual([...table.matchAll(/data-score-anchor="(\w+)"/g)].map(m => m[1]), ['panel', 'panel', 'entry']);   // the mat, its tiles and the input are never an anchor
 });
 
 test('wired into the solo / vs computer / pass and play page and into the online room', () => {

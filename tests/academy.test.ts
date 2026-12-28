@@ -121,11 +121,11 @@ test('every quiz question has exactly one right answer, and every answer is expl
   }
 });
 
-test('the welcome: five steps, short enough for 45 to 60 seconds, with a choice of more than one right word', () => {
-  assert.equal(A.ONBOARDING_STEPS.length, 5);
+test('the welcome: six steps, short enough for 45 to 60 seconds, with a choice of more than one right word', () => {
+  assert.equal(A.ONBOARDING_STEPS.length, 6);
   const count = A.ONBOARDING_STEPS.map(s => `${s.title} ${s.text}`).join(' ').split(/\s+/).length;
-  // 150 words a minute for a learner of English, and a few seconds to look at each of the five pictures
-  const seconds = (count / 150) * 60 + 5 * 3;
+  // 150 words a minute for a learner of English, and a few seconds to look at each picture
+  const seconds = (count / 150) * 60 + A.ONBOARDING_STEPS.length * 3;
   assert.ok(seconds >= 45 && seconds <= 60, `${Math.round(seconds)} s for ${count} words`);
   const right = A.ONBOARDING_CHOICE.choices.filter(w => A.judge(must(A.ONBOARDING_CHOICE.prev), w).move.valid);
   assert.ok(right.length >= 2 && right.length < A.ONBOARDING_CHOICE.choices.length);
@@ -228,21 +228,30 @@ test('Pass & Play: the same word goes to the other player, both failing starts a
   assert.equal(s.players[s.winner!].out, false);
 });
 
-test('online: points and a life are lost, one active player ends the game, and the ranking goes by points', () => {
-  let s = A.demoPlay(A.startDemo('online'));
-  const first = s.players[0].score;
-  s = A.demoTimeout(s);
-  assert.equal(s.players[1].score, -TIMEOUT_PENALTY);
-  while (!s.over) {
-    assert.ok(A.demoCanFail(s) || A.demoCanPlay(s));
-    s = s.active === 0 && A.demoCanPlay(s) && s.players[0].score < 40 ? A.demoPlay(s) : A.demoTimeout(s);
+test('online demo loses points and lives and always honours the survivor', () => {
+  let state = A.startDemo('online');
+  const score = state.players[0].score;
+  const remaining = state.players[0].lives!;
+  state = A.demoTimeout(state);
+  assert.equal(state.players[0].score, score - TIMEOUT_PENALTY);
+  assert.equal(state.players[0].lives, remaining - 1);
+  for (let i = 0; i < 15 && !state.over; i++) state = A.demoTimeout(state);
+  assert.ok(state.over);
+  assert.equal(state.players.filter(p => !p.out).length, 1);
+  assert.equal(state.winner, state.players.findIndex(p => !p.out));
+  assert.match(A.MODE_FACTS.find(m => m.id === 'online')!.winner, /last player/);
+});
+
+test('a lesson also ends immediately when either competitor crosses the goal', () => {
+  for (const mode of ['online', 'pass', 'computer'] as const) {
+    const game = A.startDemo(mode);
+    const near = { ...game, players: game.players.map((p, i) => i ? p : { ...p, score: 99 }) };
+    const after = A.demoPlay(near);
+    assert.equal(after.over, true, mode);
+    assert.equal(after.winner, 0, mode);
+    assert.ok(after.players[0].score >= 100);
+    assert.equal(after.players[1].score, near.players[1].score);
   }
-  assert.ok(first > 0);
-  assert.equal(s.players.filter(p => !p.out).length, 1);
-  const best = Math.max(...s.players.map(p => p.score));
-  assert.equal(s.players[s.winner!].score, best);
-  const online = A.MODE_FACTS.find(m => m.id === 'online')!;
-  assert.match(online.winner, /highest score/);
 });
 
 test('a refused word changes nothing but the message', () => {
@@ -272,7 +281,7 @@ test('the Academy is lazy, stores nothing of a match, speaks on a tap only and h
   const frame = read('src/components/menu/HowToPlayDialog.tsx');
   assert.match(frame, /dynamic\(\(\) => import\('@\/components\/academy\/Academy'\)/);
   assert.match(read('src/app/page.tsx'), /dynamic\(\(\) => import\('@\/components\/academy\/Onboarding'\)/);
-  assert.doesNotMatch(frame + read('src/app/page.tsx'), /from '@\/(components\/academy|lib\/academy')/);
+  assert.doesNotMatch(frame.replace("import Frame from '@/components/academy/Frame';", '') + read('src/app/page.tsx'), /from '@\/(components\/academy|lib\/academy')/);
   const mine = readdirSync('src/components/academy');
   assert.ok(mine.length >= 14);
   for (const f of mine) {

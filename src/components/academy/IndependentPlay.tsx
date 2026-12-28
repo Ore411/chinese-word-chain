@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import LessonMenu, { ChoicePages } from './LessonMenu';
+import { playMoveReward, playSound } from '@/lib/sound';
 import TeahouseTable from '@/components/TeahouseTable';
 import { TeahouseButton, TeahouseDialog } from '@/components/teahouse';
 import { academyWord, explainSimply, gloss, judge } from '@/lib/academy';
@@ -13,7 +15,11 @@ import { toToneMarks } from '@/lib/pinyin';
 import { practiceWord } from '@/lib/academy/practiceWord';
 import { formatDefinition } from '@/lib/definition';
 import { spelling } from '@/lib/pinyinInput';
+import { GOAL_TEXT } from '@/lib/academy/matchDemo';
+import Frame from './Frame';
+import SlideDeck from './SlideDeck';
 import styles from './guidedMatch.module.css';
+import looks from './academy.module.css';
 
 const starts = ['中国', '文明', '医生', '老师', '今天'];
 const opening = (at: number) => ({ word: academyWord(starts[at]), playedBy: 'start', score: 0, assisted: false });
@@ -50,13 +56,14 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
           return;
         }
         const easy = practiceWord(current,dict,new Set(used));
-        setHint(easy ? 'Try ' + easy.simplified + ' (' + toToneMarks(easy.pinyin) + ', ' + (gloss(easy.simplified)?.meaning ?? formatDefinition(easy.english,1)) + '). Type ' + spelling(easy.pinyin) + ' and press Find.' : 'No move left. Try another start.');
+        setHint(easy ? 'Try ' + easy.simplified + ' (' + toToneMarks(easy.pinyin) + ', ' + (gloss(easy.simplified)?.meaning ?? formatDefinition(easy.english,1)) + '). Type ' + spelling(easy.pinyin) + ' and tap Find.' : 'No move left. Try another start.');
         return;
       }
       const result = judge(current,input.trim(),{used,lookup:lookupWord,seconds:15,turnSeconds:30});
       const {entry,move} = result;
       setFeedback((move.valid ? linkTitle(move.connectionType,move.baseScore) + '. ' : '') + explainSimply(current,result));
-      if (!entry || !move.valid) { setInput(''); return; }
+      if (!entry || !move.valid) { playSound('wrong'); setInput(''); return; }
+      playMoveReward(move);
       setChain([...chain,{word:entry,playedBy:'You',score:move.totalScore,assisted:!!hint}]);
       setInput('');setHint('');
     } catch {
@@ -65,34 +72,42 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
   }
 
   return <>
-    <TeahouseTable localPinyin untimed subtitle={'On your own · ' + count + ' / ' + goal}
+    <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} localPinyin untimed subtitle={'On your own · ' + count + ' / ' + goal}
       seats={[{key:'you',name:'You',active:true,isMe:true,score:chain.reduce((n,e)=>n+e.score,0)}]}
       current={current} teachingMeaning={gloss(current.simplified)?.meaning} history={buildHistory(chain,()=> 'You')} timeRemaining={15} turnSeconds={30} timerPaused
       input={input} inputRef={inputRef} inputDisabled={busy || done} placeholder="Chinese or pinyin…"
       onInput={setInput} onKey={e=>{if(e.key==='Enter') void attempt();}} onPlay={()=>void attempt()} onLeave={leave}
       notice={<div className={styles.coach} role="status">
         <b>{count ? 'Connect one more word.' : 'Connect two words without a list.'} No timer · practice points ×2.</b>
-        <p>{busy ? 'Looking up…' : feedback || 'Type Chinese and press Play. Or type a whole word in pinyin without tones, press Find, choose the characters, then Play.'}</p>
+        <p>{busy ? 'Looking up…' : feedback || 'Type Chinese and tap Play. Or type pinyin without tones, tap Find, choose the word, then Play.'}</p>
         {hint && <p className={styles.calm}>{hint}</p>}
       </div>}
-      footer={<div className={styles.coachRow}>
+      footer={<div className={`${styles.coachRow} typing:hidden`}>
         <TeahouseButton size="sm" variant="secondary" disabled={busy} onClick={()=>void attempt(true)}>{hint ? 'Show a word' : 'Hint'}</TeahouseButton>
         <TeahouseButton size="sm" variant="secondary" disabled={busy} onClick={reset}>Another start</TeahouseButton>
       </div>} />
-    <TeahouseDialog open={done} onClose={leave} title="Two links made" scrollContent
-      actions={<>
-        <TeahouseButton fullWidth href="/game?mode=vs-computer&level=1&submode=lives&time=60&chainMode=learner">Beginner computer · 60s</TeahouseButton>
-        <TeahouseButton fullWidth size="sm" variant="secondary" href="/game?mode=solo&time=60">Solo Practice · 60s</TeahouseButton>
-        <TeahouseButton fullWidth size="sm" variant="secondary" href="/game?mode=vs-computer&submode=lives&time=30&chainMode=learner">Play vs Computer · 30s</TeahouseButton>
-
-      </>}>
-      <div className={styles.review}>
-        <p><b>{used.join(' → ')}</b></p><p>{feedback}</p>
-        <p>{independent} of {goal} moves without a hint. {independent===goal ? 'Try a timed game.' : 'Try a new chain without hints when you feel ready.'}</p>
-        <p>The beginner computer plays HSK 1 words when possible. The first tile can be harder.</p>
-        <p>Out of time? You lose a heart against the computer. Solo starts a new chain. A wrong word costs no heart. Try again before time runs out.</p>
-        <TeahouseButton fullWidth size="sm" variant="secondary" onClick={reset}>Try a new chain</TeahouseButton>
-      </div>
+    <TeahouseDialog open={done} portal onClose={leave} title="On your own" scrollContent>
+      <Frame label="Your two links" right={{ text: 'Close', onClick: leave }}>
+        <SlideDeck name="Your two links" onFinish={leave} finishLabel="Close" slides={[
+          { id: 'result', title: 'Two links made', parts: [
+            <p key="chain" className={looks.formula}><b lang="zh-CN">{used.join(' → ')}</b></p>, <p key="why">{feedback}</p>,
+            <p key="count">{independent} of {goal} moves without a hint. {independent===goal ? 'Try a timed game.' : 'Try a new chain without hints when you feel ready.'}</p>,
+            <div key="again" className={looks.ways}><TeahouseButton size="sm" variant="secondary" onClick={reset}>Try a new chain</TeahouseButton></div>,
+          ] },
+          { id: 'games', title: 'Ready for a game?', parts: [
+            <div key="games" className={looks.ways}>
+              <TeahouseButton size="sm" href="/game?mode=vs-computer&level=1&submode=lives&time=60&chainMode=learner">Beginner computer · 60s</TeahouseButton>
+              <TeahouseButton size="sm" variant="secondary" href="/game?mode=solo&time=60">Solo Practice · 60s</TeahouseButton>
+              <TeahouseButton size="sm" variant="secondary" href="/game?mode=vs-computer&submode=lives&time=30&chainMode=learner">Play vs Computer · 30s</TeahouseButton>
+            </div>,
+          ] },
+          { id: 'tips', title: 'Good to know', parts: [
+            <p key="goal">{GOAL_TEXT} Solo Practice has no goal.</p>,
+            <p key="level">The beginner computer plays HSK 1 words when possible. The first tile can be harder.</p>,
+            <p key="time">Out of time? You lose a heart against the computer. Solo starts a new chain. A wrong word costs no heart. Try again before time runs out.</p>,
+          ] },
+        ]} />
+      </Frame>
     </TeahouseDialog>
   </>;
 }

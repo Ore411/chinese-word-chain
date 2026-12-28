@@ -7,10 +7,11 @@ import { TeahouseButton } from '@/components/teahouse';
 import MoveFeedback, { MOVE_ERROR_TEXT } from './MoveFeedback';
 import GameResults from '@/components/results/GameResults';
 import { offlineReasonText, offlineTone, offlineWinner, rankPlayers } from '@/lib/results';
-import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
+import type { ChainEntry, GameMode, GameOverReason, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
 import { continuationHint } from '@/lib/continuation';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { moveBreakdown, type MoveResult } from '@/lib/gameRules';
 import { linkTitle } from '@/lib/linkCategory';
 
@@ -27,12 +28,6 @@ function FeedbackBanner({ result, actor, retry }: { result: MoveResult; actor: s
   return <MoveFeedback title={MOVE_ERROR_TEXT[result.reason ?? 'no-connection']}>{retry}</MoveFeedback>;
 }
 
-const SUBMODE_LABELS: Record<VsSubmode, string> = {
-  'first-to-x': 'First to 50',
-  'fixed-rounds': '10 Rounds',
-  'lives': '3 Lives',
-};
-
 interface GameBoardProps {
   chain: ChainEntry[];
   scores: [number, number];
@@ -42,14 +37,10 @@ interface GameBoardProps {
   gameOverReason: GameOverReason | null;
   lastMoveResult: MoveResult | null;
   mode: GameMode;
-  vsSubmode: VsSubmode | null;
   computerLevel: ComputerLevel;
   chainMode?: ChainMode;
   status: string;
   lives: [number, number];
-  playerTurnsLeft: number;
-  firstToXTarget: number;
-  roundsTotal: number;
   turnSeconds: number;
   onSubmit: (word: string) => void;
   onReset: () => void;
@@ -60,7 +51,7 @@ interface GameBoardProps {
 export default function GameBoard({
   chain, scores, currentPlayer, timeRemaining,
   isComputerThinking, gameOverReason, lastMoveResult,
-  mode, vsSubmode, computerLevel, chainMode = 'learner', status, lives, playerTurnsLeft, firstToXTarget, roundsTotal,
+  mode, computerLevel, chainMode = 'learner', status, lives,
   turnSeconds,
   onSubmit, onReset, onFinish, onLeave,
 }: GameBoardProps) {
@@ -77,7 +68,7 @@ export default function GameBoard({
   }
   const feedbackKey = feedback.key;
 
-  const imeHint = 'Type a whole word in pinyin → Find → choose characters → Play.';
+  const imeHint = 'Type a whole word in pinyin → Find → choose characters → Play. Type v for ü.';
 
   function handleSubmit() {
     if (!input.trim()) return;
@@ -107,8 +98,8 @@ export default function GameBoard({
       : winner === null ? "It's a draw"
       : mode === 'vs-computer' ? (winner === 0 ? 'You win!' : 'Computer wins')
       : `${playerName(winner)} wins`;
-    const showLives = mode === 'pass-and-play' || vsSubmode === 'lives';
-    const detail = mode === 'solo' ? undefined : offlineReasonText(mode, vsSubmode, gameOverReason);
+    const showLives = mode !== 'solo';
+    const detail = mode === 'solo' ? undefined : offlineReasonText(mode, 'lives', gameOverReason);
 
     // Ranking: the winner first (a game decided by lives can be won with fewer points), a draw shares first place
     const { ranked } = rankPlayers(
@@ -131,7 +122,7 @@ export default function GameBoard({
 
     const meta = [
       mode === 'pass-and-play' ? 'Pass & Play' : null,
-      vsSubmode ? SUBMODE_LABELS[vsSubmode] : null,
+      mode !== 'solo' ? `First to ${DEFAULT_TARGET_SCORE} or last standing` : null,
       computerLevel != null ? `Computer prefers HSK ≤${computerLevel}` : null,
       chainMode === 'advanced' ? 'Advanced' : null,
     ].filter(Boolean).join(' · ');
@@ -157,14 +148,9 @@ export default function GameBoard({
   if (!currentWord) return null;
   // Every earlier word, newest first, for the word history (the word on the table is not in it)
   const history = buildHistory(chain, entry => playerName(entry.playedBy as 0 | 1));
-  const roundsPlayed = roundsTotal - playerTurnsLeft;
-
   const subtitle = [
     mode === 'solo' ? `Practice · ${chain.length} ${chain.length === 1 ? 'word' : 'words'}`
-      : vsSubmode === 'first-to-x' ? `First to ${firstToXTarget}`
-      : vsSubmode === 'fixed-rounds' ? `Round ${Math.min(roundsPlayed + 1, roundsTotal)} of ${roundsTotal}`
-      : vsSubmode === 'lives' ? '3 lives'
-      : `${turnSeconds}s per move`,
+      : `First to ${DEFAULT_TARGET_SCORE} or last standing`,
     chainMode === 'advanced' ? 'Advanced' : null,
     computerLevel != null ? `HSK ${computerLevel}` : null,
   ].filter(Boolean).join(' · ');
@@ -186,11 +172,12 @@ export default function GameBoard({
     key: String(p),
     name: playerName(p),
     score: scores[p],
+    targetScore: mode === 'solo' ? null : DEFAULT_TARGET_SCORE,
     isMe: p === 0 && mode !== 'pass-and-play',
     active: mode === 'solo' || currentPlayer === p,
     lives: mode === 'pass-and-play' ? lives[p]
-      : vsSubmode === 'lives' && p === 0 ? lives[0] : undefined,
-    note: mode !== 'pass-and-play' && vsSubmode === 'lives' && p === 1 ? '∞' : undefined,   // against the computer only you have lives
+      : mode === 'vs-computer' && p === 0 ? lives[0] : undefined,
+    note: mode === 'vs-computer' && p === 1 ? '∞' : undefined,   // against the computer only you have lives
   }));
 
   return (

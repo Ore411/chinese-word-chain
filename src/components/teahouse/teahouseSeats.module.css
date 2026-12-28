@@ -50,3 +50,18 @@
 .out { background-image: var(--tea-surface-wood-translucent); box-shadow: none; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.goal { color: var(--tea-gold-200); font-size: var(--tea-text-sm); white-space: nowrap; }
+.seat:has(.goal) { container-type: inline-size; }
+@container (max-width: 112px) {
+  .line:has(.goal) { flex-direction: column; gap: 1px; }
+  .line .score:has(.goal) { font-size: var(--tea-text-md); }
+}
+@container (max-width: 64px) {
+  .line .score:has(.goal) { display: flex; align-items: baseline; gap: 1px; font-size: var(--tea-text-sm); }
+  .line .goal { font-size: var(--tea-text-xs); }
+}
+@media (max-width: 420px) {
+  .seats[data-size='compact'] { gap: 4px; }
+  [data-size='compact'] .seat { padding: 4px 2px 1px; }
+}

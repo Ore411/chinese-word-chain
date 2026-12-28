@@ -19,3 +19,13 @@ export function isSubmitEnter(event: EnterEvent, composing: boolean, sinceCompos
   if (composing || event.isComposing || event.keyCode === 229) return false;
   return !(sinceCompositionEnd >= 0 && sinceCompositionEnd < COMPOSITION_GRACE_MS);
 }
+
+/** Only a completed submission with no Chinese characters bypasses the dictionary.
+ * This says nothing about the language of text being composed. */
+export function needsCharacters(value: string): boolean {
+  return !!value.trim() && !/\p{Script=Han}/u.test(value);
+}
+
+export function hasUmlaut(marked: string): boolean {
+  return /[üǖǘǚǜ]/iu.test(marked);
+}

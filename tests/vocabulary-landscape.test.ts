@@ -68,13 +68,21 @@ test('every dialog of My Vocabulary is portalled above the sign and keeps its ti
   assert.match(screen, /<TeahouseButton data-autofocus onClick=\{\(\) => setDialog\(null\)\}>Done<\/TeahouseButton>/);
 });
 
-test('the shared dialog only renders in <body> when asked to; every other dialog is as before', () => {
+test('the shared dialog only renders in <body> when asked to by vocabulary, Pinyin or Academy', () => {
   assert.match(dialog, /portal\?: boolean;/);
   assert.match(dialog, /portal = false \}: TeahouseDialogProps/);
   assert.match(dialog, /return portal && typeof document !== 'undefined' \? createPortal\(dialog, document\.body\) : dialog;/);
   assert.match(dialogCss, /^\.portaled \{ overscroll-behavior: contain; \}/m);
   const users = sourceFiles('src').filter(f => /<TeahouseDialog[\s\S]*?\bportal\b/.test(read(f)) && !f.endsWith('TeahouseDialog.tsx'));
-  assert.deepEqual(users.sort(), ['src/components/PinyinPicker.tsx', 'src/components/vocabulary/VocabularyScreen.tsx']);
+  assert.deepEqual(users.sort(), [
+    'src/components/PinyinPicker.tsx',
+    'src/components/academy/GuidedMatch.tsx',
+    'src/components/academy/IndependentPlay.tsx',
+    'src/components/academy/LessonMenu.tsx',
+    'src/components/academy/Onboarding.tsx',
+    'src/components/menu/HowToPlayDialog.tsx',
+    'src/components/vocabulary/VocabularyScreen.tsx',
+  ]);
   // the cause of the bug: the sign sits above the content's stacking layer, so a dialog inside the screen cannot cover it
   assert.match(shellCss, /^\.chrome \{[^}]*z-index: var\(--tea-z-chrome\);/m);
   assert.match(shellCss, /^\.content \{[^}]*z-index: 1;/m);

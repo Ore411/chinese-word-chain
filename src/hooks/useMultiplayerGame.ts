@@ -55,6 +55,7 @@ export interface RoomState {
   turnSeconds: number;
   timeRemaining: number;
   targetScore: number | null;
+  winnerId?: string | null;
   livesMode: number | null;
   chainMode: ChainMode;
   gameOverReason: string | null;

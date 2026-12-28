@@ -1,5 +1,9 @@
 'use client';
 
+import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
+import Onboarding from '@/components/academy/Onboarding';
+import KeyboardTip from '@/components/KeyboardTip';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import LinkCards from '@/components/academy/LinkCards';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -50,8 +54,18 @@ function AcademyPieces() {
   const [answer, setAnswer] = useState<string | null>('国家');
   const [seconds, setSeconds] = useState(25);
   const [wide, setWide] = useState(false);
+  const [preview, setPreview] = useState<'welcome' | 'academy' | null>(null);
+  const close = () => setPreview(null);
   return (
-    <Section title="Choices, slider, tile row, wide dialog" note="Made for the Academy. An answer says right or wrong with an icon and hidden text, not only with its colour.">
+    <Section title="Academy slides, keyboard, choices and controls" note="Made for the Academy. An answer says right or wrong with an icon and hidden text, not only with its colour.">
+      <div className={styles.row}>
+        <TeahouseButton size="sm" onClick={() => setPreview('welcome')}>Welcome slides</TeahouseButton>
+        <TeahouseButton size="sm" onClick={() => setPreview('academy')}>Academy chapters</TeahouseButton>
+      </div>
+      {preview === 'academy' && <HowToPlayDialog onClose={close} onReplayWelcome={() => setPreview('welcome')} />}
+      {preview === 'welcome' && <Onboarding onClose={close} onMenu={close} />}
+      <TeahousePanel variant="parchment" padding="md"><KeyboardTip /></TeahousePanel>
+      <br />
       <TeahouseChoices label="Mode" value={mode} onChange={setMode} options={[{ value: 'solo', label: 'Solo' }, { value: 'pass', label: 'Pass & Play' }, { value: 'online', label: 'Online' }]} />
       <br />
       <TeahouseChoices label="Answer" layout="grid" lang="zh-CN" value={answer} onChange={setAnswer} options={[{ value: '国家', label: '国家', detail: 'guó jiā · country', mark: 'right' }, { value: '朋友', label: '朋友', detail: 'péng you · friend', mark: 'wrong' }, { value: '你好', label: '你好', detail: 'nǐ hǎo · hello' }]} />
@@ -232,12 +246,12 @@ export default function DesignSystemPreview() {
 
         <Section title="Game table: seats and compact messages" note="The seats of every mode (up to ten online) and the one-line messages above the input. The gold edge and pennant mark whose turn it is; you are jade.">
           <div className={styles.col}>
-            <TeahouseSeats seats={[{ key: 'a', name: 'You', score: 14, isYou: true, active: true, lives: 3 }, { key: 'b', name: 'Computer', score: 8, note: '∞' }]} />
+            <TeahouseSeats seats={[{ key: 'a', name: 'You', score: 94, targetScore: DEFAULT_TARGET_SCORE, isYou: true, active: true, lives: 3 }, { key: 'b', name: 'Computer', score: 80, targetScore: DEFAULT_TARGET_SCORE, note: '∞' }]} />
             <TeahouseSeats seats={[
               { key: 'a', name: 'Mei Lin', score: 6, lives: 2 }, { key: 'b', name: 'Tao', score: -5, out: true, note: 'out' },
               { key: 'c', name: 'Wolfgang Amadeus Mozart', score: 0, active: true, note: 'offline' }, { key: 'd', name: 'You', score: 0, isYou: true, lives: 1 },
             ]} />
-            <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
+            <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), targetScore: DEFAULT_TARGET_SCORE, name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
             <TeahouseNotification compact tone="success" title="Same Character +4" trailing="+12">4 × 3 speed = +12 pts</TeahouseNotification>
             <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
           </div>

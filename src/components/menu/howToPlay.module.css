@@ -1,9 +1,2 @@
-/* The Academy inside the dialog: the page scrolls between the title and the buttons, which stay in view */
-.scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--tea-radius-lg); }
-.scroll:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 2px; }
-.bar { display: flex; gap: var(--tea-space-2); }
-.bar > * { flex: 1; min-width: 0; }
-.loading { margin: 0; padding: var(--tea-space-6) 0; text-align: center; }
-
-/* a low screen (phone on its side): a slimmer Close and a little more room for the text */
-@media (max-height: 430px) { .bar { --tea-button-h: 46px; } }
+/* While the Academy is being fetched, and when it could not be. Its frame and pages are in components/academy/slides.module.css. */
+.loading { margin: auto; padding: var(--tea-space-6) 0; text-align: center; }

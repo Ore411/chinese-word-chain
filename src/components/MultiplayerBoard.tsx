@@ -8,6 +8,7 @@ import TeahouseTable from '@/components/TeahouseTable';
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
 import { moveBreakdown, linkPoints, type ConnectionType } from '@/lib/gameRules';
+import { activeWinner } from '@/lib/matchGoal';
 import { linkTitle } from '@/lib/linkCategory';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
@@ -46,7 +47,7 @@ export default function MultiplayerBoard({
 
   // ── Game Over ─────────────────────────────────────────────────────────────
   if (status === 'game-over') {
-    const { ranked, winnerId } = rankPlayers(players);
+    const { ranked, winnerId } = rankPlayers(players, roomState.winnerId === undefined ? activeWinner(players) : roomState.winnerId);
     const me = myIndex === null ? undefined : players.find(p => p.index === myIndex);
     const winner = ranked.find(r => r.isWinner)?.player;
     const tone = onlineTone(winnerId, me?.id ?? null);
@@ -109,6 +110,7 @@ export default function MultiplayerBoard({
         key: p.id,
         name: nameOf(p.index),
         score: p.score,
+        targetScore,
         isMe: p.index === myIndex,
         active: p.index === currentPlayerIndex,
         out: p.eliminated,

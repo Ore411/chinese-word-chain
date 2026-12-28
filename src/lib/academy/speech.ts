@@ -56,7 +56,7 @@ function finish(utterance: SpeechSynthesisUtterance, problem: SpeechProblem | nu
 /** Speaks a Chinese word or character. Call it from a tap or key press only. */
 // Only reviewed words are bundled. A tap loads a single short recording.
 // Stopping also invalidates late play() rejections from a previous tap.
-const recordings = new Set('时间 有 朋友 妈妈 飞机 天气 你好 老师 高兴 可爱 好吃 家人 汽车 学习 中国 车站 上海 人口 森林 学生 生日 银行 旅行 音乐 快乐 什么 模型 明天 心情 晴天 请问 马上 麻烦 图书馆 女儿 耳机 我们 医生 太阳 国家 乐队 您好 大家'.split(' '));
+const recordings = new Set('今天 甜点 电脑 电 时间 有 朋友 妈妈 飞机 天气 你好 老师 高兴 可爱 好吃 家人 汽车 学习 中国 车站 上海 人口 森林 学生 生日 银行 旅行 音乐 快乐 什么 模型 明天 心情 晴天 请问 马上 麻烦 图书馆 女儿 耳机 我们 医生 太阳 国家 乐队 您好 大家'.split(' '));
 let playing: HTMLAudioElement | null = null;
 export function recordingPath(text: string): string | null {
   return recordings.has(text) ? '/academy/audio/' + [...text].map(c => c.codePointAt(0)!.toString(16)).join('-') + '.mp3' : null;

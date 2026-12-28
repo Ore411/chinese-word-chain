@@ -1,16 +1,25 @@
 /* The coach of the guided match. The table lies on a painted scene that is light in places, so the text has a dark board of its own. */
-.coach { display: flex; flex-direction: column; gap: var(--tea-space-1); margin-bottom: var(--tea-space-2); padding: var(--tea-space-2) var(--tea-space-3); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-wood-950); color: var(--tea-ivory-bright); font-size: var(--tea-text-sm); line-height: var(--tea-leading-tight); }
+.coach { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--tea-space-2); padding: var(--tea-space-2) var(--tea-space-3); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-md); background: var(--tea-wood-950); color: var(--tea-ivory-bright); font-size: var(--tea-text-sm); line-height: var(--tea-leading-tight); }
 .coach p { margin: 0; }
 .coach b { color: var(--tea-gold-300); }
 .coach .calm { color: var(--tea-gold-300); }
 .answers { display: flex; flex-direction: column; gap: var(--tea-space-2); margin-top: var(--tea-space-2); }
 .coachRow { display: flex; flex-wrap: wrap; gap: var(--tea-space-2); }
 .coachRow > * { flex: 1 1 8rem; }
+.coachRow button { white-space: normal; padding-inline: 8px; line-height: 1.2; }
+/* the words of the match on its last pages */
+.played { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-2); }
+.played b { font-size: var(--tea-text-xl); }
 
-.answers [role=group] { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.answers [role=group] button { padding-inline: 4px; overflow-wrap:anywhere; }
-.answers .coachRow button { white-space: normal; padding-inline: 8px; line-height:1.2; }
-.review { min-height:0; overflow-y:auto; overscroll-behavior:contain; line-height:1.35; }
-.review p { margin-bottom:var(--tea-space-2); }
-.review li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-block:8px; border-top:var(--tea-border-gold-thin); overflow-wrap:anywhere; }
-.review b { font-size:var(--tea-text-xl); color:var(--tea-gold-300); }
+button.lessonMenu { min-width: 0; max-width: 100%; height: auto; min-height: var(--tea-touch-min); flex-direction: column; gap: 0; padding: 4px 16px; font-size: var(--tea-text-md); line-height: 1.18; }
+.points { color: var(--tea-gold-200); font-size: var(--tea-text-sm); }
+.points > span { color: var(--tea-cinnabar-300); }
+@media (min-width: 640px) {
+  button.lessonMenu { flex-direction: row; gap: 12px; }
+}
+@media (max-height: 680px) {
+  .coach { padding: 5px 8px; margin-bottom: 4px; }
+  .answers { gap: 4px; margin-top: 4px; }
+  .coachRow > * { flex-basis: 6rem; }
+  .coachRow button { padding-inline: 3px; }
+}

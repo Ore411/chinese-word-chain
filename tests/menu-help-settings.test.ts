@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(p, 'utf-8');
 test('the help lists the four kinds of link with exactly the points the game scores', () => {
   assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 4], ['Same Pinyin', 3], ['Similar Sound', 2], ['One-character Word', 1]]);
   assert.deepEqual(LINK_CATEGORIES.map(c => c.points), [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS]);
-  assert.match(read('src/components/academy/RulesReference.tsx'), /<LinkCards \/>/);
+  assert.match(read('src/components/academy/RulesReference.tsx'), /<LinkCards(?: key="cards")? \/>/);
 });
 
 test('the examples in the text of the help really are that kind of link (the cards are checked in academy-categories.test.ts)', () => {
@@ -32,46 +32,25 @@ test('the help text about groups, finals, speed and one-character words comes fr
   assert.deepEqual(WORD_BONUS_TEXT, { length: '3–4 characters +1', chengyu: 'a verified Chengyu +2', long: '5 or more characters +3' });
 });
 
-test('How to play: shared dialog, parchment, the example, new scoring rules, Close in jade and in view', () => {
-  // Since the Academy the dialog is only the frame; the rules it always showed are its page “All rules”
+test('How to play keeps the complete rules on parchment with navigation outside the lesson', () => {
   const frame = read('src/components/menu/HowToPlayDialog.tsx');
-  assert.match(frame, /<TeahouseDialog/);
-  assert.match(read('src/components/academy/Academy.tsx'), /<TeahousePanel variant="parchment"/);
-  const dlg = read('src/components/academy/RulesReference.tsx');
-  assert.match(dlg, /<MahjongTile char="中"[\s\S]*?<MahjongTile char="国"[\s\S]*?<MahjongTile char="家"/);   // the 中国 → 国家 example
-  for (const sentence of [
-    'Each word must start with a character that connects to the <b>last character</b> of the previous word. Only the best matching link counts, and a word can be used once per game.',
-    'Example: <span lang="zh-CN">中国 → 国家 → 家人 → 人口</span>',
-    '<b>Typing Chinese:</b> In local games type <i>guojia</i>, press Find, choose <span lang="zh-CN">国家</span> and press Play. Online, use a Chinese keyboard.',
-    'Only the highest link counts.',
-    '<b>Word bonus</b> · Only the highest bonus counts.',
-    '<b>Speed</b> multiplies your points.',
-    'The speed multiplies the link and the word bonus together.',
-    '<b>Similar Sound:</b>',
-    'Syllables without an initial (a, an, e, er …) only link to each other',
-    '<b>The stones at the table</b> show every sound that connects',
-    'any word of two or more syllables that starts with it, in any reading',
-    'The neutral <span lang="zh-CN">么</span> (me) is the one special case',
-    'A <b>One-character Word</b> must be on the list of everyday words and connect by sound',
-    'the middle third ×2 (gold) and the last third ×1 (red)',
-    'at 20 and 10 seconds left',
-    '森林 → 您 → 您好</span> (lín → nín)',
-    '<b>New Chain – 新的接龙:</b>',
-    'Nobody loses a life for a dead end, and points, lives and the words already played stay.',
-    '<b>A word that is not accepted</b>',
-    'you can type another word in the same turn until time is up',
-    '<b>Running out of time</b> depends on the game. Practice: no life is lost, and a New Chain starts.',
-    'in First to 50 and 10 Rounds the game ends; in the 3 Lives game you lose a life and the computer answers the word.',
-    'Pass &amp; Play: you lose a life of your {STARTING_LIVES}',
-    'Online: you lose {TIMEOUT_PENALTY} points, plus a life in a lives game, or a strike in the other games ({MAX_TIMEOUTS} strikes put you out)',
-  ]) assert.ok(dlg.includes(sentence), sentence);
-  assert.match(dlg, /<PinyinInstructions/);                              // the device-specific keyboard steps are kept
-  assert.match(frame, /<TeahouseButton onClick=\{close\}>Close/);         // Close: the primary (jade) button, outside the part that scrolls
-  assert.ok(frame.indexOf('actions={(') < frame.indexOf('>Close') && frame.indexOf('>Close') < frame.indexOf('className={styles.scroll}'));
-  const css = read('src/components/menu/howToPlay.module.css');
-  assert.match(css, /\.scroll \{[^}]*overflow-y: auto/);                 // the long text scrolls inside the dialog
-  assert.match(css, /overscroll-behavior: contain/);
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
+  const deck = read('src/components/academy/SlideDeck.tsx');
+  const rules = read('src/components/academy/RulesReference.tsx');
+  assert.match(frame, /<TeahouseDialog open portal/);
+  assert.match(frame, /text: 'Chapters'.*text: 'Close'/);
+  assert.match(deck, /<TeahousePanel variant="parchment"/);
+  assert.match(deck, /<nav[\s\S]+>Back<[\s\S]+aria-live="polite"[\s\S]+finishLabel : 'Next'/);
+  assert.match(rules, /<WordPair prev="中国" next="国家"/);
+  for (const term of [
+    'last character', 'Only the best matching link counts', '中国 → 国家 → 家人 → 人口', 'GOAL_TEXT',
+    'Find', 'KeyboardTip', 'PinyinInstructions', 'Only the highest link counts.', 'Only the highest bonus counts.',
+    'The speed multiplies the link and the word bonus together.', 'Similar Sound', 'Syllables without an initial',
+    'show every sound that connects', 'in any reading', 'The neutral', 'on the list of everyday words and connect by sound',
+    'the middle third ×2 (gold) and the last third ×1 (red)', '森林 → 您 → 您好', '新的接龙', 'Nobody loses a life for a dead end',
+    'A word that is not accepted', 'Running out of time', 'STARTING_LIVES', 'TIMEOUT_PENALTY', 'MAX_TIMEOUTS',
+  ]) assert.ok(rules.includes(term), term);
+  assert.doesNotMatch(rules, /First to 50|10 Rounds/);
+  assert.match(read('src/components/academy/slides.module.css'), /overscroll-behavior: contain/);
 });
 
 test('Settings: shared dialog and shared switches with the state written out; storage, audio and credits unchanged', () => {

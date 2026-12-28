@@ -1,6 +1,7 @@
 .content { overflow-y:auto; min-height:0; overflow-wrap:anywhere; line-height:1.35; }
 .content p { margin-bottom:var(--tea-space-2); }
 .content strong { color:var(--tea-gold-300); }
-.content button { display:flex; align-items:center; text-align:left; gap:12px; width:100%; margin-block:6px; min-height:var(--tea-touch-min); padding:10px 12px; background:var(--tea-surface-parchment); color:var(--tea-wood-950); border:var(--tea-border-gold-thin); border-radius:var(--tea-radius-sm); cursor:pointer; }
-.content b { font-size:var(--tea-text-xl); flex:none; max-width:45%; }
-.content button:focus-visible, .content button:hover { box-shadow:inset 0 0 0 3px var(--tea-jade-800); }
+button.candidate { display:flex; align-items:center; text-align:left; gap:12px; width:100%; margin-block:6px; min-height:var(--tea-touch-min); padding:10px 12px; background:var(--tea-surface-parchment); color:var(--tea-wood-950); border:var(--tea-border-gold-thin); border-radius:var(--tea-radius-sm); cursor:pointer; }
+button.candidate b { font-size:var(--tea-text-xl); flex:none; max-width:45%; }
+button.candidate:focus-visible, button.candidate:hover { box-shadow:inset 0 0 0 3px var(--tea-jade-800); }
+button.candidate { overflow-wrap: anywhere; }

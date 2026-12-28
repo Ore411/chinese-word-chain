@@ -1,15 +1,15 @@
 'use client';
 
-import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { playedBand } from './vocabulary/band';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
 import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
 import type { HistoryItem } from '@/lib/wordHistory';
-import { isSubmitEnter } from '@/lib/ime';
+import { hasUmlaut, isSubmitEnter, needsCharacters } from '@/lib/ime';
 import { setMuted, useEffectsMuted } from '@/lib/sound';
-import PinyinPicker from './PinyinPicker';
+import PinyinPicker, { type ChoicePageProps } from './PinyinPicker';
 import HangingSign from '@/components/HangingSign';
 import MahjongMat from '@/components/MahjongMat';
 import MahjongTile from '@/components/MahjongTile';
@@ -22,6 +22,7 @@ export interface TableSeat {
   key: string;
   name: string;
   score: number;
+  targetScore?: number | null;
   isMe: boolean;
   active: boolean;
   out?: boolean;
@@ -33,7 +34,17 @@ export interface TableSeat {
   note?: string;
 }
 
+export interface StudyMenuProps {
+  subtitle: string;
+  seat: TableSeat;
+  history: HistoryItem[];
+  onOpen?: (value: boolean) => void;
+}
+
 interface Props {
+  ChoicePages?: ComponentType<ChoicePageProps>;
+  StudyMenu?: ComponentType<StudyMenuProps>;
+  onStudyMenu?: (value: boolean) => void;
   subtitle: string;
   seats: TableSeat[];
   timeRemaining: number;
@@ -147,7 +158,7 @@ function ContinueBlock({ className, hint, lastChar }: { className: string; hint:
 }
 
 export default function TeahouseTable({
-  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, teachingMeaning, history,
+  ChoicePages, StudyMenu, onStudyMenu, subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, teachingMeaning, history,
   localPinyin, untimed, input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
   // The one setting of the sound effects, shared with the settings sheet; switching it off silences what is playing at once
@@ -157,13 +168,36 @@ export default function TeahouseTable({
   const [picker, setPicker] = useState<{word: WordEntry; text: string} | null>(null);
   const latin = localPinyin && /^[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(input.trim());
   const composing = useRef(false);
+  const [remind, setRemind] = useState(false);
+  const reminderTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(reminderTimer.current), []);
+  const reading = toToneMarks(current.pinyin);
+  const needsTip = hasUmlaut(reading);
+  const rejectUnconverted = () => {
+    if (!needsCharacters(input)) return false;
+    onInput('');
+    setRemind(true);
+    clearTimeout(reminderTimer.current);
+    reminderTimer.current = setTimeout(() => setRemind(false), 3000);
+    inputRef.current?.focus({ preventScroll: true });
+    return true;
+  };
   const find = () => { if (!composing.current) setPicker({ word: current, text: input }); };
   const compositionEnded = useRef(-1);
   if (picker && (inputDisabled || picker.word !== current || picker.text !== input)) setPicker(null);
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !isSubmitEnter(e, composing.current, compositionEnded.current < 0 ? -1 : performance.now() - compositionEnded.current)) return;
-    if (latin && e.key === 'Enter') { e.preventDefault(); find(); return; }
+    if (e.key === 'Enter') {
+      if (e.nativeEvent.isComposing || e.repeat) return;
+      if (rejectUnconverted()) { e.preventDefault(); return; }
+    }
     onKey(e);
+  };
+
+  const play = () => {
+    const elapsed = compositionEnded.current < 0 ? -1 : performance.now() - compositionEnded.current;
+    if (inputDisabled || !isSubmitEnter({ key: 'Enter' }, composing.current, elapsed)) return;
+    if (!rejectUnconverted()) onPlay();
   };
 
   const characters = [...current.simplified];
@@ -175,9 +209,11 @@ export default function TeahouseTable({
 
   return (
     <div className={styles.scene} data-teahouse>
-      <div className={styles.table}>
+      <div className={styles.table} data-study={StudyMenu ? 'true' : undefined}>
         <header className={styles.header}>
-          <HangingSign className={styles.sign} title={GAME_NAME} subtitle={subtitle} />
+          {StudyMenu
+            ? <div className={styles.tools} data-score-anchor="panel"><StudyMenu subtitle={subtitle} seat={seats[0]} history={history} onOpen={onStudyMenu} /></div>
+            : <HangingSign className={styles.sign} title={GAME_NAME} subtitle={subtitle} />}
           <span className={styles.backSlot}>
             <TeahouseButton variant="icon" onClick={onLeave} aria-label="Back to menu"><TeahouseIcon name="back" /></TeahouseButton>
           </span>
@@ -194,8 +230,9 @@ export default function TeahouseTable({
                 {characters.map((c, i) => <MahjongTile key={i} char={c} index={i} last={i === characters.length - 1} />)}
               </div>
               <div className={styles.gloss}>
-                <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}{band && <small className={styles.band} lang="en">{band}</small>}</p>
+                <p className={styles.pinyin} lang="zh-Latn-pinyin">{reading}{band && <small className={styles.band} lang="en">{band}</small>}</p>
                 <p className={styles.meaning}>{teachingMeaning ?? formatDefinition(current.english, 2)}</p>
+                {needsTip && <p className={styles.keyboardTip}>Tip: Type v for ü.</p>}
               </div>
             </div>
             <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} />
@@ -207,24 +244,24 @@ export default function TeahouseTable({
 
         {/* The middle column of the wide layouts: the seats, then the countdown and the input. In the single column it only passes its children on. */}
         <div className={styles.center}>
-          <div className={styles.info} data-score-anchor="panel">
+          {!StudyMenu && <div className={styles.info} data-score-anchor="panel">
             <TeahouseSeats
-              seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
+              seats={seats.map(seat => ({ key: seat.key, name: seat.name, score: seat.score, targetScore: seat.targetScore, isYou: seat.isMe, active: seat.active, out: seat.out, lives: seat.lives, strikes: seat.strikes, note: seat.note }))}
             />
-          </div>
+          </div>}
 
           <div className={styles.entry} data-score-anchor="entry">
-            <div className={styles.messageSlot}>{notice}</div>
+            <div className={styles.messageSlot}>{remind && !input ? <span role="status" className={styles.keyboardHint}>Please enter Chinese characters.</span> : notice}</div>
             {/* One countdown, always above the input: the bar, the seconds and the multiplier */}
             {!untimed && <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />}
-            <div className={styles.entryRow}>
+            <div className={styles.entryRow} data-find={latin || undefined}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}
                 <TeahouseInput
                   ref={inputRef}
                   type="text"
                   value={input}
-                  onChange={e => onInput(e.target.value)}
+                  onChange={e => { setRemind(false); onInput(e.target.value); }}
                   onKeyDown={handleKeyDown}
                   onCompositionStart={() => { composing.current = true; }}
                   onCompositionEnd={() => { composing.current = false; compositionEnded.current = performance.now(); }}
@@ -239,10 +276,11 @@ export default function TeahouseTable({
                 />
                 <span key={String(wrong ?? '')} className={wrong ? styles.inputWrong : undefined} aria-hidden="true" />
               </div>
-              <TeahouseButton className={styles.play} onClick={latin ? find : onPlay} disabled={inputDisabled || !input.trim()} aria-label={latin ? 'Find Chinese words' : 'Play word'}>{latin ? 'Find' : 'Play'}</TeahouseButton>
+              {latin && <TeahouseButton className={styles.play} variant="secondary" onPointerDown={e => e.preventDefault()} onClick={find} disabled={inputDisabled} aria-label="Find Chinese words">Find</TeahouseButton>}
+              <TeahouseButton className={styles.play} onPointerDown={e => e.preventDefault()} onClick={play} disabled={inputDisabled || !input.trim()} aria-label="Play word">Play</TeahouseButton>
             </div>
             {picker && latin &&
-              <PinyinPicker query={input} seconds={timerPaused ? undefined : timeRemaining}
+              <PinyinPicker ChoicePages={ChoicePages} query={input} seconds={timerPaused ? undefined : timeRemaining}
                 close={() => setPicker(null)} onPick={word => { setPicker(null); onInput(word); }} />}
             {/* A desktop (UI-15): the whole “Continue from” block, centred directly under the input. Elsewhere it is on the word mat, and this copy is hidden. */}
             <ContinueBlock className={styles.deskContinue} hint={hint} lastChar={current.lastChar} />
@@ -251,7 +289,7 @@ export default function TeahouseTable({
           </div>
         </div>
 
-        <WordHistory items={history} className={styles.history} finish={finish} />
+        {!StudyMenu && <WordHistory items={history} className={styles.history} finish={finish} />}
       </div>
     </div>
   );

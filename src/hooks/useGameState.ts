@@ -9,12 +9,12 @@ import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
 import { pickComputerMove } from '@/lib/computerPlayer';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type FlowPlayer, type NewChainReason } from '@/lib/newChain';
+import { reachedTarget } from '@/lib/matchGoal';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
 import { playSound, playMoveReward, playGameStartIfNew, playCountdownTick, playTimeoutGong } from '@/lib/sound';
 import { clockCue } from '@/lib/countdownSound';
 
 export type GameMode = 'vs-computer' | 'solo' | 'pass-and-play';
-export type VsSubmode = 'first-to-x' | 'fixed-rounds' | 'lives';
 // null = no restriction (all words); 1–6 = max HSK level for computer's pool
 export type ComputerLevel = 1 | 2 | 3 | 4 | 5 | 6 | null;
 export type GameStatus = 'loading' | 'ready' | 'playing' | 'game-over';
@@ -35,8 +35,6 @@ export interface ChainEntry {
 }
 
 const TURN_SECONDS = 30;
-const FIRST_TO_X_TARGET = 50;
-const ROUNDS_TOTAL = 10;
 const COMPUTER_THINKING_MS = 1200;
 
 function usedSet(chain: ChainEntry[]): Set<string> {
@@ -51,7 +49,6 @@ function seatsOf(mode: GameMode): FlowPlayer[] {
 export function useGameState() {
   const [dictionaryLoading, setDictionaryLoading] = useState(true);
   const [mode, setMode] = useState<GameMode>('vs-computer');
-  const [vsSubmode, setVsSubmode] = useState<VsSubmode | null>(null);
   const [computerLevel, setComputerLevel] = useState<ComputerLevel>(null);
   const [status, setStatus] = useState<GameStatus>('loading');
   const [chain, setChain] = useState<ChainEntry[]>([]);
@@ -65,7 +62,6 @@ export function useGameState() {
   const [gameOverReason, setGameOverReason] = useState<GameOverReason | null>(null);
   const [lastMoveResult, setLastMoveResult] = useState<MoveResult | null>(null);
   const [lives, setLives] = useState<[number, number]>([STARTING_LIVES, STARTING_LIVES]);
-  const [playerTurnsLeft, setPlayerTurnsLeft] = useState(ROUNDS_TOTAL);
 
   // Refs so callbacks always see current values
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -76,11 +72,9 @@ export function useGameState() {
   const scoresRef = useRef<[number, number]>([0, 0]);
   const chainModeRef = useRef<ChainMode>('learner');
   const modeRef = useRef<GameMode>('vs-computer');
-  const vsModeRef = useRef<VsSubmode | null>(null);
   const computerLevelRef = useRef<ComputerLevel>(null);
   const currentPlayerRef = useRef<0 | 1>(0);
   const livesRef = useRef<[number, number]>([STARTING_LIVES, STARTING_LIVES]);
-  const playerTurnsLeftRef = useRef(ROUNDS_TOTAL);
   /** Who ran out of time on the word on the table, one after the other. A word played in time clears it; a New Chain clears it. */
   const failedRef = useRef<number[]>([]);
 
@@ -88,11 +82,9 @@ export function useGameState() {
   useEffect(() => { scoresRef.current = scores; }, [scores]);
   useEffect(() => { chainModeRef.current = chainMode; }, [chainMode]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
-  useEffect(() => { vsModeRef.current = vsSubmode; }, [vsSubmode]);
   useEffect(() => { computerLevelRef.current = computerLevel; }, [computerLevel]);
   useEffect(() => { currentPlayerRef.current = currentPlayer; }, [currentPlayer]);
   useEffect(() => { livesRef.current = lives; }, [lives]);
-  useEffect(() => { playerTurnsLeftRef.current = playerTurnsLeft; }, [playerTurnsLeft]);
 
   useEffect(() => {
     loadDictionary().then(data => {
@@ -120,9 +112,9 @@ export function useGameState() {
   // so it is kept in one object that every callback reaches through a ref and that is refreshed on every render.
   const handleTimeoutRef = useRef<() => void>(() => {});
   const flowRef = useRef<{
-    handOver: (next: 0 | 1, word: WordEntry, chainNow: ChainEntry[], usedNow: Set<string>, scoresNow: [number, number], turnsLeft: number) => void;
-    newChain: (reason: NewChainReason, next: 0 | 1, chainNow: ChainEntry[], scoresNow: [number, number], turnsLeft: number) => void;
-    computerMove: (afterWord: WordEntry, afterChain: ChainEntry[], afterUsed: Set<string>, afterScores: [number, number], turnsLeft: number) => void;
+    handOver: (next: 0 | 1, word: WordEntry, chainNow: ChainEntry[], usedNow: Set<string>, scoresNow: [number, number]) => void;
+    newChain: (reason: NewChainReason, next: 0 | 1, chainNow: ChainEntry[], scoresNow: [number, number]) => void;
+    computerMove: (afterWord: WordEntry, afterChain: ChainEntry[], afterUsed: Set<string>, afterScores: [number, number]) => void;
   } | null>(null);
 
   const startTimer = useCallback(() => {
@@ -146,40 +138,27 @@ export function useGameState() {
   useEffect(() => stopTimer, [stopTimer]);
   useEffect(() => stopComputer, [stopComputer]);
 
-  const checkSubmodWin = useCallback((newScores: [number, number], turnsLeft: number): boolean => {
-    const submode = vsModeRef.current;
-    if (!submode) return false;
-
-    if (submode === 'first-to-x') {
-      if (newScores[0] >= FIRST_TO_X_TARGET || newScores[1] >= FIRST_TO_X_TARGET) {
-        setScores(newScores);
-        scoresRef.current = newScores;
-        setStatus('game-over');
-        setGameOverReason('target-reached');
-        return true;
-      }
-    }
-
-    if (submode === 'fixed-rounds' && turnsLeft <= 0) {
-      setScores(newScores);
-      scoresRef.current = newScores;
-      setStatus('game-over');
-      setGameOverReason('rounds-complete');
-      return true;
-    }
-
-    return false;
-  }, []);
+  // Resolve the winning move before a handover, a computer response or a new chain.
+  const checkGoal = useCallback((newScores: [number, number]) => {
+    if (modeRef.current === 'solo' || !newScores.some(score => reachedTarget(score))) return false;
+    stopTimer();
+    stopComputer();
+    setScores(newScores);
+    scoresRef.current = newScores;
+    setStatus('game-over');
+    setGameOverReason('target-reached');
+    return true;
+  }, [stopTimer, stopComputer]);
 
   useEffect(() => {
     const flow = {
       // The next turn starts on `word`: the computer answers after a short think, everybody else gets the clock.
-      handOver(next: 0 | 1, word: WordEntry, chainNow: ChainEntry[], usedNow: Set<string>, scoresNow: [number, number], turnsLeft: number) {
+      handOver(next: 0 | 1, word: WordEntry, chainNow: ChainEntry[], usedNow: Set<string>, scoresNow: [number, number]) {
         setCurrentPlayer(next);
         currentPlayerRef.current = next;
         if (modeRef.current === 'vs-computer' && next === 1) {
           setIsComputerThinking(true);
-          computerTimerRef.current = setTimeout(() => flowRef.current?.computerMove(word, chainNow, usedNow, scoresNow, turnsLeft), COMPUTER_THINKING_MS);
+          computerTimerRef.current = setTimeout(() => flowRef.current?.computerMove(word, chainNow, usedNow, scoresNow), COMPUTER_THINKING_MS);
         } else {
           setIsComputerThinking(false);
           startTimer();
@@ -187,7 +166,7 @@ export function useGameState() {
       },
 
       // The chain cannot go on: a fresh starting word joins the history, nothing else changes (scores, lives, used words, who is next).
-      newChain(reason: NewChainReason, next: 0 | 1, chainNow: ChainEntry[], scoresNow: [number, number], turnsLeft: number) {
+      newChain(reason: NewChainReason, next: 0 | 1, chainNow: ChainEntry[], scoresNow: [number, number]) {
         const used = usedSet(chainNow);
         const word = pickNewChainWord(dictionaryRef.current, used);
         if (!word) {
@@ -205,10 +184,10 @@ export function useGameState() {
         setChain(withStart);
         chainRef.current = withStart;
         failedRef.current = [];
-        flow.handOver(next, word, withStart, usedSet(withStart), scoresNow, turnsLeft);
+        flow.handOver(next, word, withStart, usedSet(withStart), scoresNow);
       },
 
-      computerMove(afterWord: WordEntry, afterChain: ChainEntry[], afterUsed: Set<string>, afterScores: [number, number], turnsLeft: number) {
+      computerMove(afterWord: WordEntry, afterChain: ChainEntry[], afterUsed: Set<string>, afterScores: [number, number]) {
         computerTimerRef.current = null;
         const dict = dictionaryRef.current;
         const move = pickComputerMove(afterWord, dict, afterUsed, computerLevelRef.current);
@@ -216,7 +195,7 @@ export function useGameState() {
         if (!move) {
           // Nothing can follow this word: a dead end that was not caught earlier. A New Chain, no life lost.
           setIsComputerThinking(false);
-          flow.newChain('dead-end', 0, afterChain, afterScores, turnsLeft);
+          flow.newChain('dead-end', 0, afterChain, afterScores);
           return;
         }
 
@@ -236,7 +215,7 @@ export function useGameState() {
         failedRef.current = [];
 
         setIsComputerThinking(false);
-        if (checkSubmodWin(newScores, turnsLeft)) {
+        if (checkGoal(newScores)) {
           setChain(newChain);
           chainRef.current = newChain;
           return;
@@ -245,30 +224,21 @@ export function useGameState() {
         setScores(newScores);
         scoresRef.current = newScores;
         if (isDeadEnd(dict, move, newUsed)) {
-          flow.newChain('dead-end', 0, newChain, newScores, turnsLeft);
+          flow.newChain('dead-end', 0, newChain, newScores);
         } else {
           setChain(newChain);
           chainRef.current = newChain;
-          flow.handOver(0, move, newChain, newUsed, newScores, turnsLeft);
+          flow.handOver(0, move, newChain, newUsed, newScores);
         }
       },
     };
     flowRef.current = flow;
 
-    // Running out of time. First to X and fixed rounds end the game; in the lives games the player loses a life. Then the word goes
+    // Running out of time. In a competitive game the player loses a life. Then the word goes
     // to the next player; only when everyone has failed on it, one after the other, the chain is replaced.
     handleTimeoutRef.current = () => {
       const currentMode = modeRef.current;
-      const submode = vsModeRef.current;
-      const livesGame = (currentMode === 'vs-computer' && submode === 'lives') || currentMode === 'pass-and-play';
-
-      if (currentMode === 'vs-computer' && !livesGame) {
-        setStatus('game-over');
-        setGameOverReason('timeout');
-        return;
-      }
-
-      // Against the computer the one who failed is always you
+      const livesGame = currentMode !== 'solo';
       const who: 0 | 1 = currentMode === 'pass-and-play' ? currentPlayerRef.current : 0;
       if (livesGame) {
         const newLives: [number, number] = [...livesRef.current] as [number, number];
@@ -287,16 +257,15 @@ export function useGameState() {
       failedRef.current = series;
       const next = nextActivePlayer(who, seats) as 0 | 1;
       const chainNow = chainRef.current;
-      const turnsLeft = playerTurnsLeftRef.current;
       if (allFailed) {
-        flow.newChain('all-failed', next, chainNow, scoresRef.current, turnsLeft);
+        flow.newChain('all-failed', next, chainNow, scoresRef.current);
       } else {
-        flow.handOver(next, chainNow[chainNow.length - 1].word, chainNow, usedSet(chainNow), scoresRef.current, turnsLeft);
+        flow.handOver(next, chainNow[chainNow.length - 1].word, chainNow, usedSet(chainNow), scoresRef.current);
       }
     };
-  }, [startTimer, stopTimer, checkSubmodWin]);
+  }, [startTimer, stopTimer, checkGoal]);
 
-  const startGame = useCallback((selectedMode: GameMode, selectedVsSubmode?: VsSubmode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
+  const startGame = useCallback((selectedMode: GameMode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
     turnSecondsRef.current = selectedTurnSeconds ?? TURN_SECONDS;
     setTurnSeconds(turnSecondsRef.current);
     playGameStartIfNew();
@@ -314,10 +283,6 @@ export function useGameState() {
     setMode(selectedMode);
     modeRef.current = selectedMode;
 
-    const submode = selectedMode === 'vs-computer' ? (selectedVsSubmode ?? null) : null;
-    setVsSubmode(submode);
-    vsModeRef.current = submode;
-
     const level = selectedMode === 'vs-computer' ? (selectedComputerLevel ?? null) : null;
     setComputerLevel(level);
     computerLevelRef.current = level;
@@ -333,8 +298,6 @@ export function useGameState() {
     setIsComputerThinking(false);
     setLives(initialLives);
     livesRef.current = initialLives;
-    setPlayerTurnsLeft(ROUNDS_TOTAL);
-    playerTurnsLeftRef.current = ROUNDS_TOTAL;
     if (!startWord) {
       stopTimer();
       setGameOverReason('exhausted');
@@ -346,7 +309,7 @@ export function useGameState() {
   }, [startTimer, stopTimer, stopComputer]);
 
   const submitWord = useCallback((simplified: string) => {
-    if (status !== 'playing' || isComputerThinking) return;
+    if (status !== 'playing' || isComputerThinking || timerRef.current === null) return;
 
     // A word that is not accepted never ends a turn: it shows why, the clock keeps running, and nothing is lost or replaced.
     const reject = (result: MoveResult) => {
@@ -388,26 +351,11 @@ export function useGameState() {
 
     const currentMode = modeRef.current;
     const dict = dictionaryRef.current;
-    let turnsLeft = playerTurnsLeftRef.current;
-
-    if (currentMode === 'vs-computer') {
-      // Decrement rounds counter for fixed-rounds mode
-      turnsLeft -= 1;
-      setPlayerTurnsLeft(turnsLeft);
-      playerTurnsLeftRef.current = turnsLeft;
-
-      // Check if player already hit target (first-to-x) before computer responds
-      if (vsModeRef.current === 'first-to-x' && newScores[0] >= FIRST_TO_X_TARGET) {
-        setChain(newChain);
-        chainRef.current = newChain;
-        setScores(newScores);
-        scoresRef.current = newScores;
-        setStatus('game-over');
-        setGameOverReason('target-reached');
-        return;
-      }
+    if (checkGoal(newScores)) {
+      setChain(newChain);
+      chainRef.current = newChain;
+      return;
     }
-
     setScores(newScores);
     scoresRef.current = newScores;
 
@@ -415,13 +363,13 @@ export function useGameState() {
     const next: 0 | 1 = currentMode === 'solo' ? 0 : player === 0 ? 1 : 0;
     if (isDeadEnd(dict, entry, newUsed)) {
       // Nothing can follow this word: a New Chain at once, with nobody losing a life
-      flowRef.current?.newChain('dead-end', next, newChain, newScores, turnsLeft);
+      flowRef.current?.newChain('dead-end', next, newChain, newScores);
     } else {
       setChain(newChain);
       chainRef.current = newChain;
-      flowRef.current?.handOver(next, entry, newChain, newUsed, newScores, turnsLeft);
+      flowRef.current?.handOver(next, entry, newChain, newUsed, newScores);
     }
-  }, [status, isComputerThinking, stopTimer]);
+  }, [status, isComputerThinking, stopTimer, checkGoal]);
 
   const finishGame = useCallback(() => {
     stopTimer();
@@ -447,19 +395,15 @@ export function useGameState() {
     setIsComputerThinking(false);
     setLives([STARTING_LIVES, STARTING_LIVES]);
     livesRef.current = [STARTING_LIVES, STARTING_LIVES];
-    setPlayerTurnsLeft(ROUNDS_TOTAL);
-    playerTurnsLeftRef.current = ROUNDS_TOTAL;
     setComputerLevel(null);
     computerLevelRef.current = null;
     setStatus('ready');
   }, [stopTimer, stopComputer]);
 
   return {
-    dictionaryLoading, status, mode, vsSubmode, computerLevel, chainMode, chain, scores, currentPlayer,
+    dictionaryLoading, status, mode, computerLevel, chainMode, chain, scores, currentPlayer,
     timeRemaining, isComputerThinking, gameOverReason, lastMoveResult,
-    lives, playerTurnsLeft,
-    firstToXTarget: FIRST_TO_X_TARGET,
-    roundsTotal: ROUNDS_TOTAL,
+    lives,
     turnSeconds,
     submitWord, startGame, resetGame, finishGame,
   };

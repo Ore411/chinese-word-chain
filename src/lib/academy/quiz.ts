@@ -20,9 +20,9 @@ export type QuizQuestion = { id: string; level: Level; skill: string; ask: strin
 
 export const QUIZ: readonly QuizQuestion[] = [
   { id: 'connect-from', level: 'beginner', skill: 'The golden tile', kind: 'character', ask: 'Which character does the next word connect with?', prev: '国家' },
-  { id: 'next-character', level: 'beginner', skill: 'Same Character', kind: 'next', ask: 'Which word can follow?', prev: '今天', options: ['天气', '今年', '你好'] },
+  { id: 'next-character', level: 'beginner', skill: 'Same Character', kind: 'next', ask: 'Which word can follow?', prev: '明天', options: ['天气', '今年', '你好'] },
   { id: 'next-pinyin', level: 'beginner', skill: 'Same Pinyin', kind: 'next', ask: 'Which word starts with the same sound?', prev: '老师', options: ['朋友', '时间', '你好'] },
-  { id: 'next-similar', level: 'beginner', skill: 'Similar Sound', kind: 'next', ask: 'Which word starts with a similar sound?', prev: '明天', options: ['国家', '朋友', '电话'] },
+  { id: 'next-similar', level: 'beginner', skill: 'Similar Sound', kind: 'next', ask: 'Which word starts with a similar sound?', prev: '今天', options: ['国家', '朋友', '电话'] },
   { id: 'single', level: 'beginner', skill: 'One-character Word', kind: 'next', ask: 'Which one-character word can follow?', prev: '朋友', options: ['友', '有', '五'] },
   { id: 'rule', level: 'beginner', skill: 'Name the link', kind: 'rule', ask: 'How do these two words connect?', prev: '飞机', next: '汽车' },
   { id: 'score-simple', level: 'beginner', skill: 'Scoring', kind: 'score', ask: 'Four points for the link, and you were fast. What do you earn?', prev: '中国', next: '国家', seconds: 25, options: [4, 8, 12] },

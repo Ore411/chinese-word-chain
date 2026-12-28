@@ -12,14 +12,16 @@ export interface LinkCategory {
   points: number;
   /** A few words under the name, where there is room for them */
   note: string;
+  /** The one sentence of its lesson */
+  idea: string;
 }
 
 /** Best first */
 export const LINK_CATEGORIES: readonly LinkCategory[] = [
-  { id: 'character', name: 'Same Character', points: CONNECTION_POINTS.sameCharacter, note: 'Match the last character.' },
-  { id: 'pinyin', name: 'Same Pinyin', points: CONNECTION_POINTS.samePronunciation, note: "Tones don't matter." },
-  { id: 'similar', name: 'Similar Sound', points: CONNECTION_POINTS.relatedInitial, note: 'Use the sound hints on the stones.' },
-  { id: 'single', name: 'One-character Word', points: SINGLE_WORD_POINTS, note: 'Match the sound. Use a different character.' },
+  { id: 'character', name: 'Same Character', points: CONNECTION_POINTS.sameCharacter, note: 'The same Chinese character.', idea: 'The same Chinese character.' },
+  { id: 'pinyin', name: 'Same Pinyin', points: CONNECTION_POINTS.samePronunciation, note: "Tones don't matter.", idea: "Same Pinyin. Tones don't matter." },
+  { id: 'similar', name: 'Similar Sound', points: CONNECTION_POINTS.relatedInitial, note: 'Similar sounds can connect too.', idea: 'Similar sounds can connect too.' },
+  { id: 'single', name: 'One-character Word', points: SINGLE_WORD_POINTS, note: 'One character, 1 point.', idea: 'A valid one-character word earns 1 point.' },
 ];
 
 const BY_TYPE: Partial<Record<string, LinkCategoryId>> = {

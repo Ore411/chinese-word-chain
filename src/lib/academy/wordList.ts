@@ -17,7 +17,7 @@ export function academyWordList(): string[] {
   for (const s of QUICK_STEPS) add(s.prev, ...s.choices);
   for (const l of MATCH_LESSONS) addMoves(l.moves);
   for (const c of WORD_CASES) add(c.prev, c.typed, ...(c.used ?? []));
-  add('文明', '明天');
+  add('文明', '明天', '心情');   // 心情: the last question of the character puzzles
   add('年轻人');   // one more long word that follows 商店 in the bonus lesson
   for (const l of listening) add(l.target, ...l.options);
   addMoves(SCORING_MOVES);

@@ -1,3 +1,4 @@
+import { DEFAULT_TARGET_SCORE } from '../matchGoal';
 // The rooms of the Academy. Kept apart from the content, because the dialog on the main menu needs only these titles.
 
 export type ChapterId = 'quick-start' | 'characters' | 'matching' | 'words' | 'scoring' | 'match' | 'practice' | 'phonetics';
@@ -16,8 +17,8 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: 'characters', tile: '字', title: 'How characters work', text: 'Small puzzles about the shapes and their clues' },
   { id: 'matching', tile: '接', title: 'Matching Rules', text: 'Four ways to connect two words' },
   { id: 'words', tile: '词', title: 'Valid Words', text: 'Which words count and why' },
-  { id: 'scoring', tile: '分', title: 'Scoring', text: 'Links, bonuses and speed' },
-  { id: 'match', tile: '局', title: 'Match Rules', text: 'Turns, lives and winning' },
+  { id: 'scoring', tile: '分', title: 'Scoring', text: 'Points, speed and bonuses' },
+  { id: 'match', tile: '局', title: 'Match Rules', text: `First to ${DEFAULT_TARGET_SCORE}, lives and turns` },
   { id: 'practice', tile: '练', title: 'Practice', text: 'Short questions with answers' },
   { id: 'phonetics', tile: '音', title: 'Phonetics Lab', text: 'Detailed: how Mandarin sounds work' },
 ];

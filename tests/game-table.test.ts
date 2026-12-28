@@ -60,7 +60,7 @@ test('the keyboard layout is kept: the countdown above the input, header (and, u
 });
 
 test('the input keeps its handlers, label and unset autofill attributes (Pinyin composition is not touched)', () => {
-  assert.match(table, /onChange=\{e => onInput\(e\.target\.value\)\}/);
+  assert.match(table, /onChange=\{e => \{ setRemind\(false\); onInput\(e\.target\.value\); \}\}/);
   assert.match(table, /onKeyDown=\{handleKeyDown\}/);                                // the table keeps the IME Enter out, then the board's own handler runs
   assert.match(table, /onCompositionStart=\{\(\) => \{ composing\.current = true; \}\}/);
   assert.match(table, /onCompositionEnd=/);

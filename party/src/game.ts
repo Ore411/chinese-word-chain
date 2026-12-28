@@ -1,7 +1,8 @@
+import { activeWinner, DEFAULT_TARGET_SCORE, reachedTarget } from '../../src/lib/matchGoal';
 import { lookupSubmission } from '../../src/lib/lexicon';
 import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
 import { MOVE_ERROR_TEXT, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
-import { MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
+import { STARTING_LIVES, MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
 import { isPastDeadline, secondsLeft, tickLeft } from '../../src/lib/turnClock';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type NewChainReason } from '../../src/lib/newChain';
 import { effectiveChainMode } from '../../src/lib/features';
@@ -50,7 +51,8 @@ export interface RoomState {
   currentPlayerIndex: number;
   turnSeconds: number;
   timeRemaining: number;
-  targetScore: number | null;  // First-to-X mode
+  targetScore: number | null;
+  winnerId?: string | null;  // absent in snapshots from before ACA-10
   livesMode: number | null;    // Lives mode: starting lives per player (1/2/3)
   chainMode: ChainMode;        // 'learner' | 'advanced'
   gameOverReason: string | null;
@@ -172,7 +174,7 @@ export class GameRoom extends Server<Env> {
     try { msg = JSON.parse(raw) as ClientMsg; } catch { return; }
 
     if (msg.type === 'join') await this.handleJoin(sender, msg.name, msg.clientId);
-    else if (msg.type === 'start') await this.handleStart(sender, msg.turnSeconds, msg.targetScore, msg.livesMode, msg.chainMode);
+    else if (msg.type === 'start') await this.handleStart(sender, msg.turnSeconds, msg.chainMode);
     else if (msg.type === 'setMode') await this.handleSetMode(sender, msg.chainMode);
     else if (msg.type === 'rematch') await this.handleRematch(sender);
     else if (msg.type === 'play') await this.handlePlay(sender, msg.word, msg.turnId);
@@ -211,7 +213,9 @@ export class GameRoom extends Server<Env> {
   }
 
   private sendState(conn: Connection) {
-    const players = this.state.players.map(({ clientId: _private, ...p }) => p);
+    // Only public seat fields go over the wire, including when sending a saved final result.
+    const players = this.state.players.map(({ id, index, name, score, connected, timeouts, lives, eliminated }) =>
+      ({ id, index, name, score, connected, timeouts, lives, eliminated }));
     this.send(conn, { type: 'state', state: { ...this.state, players }, you: this.playerFor(conn)?.index ?? null });
   }
 
@@ -254,7 +258,7 @@ export class GameRoom extends Server<Env> {
     await this.saveState();
   }
 
-  private async handleStart(conn: Connection, turnSeconds: number, targetScore: number | null, livesMode: number | null, chainMode: ChainMode = 'learner') {
+  private async handleStart(conn: Connection, turnSeconds: number, chainMode: ChainMode = 'learner') {
     if (this.state.status !== 'waiting') return;
     if (this.state.hostId !== this.playerFor(conn)?.id) {
       this.send(conn, { type: 'error', message: 'Only the host can start the game' });
@@ -270,11 +274,8 @@ export class GameRoom extends Server<Env> {
       return;
     }
     const validSeconds = [15, 30, 60].includes(turnSeconds) ? turnSeconds : TURN_SECONDS;
-    const validTarget = targetScore && [100, 200, 500].includes(targetScore) ? targetScore : null;
-    const validLives = livesMode && [1, 2, 3].includes(livesMode) ? livesMode : null;
     const validChainMode: ChainMode = effectiveChainMode(chainMode);
-    // Only one mode at a time — lives takes priority if both sent
-    await this.startGame(startWord, validSeconds, validLives ? null : validTarget, validLives, validChainMode);
+    await this.startGame(startWord, validSeconds, DEFAULT_TARGET_SCORE, STARTING_LIVES, validChainMode);
   }
 
   /** The host picks Learner or Advanced in the lobby; everyone in the room sees it at once. */
@@ -299,6 +300,7 @@ export class GameRoom extends Server<Env> {
     this.state.targetScore = null;
     this.state.livesMode = null;
     this.state.chainMode = 'learner';
+    this.state.winnerId = null;
     this.state.gameOverReason = null;
     this.state.lastMoveError = null;
     this.state.failedPlayers = [];
@@ -365,7 +367,9 @@ export class GameRoom extends Server<Env> {
     this.state.players[player.index].score += score;
 
     // Check if player hit target score (first-to-X mode)
-    if (this.state.targetScore !== null && this.state.players[player.index].score >= this.state.targetScore) {
+    if (reachedTarget(player.score, this.state.targetScore)) {
+      this.state.winnerId = player.id;
+      this.state.turnDeadline = null;
       this.state.status = 'game-over';
       this.state.gameOverReason = `${player.name} reached ${this.state.targetScore} points!`;
       this.broadcastState();
@@ -401,6 +405,7 @@ export class GameRoom extends Server<Env> {
     }];
     this.state.currentPlayerIndex = firstPlayer;
     this.state.timeRemaining = turnSeconds;
+    this.state.winnerId = null;
     this.state.gameOverReason = null;
     this.state.lastMoveError = null;
     this.state.failedPlayers = [];
@@ -457,6 +462,9 @@ export class GameRoom extends Server<Env> {
     if (player.eliminated) {
       const active = this.state.players.filter(p => !p.eliminated);
       if (active.length < 2) {
+        this.stopTimer();
+        this.state.turnDeadline = null;
+        this.state.winnerId = active[0]?.id ?? null;
         this.state.status = 'game-over';
         this.state.gameOverReason =
           active.length === 1 ? `${active[0].name} is the last player standing!` : 'All players eliminated';
@@ -487,6 +495,8 @@ export class GameRoom extends Server<Env> {
     if (!word) {
       this.stopTimer();
       this.state.status = 'game-over';
+      this.state.turnDeadline = null;
+      this.state.winnerId = activeWinner(this.state.players);
       this.state.gameOverReason = 'Every chain is used up — the game ends here.';
       return;
     }

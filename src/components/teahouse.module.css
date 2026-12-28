@@ -480,3 +480,51 @@
   .table:has([data-lesson]) .info { padding-block: 3px; }
   .table:has([data-lesson='character'], [data-lesson='syllable']) .mat { min-height: 148px; }
 }
+
+.entryRow[data-find] { gap: var(--tea-space-1); }
+.table .entryRow[data-find] .play { width: clamp(50px, 15vw, 82px); font-size: var(--tea-text-md); }
+.table .entryRow[data-find] input { padding-inline: 8px; }
+.keyboardHint { text-align: center; color: var(--tea-ivory-bright); font-size: var(--tea-text-md); }
+.keyboardTip { color: var(--tea-gold-200); font-size: var(--tea-text-sm); }
+
+/* Academy tables put the lesson number, score and review menu in one row.
+   The word and input keep their normal positions, even after feedback. */
+.tools { display: flex; justify-content: center; width: calc(100% - 100px); }
+.table[data-study] :is(.backSlot, .soundSlot) { top: 50%; }
+.table[data-study] { gap: 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+.table[data-study] .center { display: contents; }
+.table[data-study] .mat { min-height: 0; }
+.table[data-study] .entry { flex: none; }
+@container game (max-height: 700px) {
+  .table[data-study] { gap: 5px; padding-inline: max(9px, env(safe-area-inset-left)) max(9px, env(safe-area-inset-right)); }
+  .table[data-study] .inputWrap { --tea-input-h: 44px; }
+  .table[data-study] .play { --tea-button-h: 44px; }
+  .table[data-study] .timer { margin-bottom: 3px; }
+}
+@container game (min-width: 560px) {
+  :global([data-orientation='landscape']) .table[data-study] {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(315px, 1.1fr);
+    grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head head" "word entry";
+    column-gap: 14px; max-width: 1160px; overflow-y: auto;
+  }
+  :global([data-orientation='landscape'][data-typing]) .table[data-study] { grid-template-rows: minmax(0, 1fr); grid-template-areas: "word entry"; }
+  :global([data-orientation='landscape']) .table[data-study] .center { display: contents; }
+  :global([data-orientation='landscape']) .table[data-study] .entry { grid-area: entry; align-self: start; margin: auto 0; padding: 0; }
+}
+@container game (max-width: 559px) and (max-height: 610px) {
+  .table[data-study] .matMain { flex-direction: row; padding: 6px; gap: 10px; }
+  .table[data-study] .gloss { margin: 0; min-width: 0; }
+  .table[data-study] .tiles { --w: min(43px, calc(42cqw / var(--n)), 32cqh); gap: 3px; }
+  .table[data-study] .continue { margin-bottom: 9px; }
+}
+
+/* Ten seats still leave room for the word and the submission row on small phones. */
+@container game (max-width: 559px) and (max-height: 700px) {
+  .table:has([data-size='compact']) { gap: 4px; padding-inline: 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .table:has([data-size='compact']) .info { padding: 3px 4px; }
+  .table:has([data-size='compact']) .sign { width: min(68%, 23cqh); }
+  .table:has([data-size='compact']) .inputWrap { --tea-input-h: 44px; }
+  .table:has([data-size='compact']) .play { --tea-button-h: 44px; }
+  .table:has([data-size='compact']) .mat { min-height: min(188px, 32cqh); }
+  .table:has([data-size='compact']) .timer { margin-bottom: 3px; }
+}

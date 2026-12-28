@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { TeahouseDialog, TeahouseButton } from '@/components/teahouse';
+import { TeahouseDialog } from '@/components/teahouse';
+import Frame from '@/components/academy/Frame';
 import { viewTitle, type AcademyView } from '@/lib/academy/chapters';
 import { playTileClick } from '@/lib/sound';
 import styles from './howToPlay.module.css';
@@ -19,8 +20,8 @@ const Academy = dynamic(() => import('@/components/academy/Academy').catch(() =>
 });
 
 /**
- * "How to play": the MandoMino Academy in the shared teahouse dialog. This file is only the frame (title, scrolling page, buttons); the rooms are in
- * components/academy. The page scrolls inside the dialog, Chapters and Close stay in view below it.
+ * "How to play": the MandoMino Academy in the shared teahouse dialog. This file is only the frame (title, Chapters, Close); the rooms are in components/academy.
+ * Every room is a deck of pages that brings its own Back, progress and Next, so nothing scrolls.
  */
 export default function HowToPlayDialog({ onClose, onReplayWelcome }: { onClose: () => void; onReplayWelcome: () => void }) {
   const [view, setView] = useState<AcademyView>('menu');
@@ -28,23 +29,10 @@ export default function HowToPlayDialog({ onClose, onReplayWelcome }: { onClose:
   const open = (next: AcademyView) => { playTileClick(); setView(next); };
   const title = viewTitle(view);
   return (
-    <TeahouseDialog
-      open
-      onClose={onClose}
-      title={title}
-      size="wide"
-      scrollContent
-      actions={(
-        <div className={styles.bar}>
-          {view !== 'menu' && <TeahouseButton variant="secondary" onClick={() => open('menu')}>Chapters</TeahouseButton>}
-          <TeahouseButton onClick={close}>Close</TeahouseButton>
-        </div>
-      )}
-    >
-      {/* a new key for every room: it starts at the top, and the dialog moves the focus to it because the title changed */}
-      <div key={view} className={styles.scroll} role="region" aria-label={title} tabIndex={0} data-autofocus>
-        <Academy view={view} onOpen={open} onReplayWelcome={onReplayWelcome} />
-      </div>
+    <TeahouseDialog open portal onClose={onClose} title={title} size="wide" scrollContent>
+      <Frame label={title} left={view === 'menu' ? undefined : { text: 'Chapters', onClick: () => open('menu') }} right={{ text: 'Close', onClick: close }}>
+        <Academy view={view} onOpen={open} onClose={close} onReplayWelcome={onReplayWelcome} />
+      </Frame>
     </TeahouseDialog>
   );
 }

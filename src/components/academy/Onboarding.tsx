@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { TeahouseButton, TeahouseDialog, TeahousePanel, TeahouseProgress, TeahouseSeats } from '@/components/teahouse';
+import { useState } from 'react';
+import KeyboardTip from '@/components/KeyboardTip';
+import { TeahouseButton, TeahouseDialog, TeahouseSeats } from '@/components/teahouse';
 import { moveBreakdown } from '@/lib/gameRules';
-import { academyWord, explainSimply, judge, ONBOARDING_CHOICE, ONBOARDING_SCORE, ONBOARDING_STEPS, type OnboardingStep } from '@/lib/academy';
+import { academyWord, judge, ONBOARDING_CHOICE, ONBOARDING_SCORE, ONBOARDING_STEPS, explainSimply, type OnboardingStep } from '@/lib/academy';
+import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { useQuietRoom } from '@/lib/academy/quietRoom';
-import { stopSpeaking } from '@/lib/academy/speech';
 import { playTileClick } from '@/lib/sound';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
+import Frame from './Frame';
 import LinkCards from './LinkCards';
-import { SpeechNote, Verdict, Word, WordChoices } from './parts';
+import { Feedback, SpeechNote, Word, WordChoices, WordPair } from './parts';
+import SlideDeck, { Split, type Slide } from './SlideDeck';
 import styles from './academy.module.css';
 
 export interface OnboardingProps {
@@ -19,71 +22,45 @@ export interface OnboardingProps {
   onMenu: (menu: 'training' | 'online') => void;
 }
 
-/** The welcome for new players: five short steps with Skip, Back and Next */
+/** The welcome for new players: short steps with Back and Next below, Skip in the corner */
 export default function Onboarding({ onClose, onMenu }: OnboardingProps) {
-  const [at, setAt] = useState(0);
   useQuietRoom();
-  const step = ONBOARDING_STEPS[at];
-  const last = at === ONBOARDING_STEPS.length - 1;
-  useEffect(() => stopSpeaking, [at]);
-  const go = (to: number) => { playTileClick(); setAt(to); };
-  const skip = () => { playTileClick(); onClose(); };
+  const close = () => { playTileClick(); onClose(); };
   return (
-    <TeahouseDialog
-      open
-      onClose={onClose}
-      dismissible={false}
-      scrollContent
-      title={step.title}
-      actions={(
-        <div className={styles.steps}>
-          <TeahouseButton size="sm" variant="secondary" onClick={skip}>{last ? 'Close' : 'Skip'}</TeahouseButton>
-          {at > 0 && <TeahouseButton size="sm" variant="secondary" onClick={() => go(at - 1)}>Back</TeahouseButton>}
-          {!last && <TeahouseButton size="sm" data-autofocus onClick={() => go(at + 1)}>Next</TeahouseButton>}
-        </div>
-      )}
-    >
-      <div className={styles.welcome} key={step.id}>
-        <div className={styles.progress}>
-          <TeahouseProgress value={(at + 1) / ONBOARDING_STEPS.length} label="Progress of the welcome" />
-          <span>Step {at + 1} of {ONBOARDING_STEPS.length}</span>
-        </div>
-        <TeahousePanel variant="parchment" padding="sm" className={styles.page}>
-          <p>{step.text}</p>
-          <StepContent id={step.id} onClose={onClose} onMenu={onMenu} />
-        </TeahousePanel>
-      </div>
+    <TeahouseDialog open portal onClose={onClose} dismissible={false} scrollContent size="wide" title="Welcome">
+      <Frame label="Welcome to MandoMino" right={{ text: 'Skip', onClick: close }}>
+        <SlideDeck name="Welcome" onFinish={close} finishLabel="Close" slides={ONBOARDING_STEPS.map((step): Slide => ({
+          id: step.id, title: step.title, layout: step.id === 'connect' ? 'top' : 'stack',
+          parts: [...(step.text ? [<p key="text">{step.text}</p>] : []), <StepContent key="content" id={step.id} onClose={onClose} onMenu={onMenu} />],
+        }))} />
+      </Frame>
     </TeahouseDialog>
   );
 }
 
 function StepContent({ id, onClose, onMenu }: OnboardingProps & { id: OnboardingStep['id'] }) {
   switch (id) {
-    case 'welcome': return (
-      <div className={styles.moveWords}>
-        <Word word="中国" mark="last" sound={false} />
-        <span className={styles.arrow} role="img" aria-label="then">→</span>
-        <Word word="国家" mark="first" sound={false} />
-      </div>
-    );
+    case 'welcome': return <WordPair prev="中国" next="国家" />;
     case 'connect': return <ConnectStep />;
-    case 'rules': return <><LinkCards /><SpeechNote /></>;
+    case 'rules': return <LinkCards />;
     case 'points': {
       const { move } = judge(academyWord(ONBOARDING_SCORE.prev), ONBOARDING_SCORE.next, { seconds: ONBOARDING_SCORE.seconds });
       return (
-        <>
-          <TeahouseProgress tone="timer" value={ONBOARDING_SCORE.seconds / 30} label="Time left on the clock" />
-          <p className={styles.why}><span lang="zh-CN">{ONBOARDING_SCORE.prev} → {ONBOARDING_SCORE.next}</span> with {ONBOARDING_SCORE.seconds} of 30 seconds left:<br /><b>{moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}</b></p>
-          <div className={styles.table}><TeahouseSeats seats={[{ key: 'you', name: 'You', score: move.totalScore, isYou: true, lives: STARTING_LIVES }]} /></div>
-          <p>The hearts are your {STARTING_LIVES} lives.</p>
-        </>
+        <Split>
+          <>
+            <div className={styles.table}><TeahouseSeats seats={[{ key: 'you', name: 'You', score: DEFAULT_TARGET_SCORE - move.totalScore, targetScore: DEFAULT_TARGET_SCORE, isYou: true, lives: STARTING_LIVES }]} /></div>
+            <p>The hearts are your {STARTING_LIVES} lives. Running out of time costs one, a wrong word does not.</p>
+          </>
+          <p>Fast answers earn up to three times the points: <span lang="zh-CN">{ONBOARDING_SCORE.prev} → {ONBOARDING_SCORE.next}</span> with {ONBOARDING_SCORE.seconds} of 30 seconds left is <b>{moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}</b></p>
+        </Split>
       );
     }
+    case 'keyboard': return <div className={styles.tip}><KeyboardTip /></div>;
     case 'start': return (
-      <div className={styles.buttons}>
-        <TeahouseButton fullWidth data-autofocus href="/academy/match" onClick={onClose}>Play a guided match</TeahouseButton>
-        <TeahouseButton size="sm" fullWidth variant="secondary" onClick={() => { playTileClick(); onMenu('training'); }}>Training</TeahouseButton>
-        <TeahouseButton size="sm" fullWidth variant="secondary" onClick={() => { playTileClick(); onMenu('online'); }}>Play Online</TeahouseButton>
+      <div className={styles.ways}>
+        <TeahouseButton size="sm" href="/academy/match" onClick={onClose}>Play a guided match</TeahouseButton>
+        <TeahouseButton size="sm" variant="secondary" onClick={() => { playTileClick(); onMenu('training'); }}>Training</TeahouseButton>
+        <TeahouseButton size="sm" variant="secondary" onClick={() => { playTileClick(); onMenu('online'); }}>Play Online</TeahouseButton>
       </div>
     );
   }
@@ -95,11 +72,13 @@ function ConnectStep() {
   const before = academyWord(prev);
   const judged = picked ? judge(before, picked) : null;
   return (
-    <>
+    <Split>
       <Word word={prev} mark="last" />
-      <WordChoices label={`Words that may follow ${prev}`} words={choices} picked={picked} isRight={word => judge(before, word).move.valid} onPick={setPicked} />
-      <div role="status">{judged && <><Verdict right={judged.move.valid}>{judged.move.valid ? 'It connects!' : 'Try another one'}</Verdict><p className={styles.why}>{explainSimply(before, judged)}</p></>}</div>
-      <SpeechNote />
-    </>
+      <>
+        <WordChoices label={`Words that may follow ${prev}`} words={choices} picked={picked} isRight={word => judge(before, word).move.valid} onPick={setPicked} />
+        <div role="status">{judged && <Feedback right={judged.move.valid} title={judged.move.valid ? 'It connects!' : 'Try another one'}>{explainSimply(before, judged)}</Feedback>}</div>
+        <SpeechNote />
+      </>
+    </Split>
   );
 }

@@ -14,9 +14,12 @@ const hz = (l: Extract<RewardLayer, { kind: 'sample' }>) => (l.sample === 'c2' ?
 test('base 1: one gentle guzheng tone; base 2: two rising tones; base 3: the existing chord', () => {
   const one = planReward(info({ baseScore: 1 }));
   assert.equal(one.tier, 1);
-  assert.deepEqual(one.layers.map(l => l.kind === 'sample' && [l.sample, l.semitones]), [['c1', 0]]);
+  assert.deepEqual(samples(one.layers).map(l => [l.sample, l.semitones]), [['c1', 0]]);
   const two = planReward(info({ baseScore: 2, totalScore: 2 }));
   assert.deepEqual(samples(two.layers).map(l => l.sample), ['c1', 'c2']);
+  assert.ok(one.layers.some(l => l.kind === 'bell' && l.freq === NOTE.B4 && l.at > 0 && l.decay < 0.4));
+  assert.ok(two.layers.some(l => l.kind === 'bell' && l.freq === NOTE.G5 && l.at > 0.075 && l.decay < 0.4));
+  assert.equal(planReward(info({baseScore:1, speedMultiplier:3, totalScore:3})).tier, 1);
   const [a, b] = samples(two.layers);
   assert.ok(b.at > a.at && hz(b) > hz(a));                                   // ascending: G4 then D5
   const three = planReward(info({ baseScore: 3, totalScore: 3 }));
@@ -208,7 +211,7 @@ test('a Chengyu adds the pipa ornament, played with oscillators only (no file); 
   const sound = await load();
   sound.playMoveReward(info({ baseScore: 2, bonusType: 'chengyu', totalScore: 8 })); await flush();
   const freqs = started('osc').map(o => Math.round(o.frequency.value));
-  assert.equal(started('osc').length, 16);                                                // eight plucks, two oscillators each
+  assert.equal(started('osc').length, 19);  // eight plucks with two oscillators plus three bell partials
   for (const f of [784, 880, 988, 1175, 1319]) assert.ok(freqs.includes(f), String(f));
   nodes = [];
   sound.playMoveReward(info({ baseScore: 3, totalScore: 15 })); await flush();

@@ -1,60 +1,78 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { MahjongTile, TeahouseButton } from '@/components/teahouse';
+import { useState } from 'react';
+import { MahjongTile, TeahouseButton, TeahouseIcon } from '@/components/teahouse';
 import { clues, mood, answers, tryLink } from '@/lib/academy/characterClues';
 import { linkTitle } from '@/lib/linkCategory';
 import { explainSimply } from '@/lib/academy/judge';
-import { stopSpeaking, speak, useSpeech, SPEECH_PROBLEM_TEXT } from '@/lib/academy/speech';
+import { speak } from '@/lib/academy/speech';
 import { toToneMarks } from '@/lib/pinyin';
+import { Feedback, SpeechNote, Word } from './parts';
+import Chapter from './Room';
+import { Split } from './SlideDeck';
 import styles from './characterLab.module.css';
 
+type Clue = (typeof clues)[number];
+
+/** Small puzzles about the shapes of characters, one to a page, and a last question that leads from reading to playing */
 export default function CharacterLab() {
-  const [index, setIndex] = useState(0);
-  const [pick, choose] = useState('');
-  const heading = useRef<HTMLHeadingElement>(null);
-  const { problem } = useSpeech();
-  const item = clues[index];
-  const done = index === clues.length;
-  const correct = !done && pick === item.answer;
-  const result = done && pick ? tryLink(pick) : null;
-  function go(to:number) {
-    stopSpeaking();
-    setIndex(to); choose('');
-    requestAnimationFrame(() => {heading.current?.focus({preventScroll:true}); heading.current?.scrollIntoView({block:'nearest'});});
-  }
-  return <section className={styles.lab} aria-label="How characters work">
-    <small>{index+1} / {clues.length+1} · 汉字 · Chinese characters</small>
-    <h3 tabIndex={-1} ref={heading}>{done ? 'Which words can follow?' : item.title}</h3>
-    {done ? <>
-      <p>Listen for qíng at the end of 心情. Try all four. Sharing a written part alone earns no points.</p>
-      <div className={styles.row}><MahjongTile char="心"/><MahjongTile char="情" last/><TeahouseButton size="sm" variant="secondary" onClick={()=>speak(mood.simplified)}>Hear xīn qíng · mood</TeahouseButton></div>
-      <div className={styles.grid}>
-        {answers.map(w=><button key={w.simplified} aria-pressed={pick===w.simplified} data-wrong={pick===w.simplified && !result?.move.valid} onClick={()=>choose(w.simplified)}>
-          <strong lang="zh-CN">{w.simplified}</strong>{toToneMarks(w.pinyin)}<br/>{w.english}
-        </button>)}
-      </div>
-      <div role="status">{result && <p>{result.move.valid ? linkTitle(result.move.connectionType, result.move.baseScore) + '. ' : 'Try again. '}{explainSimply(mood,result)}</p>}</div>
-      {pick && <TeahouseButton size="sm" onClick={()=>speak(pick)}>Hear {pick}</TeahouseButton>}
-    </> : <>
-      <p>{item.ask}</p>
-      <div className={styles.row}>
-        {('left' in item ? [null,item.part] : [item.part,null]).map(part=>
-          <span className={styles.piece} key={part??'slot'}><strong lang="zh-CN">{part??(correct?pick:'?')}</strong>{part?item.hint:'piece'}</span>)}
-        <span aria-hidden="true">→</span>
-        <span key={index} className={styles.result}><MahjongTile char={item.target} last/>{item.reading}</span>
-      </div>
-      <div className={styles.grid}>{item.choices.map(([han,help])=>
-        <button key={han} onClick={()=>choose(han)} aria-pressed={pick===han} data-wrong={pick===han && !correct}><strong lang="zh-CN">{han}</strong>{help}</button>)}</div>
-      <div role="status">{pick && (correct ? <>
-        <p><b>{item.target} · {item.meaning}.</b> {item.why}</p>
-        <TeahouseButton size="sm" onClick={()=>speak(item.word)}>Hear {item.word} · {toToneMarks(item.pinyin)}</TeahouseButton>
-        <p>{item.gloss}</p></> : <p>Look at the {'left' in item?'left':'right'} side of {item.target}. Compare its strokes with {pick} and try again.</p>)}</div>
-    </>}
-    {problem && <p role="status">{SPEECH_PROBLEM_TEXT[problem]}</p>}
-    <div className={styles.row}>
-      {index>0 && <TeahouseButton size="sm" variant="secondary" onClick={()=>go(index-1)}>Previous</TeahouseButton>}
-      <TeahouseButton size="sm" variant={correct?'primary':'secondary'} onClick={()=>go(done?0:index+1)}>{done?'Replay':correct?'Continue':'Skip puzzle'}</TeahouseButton>
+  const [picks, setPicks] = useState<Readonly<Record<string, string>>>({});
+  const pick = (id: string) => (value: string) => setPicks({ ...picks, [id]: value });
+  return (
+    <Chapter slides={[
+      ...clues.map(item => ({ id: item.target, title: item.title, layout: 'top' as const, parts: [<Puzzle key="puzzle" item={item} pick={picks[item.target] ?? ''} onPick={pick(item.target)} />] })),
+      { id: 'follow', title: 'Which words can follow?', layout: 'top' as const, parts: [<Follow key="follow" pick={picks.follow ?? ''} onPick={pick('follow')} />] },
+    ]} />
+  );
+}
+
+function Puzzle({ item, pick, onPick }: { item: Clue; pick: string; onPick: (value: string) => void }) {
+  const correct = pick === item.answer;
+  return (
+    <div className={styles.lab}>
+      <Split>
+        <>
+          <p>{correct ? <><b>{item.target} · {item.meaning}.</b> {item.word} ({toToneMarks(item.pinyin)}): {item.gloss}.</> : item.ask}</p>
+          <div className={styles.row}>
+            {('left' in item ? [null, item.part] : [item.part, null]).map(part =>
+              <span className={styles.piece} key={part ?? 'slot'}><strong lang="zh-CN">{part ?? (correct ? pick : '?')}</strong>{part ? item.hint : 'piece'}</span>)}
+            <span aria-hidden="true">→</span>
+            <span className={styles.result}><MahjongTile char={item.target} last />{item.reading}</span>
+          </div>
+        </>
+        <>
+          <div className={styles.grid} role="group" aria-label={item.ask}>{item.choices.map(([han, help]) =>
+            <button key={han} type="button" onClick={() => onPick(han)} aria-pressed={pick === han} data-wrong={pick === han && !correct}><strong lang="zh-CN">{han}</strong>{help}</button>)}</div>
+          <div role="status">{pick && (correct
+            ? <p>{item.why}</p>
+            : <p>Look at the {'left' in item ? 'left' : 'right'} side of {item.target}. Compare its strokes with {pick} and try again.</p>)}</div>
+          {correct && <div className={styles.row}><TeahouseButton size="sm" variant="secondary" onClick={() => speak(item.word)}><TeahouseIcon name="sound" size={18} />Hear {item.word}</TeahouseButton></div>}
+          <SpeechNote />
+        </>
+      </Split>
     </div>
-  </section>;
+  );
+}
+
+function Follow({ pick, onPick }: { pick: string; onPick: (value: string) => void }) {
+  const result = pick ? tryLink(pick) : null;
+  return (
+    <div className={styles.lab}>
+      <Split>
+        <>
+          <p>心情 ends with qíng. Try all four. A shared written part alone earns nothing.</p>
+          <Word word={mood.simplified} mark="last" />
+        </>
+        <>
+          <div className={`${styles.grid} ${styles.words}`} role="group" aria-label="Which words can follow?">
+            {answers.map(w => <button key={w.simplified} type="button" aria-pressed={pick === w.simplified} data-wrong={pick === w.simplified && !result?.move.valid} onClick={() => { onPick(w.simplified); speak(w.simplified); }}>
+              <strong lang="zh-CN">{w.simplified}</strong><span>{toToneMarks(w.pinyin)}</span><span>{w.english}</span>
+            </button>)}
+          </div>
+          <div role="status">{result && <Feedback right={result.move.valid} title={result.move.valid ? linkTitle(result.move.connectionType, result.move.baseScore) : 'Try again'}>{explainSimply(mood, result)}</Feedback>}</div>
+          <SpeechNote />
+        </>
+      </Split>
+    </div>
+  );
 }

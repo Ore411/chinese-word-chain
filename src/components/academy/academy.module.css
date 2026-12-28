@@ -1,52 +1,60 @@
-/* The Academy. Everything sits on parchment (ink on paper) except the menu, which lies on the wood of the dialog. Colours come from the Teahouse tokens only. */
+/* What lies on the pages of the Academy (the pages themselves: slides.module.css). Ink on parchment, except the menu, which lies on the wood of the dialog.
+   Sizes follow the page (cqw), because the same page is a phone, a phone on its side and a wide dialog. Colours come from the Teahouse tokens only. */
 
-/* ── Menu ── */
-.menu { display: flex; flex-direction: column; gap: var(--tea-space-3); padding: 2px; }
-.startHere { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-2); flex-wrap: wrap; }
-.startHere > :is(a,button) { flex: 1 1 14rem; }
-.next button, .menu .buttons button, .page .buttons button { white-space: normal; max-width: 100%; line-height: 1.2; padding-inline: var(--tea-space-3); }
-.intro { margin: 0; text-align: center; color: var(--tea-ivory); }
-.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--tea-space-2); margin: 0; padding: 0; list-style: none; }
+/* ── General ── */
+.ways { display: grid; width: min(100%, 24rem); gap: var(--tea-space-2); margin-inline: auto; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tea-space-2); margin-block: var(--tea-space-2); }
-
-/* ── A room ── */
-.page { font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ink); overflow-wrap: anywhere; }
-.page p { margin: 0 0 var(--tea-space-3); }
-.page [role='group'] { margin-bottom: var(--tea-space-3); }
-.page .heading { margin: var(--tea-space-4) 0 var(--tea-space-2); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); line-height: var(--tea-leading-tight); }
-.next { margin-top: var(--tea-space-5); padding-top: var(--tea-space-3); border-top: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); text-align: center; }
-.count { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
-.list { margin: 0 0 var(--tea-space-3); padding-inline-start: 1.25em; list-style: disc; }
-.list li { margin-bottom: var(--tea-space-1); }
-.slip { border: 1px solid color-mix(in srgb, var(--tea-ink) 35%, transparent); background: color-mix(in srgb, var(--tea-parchment-bottom) 75%, transparent); box-shadow: none; color: var(--tea-ink); }
+.ways button, .ways a, .buttons button, .buttons a { max-width: 100%; padding-inline: var(--tea-space-3); white-space: normal; line-height: 1.2; }
+.complete { text-align: center; }
+.complete > :first-child:not(p) { --w: 56px; margin: 0 auto var(--tea-space-3); }
+.ask { text-align: center; }
+.formula { text-align: center; font-size: var(--tea-text-lg); }
+.count { text-align: center; font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.list, .numbers { max-width: 62ch; margin: var(--tea-space-1) auto 0; padding-inline-start: 1.35em; list-style: disc; }
+.numbers { list-style: decimal; }
+.list li, .numbers li { margin-bottom: var(--tea-space-1); }
+.row { display: flex; flex-direction: column; }
+.tip { width: fit-content; max-width: 100%; margin-inline: auto; padding: var(--tea-space-3) var(--tea-space-4); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-ivory-bright) 55%, transparent); }
+.slip { margin: var(--tea-space-2) auto 0; padding: var(--tea-space-2) var(--tea-space-3); border: 1px solid color-mix(in srgb, var(--tea-ink) 35%, transparent); background: color-mix(in srgb, var(--tea-parchment-bottom) 75%, transparent); box-shadow: none; color: var(--tea-ink); }
 .slip b { color: var(--tea-ink-soft); }
-.details summary { min-height: var(--tea-touch-min); display: flex; align-items: center; font-weight: var(--tea-weight-bold); cursor: pointer; }
-.details ul { margin: 0; padding-inline-start: 1.25em; list-style: disc; font-size: var(--tea-text-sm); }
 
-/* ── Words on tiles ── */
-.tiles { --w: clamp(36px, 11vw, 52px); display: flex; justify-content: center; gap: 4px; padding-bottom: 6px; }
-.word { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; margin-block: var(--tea-space-2); text-align: center; }
-.word[data-long] .tiles { --w: clamp(26px, 8vw, 40px); }
+/* Answers in two or three equal columns */
+.two.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.two button, .three button { padding: var(--tea-space-1); }
+@container stage (max-width: 420px) { .three button[data-mark] { flex-direction: column; gap: 0; } }
+
+/* ── Words on tiles. The whole word is the button that says it. ── */
+.word { display: flex; width: fit-content; min-width: 0; max-width: 100%; flex-direction: column; align-items: center; margin: 0 auto; padding: 2px var(--tea-space-1); border: 0; border-radius: var(--tea-radius-md); background: none; color: inherit; font: inherit; line-height: 1.25; text-align: center; }
+button.word { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.word:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offset: 1px; }
+.word[data-speaking] { background: color-mix(in srgb, var(--tea-gold-400) 35%, transparent); }
+.tiles { --w: clamp(34px, 13cqw, 60px); display: flex; justify-content: center; gap: 4px; padding-bottom: 6px; }
+.word[data-long] .tiles { --w: clamp(26px, 8.5cqw, 42px); }
+.word[data-small] .tiles { --small-tile-width: 34px; }
+.reading { display: inline-flex; align-items: center; gap: 5px; }
+.reading svg { flex: none; color: var(--tea-jade-800); }
 .pinyin { font-size: var(--tea-text-lg); }
+.word[data-small] .pinyin { font-size: var(--tea-text-md); }
 .meaning { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
 .typed { font-size: var(--tea-text-xl); font-weight: var(--tea-weight-bold); }
 .arrow { align-self: center; font-size: var(--tea-text-xl); color: var(--tea-gold-800); }
-.chain { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
-.chain li { display: flex; align-items: center; gap: var(--tea-space-2); }
+.chain { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tea-space-1) var(--tea-space-2); margin: 0 auto; padding: 0; list-style: none; }
+.chain li { display: flex; align-items: center; gap: var(--tea-space-1); }
 .speak { min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); padding-inline: var(--tea-space-3); }
 .speak[data-speaking] { filter: brightness(1.35); }
 .speechNote:empty { display: none; }
-.speechNote { padding: var(--tea-space-2) var(--tea-space-3); border: 1px dashed var(--tea-gold-800); border-radius: var(--tea-radius-md); font-size: var(--tea-text-sm); }
+.speechNote { margin-top: var(--tea-space-2); padding: var(--tea-space-1) var(--tea-space-3); border: 1px dashed var(--tea-gold-800); border-radius: var(--tea-radius-md); font-size: var(--tea-text-sm); }
 
 /* ── A move and its verdict ── */
-.move { margin-bottom: var(--tea-space-4); padding: var(--tea-space-3); border: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); border-radius: var(--tea-radius-md); }
-.moveWords { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--tea-space-2) var(--tea-space-3); }
-.page .verdict { display: flex; width: fit-content; align-items: center; gap: var(--tea-space-2); margin: var(--tea-space-2) auto; padding: var(--tea-space-1) var(--tea-space-3); border-radius: var(--tea-radius-md); background: var(--tea-jade-800); color: var(--tea-ivory-bright); font-weight: var(--tea-weight-bold); }
-.page .verdict[data-right='false'] { background: var(--tea-cinnabar-800); }
+.move { padding: var(--tea-space-2) var(--tea-space-3); border: 1px solid color-mix(in srgb, var(--tea-ink) 24%, transparent); border-radius: var(--tea-radius-md); }
+.moveWords { display: flex; justify-content: center; align-items: flex-start; gap: var(--tea-space-2); }
+.moveWords > .word { margin-inline: 0; }
+.moveWords > .arrow { align-self: flex-start; padding-top: 14px; }
+.verdict.verdict { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: var(--tea-space-2); margin: var(--tea-space-2) auto var(--tea-space-1); padding: var(--tea-space-1) var(--tea-space-3); border-radius: var(--tea-radius-md); background: var(--tea-jade-800); color: var(--tea-ivory-bright); font-weight: var(--tea-weight-bold); }
+.verdict.verdict[data-right='false'] { background: var(--tea-cinnabar-800); }
 .verdict svg { flex: none; }
-.page .why { max-width: 60ch; margin-inline: auto; }
-.move .why { margin-bottom: 0; }
-.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-2); margin-block: var(--tea-space-3); text-align: center; }
+.why { text-align: center; text-wrap: pretty; }
 
 /* ── The parts of a syllable: one colour each, and a line of its own kind below, so nobody has to tell the colours apart ── */
 .initial { color: var(--tea-sound-initial); font-weight: var(--tea-weight-black); text-decoration: underline double; text-underline-offset: 4px; }
@@ -54,75 +62,79 @@
 .tone { color: var(--tea-sound-tone); font-weight: var(--tea-weight-black); }
 .syllable { white-space: nowrap; }
 .key { display: flex; flex-wrap: wrap; gap: var(--tea-space-4); font-size: var(--tea-text-sm); }
-.page .big { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-4); font-size: var(--tea-text-display); line-height: 1.3; }
-.anatomy { display: grid; gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); }
-.anatomy > div { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; text-decoration: none; }
-.anatomy dt { font-size: var(--tea-text-2xl); text-align: center; }
-.anatomy dd { margin: 0; color: var(--tea-ink); font-weight: var(--tea-weight-regular); }
+.big { display: flex; align-items: center; justify-content: center; gap: var(--tea-space-4); font-size: var(--tea-text-display); line-height: 1.3; }
+.anatomy { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; text-decoration: none; }
+.anatomy > span { font-size: var(--tea-text-2xl); text-align: center; }
+.anatomy.anatomy > p { margin: 0; color: var(--tea-ink); font-weight: var(--tea-weight-regular); }
 
 /* ── Phonetics Lab ── */
-.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 var(--tea-space-4); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
-.examples li { display: flex; align-items: center; gap: var(--tea-space-3); padding-block: var(--tea-space-2); border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 18%, transparent); }
+.example { display: flex; align-items: center; gap: var(--tea-space-3); padding-bottom: var(--tea-space-1); border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 18%, transparent); }
 .sound { min-width: 2.6rem; font-size: var(--tea-text-lg); }
 .exampleText { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .han { font-size: var(--tea-text-lg); }
+.listenSyllable { min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); padding-inline: 4px; border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-sm); background: var(--tea-surface-parchment); cursor: pointer; }
+.listenSyllable:focus-visible { outline: 3px solid var(--tea-jade-800); }
 .toneLine { width: 48px; height: 32px; flex: none; fill: none; stroke: var(--tea-sound-tone); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.mouth { display: block; width: min(100%, 280px); margin: 0 auto var(--tea-space-3); }
+.mouth { display: block; width: min(100%, 220px, 34cqh * 1.2); margin: 0 auto; }
 .flesh { fill: var(--tea-gold-200); stroke: var(--tea-ink-soft); stroke-width: 1.5; }
 .tongue { fill: var(--tea-cinnabar-300); stroke: var(--tea-cinnabar-800); stroke-width: 2; }
 .lip { fill: var(--tea-cinnabar-600); stroke: var(--tea-cinnabar-800); stroke-width: 1.5; }
 .tooth { fill: var(--tea-ivory-bright); stroke: var(--tea-ink-soft); stroke-width: 1.5; }
 .spot { fill: var(--tea-gold-400); stroke: var(--tea-ink); stroke-width: 2; }
-.page .gameRule { padding: var(--tea-space-2) var(--tea-space-3); border-inline-start: 4px solid var(--tea-gold-700); background: color-mix(in srgb, var(--tea-gold-400) 18%, transparent); }
-.groups { display: grid; gap: var(--tea-space-3); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; }
+.gameRule { padding: var(--tea-space-2) var(--tea-space-3); border-inline-start: 4px solid var(--tea-gold-700); background: color-mix(in srgb, var(--tea-gold-400) 18%, transparent); }
+.groupRow { max-width: 30rem; margin-inline: auto; }
 .stones { --small-tile-width: 32px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--tea-space-1); }
-.spellings { margin: 0 0 var(--tea-space-3); }
-.spellings > div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--tea-space-2); padding-block: var(--tea-space-1); }
-.spellings dt { font-weight: var(--tea-weight-bold); }
-.spellings dd { margin: 0; }
+.spelling { display: grid; max-width: 34rem; grid-template-columns: 7rem 1fr; gap: var(--tea-space-2); margin-inline: auto; }
 
 /* ── Scoring and match rules ── */
-.sum { margin: var(--tea-space-3) auto; max-width: 26rem; font-variant-numeric: tabular-nums; }
-.sum > div { display: flex; justify-content: space-between; gap: var(--tea-space-3); padding-block: var(--tea-space-1); }
+.points { text-align: center; }
+.speeds { display: grid; width: min(100%, 26rem); gap: var(--tea-space-3); margin: 0 auto; padding: 0; list-style: none; }
+.speeds li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--tea-space-1) var(--tea-space-3); }
+.speeds li > :last-child { grid-column: 1 / -1; }
+.sum { width: min(100%, 26rem); margin: var(--tea-space-2) auto 0; font-variant-numeric: tabular-nums; }
+.sum > div { display: flex; justify-content: space-between; gap: var(--tea-space-3); padding-block: 2px; }
 .sum dd { margin: 0; font-weight: var(--tea-weight-bold); }
 .sum .total { border-top: 2px solid var(--tea-ink); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); }
 /* The seats and messages of the table are made for wood, so they lie on a board */
-.table { display: grid; gap: var(--tea-space-3); padding: var(--tea-space-3); border-radius: var(--tea-radius-lg); background: var(--tea-surface-wood); color: var(--tea-ivory); }
-.table p { margin: 0; }
+.table { display: grid; gap: var(--tea-space-2); padding: var(--tea-space-2) var(--tea-space-3); border-radius: var(--tea-radius-lg); background: var(--tea-surface-wood); color: var(--tea-ivory); overflow-wrap: normal; }
+.table + p { margin-top: var(--tea-space-2); }
+/* On small pages the word lies in one line with its pinyin */
+.demoWord { display: block; }
+.demoButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tea-space-2); margin-top: var(--tea-space-2); }
+.demoButtons > :only-child { grid-column: 1 / -1; }
+.demoButtons button { padding-inline: var(--tea-space-1); white-space: normal; line-height: 1.1; }
 
-/* ── The welcome ── */
-.welcome { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: var(--tea-space-3); overflow-y: auto; overscroll-behavior: contain; }
-.progress { display: flex; align-items: center; gap: var(--tea-space-3); font-size: var(--tea-text-sm); }
-.progress > :first-child { flex: 1; }
-.steps { display: flex; gap: var(--tea-space-2); }
-.steps > * { flex: 1; min-width: 0; padding-inline: var(--tea-space-2); }
-.moves { margin: 0; padding: 0; list-style: none; }
-.moves li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--tea-space-2); padding-block: var(--tea-space-2); border-bottom: 1px solid color-mix(in srgb, var(--tea-ink) 18%, transparent); }
-.points { font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); }
-
-@media (orientation: landscape) and (max-height: 520px) { .tiles { --w: 36px; } }
-
-.listenSyllable { min-height:var(--tea-touch-min); min-width:var(--tea-touch-min); border:var(--tea-border-gold-thin); background:var(--tea-surface-parchment); border-radius:var(--tea-radius-sm); cursor:pointer; padding-inline:4px; }
-.listenSyllable:focus-visible { outline:3px solid var(--tea-jade-800); }
-
-/* ── The four kinds of link, as cards ── */
-.linkCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; color: var(--tea-ink); }
-.linkCard { min-width: 0; padding: var(--tea-space-2) var(--tea-space-3); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-ivory-bright) 55%, transparent); }
-.linkHead { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-2); line-height: var(--tea-leading-tight); }
-.linkName { font-size: var(--tea-text-lg); font-weight: var(--tea-weight-black); }
+/* ── The four kinds of link: 今天 and the four words that can follow it ── */
+.compare { display: grid; gap: var(--tea-space-2); }
+.linkCards { display: grid; gap: var(--tea-space-2); margin: 0; padding: 0; list-style: none; color: var(--tea-ink); }
+.linkCard { display: grid; width: 100%; min-width: 0; height: 100%; min-height: var(--tea-touch-min); grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tea-space-2); padding: var(--tea-space-1) var(--tea-space-2); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-ivory-bright) 55%, transparent); color: inherit; font: inherit; line-height: 1.2; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.linkCard:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offset: 1px; }
+.linkText { min-width: 0; }
+.linkName { display: block; font-weight: var(--tea-weight-black); }
 .linkNote { display: block; font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
-.linkPoints { flex: none; min-width: var(--tea-touch-min); padding: 2px var(--tea-space-2); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-pill); background: var(--tea-surface-jade-raised); color: var(--tea-ivory-bright); font-size: var(--tea-text-lg); text-align: center; }
-.linkPair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--tea-space-1); margin-top: var(--tea-space-1); }
-.linkWord { display: flex; min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); flex-direction: column; align-items: center; padding: var(--tea-space-1) 0; border: 0; border-radius: var(--tea-radius-sm); background: none; color: inherit; font: inherit; line-height: var(--tea-leading-tight); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.linkWord:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offset: 1px; }
-.linkWord .pinyin { font-size: var(--tea-text-md); white-space: nowrap; }
-/* one colour for the whole syllable: initial and final are told apart in the Detailed Explanation only */
-.linkWord .syllable > * { color: var(--tea-jade-800); text-decoration: none; }
-.linkTiles { --small-tile-width: 36px; display: flex; gap: 3px; padding-block: 4px 6px; }
-.linkSound { display: flex; flex-direction: column; align-items: center; font-size: var(--tea-text-sm); font-weight: var(--tea-weight-bold); color: var(--tea-jade-800); white-space: nowrap; }
-/* the question, the three words and the verdict fit on a small phone together */
-.drill [role='group'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.drill [role='group'] button { padding-inline: 4px; }
+.linkPoints { display: inline-block; flex: none; min-width: var(--tea-touch-min); padding: 2px var(--tea-space-2); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-pill); background: var(--tea-surface-jade-raised); color: var(--tea-ivory-bright); font-size: var(--tea-text-lg); text-align: center; }
+.linkWord { display: grid; min-width: 5rem; justify-items: center; }
+.linkReading { display: grid; justify-items: center; }
+.linkReading .pinyin { font-size: var(--tea-text-md); white-space: nowrap; }
+.linkTiles { --small-tile-width: 32px; display: flex; gap: 3px; padding-bottom: 5px; }
+/* one colour for the whole syllable: initial and final are told apart in the detailed explanations only (.move, Phonetics Lab) */
+.linkWord .syllable > *, .word:not(.move *) .syllable > * { color: var(--tea-jade-800); text-decoration: none; }
+@container stage (min-width: 600px) { .linkCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container stage (min-width: 480px) and (max-height: 340px) { .compare { grid-template-columns: auto minmax(0, 1fr); align-items: center; } .linkCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .linkNote { display: none; } }
+
+/* One kind of link on a page of its own */
+.lesson { text-align: center; }
+.match { margin-top: var(--tea-space-1); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-bold); }
+.matchSound { margin-inline-start: var(--tea-space-4); color: var(--tea-jade-800); }
+.lesson .linkPoints { padding-inline: var(--tea-space-4); font-size: var(--tea-text-2xl); }
+.lesson .idea { margin-top: var(--tea-space-2); font-size: var(--tea-text-lg); }
+.lesson .points .linkPoints { min-width: 4.5rem; }
+.group { --small-tile-width: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tea-space-2); margin-top: var(--tea-space-2); }
+.groupNote { flex-basis: 100%; font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tea-space-2); margin: var(--tea-space-2) auto 0; padding: 0; list-style: none; }
+.versus li { display: grid; justify-items: center; padding: var(--tea-space-1); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-md); font-size: var(--tea-text-sm); }
+.versus .linkPoints { font-size: var(--tea-text-lg); }
+
 /* The connecting character: jade on a golden tile, and it leans once towards its partner */
 .linkTile > div > span { background: linear-gradient(155deg, var(--tea-gold-200), var(--tea-gold-400)); color: var(--tea-jade-800); }
 .linkTile { animation: meet 900ms ease-in-out 250ms 1; }
@@ -130,14 +142,59 @@
 @keyframes meet { 45% { transform: translate(var(--lean, 5px), -3px); } }
 @media (prefers-reduced-motion: reduce) { .linkTile { animation: none; } }
 
-/* Keep the two words and the comparison on one line on narrow phones. */
-@media (max-width: 359px) {
-  .linkCard { padding-inline: var(--tea-space-1); }
-  .linkTiles { --small-tile-width: 30px; }
-  .linkWord .pinyin { font-size: var(--tea-text-sm); }
-  .linkPair { column-gap: 2px; }
+/* A small phone: everything a little closer, so all four stay in one view */
+@container stage (max-width: 480px) and (max-height: 540px) {
+  .compare { gap: var(--tea-space-1); }
+  .compare > .word { flex-direction: row; gap: var(--tea-space-3); }
+  .linkCards { gap: 6px; }
+  .linkTiles { --small-tile-width: 28px; }
 }
-/* Leave the full button width for both characters after marking an answer. */
-@media (max-width: 399px) {
-  .drill [role='group'] button { flex-direction: column; gap: 2px; padding-inline: 2px; }
+/* Sideways phones have room for a third topic column and two columns of missed skills. */
+@container stage (min-width: 460px) and (max-height: 340px) {
+  .two.topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .complete > .list { columns: 2; column-gap: var(--tea-space-6); text-align: left; }
+  .complete > .list li { break-inside: avoid; }
+}
+/* A low page (a phone on its side) and a very narrow one */
+@container stage (max-height: 340px) {
+  .lesson .linkPoints { font-size: var(--tea-text-xl); padding-block: 0; }
+  .lesson .idea { margin-top: var(--tea-space-1); font-size: var(--tea-text-md); }
+  .match { margin-top: 0; font-size: var(--tea-text-lg); }
+  .versus { margin-top: 2px; }
+  .versus li { grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: var(--tea-space-2); }
+  .versus li > .word { grid-column: 1 / -1; }
+  .demoButtons { margin-top: var(--tea-space-1); }
+  .demoWord > .word { flex-direction: row; gap: var(--tea-space-2); }
+  .tiles { --w: 40px; }
+  .table { padding: 6px; gap: 6px; }
+  .table > :is([role='status'], [role='alert']) { padding: 6px var(--tea-space-2); }
+  .complete > :first-child:not(p) { --w: 40px; margin-bottom: var(--tea-space-1); }
+  .ways { width: 100%; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .linkTiles { --small-tile-width: 28px; }
+}
+/* The smallest phones (320 px wide): smaller tiles and slimmer gaps, never smaller text than elsewhere */
+@container stage (max-width: 300px) {
+  .linkTiles { --small-tile-width: 25px; justify-content: center; }
+  .linkWord { grid-template-columns: 53px 4.4rem; align-items: center; gap: 2px; }
+  .linkCard { gap: var(--tea-space-1); padding-inline: var(--tea-space-1); overflow-wrap: normal; }
+  .linkName { font-size: var(--tea-text-sm); }
+  .linkCard .linkPoints { min-width: 34px; padding-inline: 2px; }
+  .linkNote { display: none; }
+  .word[data-long] .tiles { --w: 21px; gap: 2px; }
+  .word[data-small] .tiles, .group { --small-tile-width: 28px; }
+  .lesson .linkPoints { font-size: var(--tea-text-xl); padding-block: 0; }
+  .lesson .idea { margin-top: var(--tea-space-1); font-size: var(--tea-text-md); }
+  .versus { margin-top: var(--tea-space-1); }
+  .versus li { grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: var(--tea-space-1); }
+  .versus li > .word { grid-column: 1 / -1; }
+  .versus .linkPoints { min-width: 34px; font-size: var(--tea-text-md); }
+  .versus li > span { font-size: var(--tea-text-xs); }
+  .table { padding: 6px; gap: 6px; }
+  .table > :is([role='status'], [role='alert']) { padding: 6px var(--tea-space-2); }
+  .table > :is([role='status'], [role='alert']) > :first-child:has(svg) { display: none; }
+  .demoWord > .word { flex-direction: row; gap: var(--tea-space-2); }
+  .demoButtons { margin-top: var(--tea-space-1); gap: 6px; }
+  .sum { margin-top: 0; }
+  .sum > div { padding-block: 0; }
+  .sum .total { font-size: var(--tea-text-lg); }
 }

@@ -1,8 +1,8 @@
 // The musical reward for an accepted move of our own (AUDIO-03): what is played, as plain data, so the rules of the music can be tested without any audio.
 // `sound.ts` turns a plan into Web Audio. Everything is tuned to the G/D sound of the existing samples, in the pentatonic scale G A B D E.
 //
-//   base 1  one gentle guzheng tone (correct-1.wav, G4)
-//   base 2  two rising tones (correct-1, then correct-2: G4, D5)
+//   base 1  a soft pluck with a rising jade bell
+//   base 2  two rising plucks followed by a brighter bell
 //   base 3  the guzheng chord (correct-chord.mp3: G/D)
 //   base 4  a bright rising arpeggio with the chord and a fine, short bianzhong bell
 //   ×2      a warmer fullness (an octave below), ×3 that and a bright accent
@@ -72,9 +72,15 @@ export function planReward(info: RewardInfo): RewardPlan {
   const layers: RewardLayer[] = [];
 
   if (tier === 1) {
-    layers.push(sample('c1', 0, 0, 0.6, 0.5, true));
+    layers.push(
+      sample('c1', 0, 0, 0.49, 0.29, true),
+      { kind: 'bell', at: 0.085, freq: NOTE.B4, gain: 0.19, decay: 0.32 },
+    );
   } else if (tier === 2) {
-    layers.push(sample('c1', 0, 0, 0.55, 0.5, true), sample('c2', 0.09, 0, 0.6, 0.5, true));
+    layers.push(
+      sample('c1', 0, 0, 0.36, 0.28, true), sample('c2', 0.075, 0, 0.42, 0.32, true),
+      { kind: 'bell', at: 0.155, freq: NOTE.G5, gain: 0.22, decay: 0.38 },
+    );
   } else if (tier === 3) {
     layers.push(sample('chord', 0, 0, 0.75, 2, true, 1));   // exactly the chord it always was
   } else {
@@ -88,8 +94,8 @@ export function planReward(info: RewardInfo): RewardPlan {
   }
 
   // the time factor: ×2 a warmer fullness (an octave below), ×3 that and a bright accent (a high D)
-  if (info.speedMultiplier >= 2) layers.push(sample('c1', 0, -12, 0.32, 1, false, 0.5));
-  if (info.speedMultiplier >= 3) layers.push(sample('c2', 0.03, 12, 0.26, 0.4, false, 0.15));
+  if (info.speedMultiplier >= 2) layers.push(sample('c1', 0, -12, tier < 3 ? 0.12 : 0.32, tier < 3 ? 0.32 : 1, false, tier < 3 ? 0.12 : 0.5));
+  if (info.speedMultiplier >= 3) layers.push(sample('c2', tier < 3 ? 0.18 : 0.03, 12, tier < 3 ? 0.09 : 0.26, 0.4, false, 0.15));
 
   const mainEnd = Math.max(...layers.map(l => l.at));
 

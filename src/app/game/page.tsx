@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useGameState } from '@/hooks/useGameState';
 import { effectiveChainMode } from '@/lib/features';
-import type { GameMode, VsSubmode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
+import type { GameMode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
 import GameBoard from '@/components/GameBoard';
 import { TeahouseConfirmDialog } from '@/components/teahouse';
 import DictionaryLoading from '@/components/DictionaryLoading';
@@ -20,7 +20,6 @@ function GameContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const mode = (searchParams.get('mode') ?? 'vs-computer') as GameMode;
-  const submode = (searchParams.get('submode') ?? undefined) as VsSubmode | undefined;
   const levelParam = searchParams.get('level');
   const computerLevel = (levelParam ? parseInt(levelParam) : null) as ComputerLevel;
   const timeParam = searchParams.get('time');
@@ -32,10 +31,10 @@ function GameContent() {
   const [offer, setOffer] = useState<ReviewWord[]>([]);
 
   const {
-    dictionaryLoading, status, mode: activeMode, vsSubmode, computerLevel: activeComputerLevel,
+    dictionaryLoading, status, mode: activeMode, computerLevel: activeComputerLevel,
     chainMode: activeChainMode,
     chain, scores, currentPlayer, timeRemaining, isComputerThinking, gameOverReason,
-    lastMoveResult, lives, playerTurnsLeft, firstToXTarget, roundsTotal, turnSeconds,
+    lastMoveResult, lives, turnSeconds,
     submitWord, startGame, resetGame, finishGame,
   } = useGameState();
 
@@ -50,9 +49,9 @@ function GameContent() {
 
   useEffect(() => {
     if (status === 'ready') {
-      startGame(mode, submode, computerLevel, initialTurnSeconds, chainMode);
+      startGame(mode, computerLevel, initialTurnSeconds, chainMode);
     }
-  }, [status, mode, submode, computerLevel, initialTurnSeconds, chainMode, startGame]);
+  }, [status, mode, computerLevel, initialTurnSeconds, chainMode, startGame]);
 
   if (dictionaryLoading || status === 'loading' || status === 'ready') return <DictionaryLoading />;
 
@@ -105,15 +104,11 @@ function GameContent() {
           gameOverReason={gameOverReason}
           lastMoveResult={lastMoveResult}
           mode={mode}
-          vsSubmode={vsSubmode}
           computerLevel={activeComputerLevel}
           chainMode={activeChainMode}
           turnSeconds={turnSeconds}
           status={status}
           lives={lives}
-          playerTurnsLeft={playerTurnsLeft}
-          firstToXTarget={firstToXTarget}
-          roundsTotal={roundsTotal}
           onSubmit={submitWord}
           onReset={resetGame}
           onFinish={() => setModal('review')}
