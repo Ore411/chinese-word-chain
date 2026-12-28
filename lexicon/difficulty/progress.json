@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "model": "f191fb054f05bdc990e9051197dafdfff2fbff661ccf1fd64f4d95290863bc08",
+  "counts": {
+    "cedictRows": 122674,
+    "cedict": 119093,
+    "dictionary": 108179,
+    "idioms": 4172,
+    "oldGameLevels": 10366,
+    "unique": 119423
+  },
+  "classified": 119423,
+  "remaining": 0,
+  "groups": {
+    "beginner": 4203,
+    "intermediate": 67368,
+    "advanced": 47852
+  },
+  "gameGroups": {
+    "beginner": 4126,
+    "intermediate": 63690,
+    "advanced": 40363
+  },
+  "levels": {
+    "1": 305,
+    "2": 757,
+    "3": 1111,
+    "4": 1923,
+    "5": 3098,
+    "6": 2890,
+    "7": 801,
+    "8": 419,
+    "9": 357,
+    "7-9": 5626,
+    "groupOnly": 102136
+  },
+  "status": {
+    "inherited": 6055,
+    "provisional": 106124,
+    "ai-reviewed": 7244
+  },
+  "source": {
+    "legacy": 1311,
+    "core": 9063,
+    "semantic": 98113,
+    "calibration": 3685,
+    "review": 517,
+    "semantic-review": 6734
+  },
+  "reviewQueue": 106124,
+  "reviewDisagreements": 7,
+  "chunk": 1000,
+  "validatedBatches": 120,
+  "checksum": "1dccb1929114413b0be8c7d19a930440ea85023226967e0b943256e8535e9689",
+  "shards": [
+    "df53c59650f84f42274fd9573eccf818bcae5ec25f38ee954ae37067bd361cdf",
+    "c28a827ab7e5f7d0e691314538e8ac185db7a263115fa29d4201c49727c5cf71",
+    "480e97a932f45a68a1fb15f1f3b677dd7c019b8d58ff9eb2a5e1182dda483bda",
+    "c442186a0b0fce292cc29d5d6c2a8792a5c80a4ac116119c2fb6f3565bea1083",
+    "da79d4630d99a1f8a0b022a955fb9abed61a3ff425bf27c730fafc0c3b292c85",
+    "c06b861f3735d67b21c80d504d6def0f5cae241c08357a201387e9e66a6b19fa",
+    "65b8c925473f814211b4b3554a8fd417be9d9717cb3fd956de68a9458c6211a2",
+    "07a9426ddfb7015224b1e61fe26d01f8857af3035725b9b9e6b75d469f78231b",
+    "bbf06fccfa8e4062bd68bc9bac7fc0b61af99081a477a755be7715da08dfaaa9",
+    "2005ea1a818eb51111435a4f0ebf60a1a88ca8c2c4e0aaafdb9513fd729b83ca",
+    "e0522db6920f4c063b33a1a56d0448426e2b165e050ea853d7f17a97aa6dd92c",
+    "44fda57d299a57202dfda763ec6ea869b93f269538eafb97157a87f45c6f2748",
+    "e121f57ef8f2767ea3b2161c0d34ea2003e3ef81921b56cfefdf01048774480a",
+    "ed57ef0f7c3d4617bfb1ecf6418362faaeedd12fdb9721af4d7d5c1724110f35",
+    "d4886147c4c979917724a2de4c2ad6c11999aadee05e01211459a7dbaefcb114",
+    "01a4db2c0139264426343905b900115d5d6ce79d8331ab286db98df64157e992"
+  ]
+}

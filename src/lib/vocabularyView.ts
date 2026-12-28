@@ -2,6 +2,7 @@
 // preferences. No React and no storage access except the tiny display-preference key, so it is all unit-tested.
 // The saved words themselves (src/lib/vocabulary.ts) are never changed by anything in here.
 
+import { levels,levelText,type Level } from './difficulty';
 import { definitionSenses } from './definition';
 import { normalizeUmlaut } from './phonetics/spelling';
 
@@ -40,15 +41,13 @@ export function matchesQuery(word: ViewWord, query: string): boolean {
   return pinyin !== '' && normalizePinyin(word.pinyin).includes(pinyin);
 }
 
-export type HskFilter = 'all' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'other';
+export type HskFilter = 'all' | Level | 'other';
 export type SortKey = 'recent' | 'pinyin' | 'hsk';
 
 export const HSK_FILTERS: { value: HskFilter; label: string }[] = [
-  { value: 'all', label: 'All words' },
-  { value: 1, label: 'HSK 1' }, { value: 2, label: 'HSK 2' }, { value: 3, label: 'HSK 3' },
-  { value: 4, label: 'HSK 4' }, { value: 5, label: 'HSK 5' }, { value: 6, label: 'HSK 6' },
-  { value: 7, label: 'HSK 7–9' },
-  { value: 'other', label: 'Other' },
+  { value: 'all', label: 'Any' },
+  ...levels.map(value => ({value,label:levelText(value)})),
+  { value: 'other', label: 'Group only' },
 ];
 
 export const SORT_KEYS: { value: SortKey; label: string }[] = [
@@ -57,8 +56,8 @@ export const SORT_KEYS: { value: SortKey; label: string }[] = [
   { value: 'hsk', label: 'HSK level' },
 ];
 
-/** The HSK level of a word, or null when the word has none (looked up in the project's one HSK list). */
-export type HskLookup = (hanzi: string) => number | null;
+/** A grouped estimate is distinct from every individual level. */
+export type HskLookup = (hanzi: string) => number | '7-9' | null;
 
 export function filterWords<T extends ViewWord>(words: T[], query: string, hsk: HskFilter, hskOf: HskLookup): T[] {
   return words.filter(w => {
@@ -75,7 +74,10 @@ export function sortWords<T extends ViewWord>(words: T[], key: SortKey, hskOf: H
   const byPinyin = (a: T, b: T) => normalizePinyin(a.pinyin).localeCompare(normalizePinyin(b.pinyin), 'en') || a.hanzi.localeCompare(b.hanzi, 'zh');
   if (key === 'pinyin') return copy.sort(byPinyin);
   if (key === 'hsk') {
-    const rank = (w: T) => hskOf(w.hanzi) ?? 99;
+    const rank = (w: T) => {
+      const level = hskOf(w.hanzi);
+      return level === '7-9' ? 10 : level ?? 99;
+    };
     return copy.sort((a, b) => rank(a) - rank(b) || byPinyin(a, b));
   }
   return copy;

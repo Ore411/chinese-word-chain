@@ -10,3 +10,7 @@ Word data adapted from CC-CEDICT contributors via cedict-json 1.2.0, CC BY-SA 4.
 https://www.mdbg.net/chinese/dictionary?page=cc-cedict
 Levels are MandoMino estimates. No official HSK endorsement. Example sentences
 were written for MandoMino, not taken from the frequency corpus.
+
+The MandoMino v1 difficulty index combines dictionary glosses, learner estimates,
+editorial decisions and UD-derived evidence. Adapted data are shared under CC BY-SA 4.0.
+The 7–9 band is separate from individual estimates. Group-only assignments can be provisional.

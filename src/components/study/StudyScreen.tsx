@@ -1,5 +1,7 @@
 'use client';
 
+import WordLevel from '../vocabulary/WordLevel';
+
 import { useEffect, useRef, useState } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import Image from 'next/image';
@@ -158,6 +160,7 @@ export default function StudyScreen({ store = realStudyStore, initial }: { store
                   <>
                     <p className={styles.pinyin}>{current.pinyin}</p>
                     <p className={styles.meaning}>{formatDefinition(current.meaning)}</p>
+                    <WordLevel word={current.hanzi} className={styles.difficulty} />
                   </>
                 )}
               </div>

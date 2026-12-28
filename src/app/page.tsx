@@ -8,6 +8,7 @@ import Image from 'next/image';
 import MenuMusic from '@/components/MenuMusic';
 import MenuTeaCup from '@/components/menu/MenuTeaCup';
 import ModeTiles, { chainModeDescription } from '@/components/ModeTiles';
+import { groups, groupNames, levels, levelText } from '@/lib/difficulty';
 import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
@@ -81,6 +82,8 @@ const MAIN_PICTURES = ['/art/tile-dragon-gold.webp', '/art/tile-bamboo-panda.web
 
 export default function Home() {
   const router = useRouter();
+  const [trainingLevel, setTrainingLevel] = useState('');
+  const preference = trainingLevel ? '&vocabulary=' + trainingLevel : '';
   const [view, setView] = useState<View>('main');
   useEffect(() => { prepareGameStart(); }, []);
   const [sheet, setSheet] = useState<'howto' | 'settings' | null>(null);
@@ -133,11 +136,11 @@ export default function Home() {
     tiles: [
       RULESET_CHOICE
         ? { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, onSelect: () => go('computer') }
-        : { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame(e, VS_COMPUTER_HREF) },
-      { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo', onLink: e => startGame(e, '/game?mode=solo') },
+        : { label: 'Play vs Computer', src: '/art/tile-tiger.webp', width: 700, height: 840, href: VS_COMPUTER_HREF + preference, onLink: e => startGame(e, VS_COMPUTER_HREF + preference) },
+      { label: 'Solo Practice', src: '/art/tile-mouse.webp', width: 700, height: 840, href: '/game?mode=solo' + preference, onLink: e => startGame(e, '/game?mode=solo' + preference) },
       RULESET_CHOICE
         ? { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, onSelect: () => go('pass') }
-        : { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF, onLink: e => startGame(e, PASS_AND_PLAY_HREF) },
+        : { label: 'Pass & Play', src: '/art/tile-monkeys.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF + preference, onLink: e => startGame(e, PASS_AND_PLAY_HREF + preference) },
     ],
   };
   const stageTarget = view === 'main' ? mainMenu : view === 'online' ? onlineMenu : view === 'training' ? trainingMenu : null;
@@ -163,6 +166,16 @@ export default function Home() {
               {view === 'computer' || view === 'pass' ? 'Training' : 'Main menu'}
             </TeahouseButton>
           </div>
+          {view==='training' && <label className={styles.trainingLevel}>
+            <span>Vocabulary</span>
+            <select aria-label="Training vocabulary" value={trainingLevel} onChange={e=>setTrainingLevel(e.target.value)}>
+              <option value="">All Levels</option>
+              {groups.map(group=><option key={group} value={group}>{groupNames[group]}</option>)}
+              <optgroup label="Estimated HSK">
+                {levels.map(level=><option key={level} value={level}>{levelText(level)}</option>)}
+              </optgroup>
+            </select>
+          </label>}
           <MenuMusic />
         </div>
 
@@ -202,8 +215,8 @@ export default function Home() {
               hint="Challenge the computer. You have 3 lives."
               chainMode={chainMode}
               onChainMode={setChainMode}
-              href={`/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}`}
-              onStart={e => startGame(e, `/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}`)}
+              href={`/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}${preference}`}
+              onStart={e => startGame(e, `/game?mode=vs-computer&submode=lives&time=30&chainMode=${chainMode}${preference}`)}
             />
           )}
 
@@ -213,8 +226,8 @@ export default function Home() {
               hint="Two players share this device and take turns."
               chainMode={chainMode}
               onChainMode={setChainMode}
-              href={`/game?mode=pass-and-play&time=30&chainMode=${chainMode}`}
-              onStart={e => startGame(e, `/game?mode=pass-and-play&time=30&chainMode=${chainMode}`)}
+              href={`/game?mode=pass-and-play&time=30&chainMode=${chainMode}${preference}`}
+              onStart={e => startGame(e, `/game?mode=pass-and-play&time=30&chainMode=${chainMode}${preference}`)}
             />
           )}
         </div>}

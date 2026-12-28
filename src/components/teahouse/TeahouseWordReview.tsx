@@ -1,6 +1,6 @@
 'use client';
 
-import { playedBand } from '../vocabulary/band';
+import WordLevel from '../vocabulary/WordLevel';
 import Link from 'next/link';
 import TeahousePanel from './TeahousePanel';
 import TeahouseScroll from './TeahouseScroll';
@@ -50,7 +50,6 @@ export interface TeahouseWordReviewProps {
 }
 
 function WordCard({ word, saved }: { word: ReviewWordItem; saved?: boolean }) {
-  const band = playedBand(word.hanzi, word.hskLevel);
   return (
     <span className={styles.card}>
       <span className={styles.hanzi} lang="zh-Hans">{word.hanzi}</span>
@@ -60,7 +59,7 @@ function WordCard({ word, saved }: { word: ReviewWordItem; saved?: boolean }) {
         {word.connection && <span className={styles.connection}>{word.connection}</span>}
       </span>
       <span className={styles.tags}>
-        {band && <span className={styles.hsk}>{band}</span>}
+        <WordLevel word={word.hanzi} fallback={word.hskLevel} className={styles.hsk} />
         {saved && <span className={styles.savedTag}>Saved</span>}
         {word.isStart && <span className={styles.startTag}>{word.newChain ? 'New chain' : 'Starting word'}</span>}
       </span>

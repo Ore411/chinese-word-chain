@@ -183,3 +183,56 @@
   .scene[data-stage] .signMain { width: min(39vw, 520px, 50dvh); }
   .scene[data-stage] .menuStage { padding-top: max(5dvh, env(safe-area-inset-top)); }
 }
+
+.trainingLevel {
+  position: relative;
+  margin-inline: auto var(--tea-space-2);
+  width: 9rem;
+  min-width: 0;
+  border: var(--tea-border-gold-thin);
+  border-radius: var(--tea-radius-md);
+  background: var(--tea-wood-grain-soft), linear-gradient(var(--tea-wood-700), var(--tea-wood-900));
+  box-shadow: var(--tea-shadow-wood-button);
+  color: var(--tea-gold-300);
+}
+.trainingLevel span {
+  position: absolute;
+  inset: 3px 0 auto;
+  text-align: center;
+  pointer-events: none;
+  font: 12px/1.2 var(--tea-font-serif);
+}
+.trainingLevel::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: 9px;
+  bottom: 13px;
+  border: solid var(--tea-gold-300);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.trainingLevel select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  height: var(--tea-touch-min);
+  width: 100%;
+  padding: 14px 18px 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--tea-ivory);
+  font: 16px var(--tea-font-serif);
+  cursor: pointer;
+  text-align: center;
+  text-align-last: center;
+}
+.trainingLevel option, .trainingLevel optgroup { color: var(--tea-ink); background: var(--tea-ivory); }
+.trainingLevel:focus-within { outline: 2px solid var(--tea-gold-400); }
+@media (max-width: 360px) {
+  .menuStage .topbar:has(.trainingLevel) { left: 6px; right: 6px; }
+  .trainingLevel { margin-inline: 4px; }
+  .trainingLevel select { font-size: 14px; }
+}

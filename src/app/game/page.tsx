@@ -3,6 +3,7 @@
 import ScorePopup from '@/components/ScorePopup';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { loadDifficulty, parseSelection } from '@/lib/difficulty';
 import { useGameState } from '@/hooks/useGameState';
 import { effectiveChainMode } from '@/lib/features';
 import type { GameMode, ComputerLevel, ChainMode } from '@/hooks/useGameState';
@@ -20,6 +21,7 @@ function GameContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const mode = (searchParams.get('mode') ?? 'vs-computer') as GameMode;
+  const selection = parseSelection(searchParams.get('vocabulary'));
   const levelParam = searchParams.get('level');
   const computerLevel = (levelParam ? parseInt(levelParam) : null) as ComputerLevel;
   const timeParam = searchParams.get('time');
@@ -48,10 +50,20 @@ function GameContent() {
   }
 
   useEffect(() => {
-    if (status === 'ready') {
+    if (status !== 'ready') return;
+    if (!selection) {
       startGame(mode, computerLevel, initialTurnSeconds, chainMode);
+      return;
     }
-  }, [status, mode, computerLevel, initialTurnSeconds, chainMode, startGame]);
+    let active = true;
+    // No clock runs while the optional index loads. A missing asset must never lock the board.
+    const fallback = () => { if (active) startGame(mode,computerLevel,initialTurnSeconds,chainMode); };
+    const timeout = setTimeout(()=>{ fallback(); active=false; },8000);
+    loadDifficulty().then(index=>{
+      if (active) startGame(mode,computerLevel,initialTurnSeconds,chainMode,{selection,index});
+    }, fallback).finally(()=>clearTimeout(timeout));
+    return () => { active=false; clearTimeout(timeout); };
+  }, [status, mode, computerLevel, initialTurnSeconds, chainMode, startGame, selection]);
 
   if (dictionaryLoading || status === 'loading' || status === 'ready') return <DictionaryLoading />;
 

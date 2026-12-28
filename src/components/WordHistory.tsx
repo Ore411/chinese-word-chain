@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatDefinition } from '@/lib/definition';
 import { toToneMarks } from '@/lib/pinyin';
 import type { HistoryItem } from '@/lib/wordHistory';
-import { playedBand } from './vocabulary/band';
+import WordLevel from './vocabulary/WordLevel';
 import MahjongMat from '@/components/MahjongMat';
 import styles from './wordHistory.module.css';
 
@@ -46,7 +46,7 @@ export default function WordHistory({ items, className, finish }: { items: Histo
                     <span className={styles.meaning}>{formatDefinition(item.english, 2)}</span>
                   </span>
                   <span className={styles.meta}>
-                    {playedBand(item.hanzi) && <span>{playedBand(item.hanzi)}</span>}
+                    <WordLevel word={item.hanzi} />
                     {item.start
                       ? <span className={styles.tag}>{START_LABEL[item.start]}</span>
                       : <><span className={styles.by}>{item.by}</span><span className={styles.score}>+{item.score}</span></>}

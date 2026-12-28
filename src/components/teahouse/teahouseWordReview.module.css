@@ -18,17 +18,17 @@
 .item .check > span:nth-of-type(1) { margin-top: 9px; }   /* the box sits beside the characters, not in the middle of a tall card */
 .item .check > span:nth-of-type(2) { min-width: 0; flex: 1; }
 
-/* Phones: the characters on top (with the tags at the right), pinyin, meaning and score underneath, all aligned left.
+/* Phones: the characters on top, pinyin, meaning and level underneath, all aligned left.
    Wider: characters | pinyin and meaning | tags */
-.card { display: grid; min-width: 0; flex: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hanzi tags" "details details"; align-items: center; gap: 2px var(--tea-space-3); padding-block: var(--tea-space-1); }
+.card { display: grid; min-width: 0; flex: 1; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hanzi" "details" "tags"; align-items: center; gap: 2px var(--tea-space-3); padding-block: var(--tea-space-1); }
 .hanzi { grid-area: hanzi; font-size: 32px; font-weight: var(--tea-weight-black); line-height: 1.15; letter-spacing: 0.04em; color: var(--tea-ink); overflow-wrap: anywhere; }
 .details { grid-area: details; display: flex; min-width: 0; flex-direction: column; gap: 1px; }
 .pinyin { font-size: var(--tea-text-md); color: var(--tea-ink-soft); }
 .meaning { font-size: var(--tea-text-sm); line-height: var(--tea-leading-normal); color: var(--tea-ink); overflow-wrap: anywhere; }
 .connection { font-size: var(--tea-text-xs); letter-spacing: var(--tea-tracking-wide); color: var(--tea-gold-800); }
-.tags { grid-area: tags; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+.tags { grid-area: tags; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; }
 .hsk, .savedTag, .startTag { padding: 1px 8px; border-radius: var(--tea-radius-pill); font-size: var(--tea-text-xs); white-space: nowrap; }
-.hsk { border: 1px solid color-mix(in srgb, var(--tea-gold-700) 70%, transparent); background: color-mix(in srgb, var(--tea-gold-500) 16%, transparent); color: var(--tea-ink-soft); }
+.hsk { white-space: normal; overflow-wrap: anywhere; border: 1px solid color-mix(in srgb, var(--tea-gold-700) 70%, transparent); background: color-mix(in srgb, var(--tea-gold-500) 16%, transparent); color: var(--tea-ink-soft); }
 .savedTag { border: 1px solid color-mix(in srgb, var(--tea-jade-600) 60%, transparent); color: var(--tea-jade-700); }
 .startTag { color: var(--tea-ink-soft); }
 

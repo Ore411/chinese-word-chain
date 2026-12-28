@@ -101,7 +101,13 @@
 .reading .level { font-weight: 400; }
 .reading p { padding-inline: var(--tea-space-3); margin: 0; border-inline-start: 2px solid var(--tea-jade-600); }
 .reading p:lang(zh-Hans) { font-family: var(--tea-font-hanzi); font-size: 21px; color: var(--tea-ink); }
-.reading strong { color: var(--tea-jade-700); text-decoration: underline; text-underline-offset: 3px; }
+.reading strong { color: var(--tea-gold-800); text-decoration-color: var(--tea-gold-600); text-decoration: underline; text-underline-offset: 3px; }
 .reading p:lang(zh-Latn) { font-size: var(--tea-text-md); }
 .reading p:last-child { padding-bottom: 4px; }
 .reading .goal { padding-top: 4px; font-style: italic; }
+
+.exampleTitle, .example { grid-column: 1 / -1; }
+.example strong { color: var(--tea-gold-300); text-decoration: underline; text-underline-offset: 3px; }
+.example p:lang(zh-Hans) { font: 22px/1.45 var(--tea-font-hanzi); }
+.example p { margin: 0 0 3px; }
+.details > * { flex-shrink: 0; }

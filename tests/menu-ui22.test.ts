@@ -216,7 +216,7 @@ test('short landscapes, the phone\'s two columns and every function are as they 
   assert.match(page, /onSelect: \(\) => go\('training'\)/);
   assert.match(page, /router\.push\(`\/room\/\$\{randomRoomId\(\)\}`\)/);
   assert.match(page, /setJoining\(true\)/);
-  assert.match(page, /href: VS_COMPUTER_HREF, onLink: e => startGame\(e, VS_COMPUTER_HREF\)/);
+  assert.match(page, /href: VS_COMPUTER_HREF \+ preference, onLink: e => startGame\(e, VS_COMPUTER_HREF \+ preference\)/);
   assert.match(page, /useEffect\(\(\) => \{ prepareGameStart\(\); \}, \[\]\);/);
   assert.match(page, /const BACK_PICTURES = \[/);
   for (const file of ['src/lib/sound.ts', 'src/lib/music.ts', 'src/components/MenuMusic.tsx']) assert.doesNotMatch(read(file), /menuTurn|TILE_TURN|data-stage/, file);

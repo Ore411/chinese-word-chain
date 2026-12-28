@@ -7,6 +7,7 @@ import type { WordEntry, MoveResult, ConnectionType, ChainMode, WordBonusType } 
 import { evaluateMove } from '@/lib/gameRules';
 import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
+import { suggestPractice, type Practice } from '@/lib/practiceVocabulary';
 import { pickComputerMove } from '@/lib/computerPlayer';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type FlowPlayer, type NewChainReason } from '@/lib/newChain';
 import { reachedTarget } from '@/lib/matchGoal';
@@ -72,6 +73,7 @@ export function useGameState() {
   const scoresRef = useRef<[number, number]>([0, 0]);
   const chainModeRef = useRef<ChainMode>('learner');
   const modeRef = useRef<GameMode>('vs-computer');
+  const practiceRef = useRef<Practice | undefined>(undefined);
   const computerLevelRef = useRef<ComputerLevel>(null);
   const currentPlayerRef = useRef<0 | 1>(0);
   const livesRef = useRef<[number, number]>([STARTING_LIVES, STARTING_LIVES]);
@@ -168,7 +170,9 @@ export function useGameState() {
       // The chain cannot go on: a fresh starting word joins the history, nothing else changes (scores, lives, used words, who is next).
       newChain(reason: NewChainReason, next: 0 | 1, chainNow: ChainEntry[], scoresNow: [number, number]) {
         const used = usedSet(chainNow);
-        const word = pickNewChainWord(dictionaryRef.current, used);
+        const dict = dictionaryRef.current;
+        const word = (practiceRef.current && suggestPractice(dict,dict,used,practiceRef.current,true))
+          ?? pickNewChainWord(dict, used);
         if (!word) {
           // Every chain is used up: the game ends in order
           stopTimer();
@@ -190,7 +194,7 @@ export function useGameState() {
       computerMove(afterWord: WordEntry, afterChain: ChainEntry[], afterUsed: Set<string>, afterScores: [number, number]) {
         computerTimerRef.current = null;
         const dict = dictionaryRef.current;
-        const move = pickComputerMove(afterWord, dict, afterUsed, computerLevelRef.current);
+        const move = pickComputerMove(afterWord, dict, afterUsed, computerLevelRef.current, practiceRef.current);
 
         if (!move) {
           // Nothing can follow this word: a dead end that was not caught earlier. A New Chain, no life lost.
@@ -265,7 +269,7 @@ export function useGameState() {
     };
   }, [startTimer, stopTimer, checkGoal]);
 
-  const startGame = useCallback((selectedMode: GameMode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode) => {
+  const startGame = useCallback((selectedMode: GameMode, selectedComputerLevel?: ComputerLevel, selectedTurnSeconds?: number, selectedChainMode?: ChainMode, practice?: Practice) => {
     turnSecondsRef.current = selectedTurnSeconds ?? TURN_SECONDS;
     setTurnSeconds(turnSecondsRef.current);
     playGameStartIfNew();
@@ -273,7 +277,8 @@ export function useGameState() {
     setChainMode(cm);
     chainModeRef.current = cm;
     const dict = dictionaryRef.current;
-    const startWord = pickOpeningWord(dict);
+    practiceRef.current = practice;
+    const startWord = (practice && suggestPractice(dict,dict,new Set(),practice,true)) ?? pickOpeningWord(dict);
     // Without a starting word there is nothing to play: the game ends in order instead of starting on a made-up word
     const initialChain: ChainEntry[] = startWord ? [{ word: startWord, playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1 }] : [];
     const initialLives: [number, number] = [STARTING_LIVES, STARTING_LIVES];
@@ -397,6 +402,7 @@ export function useGameState() {
     livesRef.current = [STARTING_LIVES, STARTING_LIVES];
     setComputerLevel(null);
     computerLevelRef.current = null;
+    practiceRef.current = undefined;
     setStatus('ready');
   }, [stopTimer, stopComputer]);
 

@@ -71,3 +71,4 @@
 /* a wide window that is not very tall (a laptop): the paper is short, so the turtle is smaller and the text stays in view */
 @media (min-width: 700px) and (max-height: 900px) { .turtle { width: min(26%, 88px); } .empty { gap: var(--tea-space-2); } }
 @media (prefers-reduced-motion: reduce) { .pinyin, .meaning { animation: none; } }
+.difficulty { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }

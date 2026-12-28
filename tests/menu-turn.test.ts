@@ -131,9 +131,9 @@ test('Play Online uses the same sign and shelf as the main menu; Quick Match sta
 test('Training: sign Training · 练习模式, the three modes with their old destinations, on the shelf; the old grid and its code are gone', () => {
   const page = read('src/app/page.tsx');
   assert.match(page, /key: 'training', depth: 1, label: 'Training', title: SIGN_TITLES\.training\.title, parts: SIGN_TITLES\.training\.parts, chinese: '练习模式',/);
-  assert.match(page, /label: 'Play vs Computer', src: '\/art\/tile-tiger\.webp', width: 700, height: 840, href: VS_COMPUTER_HREF, onLink: e => startGame\(e, VS_COMPUTER_HREF\)/);
-  assert.match(page, /label: 'Solo Practice', src: '\/art\/tile-mouse\.webp', width: 700, height: 840, href: '\/game\?mode=solo', onLink: e => startGame\(e, '\/game\?mode=solo'\)/);
-  assert.match(page, /label: 'Pass & Play', src: '\/art\/tile-monkeys\.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF, onLink: e => startGame\(e, PASS_AND_PLAY_HREF\)/);
+  assert.match(page, /label: 'Play vs Computer', src: '\/art\/tile-tiger\.webp', width: 700, height: 840, href: VS_COMPUTER_HREF \+ preference, onLink: e => startGame\(e, VS_COMPUTER_HREF \+ preference\)/);
+  assert.match(page, /label: 'Solo Practice', src: '\/art\/tile-mouse\.webp', width: 700, height: 840, href: '\/game\?mode=solo' \+ preference, onLink: e => startGame\(e, '\/game\?mode=solo' \+ preference\)/);
+  assert.match(page, /label: 'Pass & Play', src: '\/art\/tile-monkeys\.webp', width: 700, height: 840, href: PASS_AND_PLAY_HREF \+ preference, onLink: e => startGame\(e, PASS_AND_PLAY_HREF \+ preference\)/);
   // with the ruleset choice switched on, the first and the last tile open the setup pages as before
   assert.match(page, /RULESET_CHOICE\s*\? \{ label: 'Play vs Computer'[^}]*onSelect: \(\) => go\('computer'\)/);
   assert.match(page, /RULESET_CHOICE\s*\? \{ label: 'Pass & Play'[^}]*onSelect: \(\) => go\('pass'\)/);
