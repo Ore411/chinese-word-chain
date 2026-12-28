@@ -11,13 +11,14 @@ import type { ChainEntry, GameMode, GameOverReason, VsSubmode, ComputerLevel, Ch
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
 import { continuationHint } from '@/lib/continuation';
-import { CONNECTION_LABELS, moveBreakdown, type MoveResult } from '@/lib/gameRules';
+import { moveBreakdown, type MoveResult } from '@/lib/gameRules';
+import { linkTitle } from '@/lib/linkCategory';
 
 /** The feedback on the last move, in the shared compact notification: jade and gold for a valid word (with the points on the right), cinnabar for a rejected one. */
 function FeedbackBanner({ result, actor, retry }: { result: MoveResult; actor: string; retry: string }) {
   if (result.valid) {
     return (
-      <MoveFeedback title={`${actor}${CONNECTION_LABELS[result.connectionType]} +${result.baseScore}`} score={result.totalScore}>
+      <MoveFeedback title={`${actor}${linkTitle(result.connectionType, result.baseScore)}`} score={result.totalScore}>
         {moveBreakdown(result.baseScore, result.speedMultiplier, result.totalScore, result.bonusScore, result.bonusType)}
       </MoveFeedback>
     );
@@ -178,7 +179,7 @@ export default function GameBoard({
   const sound = lastMoveResult && !lastMoveResult.valid ? continuationHint(tile.pinyin, tile.lastChar)?.syllable : null;
   const retry = 'Start a word of two or more characters with ' + tile.lastChar + (sound ? ' or the sound ' + sound + ' in any tone.' : '.');
   const notice = currentWord.newChain && !(lastMoveResult && !lastMoveResult.valid)
-    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${CONNECTION_LABELS[ownMove.connectionType]} +${ownMove.baseScore}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType), points: ownMove.totalScore }} />
+    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${linkTitle(ownMove.connectionType, ownMove.baseScore)}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.speedMultiplier, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType), points: ownMove.totalScore }} />
     : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} actor={actor} retry={retry} />;
 
   const seats = (mode === 'solo' ? [0] as const : [0, 1] as const).map(p => ({

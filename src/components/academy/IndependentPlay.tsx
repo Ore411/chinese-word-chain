@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import TeahouseTable from '@/components/TeahouseTable';
 import { TeahouseButton, TeahouseDialog } from '@/components/teahouse';
-import { academyWord, explain, judge } from '@/lib/academy';
+import { academyWord, explainSimply, gloss, judge } from '@/lib/academy';
+import { linkTitle } from '@/lib/linkCategory';
 import { buildHistory } from '@/lib/wordHistory';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import { continuationHint } from '@/lib/continuation';
@@ -49,12 +50,12 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
           return;
         }
         const easy = practiceWord(current,dict,new Set(used));
-        setHint(easy ? 'Try ' + easy.simplified + ' (' + toToneMarks(easy.pinyin) + ', ' + formatDefinition(easy.english,1) + '). Type ' + spelling(easy.pinyin) + ' and press Find.' : 'No move left. Try another start.');
+        setHint(easy ? 'Try ' + easy.simplified + ' (' + toToneMarks(easy.pinyin) + ', ' + (gloss(easy.simplified)?.meaning ?? formatDefinition(easy.english,1)) + '). Type ' + spelling(easy.pinyin) + ' and press Find.' : 'No move left. Try another start.');
         return;
       }
       const result = judge(current,input.trim(),{used,lookup:lookupWord,seconds:15,turnSeconds:30});
       const {entry,move} = result;
-      setFeedback(explain(current,result));
+      setFeedback((move.valid ? linkTitle(move.connectionType,move.baseScore) + '. ' : '') + explainSimply(current,result));
       if (!entry || !move.valid) { setInput(''); return; }
       setChain([...chain,{word:entry,playedBy:'You',score:move.totalScore,assisted:!!hint}]);
       setInput('');setHint('');
@@ -66,7 +67,7 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
   return <>
     <TeahouseTable localPinyin untimed subtitle={'On your own · ' + count + ' / ' + goal}
       seats={[{key:'you',name:'You',active:true,isMe:true,score:chain.reduce((n,e)=>n+e.score,0)}]}
-      current={current} history={buildHistory(chain,()=> 'You')} timeRemaining={15} turnSeconds={30} timerPaused
+      current={current} teachingMeaning={gloss(current.simplified)?.meaning} history={buildHistory(chain,()=> 'You')} timeRemaining={15} turnSeconds={30} timerPaused
       input={input} inputRef={inputRef} inputDisabled={busy || done} placeholder="Chinese or pinyin…"
       onInput={setInput} onKey={e=>{if(e.key==='Enter') void attempt();}} onPlay={()=>void attempt()} onLeave={leave}
       notice={<div className={styles.coach} role="status">

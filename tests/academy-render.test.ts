@@ -25,14 +25,14 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 
 const EXPECT: Record<AcademyView, RegExp> = {
   'menu': /guided match.*Watch the film.*Quick Start.*How characters work.*Matching Rules.*Valid Words.*Scoring.*Match Rules.*Practice.*Phonetics Lab.*All rules.*welcome again/,
-  'rules': /Only the best matching link counts/,
+  'rules': /Only the best matching link counts.*Same Character.*Same Pinyin.*Similar Sound.*One-character Word.*Detailed Explanation.*Similar Sound:/,
   'quick-start': /^(?!.*China.*China).*Which word can follow 中国\?.*国家 guó jiā country.*朋友 péng you friend/,
   'characters': /Chinese characters/,
-  'matching': /Same character · 4 points/,
+  'matching': /Beginner Detailed Explanation.*Same Character .*\+4.*Same Pinyin Tones don&#x27;t matter\. .*\+3.*Similar Sound .*\+2.*One-character Word .*\+1.*Your turn · 1 of 4/,
   'words': /Would the game accept it\?/,
-  'scoring': /Same character 4 No word bonus \+ 0 Speed × 3 Total 12/,
+  'scoring': /Same Character 4 Speed × 3 Total 12/,
   'match': /Solo.*Computer.*Pass &amp; Play.*Online/,
-  'practice': /Question 1 of 10/,
+  'practice': /Beginner Detailed Explanation.*Question 1 of 7/,
   'phonetics': /g uó.*Initial 声母.*Final 韵母.*Tone 声调/,
 };
 
@@ -59,7 +59,7 @@ test('the guided match opens on the real table: first lesson, three words with p
   const router = { push: () => {} } as unknown as AppRouterInstance;
   const html = text(renderToStaticMarkup(h(AppRouterContext.Provider, { value: router }, h(Match))));
   assert.match(html, /Lesson 1 of 6 /);
-  assert.match(html, /Same character\. .*No time limit. Tap a word or type your own/);
+  assert.match(html, /Same Character\. .*No time limit. Tap a word or type your own/);
   assert.match(read('src/components/academy/GuidedMatch.tsx'), /isRight=\{isRight\}/);   // jade is computed from the goal, not from the tap
   assert.match(html, /Continue from/);
   assert.match(html, /生日 shēng rì birthday/);

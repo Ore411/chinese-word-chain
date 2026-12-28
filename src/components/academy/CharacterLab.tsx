@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import { MahjongTile, TeahouseButton } from '@/components/teahouse';
 import { clues, mood, answers, tryLink } from '@/lib/academy/characterClues';
-import { explain } from '@/lib/academy/judge';
+import { linkTitle } from '@/lib/linkCategory';
+import { explainSimply } from '@/lib/academy/judge';
 import { stopSpeaking, speak, useSpeech, SPEECH_PROBLEM_TEXT } from '@/lib/academy/speech';
 import { toToneMarks } from '@/lib/pinyin';
 import styles from './characterLab.module.css';
@@ -33,7 +34,7 @@ export default function CharacterLab() {
           <strong lang="zh-CN">{w.simplified}</strong>{toToneMarks(w.pinyin)}<br/>{w.english}
         </button>)}
       </div>
-      <div role="status">{result && <p>{result.move.valid ? '+'+result.move.baseScore+' link points. ' : 'Try again. '}{explain(mood,result)}</p>}</div>
+      <div role="status">{result && <p>{result.move.valid ? linkTitle(result.move.connectionType, result.move.baseScore) + '. ' : 'Try again. '}{explainSimply(mood,result)}</p>}</div>
       {pick && <TeahouseButton size="sm" onClick={()=>speak(pick)}>Hear {pick}</TeahouseButton>}
     </> : <>
       <p>{item.ask}</p>

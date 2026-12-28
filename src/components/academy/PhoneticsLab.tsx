@@ -145,8 +145,8 @@ function GroupsPart() {
           );
         })}
       </ul>
-      <p>Two different first sounds of one group connect when the endings also fit. y and w are placed by their letter.</p>
-      <MoveCard prev="旅行" next="银行" />
+      <p>Two different first sounds of one group make a <b>Similar Sound</b> when the endings also fit. y and w are placed by their letter.</p>
+      <MoveCard prev="飞机" next="汽车" />
       <MoveCard prev="老师" next="四季" />
     </>
   );

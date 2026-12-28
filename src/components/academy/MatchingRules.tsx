@@ -1,69 +1,105 @@
 'use client';
 
 import { useState } from 'react';
-import { TeahouseChoices } from '@/components/teahouse';
+import { TeahouseButton, TeahouseChoices } from '@/components/teahouse';
 import { ContinuationRule } from '@/components/TeahouseTable';
-import { academyWord, MATCH_LESSONS, type MatchKind } from '@/lib/academy';
+import { academyWord, explainSimply, judge, LINK_DRILLS, MATCH_LESSONS, type Level, type MatchKind } from '@/lib/academy';
 import { continuationHint } from '@/lib/continuation';
-import { Heading, MoveCard, SpeechNote } from './parts';
+import { linkCategoryById, linkTitle } from '@/lib/linkCategory';
+import LinkCards from './LinkCards';
+import { Heading, LevelTabs, useExerciseView, MoveCard, SpeechNote, Verdict, Word, WordChoices } from './parts';
 import { SoundKey } from './SoundKey';
 import styles from './academy.module.css';
 
-/** The kinds of links in the order a player looks for them */
-const STEPS: readonly { title: string; text: string; kinds: readonly MatchKind[] }[] = [
-  { title: '1. Look', text: 'Start with the golden tile, the last character.', kinds: ['character'] },
-  { title: '2. Say it', text: 'No such word? Use the same sound. The tone does not matter.', kinds: ['syllable', 'tone'] },
-  { title: '3. Read the stones', text: 'Still nothing? Use a related sound from the stones.', kinds: ['group'] },
-  { title: 'Good to know', text: 'Short words, and words that do not connect.', kinds: ['single', 'none'] },
-];
-
-/** How to find such a word at the table, in plain words */
-const HOW: Record<MatchKind, string> = {
-  character: 'Think of a word that begins with the golden character. You may not repeat a word, and the golden character alone is not enough.',
-  syllable: 'Say the last syllable aloud. Any other character with this sound can start your word.',
-  tone: 'Ignore the tone mark: shī, shí, shǐ and shì are the same for a link.',
-  group: 'Take a stone from the left of the plus and add a golden ending. The result is the first syllable of your word.',
-  single: 'Only everyday words such as 有 (to have) or 您 (you) work alone. They earn fewer points.',
-  none: 'Check the first syllable: does it have the same sound, or can you build it from the stones? If not, look for another word.',
-};
-
-const lessonOf = (kind: MatchKind) => MATCH_LESSONS.find(l => l.kind === kind)!;
-
-/** Every kind of link, one at a time, with moves the game really judges */
+/** Four cards and four taps for a beginner; the exact rules behind a second tab */
 export default function MatchingRules() {
-  const [kind, setKind] = useState<MatchKind>('character');
-  const lesson = lessonOf(kind);
-  const before = academyWord(lesson.moves[0].prev);
-  const hint = kind === 'group' ? continuationHint(before.pinyin, before.lastChar) : null;
+  const [level, setLevel] = useState<Level>('beginner');
   return (
     <>
-      <p>Look for your next word in this order. The first steps earn the most points. Tap a kind of link to see it.</p>
-      {STEPS.map(step => (
-        <div key={step.title}>
-          <p><b>{step.title}.</b> {step.text}</p>
-          <TeahouseChoices label={step.title} value={step.kinds.includes(kind) ? kind : null} onChange={setKind} options={step.kinds.map(k => ({ value: k, label: lessonOf(k).title }))} />
+      <LevelTabs value={level} onChange={setLevel} />
+      <SpeechNote />
+      {level === 'beginner' ? <Basics /> : <Details />}
+    </>
+  );
+}
+
+function Basics() {
+  return (
+    <>
+      <p>The end of one word meets the start of the next. The best match counts. Tap a word to hear it.</p>
+      <LinkCards />
+      <Drills />
+    </>
+  );
+}
+
+/** One question for each kind of link */
+function Drills() {
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const { question, feedback } = useExerciseView(at, picked);
+  const go = (to: number) => { setAt(to); setPicked(null); };
+  if (at === LINK_DRILLS.length) {
+    return (
+      <div ref={question} tabIndex={-1} role="status">
+        <Verdict right>All four links found!</Verdict>
+        <TeahouseButton size="sm" variant="secondary" onClick={() => go(0)}>Try again</TeahouseButton>
+      </div>
+    );
+  }
+  const drill = LINK_DRILLS[at];
+  const before = academyWord(drill.prev);
+  const judged = picked ? judge(before, picked) : null;
+  return (
+    <section className={styles.drill} aria-label="Your turn">
+      <div ref={question} tabIndex={-1}><Heading>Your turn · {at + 1} of {LINK_DRILLS.length}</Heading></div>
+      <p>{drill.ask}</p>
+      <Word key={at} word={drill.prev} mark="last" sound={false} />
+      <WordChoices label={drill.ask} words={drill.choices} picked={picked} isRight={word => judge(before, word).move.valid} onPick={setPicked} />
+      <div ref={feedback}>
+        <div role="status">
+          {judged && (
+            <>
+              <Verdict right={judged.move.valid}>{judged.move.valid ? linkTitle(judged.move.connectionType, judged.move.baseScore) : 'Try another one'}</Verdict>
+              <p className={styles.why}>{explainSimply(before, judged)}</p>
+            </>
+          )}
         </div>
-      ))}
+        {judged?.move.valid && <TeahouseButton size="sm" onClick={() => go(at + 1)}>{at + 1 === LINK_DRILLS.length ? 'Finish' : 'Next'}</TeahouseButton>}
+      </div>
+    </section>
+  );
+}
+
+const kindName = (kind: MatchKind) => (kind === 'none' ? 'No connection' : linkCategoryById(kind).name);
+
+/** The exact rule of every kind, with moves the game really judges */
+function Details() {
+  const [kind, setKind] = useState<MatchKind>('character');
+  const lesson = MATCH_LESSONS.find(l => l.kind === kind)!;
+  const before = academyWord(lesson.moves[0].prev);
+  const hint = kind === 'similar' ? continuationHint(before.pinyin, before.lastChar) : null;
+  return (
+    <>
+      <TeahouseChoices label="Kinds of links" value={kind} onChange={setKind} options={MATCH_LESSONS.map(l => ({ value: l.kind, label: kindName(l.kind) }))} />
       <section aria-live="polite" key={kind}>
-        <Heading>{lesson.title}</Heading>
+        <Heading>{kindName(kind)}</Heading>
         <p>{lesson.idea}</p>
-        <p className={styles.gameRule}><b>How to find one:</b> {HOW[kind]}</p>
+        {kind === 'similar' && (
+          <>
+            <SoundKey />
+            <p>The <b>initial</b> is the consonant at the start of a syllable, the <b>final</b> is everything after it. A <b>game group</b> is a set of initials that MandoMino treats as related. See the Phonetics Lab for all groups and close pairs.</p>
+          </>
+        )}
         {hint && (
           <>
             <p>After <span lang="zh-CN">{before.simplified}</span> the table shows these stones:</p>
             <div className={styles.table}><ContinuationRule hint={hint} /></div>
           </>
         )}
-        {kind !== 'character' && (
-          <>
-            <SoundKey />
-            <p>The <b>initial</b> is the consonant at the start of a syllable, the <b>final</b> is everything after it. In <i>xíng</i>, x is the initial and ing the final. A <b>game group</b> is a set of initials that MandoMino treats as related.</p>
-          </>
-        )}
         {lesson.moves.map(m => <MoveCard key={m.prev + m.next} prev={m.prev} next={m.next} />)}
       </section>
-      <SpeechNote />
-      <p>Only the best link counts. The points shown are for the link. A word bonus and your speed come on top; see Scoring.</p>
+      <p>Only the best link counts. A word bonus and your speed come on top; see Scoring.</p>
     </>
   );
 }

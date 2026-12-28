@@ -1,5 +1,6 @@
 'use client';
 
+import LinkCards from '@/components/academy/LinkCards';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   TeahouseScreen, TeahousePanel, TeahouseButton, TeahouseInput, TeahouseCodeInput, TeahouseSeats, TeahouseDialog, TeahouseConfirmDialog, TeahouseNotification, TeahousePlayerRow,
@@ -24,7 +25,7 @@ const COLOURS: { group: string; names: string[] }[] = [
 ];
 const TYPE = [
   ['--tea-text-display', 'Display 44', '蛮多接龙'], ['--tea-text-3xl', 'Heading 32', 'Chinese Word Chain'], ['--tea-text-2xl', 'Title 26', 'Play vs Computer'],
-  ['--tea-text-xl', 'Section 22', 'Related initial · 火车'], ['--tea-text-lg', 'Large 18', 'Type a Chinese word…'], ['--tea-text-md', 'Body 16', 'Each word must start with a character that connects.'],
+  ['--tea-text-xl', 'Section 22', 'Similar Sound · 火车'], ['--tea-text-lg', 'Large 18', 'Type a Chinese word…'], ['--tea-text-md', 'Body 16', 'Each word must start with a character that connects.'],
   ['--tea-text-sm', 'Small 14', 'Hold the globe key to switch keyboards'], ['--tea-text-xs', 'Caption 12', 'host · you · 3 lives'],
 ];
 const RADII = ['--tea-radius-sm', '--tea-radius-md', '--tea-radius-lg', '--tea-radius-xl'];
@@ -193,6 +194,9 @@ export default function DesignSystemPreview() {
         </Section>
 
         <AcademyPieces />
+        <Section title="The four kinds of link" note="Names, points and colours for every screen (lib/linkCategory, components/academy/LinkCards). On parchment. A tap says the word; the connecting tiles lean towards each other once, not with reduced motion.">
+          <TeahousePanel variant="parchment" padding="md"><LinkCards /></TeahousePanel>
+        </Section>
 
         <Section title="Room code tiles" note="Four Mahjong tiles, one real field underneath. Type, paste, delete: the golden tile is where the next character goes. Join stays off until all four are filled.">
           <div className={styles.col}>
@@ -217,7 +221,7 @@ export default function DesignSystemPreview() {
 
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
           <div className={styles.col} key={noticeKey}>
-            <TeahouseNotification tone="success" title="Same character +3">(3) × 2 speed = +6 pts</TeahouseNotification>
+            <TeahouseNotification tone="success" title="Same Character +4">4 × 2 speed = +8 pts</TeahouseNotification>
             <TeahouseNotification tone="error" title="Doesn’t connect to the previous word">The word must start with rén, en or a related sound.</TeahouseNotification>
             <TeahouseNotification tone="reward" title="New best word">丁丁炒面 +15</TeahouseNotification>
             <TeahouseNotification tone="info" title="Mei Lin ran out of time">She loses 5 points and a life.</TeahouseNotification>
@@ -234,7 +238,7 @@ export default function DesignSystemPreview() {
               { key: 'c', name: 'Wolfgang Amadeus Mozart', score: 0, active: true, note: 'offline' }, { key: 'd', name: 'You', score: 0, isYou: true, lives: 1 },
             ]} />
             <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
-            <TeahouseNotification compact tone="success" title="Same character +3" trailing="+9">(3) × 3 speed = +9 pts</TeahouseNotification>
+            <TeahouseNotification compact tone="success" title="Same Character +4" trailing="+12">4 × 3 speed = +12 pts</TeahouseNotification>
             <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
           </div>
         </Section>

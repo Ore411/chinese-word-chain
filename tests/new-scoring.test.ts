@@ -177,13 +177,13 @@ test('the review caption names the link, the word bonus if there is one, and the
     const w = real(word);
     return { word: { simplified: w.simplified, pinyin: w.pinyin, english: w.english, wordLength: w.wordLength, isChengyu: w.isChengyu, hskLevel: w.hskLevel }, playedBy: 0, score: 0, connectionType: 'sameCharacter', ...extra };
   };
-  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2, bonusScore: 3, bonusType: 'long' })), 'Same character +4 · Word length +3 · ×2');
-  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2 })), 'Same character +4 · ×2');   // a chain saved before the bonus has none
-  assert.equal(connectionCaption(e('国家', { speedMultiplier: 3 })), 'Same character +4 · ×3');
-  assert.equal(connectionCaption(e('国家')), 'Same character +4');
-  assert.equal(connectionCaption(e('话', { connectionType: 'samePronunciation', score: 3 })), 'Same pronunciation +1');
-  assert.equal(connectionCaption(e('您', { connectionType: 'relatedInitial', score: 2, speedMultiplier: 2 })), 'Same group + final +1 · ×2');
-  assert.equal(connectionCaption(e('耳机', { connectionType: 'differentTone', speedMultiplier: 1 })), 'Different tone +3 · ×1');
+  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2, bonusScore: 3, bonusType: 'long' })), 'Same Character +4 · Word length +3 · ×2');
+  assert.equal(connectionCaption(e('国家图书馆', { speedMultiplier: 2 })), 'Same Character +4 · ×2');   // a chain saved before the bonus has none
+  assert.equal(connectionCaption(e('国家', { speedMultiplier: 3 })), 'Same Character +4 · ×3');
+  assert.equal(connectionCaption(e('国家')), 'Same Character +4');
+  assert.equal(connectionCaption(e('话', { connectionType: 'samePronunciation', score: 3 })), 'One-character Word +1');
+  assert.equal(connectionCaption(e('您', { connectionType: 'relatedInitial', score: 2, speedMultiplier: 2 })), 'One-character Word +1 · ×2');
+  assert.equal(connectionCaption(e('耳机', { connectionType: 'differentTone', speedMultiplier: 1 })), 'Same Pinyin +3 · ×1');
 });
 
 test('no old numbers are left in the player-facing text or the docs of the rules', () => {

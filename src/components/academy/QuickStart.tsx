@@ -4,9 +4,10 @@ import { useRef, useState } from 'react';
 import { TeahouseButton } from '@/components/teahouse';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { ContinuationRule } from '@/components/TeahouseTable';
-import { academyWord, explain, FINDING_STEPS, FINDING_WORD, gloss, judge, QUICK_LENGTH, QUICK_START, QUICK_STEPS } from '@/lib/academy';
+import { academyWord, explainSimply, FINDING_STEPS, FINDING_WORD, gloss, judge, QUICK_LENGTH, QUICK_START, QUICK_STEPS } from '@/lib/academy';
 import { continuationHint } from '@/lib/continuation';
 import { MOVE_ERROR_TEXT } from '@/lib/gameRules';
+import { linkTitle } from '@/lib/linkCategory';
 import { Heading, Pager, SpeechNote, Verdict, Word, WordChoices } from './parts';
 import styles from './academy.module.css';
 
@@ -62,7 +63,7 @@ function BuildPart() {
           <div role="status">
             {judged && picked && (
               <>
-                <p className={styles.why}><b>{judged.move.valid ? 'Yes!' : 'Not this one.'}</b> {judged.move.valid ? explain(before, judged) : `Look for ${before.lastChar} at the front of a word.`}</p>
+                <p className={styles.why}><b>{judged.move.valid ? 'Yes!' : 'Not this one.'}</b> {judged.move.valid ? explainSimply(before, judged) : `Look for ${before.lastChar} at the front of a word.`}</p>
                 {judged.move.valid && <TeahouseButton size="sm" onClick={() => show([...chain, picked])}>Place {picked}</TeahouseButton>}
               </>
             )}
@@ -97,6 +98,7 @@ function FindPart() {
   const step = FINDING_STEPS[at];
   const fits = (word: string) => { const { move } = judge(before, word); return move.valid && step.links.some(link => link === move.connectionType); };
   const right = picked !== null && fits(picked);
+  const judged = picked ? judge(before, picked) : null;
   const last = at === FINDING_STEPS.length - 1;
   return (
     <>
@@ -108,13 +110,13 @@ function FindPart() {
         <Heading>{step.title}</Heading>
         <p>{step.text}</p>
         {step.id === 'stones' && (
-          <p>{hint.units.flatMap(u => u.finals.flatMap(final => u.initials.map(initial => `${initial} + ${final} = ${initial}${final}`))).join(', ')}. The heading names the sound group.</p>
+          <p>{hint.units.flatMap(u => u.finals.flatMap(final => u.initials.map(initial => `${initial} + ${final} = ${initial}${final}`))).join(', ')}</p>
         )}
         <p><b>{step.ask}</b></p>
         <WordChoices label={step.ask} words={step.choices} picked={picked} isRight={fits} onPick={setPicked} />
         <div role="status">
-          {picked && <p className={styles.why}><b>{right ? 'Yes!' : 'Not this one.'}</b> {explain(before, judge(before, picked))}</p>}
-          {right && last && <p>Look, listen, stones: that is the whole trick. Even without knowing {FINDING_WORD}, you can go on.</p>}
+          {judged && <><Verdict right={right}>{right ? linkTitle(judged.move.connectionType, judged.move.baseScore) : 'Not this one'}</Verdict><p className={styles.why}>{explainSimply(before, judged)}</p></>}
+          {right && last && <p>Look, listen, read the stones: that is the whole trick.</p>}
         </div>
       </div>
       <div className={styles.buttons}>
@@ -141,7 +143,7 @@ function StuckPart() {
       <Heading>Two moves never work</Heading>
       <ul className={styles.list}>
         <li><b>The same word again.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{FINDING_WORD}</span>. The game says: “{MOVE_ERROR_TEXT[again]}”. Every word counts once per game.</li>
-        <li><b>Only the last character.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{before.lastChar}</span> alone. Add something to it: <span lang="zh-CN">机会</span> (jīhuì, opportunity).</li>
+        <li><b>Only the last character.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{before.lastChar}</span> alone. Add something to it: <span lang="zh-CN">机场</span> (jīchǎng, airport).</li>
       </ul>
     </>
   );

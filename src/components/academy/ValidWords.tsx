@@ -4,26 +4,26 @@ import { useState } from 'react';
 import { TeahouseChoices } from '@/components/teahouse';
 import { MOVE_ERROR_TEXT } from '@/lib/gameRules';
 import { MAX_WORD_LENGTH } from '@/lib/wordLength';
-import { academyWord, gloss, judge, WORD_CASES } from '@/lib/academy';
-import { Heading, Pager, SpeechNote, Verdict, Word } from './parts';
+import { academyWord, gloss, judge, WORD_CASES, type Level } from '@/lib/academy';
+import { Heading, LevelTabs, Pager, SpeechNote, Verdict, Word } from './parts';
 import styles from './academy.module.css';
 
-/** The cases in an order that mixes accepted and refused words, so the answer cannot be guessed from the place in the list */
-const ORDER = [1, 5, 0, 6, 7, 2, 8, 3, 9, 10, 4, 11, 12, 13];
-const CASES = ORDER.map(i => WORD_CASES[i]);
 
-/** Guess whether the game takes a word, then read why. Every reason for a refusal has its example. */
+/** Guess whether the game takes a word, then read why. The everyday cases first; every other reason for a refusal has its example in the Detailed Explanation. */
 export default function ValidWords() {
+  const [level, setLevel] = useState<Level>('beginner');
   const [at, setAt] = useState(0);
   const [guess, setGuess] = useState<'yes' | 'no' | null>(null);
-  const item = CASES[at];
+  const cases = WORD_CASES.filter(c => c.level === level);
+  const item = cases[at];
   const { move } = judge(academyWord(item.prev), item.typed, { used: item.used });
   const verdict = move.valid ? 'yes' : 'no';
   return (
     <>
+      <LevelTabs value={level} onChange={to => { setLevel(to); setAt(0); setGuess(null); }} />
       <p>A word counts when it is <b>one entry of the dictionary</b>, has at most {MAX_WORD_LENGTH} characters, was not played before and connects.</p>
       <Heading>Would the game accept it?</Heading>
-      <div className={styles.moveWords} key={at}>
+      <div className={styles.moveWords} key={level + at}>
         <Word word={item.prev} mark="last" />
         <span className={styles.arrow} aria-hidden="true">→</span>
         {gloss(item.typed) && item.typed.length <= 5 ? <Word word={item.typed} sound={false} /> : <Typed text={item.typed} />}
@@ -42,16 +42,16 @@ export default function ValidWords() {
           </>
         )}
       </div>
-      <Pager name="Word" at={at} count={CASES.length} onGo={to => { setAt(to); setGuess(null); }} />
+      <Pager name="Word" at={at} count={cases.length} onGo={to => { setAt(to); setGuess(null); }} />
       <SpeechNote />
-      <details className={styles.details}>
+      {level === 'detailed' && <details className={styles.details}>
         <summary>See all examples as a list</summary>
         <ul>
           {WORD_CASES.map(c => (
             <li key={c.prev + c.typed}><span lang="zh-CN">{c.prev} → {c.typed}</span> · {c.expects === 'valid' ? 'accepted' : 'refused'} · {c.title}</li>
           ))}
         </ul>
-      </details>
+      </details>}
     </>
   );
 }

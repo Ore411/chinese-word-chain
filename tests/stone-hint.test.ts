@@ -175,7 +175,7 @@ test('the table draws the stones and the option from the engine, in every mode, 
   assert.match(table, /hint\.sameCharacter && \(/);
   assert.match(table, /aria-label=\{sameCharacterLabel\(hint\.sameCharacter\)\}/);
   assert.match(table, /<MahjongTile char=\{hint\.sameCharacter\} small \/>/);
-  assert.match(table, /Same character/);
+  assert.match(table, /Same Character/);
   assert.match(table, /hint\.group \?\? 'Matching final'/);
   assert.match(table, /continuationHint\(current\.pinyin, current\.lastChar\)/);
   assert.match(table, /<ContinuationRule hint=\{hint\} \/>/);

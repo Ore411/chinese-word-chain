@@ -40,6 +40,8 @@ interface Props {
   timerPaused?: boolean;
   turnSeconds: number;
   current: WordEntry;
+  /** Short teaching gloss in the Academy. Regular games show the dictionary senses. */
+  teachingMeaning?: string;
   /** Every earlier word, newest first, without the current one (buildHistory) */
   history: HistoryItem[];
   localPinyin?: boolean;
@@ -117,7 +119,7 @@ export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
       {hint.sameCharacter && (
         <div className={styles.ruleSame} role="group" aria-label={sameCharacterLabel(hint.sameCharacter)}>
           <MahjongTile char={hint.sameCharacter} small />
-          <span className={styles.ruleSameText} aria-hidden="true">Same character<span className={styles.ruleSameMore}> · 2+ syllables · any reading</span></span>
+          <span className={styles.ruleSameText} aria-hidden="true">Same Character<span className={styles.ruleSameMore}> · 2+ syllables · any reading</span></span>
         </div>
       )}
       {hint.note && <span className={styles.ruleNote}>{hint.note}</span>}
@@ -145,7 +147,7 @@ function ContinueBlock({ className, hint, lastChar }: { className: string; hint:
 }
 
 export default function TeahouseTable({
-  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, history,
+  subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, teachingMeaning, history,
   localPinyin, untimed, input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
   // The one setting of the sound effects, shared with the settings sheet; switching it off silences what is playing at once
@@ -193,7 +195,7 @@ export default function TeahouseTable({
               </div>
               <div className={styles.gloss}>
                 <p className={styles.pinyin} lang="zh-Latn-pinyin">{toToneMarks(current.pinyin)}{band && <small className={styles.band} lang="en">{band}</small>}</p>
-                <p className={styles.meaning}>{formatDefinition(current.english, 2)}</p>
+                <p className={styles.meaning}>{teachingMeaning ?? formatDefinition(current.english, 2)}</p>
               </div>
             </div>
             <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} />

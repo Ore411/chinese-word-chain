@@ -8,10 +8,11 @@ import ScorePopup from '@/components/ScorePopup';
 import TeahouseTable from '@/components/TeahouseTable';
 import { TeahouseButton, TeahouseDialog, TeahouseNotification } from '@/components/teahouse';
 import type { ChainEntry } from '@/hooks/useGameState';
-import { academyWord, explain, judge, LESSONS, lessonTimeout, linkLabel, reachesGoal, type Judgement } from '@/lib/academy';
+import { academyWord, explainSimply, judge, LESSONS, lessonTimeout, reachesGoal, type Judgement } from '@/lib/academy';
 import { clockCue } from '@/lib/countdownSound';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import { calcSpeedMultiplier, moveBreakdown, type WordEntry } from '@/lib/gameRules';
+import { linkTitle } from '@/lib/linkCategory';
 import { isSubmitEnter } from '@/lib/ime';
 import { playCountdownTick, playSound, playTileClick, playTimeoutGong } from '@/lib/sound';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
@@ -136,9 +137,9 @@ export default function GuidedMatch() {
 
   const coach = (
     <div className={styles.coach} data-lesson={lesson.id}>
-      <p aria-live="polite"><b>{done ? 'Well done.' : `${lesson.title}.`}</b> {said.kind === 'done' ? explain(said.prev, said.judged) : lesson.task}</p>
+      <p aria-live="polite"><b>{done ? 'Well done.' : `${lesson.title}.`}</b> {said.kind === 'done' ? explainSimply(said.prev, said.judged) : lesson.task}</p>
       {!done && !running && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice points ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
-      {said.kind === 'refused' && <p role="status">{explain(said.prev, said.judged)}</p>}
+      {said.kind === 'refused' && <p role="status">{explainSimply(said.prev, said.judged)}</p>}
       {!done && hints > 0 && <p role="status">Hint: {lesson.hints[hints - 1]}</p>}
     </div>
   );
@@ -152,7 +153,7 @@ export default function GuidedMatch() {
         timeRemaining={lesson.clock ? seconds : CALM_SECONDS}
         timerPaused={!running}
         turnSeconds={TURN}
-        current={current.word}
+        current={current.word} teachingMeaning={gloss(current.word.simplified)?.meaning}
         history={buildHistory(chain, () => 'You')}
         input={input}
         inputRef={inputRef}
@@ -223,8 +224,8 @@ function Notice({ said, other }: { said: Said; other: string }) {
     case 'refused': return <MoveFeedback title={MOVE_ERROR_TEXT[said.judged.move.reason ?? 'no-connection']} />;
     case 'other': return <TeahouseNotification compact title={`${said.judged.entry!.simplified} connects too`}>{other}</TeahouseNotification>;
     case 'done': {
-      const { entry, move } = said.judged;
-      return <MoveFeedback title={`${linkLabel(entry!, move)} +${move.baseScore}`} score={move.totalScore}>{moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}</MoveFeedback>;
+      const { move } = said.judged;
+      return <MoveFeedback title={linkTitle(move.connectionType, move.baseScore)} score={move.totalScore}>{moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}</MoveFeedback>;
     }
   }
 }

@@ -317,7 +317,7 @@ export const WORDS: Word[] = [
  }
 ];
 
-const CONNECTIONS = ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial', 'sameFinal'];
+const CONNECTIONS = ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial'];
 
 /** A chain of `count` played words after a starting word. Players alternate between `players` indexes. */
 export function makeChain(count: number, players: number | string[] = 2): ResultChainEntry[] {

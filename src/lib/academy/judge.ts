@@ -1,5 +1,6 @@
-import { CONNECTION_LABELS, evaluateMove, type InvalidReason, type MoveResult, type WordEntry } from '../gameRules';
+import { evaluateMove, type InvalidReason, type MoveResult, type WordEntry } from '../gameRules';
 import { lookupSubmission } from '../lexicon';
+import { LINK_CATEGORIES, linkCategory } from '../linkCategory';
 import { GROUP_NAMES, firstSyllableOf, initialGroup, initialKey, isNeutralMe, lastSyllableOf, lastSyllableToken, normalizeUmlaut, parseSyllable, similarFinal, syllableGroup, toToneMarks, type Syllable } from '../pinyin';
 import { academyLookup, academyWord } from './dictionary';
 import type { QuizQuestion } from './quiz';
@@ -84,8 +85,9 @@ function whyLinked(prev: WordEntry, next: WordEntry, move: MoveResult): string {
   const right = firstParts(next)?.marked;
   const erhua = connectingIndex(prev) < pinyinTokens(prev).length - 1;
   if (move.connectionType === 'sameCharacter') {
+    // 学生 → 生日: a syllable that only loses its tone (sheng, shēng) is not another reading
     const base = `${prev.simplified} ends with ${prev.lastChar}, and ${next.simplified} starts with it.`;
-    return !erhua && left && right && left !== right ? `${base} The reading changes from ${left} to ${right}, which does not matter here.` : base;
+    return !erhua && left && right && plain(lastSyllableToken(prev.pinyin)) !== plain(pinyinTokens(next)[0]) ? `${base} The reading changes from ${left} to ${right}, which does not matter here.` : base;
   }
   if (!a || !b) return '';
   if (erhua && a.final === b.final && letters(a) === letters(b)) return `The last full syllable of ${prev.simplified} is ${left}, and ${next.simplified} starts with ${right}.`;
@@ -130,9 +132,34 @@ export function explain(prev: WordEntry, { entry, move }: Judgement): string {
   }
 }
 
-/** “Same group + final”, or “One-character word” for a word that scores as one */
-export function linkLabel(entry: WordEntry, move: MoveResult): string {
-  return entry.wordLength === 1 ? 'One-character word' : CONNECTION_LABELS[move.connectionType];
+/** A syllable as a beginner reads it: no tone, ü with its dots */
+const plain = (token: string) => normalizeUmlaut(token.toLowerCase()).replace(/\d/g, '');
+
+/** What connects the two words, side by side: 生 = 生, shi = shi, ji ≈ qi. null when they do not connect. */
+export function linkPair(prev: WordEntry, { entry, move }: Judgement): { left: string; right: string; same: boolean } | null {
+  if (!entry || !move.valid) return null;
+  if (move.connectionType === 'sameCharacter') return { left: prev.lastChar, right: entry.firstChar, same: true };
+  return { left: plain(lastSyllableToken(prev.pinyin)), right: plain(pinyinTokens(entry)[0]), same: move.connectionType !== 'relatedInitial' };
+}
+
+/** The same as `explain`, in the words of a beginner: no initials, finals or groups. The special cases keep their full explanation. */
+export function explainSimply(prev: WordEntry, judged: Judgement): string {
+  const { entry, move } = judged;
+  const pair = linkPair(prev, judged);
+  if (entry && pair) {
+    if (move.connectionType === 'sameCharacter') return `${prev.simplified} ends with ${pair.left}, and ${entry.simplified} starts with it.`;
+    const erhua = connectingIndex(prev) < pinyinTokens(prev).length - 1;
+    if (erhua || prev.lastChar === '么') return explain(prev, judged);
+    const why = pair.same ? `${prev.lastChar} and ${entry.firstChar} are both ${pair.left}. Tones don't matter.` : `${pair.left} and ${pair.right} sound similar.`;
+    return entry.wordLength === 1 ? `${why} One character earns ${move.baseScore} point.` : why;
+  }
+  if (entry && move.reason === 'no-connection') return `${plain(lastSyllableToken(prev.pinyin))} and ${plain(pinyinTokens(entry)[0])} do not connect.`;
+  return explain(prev, judged);
+}
+
+/** “Same Pinyin”, one of the four names every screen uses; '' for a refused move */
+export function linkLabel(move: MoveResult): string {
+  return linkCategory(move.connectionType, move.baseScore)?.name ?? '';
 }
 
 // ── The practice questions ────────────────────────────────────────────────────
@@ -159,7 +186,7 @@ export function quizOptions(q: QuizQuestion): QuizOption[] {
       const prev = academyWord(q.prev);
       return q.options.map(label => {
         const judged = judge(prev, label);
-        return { label, right: judged.move.valid === (q.kind === 'next'), feedback: explain(prev, judged) };
+        return { label, right: judged.move.valid === (q.kind === 'next'), feedback: (q.level === 'beginner' ? explainSimply : explain)(prev, judged) };
       });
     }
     case 'final': {
@@ -180,10 +207,19 @@ export function quizOptions(q: QuizQuestion): QuizOption[] {
         return { label, right, feedback: right ? `${q.initial} and ${label} are both in the game group ${name(label)}.` : `${label} is in the group ${name(label)}, but ${q.initial} is in ${name(q.initial)}.` };
       });
     }
+    case 'rule': {
+      const prev = academyWord(q.prev);
+      const judged = judge(prev, q.next);
+      const answer = linkLabel(judged.move);
+      return LINK_CATEGORIES.map(({ name }) => {
+        const right = name === answer;
+        return { label: name, right, feedback: right ? `${explainSimply(prev, judged)} That earns ${judged.move.baseScore} points.` : `Compare the end of ${q.prev} with the start of ${q.next}: first the characters, then the sounds.` };
+      });
+    }
     case 'score': {
-      const { entry, move } = judge(academyWord(q.prev), q.next, { seconds: q.seconds });
+      const { move } = judge(academyWord(q.prev), q.next, { seconds: q.seconds });
       const sum = move.bonusScore > 0 ? `(${move.baseScore} + ${move.bonusScore})` : `${move.baseScore}`;
-      const steps = `${entry ? linkLabel(entry, move) : 'Link'} ${move.baseScore}${move.bonusScore > 0 ? `, word bonus ${move.bonusScore}` : ''}, and ×${move.speedMultiplier} with ${q.seconds} of 30 seconds left: ${sum} × ${move.speedMultiplier} = ${move.totalScore}.`;
+      const steps = `${linkLabel(move)} ${move.baseScore}${move.bonusScore > 0 ? `, word bonus ${move.bonusScore}` : ''}, and ×${move.speedMultiplier} with ${q.seconds} of 30 seconds left: ${sum} × ${move.speedMultiplier} = ${move.totalScore}.`;
       return q.options.map(points => ({ label: String(points), right: points === move.totalScore, feedback: steps }));
     }
   }

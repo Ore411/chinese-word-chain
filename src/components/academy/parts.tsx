@@ -1,19 +1,42 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { MahjongTile, TeahouseButton, TeahouseChoices, TeahouseIcon } from '@/components/teahouse';
 import { MOVE_ERROR_TEXT, moveBreakdown } from '@/lib/gameRules';
 import type { WordEntry } from '@/lib/gameRules';
-import { academyLookup, academyWord, connectingIndex, explain, gloss, judge, linkLabel, pinyinTokens, syllableParts, type JudgeOptions } from '@/lib/academy';
+import { academyLookup, academyWord, connectingIndex, explain, gloss, judge, linkLabel, pinyinTokens, syllableParts, type JudgeOptions, type Level } from '@/lib/academy';
+import { linkTitle } from '@/lib/linkCategory';
 import { speak, SPEECH_PROBLEM_TEXT, useSpeech } from '@/lib/academy/speech';
 import { toToneMarks } from '@/lib/pinyin';
 import styles from './academy.module.css';
 
 // The pieces every chapter is built from: a word with its pinyin and meaning, a move with its verdict, words to choose from, and the listen button.
 
+/** Reveal newly inserted feedback inside the scrollable dialog. Opening a chapter leaves the reader at the top. */
+export function useExerciseView(at: number, picked: string | null) {
+  const question = useRef<HTMLDivElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const previous = useRef(at);
+  useEffect(() => {
+    if (picked !== null) {
+      feedback.current?.scrollIntoView({ block: 'nearest' });
+    } else if (previous.current !== at) {
+      question.current?.focus({ preventScroll: true });
+      question.current?.scrollIntoView({ block: 'nearest' });
+    }
+    previous.current = at;
+  }, [at, picked]);
+  return { question, feedback };
+}
+
 /** One heading inside a chapter */
 export function Heading({ children }: { children: ReactNode }) {
   return <h3 className={styles.heading}>{children}</h3>;
+}
+
+/** The two depths of a chapter. It always opens on Beginner; the rest is one tap away. */
+export function LevelTabs({ value, onChange }: { value: Level; onChange: (level: Level) => void }) {
+  return <TeahouseChoices label="How much detail" value={value} onChange={onChange} options={[{ value: 'beginner', label: 'Beginner' }, { value: 'detailed', label: 'Detailed Explanation' }]} />;
 }
 
 /** Says a word aloud, on a tap only. The label names the word, so a list of these stays clear for screen readers. */
@@ -90,7 +113,7 @@ export function MoveCard({ prev, next, options, full = false }: { prev: string; 
       </div>
       <Verdict right={move.valid}>
         {move.valid && entry
-          ? `${linkLabel(entry, move)} · ${full ? moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType) : `${move.baseScore} ${move.baseScore === 1 ? 'point' : 'points'}`}`
+          ? full ? `${linkLabel(move)} · ${moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}` : linkTitle(move.connectionType, move.baseScore)
           : MOVE_ERROR_TEXT[move.reason ?? 'no-connection']}
       </Verdict>
       <p className={styles.why}>{explain(before, judged)}</p>

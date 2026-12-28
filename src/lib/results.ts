@@ -5,7 +5,8 @@
 import { formatDefinition } from './definition';
 import { toToneMarks } from './pinyin';
 import { isVerifiedChengyu } from './chengyu';
-import { CONNECTION_LABELS, WORD_BONUS_LABELS, linkPoints, type ChainMode, type ConnectionType, type WordBonusType } from './gameRules';
+import { WORD_BONUS_LABELS, type ChainMode, type WordBonusType } from './gameRules';
+import { playedLinkTitle } from './linkCategory';
 
 export type ResultTone = 'victory' | 'defeat' | 'draw' | 'practice';
 
@@ -149,7 +150,7 @@ export interface ReviewWord {
   isStart: boolean;
   /** A starting word the game chose after the first one: the history marks it as a New Chain */
   newChain?: boolean;
-  /** Why this word scored, for example "Same character +3" */
+  /** Why this word scored, for example "Same Character +4" */
   connection: string | null;
 }
 
@@ -157,12 +158,11 @@ export function shortMeaning(english: string, n = 2): string {
   return formatDefinition(english, n);
 }
 
-/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time factor ("Same character +4 · Chengyu +2 · ×2"). */
+/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time factor ("Same Character +4 · Chengyu +2 · ×2"). */
 export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
   void _chainMode;
-  const type = entry.connectionType as ConnectionType;
-  if (!entry.connectionType || !CONNECTION_LABELS[type]) return null;
-  let text = `${CONNECTION_LABELS[type]} +${linkPoints(type, entry.word.wordLength)}`;
+  let text = playedLinkTitle(entry.connectionType, entry.word.wordLength);
+  if (!text) return null;
   const bonusType = entry.bonusType as Exclude<WordBonusType, 'none'>;
   if (entry.bonusScore && entry.bonusScore > 0 && WORD_BONUS_LABELS[bonusType]) text += ` · ${WORD_BONUS_LABELS[bonusType]} +${entry.bonusScore}`;
   if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;

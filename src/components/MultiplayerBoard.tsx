@@ -7,7 +7,8 @@ import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
-import { moveBreakdown, CONNECTION_LABELS, linkPoints, type ConnectionType } from '@/lib/gameRules';
+import { moveBreakdown, linkPoints, type ConnectionType } from '@/lib/gameRules';
+import { linkTitle } from '@/lib/linkCategory';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
@@ -97,10 +98,10 @@ export default function MultiplayerBoard({
   // the word bonus the server added (GAME-11); a move saved before it has none
   const bonus = scored?.bonusScore ?? 0;
   const bonusType = scored?.bonusType ?? 'none';
-  const success = scored !== undefined && scored.playedBy !== 'start' &&
-    connection !== 'invalid' && Object.hasOwn(CONNECTION_LABELS, connection);
+  const link = linkTitle(connection, points);
+  const success = scored !== undefined && scored.playedBy !== 'start' && link !== '';
 
-  const scoreTitle = scored && success ? `${nameOf(scored.playerIndex)} · ${CONNECTION_LABELS[connection as ConnectionType]} +${points}` : '';
+  const scoreTitle = scored && success ? `${nameOf(scored.playerIndex)} · ${link}` : '';
   return (
     <TeahouseTable
       subtitle={`Table ${roomId.toUpperCase()} · ${turnSeconds}s per move${targetScore ? ` · first to ${targetScore}` : ''}`}

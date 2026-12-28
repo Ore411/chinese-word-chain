@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { evaluateMove, CHENGYU_BONUS_POINTS, LENGTH_BONUS_POINTS, LONG_BONUS_POINTS, type WordEntry } from '../src/lib/gameRules';
+import { evaluateMove, LENGTH_BONUS_POINTS, LONG_BONUS_POINTS, type WordEntry } from '../src/lib/gameRules';
 import { continuationHint } from '../src/lib/continuation';
-import { FINDING_STEPS, FINDING_WORD, judge, LESSONS, ONBOARDING_MOVE_NAMES, ONBOARDING_MOVES } from '../src/lib/academy';
+import { FINDING_STEPS, FINDING_WORD, judge, LESSONS } from '../src/lib/academy';
 import { academyLookup, academyWord } from '../src/lib/academy/dictionary';
 import { gloss } from '../src/lib/academy/gloss';
 
@@ -29,23 +29,18 @@ test('repeating the word and copying only its last character are refused', () =>
   const start = academyWord(FINDING_WORD);
   assert.equal(judge(start, FINDING_WORD).move.reason, 'already-used');
   assert.equal(judge(start, start.lastChar, { lookup: w => byWord.get(w) }).move.valid, false);
-  assert.equal(judge(start, '机会').move.valid, true);
+  assert.equal(judge(start, '机场').move.valid, true);
 });
 
 test('the hints name exactly the syllables the stones allow', () => {
-  assert.deepEqual([...spellings('旅行')].sort(), ['jin', 'jing', 'qin', 'qing', 'xin', 'xing', 'yin', 'ying']);
-  for (const s of spellings('旅行')) if (s !== 'xing') assert.match(lesson('group').hints[0], new RegExp(`\\b${s}\\b`));
+  assert.equal(lesson('group').start, '今天');
+  for (const s of spellings('今天')) if (s !== 'tian') assert.match(lesson('group').hints[0], new RegExp(`\\b${s}\\b`), s);
   for (const [id, word] of [['single', '朋友'], ['clock', '飞机']] as const) {
     assert.equal(lesson(id).start, word);
     for (const s of spellings(word)) assert.match(lesson(id).hints[0], new RegExp(`\\b${s}\\b`), `${id}: ${s}`);
   }
   const [bonus] = lesson('bonus').hints;
-  assert.ok(bonus.includes(`earn ${LENGTH_BONUS_POINTS} extra point`) && bonus.includes(`five or more earn ${LONG_BONUS_POINTS}`) && bonus.endsWith(`earns ${CHENGYU_BONUS_POINTS}.`), bonus);
-});
-
-test('the three moves of the welcome are in the order of the strategy', () => {
-  assert.deepEqual(ONBOARDING_MOVES.map(m => judge(academyWord(m.prev), m.next).move.connectionType), ['sameCharacter', 'differentTone', 'relatedInitial']);
-  assert.equal(ONBOARDING_MOVE_NAMES.length, ONBOARDING_MOVES.length);
+  assert.ok(bonus.includes(`earn ${LENGTH_BONUS_POINTS} extra point`) && bonus.includes(`five or more earn ${LONG_BONUS_POINTS}`), bonus);
 });
 
 test('Quick Start names both ways to enter a word and keeps the Chinese keyboard for online games', () => {

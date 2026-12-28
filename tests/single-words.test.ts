@@ -61,7 +61,7 @@ test('human and computer moves exclude copies, repeats and unrelated sounds', ()
 test('one-character points survive results, review and ranking', () => {
   const chain = [{ word: get('话'), playedBy: 0, score: 1, connectionType: 'samePronunciation' }];
   assert.equal(deriveResultStats(chain).chainScore, 1);
-  assert.equal(reviewWords(chain)[0].connection, 'Same pronunciation +1');
+  assert.equal(reviewWords(chain)[0].connection, 'One-character Word +1');
   assert.equal(rankPlayers([{ id: 'a', name: 'A', score: 10 }, { id: 'b', name: 'B', score: 10.5 }]).winnerId, 'b');
 });
 

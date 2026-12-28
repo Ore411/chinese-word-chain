@@ -1,7 +1,8 @@
-import { MATCH_LESSONS, QUICK_START, QUICK_STEPS, SCORING_MOVES, WORD_CASES } from './examples';
+import { BONUS_MOVES, LINK_DRILLS, LINK_EXAMPLES, MATCH_LESSONS, QUICK_START, QUICK_STEPS, SCORING_MOVES, WORD_CASES } from './examples';
 import { LESSONS } from './guidedMatch';
+import { listening } from './listening';
 import { DEMO_CHAINS } from './matchDemo';
-import { ONBOARDING_MOVES, ONBOARDING_SCORE } from './onboarding';
+import { FINDING_STEPS, FINDING_WORD, ONBOARDING_SCORE } from './onboarding';
 import { ANATOMY_WORD, CLOSE_FINAL_MOVES, FINAL_FAMILIES, GLIDES, NO_INITIAL_WORDS, SOUND_FAMILIES, SPECIAL_RULES, TONE_WORDS } from './phonetics';
 import { QUIZ } from './quiz';
 
@@ -17,8 +18,13 @@ export function academyWordList(): string[] {
   for (const l of MATCH_LESSONS) addMoves(l.moves);
   for (const c of WORD_CASES) add(c.prev, c.typed, ...(c.used ?? []));
   add('文明', '明天');
+  add('年轻人');   // one more long word that follows 商店 in the bonus lesson
+  for (const l of listening) add(l.target, ...l.options);
   addMoves(SCORING_MOVES);
-  addMoves(ONBOARDING_MOVES);
+  addMoves(BONUS_MOVES);
+  addMoves(Object.values(LINK_EXAMPLES));
+  for (const d of LINK_DRILLS) add(d.prev, ...d.choices);
+  add(FINDING_WORD, ...FINDING_STEPS.flatMap(s => s.choices));
   addMoves([ONBOARDING_SCORE]);
   for (const f of SOUND_FAMILIES) add(...Object.values(f.words));
   for (const g of GLIDES) add(...g.words);
@@ -29,7 +35,7 @@ export function academyWordList(): string[] {
   for (const q of QUIZ) {
     if ('prev' in q) add(q.prev);
     if (q.kind === 'next' || q.kind === 'invalid') add(...q.options);
-    if (q.kind === 'score') add(q.next);
+    if (q.kind === 'score' || q.kind === 'rule') add(q.next);
   }
   for (const chain of DEMO_CHAINS) add(...chain);
   for (const l of LESSONS) add(l.start, ...l.choices);

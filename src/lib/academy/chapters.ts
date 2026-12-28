@@ -14,12 +14,12 @@ export interface Chapter {
 export const CHAPTERS: readonly Chapter[] = [
   { id: 'quick-start', tile: '入', title: 'Quick Start', text: 'Build your first chain in a minute' },
   { id: 'characters', tile: '字', title: 'How characters work', text: 'Small puzzles about the shapes and their clues' },
-  { id: 'matching', tile: '接', title: 'Matching Rules', text: 'Every way two words connect' },
+  { id: 'matching', tile: '接', title: 'Matching Rules', text: 'Four ways to connect two words' },
   { id: 'words', tile: '词', title: 'Valid Words', text: 'Which words count and why' },
   { id: 'scoring', tile: '分', title: 'Scoring', text: 'Links, bonuses and speed' },
   { id: 'match', tile: '局', title: 'Match Rules', text: 'Turns, lives and winning' },
-  { id: 'practice', tile: '练', title: 'Practice', text: 'Ten short questions' },
-  { id: 'phonetics', tile: '音', title: 'Phonetics Lab', text: 'Hear and see how Mandarin sounds work' },
+  { id: 'practice', tile: '练', title: 'Practice', text: 'Short questions with answers' },
+  { id: 'phonetics', tile: '音', title: 'Phonetics Lab', text: 'Detailed: how Mandarin sounds work' },
 ];
 
 export const ACADEMY_TITLE = 'MandoMino Academy';

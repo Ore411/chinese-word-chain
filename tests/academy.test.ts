@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { calcSpeedMultiplier, CONNECTION_POINTS, evaluateMove, SINGLE_WORD_POINTS, type InvalidReason, type WordEntry } from '../src/lib/gameRules';
+import { calcSpeedMultiplier, evaluateMove, type InvalidReason, type WordEntry } from '../src/lib/gameRules';
+import { linkCategory } from '../src/lib/linkCategory';
 import { lookupSubmission } from '../src/lib/lexicon';
 import { compatible, FINAL_PAIRS, INITIAL_GROUPS, parseSyllable } from '../src/lib/pinyin';
 import * as A from '../src/lib/academy';
@@ -27,7 +28,7 @@ test('the extract is exactly what the script makes of the dictionary, and it sta
 });
 
 test('every example move is judged the same with the extract and with the full dictionary, and as the engine itself judges it', () => {
-  const moves: A.ExampleMove[] = [...A.MATCH_LESSONS.flatMap(l => l.moves), ...A.SCORING_MOVES, ...A.ONBOARDING_MOVES, A.ONBOARDING_SCORE, ...Object.values(A.CLOSE_FINAL_MOVES), ...A.SPECIAL_RULES.flatMap(r => r.moves)];
+  const moves: A.ExampleMove[] = [...A.MATCH_LESSONS.flatMap(l => l.moves), ...A.SCORING_MOVES, ...A.BONUS_MOVES, ...Object.values(A.LINK_EXAMPLES), A.ONBOARDING_SCORE, ...Object.values(A.CLOSE_FINAL_MOVES), ...A.SPECIAL_RULES.flatMap(r => r.moves)];
   for (const m of moves) for (const seconds of [30, 15, 5]) {
     const small = A.judge(A.academyWord(m.prev), m.next, { seconds });
     const { entry } = lookupSubmission(m.next, full);
@@ -43,11 +44,11 @@ test('each kind of link is shown by moves that really are that kind', () => {
     const name = `${l.kind}: ${m.prev} → ${m.next}`;
     if (l.kind === 'none') { assert.equal(move.reason, 'no-connection', name); continue; }
     assert.ok(move.valid, name);
-    if (l.expects) { assert.equal(move.connectionType, l.expects, name); assert.equal(move.baseScore, CONNECTION_POINTS[l.expects as 'sameCharacter'], name); }
-    else { assert.equal(entry!.wordLength, 1, name); assert.equal(move.baseScore, SINGLE_WORD_POINTS, name); }
+    assert.equal(linkCategory(move.connectionType, move.baseScore)!.id, l.kind, name);
+    assert.equal(entry!.wordLength === 1, l.kind === 'single', name);
     assert.ok(A.explain(must(m.prev), { entry, move }).length > 10, name);
   }
-  assert.deepEqual(A.MATCH_LESSONS.map(l => l.kind), ['character', 'syllable', 'tone', 'group', 'single', 'none']);
+  assert.deepEqual(A.MATCH_LESSONS.map(l => l.kind), ['character', 'pinyin', 'similar', 'single', 'none']);
 });
 
 test('Valid Words shows every reason for a refusal, and the game gives exactly that reason', () => {
@@ -62,7 +63,7 @@ test('Valid Words shows every reason for a refusal, and the game gives exactly t
 });
 
 test('every word that can be chosen has pinyin and a short, plain meaning', () => {
-  const chosen = [...A.QUICK_STEPS.flatMap(s => s.choices), ...A.LESSONS.flatMap(l => l.choices), ...A.QUIZ.flatMap(q => (q.kind === 'next' || q.kind === 'invalid' ? q.options : [])), ...A.SCORING_MOVES.map(m => m.next)];
+  const chosen = [...A.QUICK_STEPS.flatMap(s => s.choices), ...A.LESSONS.flatMap(l => l.choices), ...A.QUIZ.flatMap(q => (q.kind === 'next' || q.kind === 'invalid' ? q.options : [])), ...[...A.SCORING_MOVES, ...A.BONUS_MOVES].map(m => m.next), ...A.LINK_DRILLS.flatMap(d => d.choices)];
   for (const w of [...chosen, ...academyWordList().filter(x => A.academyLookup(x))]) {
     const g = A.gloss(w);
     assert.ok(g && g.pinyin && g.meaning, w);

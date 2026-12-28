@@ -152,17 +152,17 @@ test('the review shows the bonus beside the link and the speed, and the Chengyu 
     const w = real(hanzi);
     return { word: { simplified: w.simplified, pinyin: w.pinyin, english: w.english, wordLength: w.wordLength, isChengyu: flag, hskLevel: w.hskLevel }, playedBy: 0, score: 0, connectionType: 'sameCharacter', ...extra };
   };
-  assert.equal(connectionCaption(entry('一举两得', { speedMultiplier: 3, bonusScore: 2, bonusType: 'chengyu' })), 'Same character +4 · Chengyu +2 · ×3');
-  assert.equal(connectionCaption(entry('国务院', { speedMultiplier: 1, bonusScore: 1, bonusType: 'length' })), 'Same character +4 · Word length +1 · ×1');
-  assert.equal(connectionCaption(entry('国家', { speedMultiplier: 2, bonusScore: 0, bonusType: 'none' })), 'Same character +4 · ×2');
-  assert.equal(connectionCaption(entry('国家', { speedMultiplier: 2 })), 'Same character +4 · ×2');
+  assert.equal(connectionCaption(entry('一举两得', { speedMultiplier: 3, bonusScore: 2, bonusType: 'chengyu' })), 'Same Character +4 · Chengyu +2 · ×3');
+  assert.equal(connectionCaption(entry('国务院', { speedMultiplier: 1, bonusScore: 1, bonusType: 'length' })), 'Same Character +4 · Word length +1 · ×1');
+  assert.equal(connectionCaption(entry('国家', { speedMultiplier: 2, bonusScore: 0, bonusType: 'none' })), 'Same Character +4 · ×2');
+  assert.equal(connectionCaption(entry('国家', { speedMultiplier: 2 })), 'Same Character +4 · ×2');
   const chain: ResultChainEntry[] = [
     entry('中国', { playedBy: 'start' }),
     entry('国务院', { score: 15 }, true),                 // flagged by the dictionary, not verified
     entry('一举两得', { score: 18 }, false),              // verified, not flagged
   ];
   assert.equal(deriveResultStats(chain).chengyuCount, 1);
-  assert.deepEqual(reviewWords([entry('一举两得', { speedMultiplier: 3, bonusScore: 2, bonusType: 'chengyu' })]).map(w => w.connection), ['Same character +4 · Chengyu +2 · ×3']);
+  assert.deepEqual(reviewWords([entry('一举两得', { speedMultiplier: 3, bonusScore: 2, bonusType: 'chengyu' })]).map(w => w.connection), ['Same Character +4 · Chengyu +2 · ×3']);
 });
 
 test('the help text and the rules doc state the bonus from the rules, and the best move is 21', async () => {

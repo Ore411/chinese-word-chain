@@ -2,33 +2,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { scoreConnection, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
-import { FINAL_PAIRS_TEXT, GROUPS_TEXT, HOW_TO_PLAY_CONNECTIONS, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '../src/lib/howToPlay';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '../src/lib/howToPlay';
+import { LINK_CATEGORIES } from '../src/lib/linkCategory';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 
-test('the help lists the four links and the one-character word with exactly the points the game scores', () => {
-  assert.equal(HOW_TO_PLAY_CONNECTIONS.length, 4);
-  for (const c of HOW_TO_PLAY_CONNECTIONS) assert.equal(c.points, `+${CONNECTION_POINTS[c.type]}`, c.type);
-  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.points), ['+4', '+3', '+3', '+2']);
-  assert.deepEqual(HOW_TO_PLAY_CONNECTIONS.map(c => c.type), ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial']);
-  assert.equal(SINGLE_WORD_POINTS, 1);
+test('the help lists the four kinds of link with exactly the points the game scores', () => {
+  assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 4], ['Same Pinyin', 3], ['Similar Sound', 2], ['One-character Word', 1]]);
+  assert.deepEqual(LINK_CATEGORIES.map(c => c.points), [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS]);
+  assert.match(read('src/components/academy/RulesReference.tsx'), /<LinkCards \/>/);
 });
 
-test('every example in the help really is that kind of link (checked with the real scoring function and the dictionary)', () => {
+test('the examples in the text of the help really are that kind of link (the cards are checked in academy-categories.test.ts)', () => {
   const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
   const get = (w: string) => { const e = dictionary.get(w); assert.ok(e, w); return e; };
-  const pairs: [string, string, string][] = [
-    ['sameCharacter', '音乐', '乐器'], ['sameCharacter', '快乐', '乐器'],
-    ['samePronunciation', '森林', '临时'],
-    ['differentTone', '女儿', '耳机'],
-    ['relatedInitial', '森林', '您好'], ['relatedInitial', '周末', '我们'],
-  ];
-  for (const [type, a, b] of pairs) {
-    assert.equal(scoreConnection(get(a), get(b)).type, type, `${a} → ${b}`);
-    const row = HOW_TO_PLAY_CONNECTIONS.find(c => c.type === type)!;
-    assert.ok(row.example.includes(`${a} → ${b}`), `${type} example ${a} → ${b}`);
-  }
-  // the one-character example and the 么 example of the dialog
   assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
   assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
   assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
@@ -58,16 +45,17 @@ test('How to play: shared dialog, parchment, the example, new scoring rules, Clo
     '<b>Typing Chinese:</b> In local games type <i>guojia</i>, press Find, choose <span lang="zh-CN">国家</span> and press Play. Online, use a Chinese keyboard.',
     'Only the highest link counts.',
     '<b>Word bonus</b> · Only the highest bonus counts.',
-    '<b>Speed</b> multiplies the link and the word bonus together.',
-    '<b>Same group + final:</b>',
+    '<b>Speed</b> multiplies your points.',
+    'The speed multiplies the link and the word bonus together.',
+    '<b>Similar Sound:</b>',
     'Syllables without an initial (a, an, e, er …) only link to each other',
     '<b>The stones at the table</b> show every sound that connects',
     'any word of two or more syllables that starts with it, in any reading',
     'The neutral <span lang="zh-CN">么</span> (me) is the one special case',
-    '<b>One-character words</b> must be on the list of everyday words and connect by sound',
+    'A <b>One-character Word</b> must be on the list of everyday words and connect by sound',
     'the middle third ×2 (gold) and the last third ×1 (red)',
     'at 20 and 10 seconds left',
-    '森林 → 您 → 您好 (lín → nín)',
+    '森林 → 您 → 您好</span> (lín → nín)',
     '<b>New Chain – 新的接龙:</b>',
     'Nobody loses a life for a dead end, and points, lives and the words already played stay.',
     '<b>A word that is not accepted</b>',

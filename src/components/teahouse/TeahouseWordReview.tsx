@@ -19,7 +19,7 @@ export interface ReviewWordItem {
   isStart?: boolean;
   /** A starting word the game chose after the first one (a New Chain) */
   newChain?: boolean;
-  /** Why it scored, for example "Same character +3" */
+  /** Why it scored, for example "Same Character +4" */
   connection?: string | null;
 }
 

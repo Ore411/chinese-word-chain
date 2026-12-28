@@ -18,7 +18,7 @@ test('build, find, stuck, enter: each part shows its lesson', async () => {
   const { PARTS } = await import('../src/components/academy/QuickStart');
   const [build, find, stuck, enter] = PARTS.map(Part => renderToStaticMarkup(h(Part)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
   assert.match(build, /last character .*first character .*Which word can follow 中国/);
-  assert.match(find, /飞 机 fēi j ī airplane .*Same character.*Which new word starts with 机\?.*机会 jī huì opportunity/);
+  assert.match(find, /飞 机 fēi j ī airplane .*Same Character.*Which new word starts with 机\?.*机场 jī chǎng airport/);
   assert.match(stuck, /do not know the word.*Two moves never work.*same word again.*Only the last character/);
   assert.match(enter, /guojia .*国家 \(guó jiā, country\).*Press Play.*Online:/);
   for (const html of [build, find, stuck, enter]) assert.doesNotMatch(html, /undefined|NaN|\[object/);

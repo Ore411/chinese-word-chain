@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { loadDictionary } from '@/lib/dictionary';
+import { scoreConnection } from '@/lib/gameRules';
+import { linkTitle } from '@/lib/linkCategory';
 import { practiceWord } from '@/lib/academy/practiceWord';
 import { toToneMarks } from '@/lib/pinyin';
 import { spelling } from '@/lib/pinyinInput';
@@ -15,7 +17,8 @@ export default function SoloClue({ chain }: { chain: ChainEntry[] }) {
     const word = chain[chain.length-1].word;
     const example = practiceWord(word, await loadDictionary(), new Set(chain.map(e=>e.word.simplified)));
     if (!example) { setDetail('Try the syllables on the stones.'); return; }
-    const link = example.firstChar === word.lastChar ? 'Same character' : 'Sound link';
+    const { type, points } = scoreConnection(word, example);
+    const link = linkTitle(type, points);
     setDetail(link + ' · ' + example.simplified + ' (' + toToneMarks(example.pinyin) + ') · ' +
       formatDefinition(example.english,1) + ' · Type ' + spelling(example.pinyin) + ' → Find.');
   }

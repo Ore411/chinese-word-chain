@@ -104,3 +104,40 @@
 
 .listenSyllable { min-height:var(--tea-touch-min); min-width:var(--tea-touch-min); border:var(--tea-border-gold-thin); background:var(--tea-surface-parchment); border-radius:var(--tea-radius-sm); cursor:pointer; padding-inline:4px; }
 .listenSyllable:focus-visible { outline:3px solid var(--tea-jade-800); }
+
+/* ── The four kinds of link, as cards ── */
+.linkCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--tea-space-2); margin: 0 0 var(--tea-space-3); padding: 0; list-style: none; color: var(--tea-ink); }
+.linkCard { min-width: 0; padding: var(--tea-space-2) var(--tea-space-3); border: 1px solid var(--tea-gold-700); border-radius: var(--tea-radius-md); background: color-mix(in srgb, var(--tea-ivory-bright) 55%, transparent); }
+.linkHead { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-2); line-height: var(--tea-leading-tight); }
+.linkName { font-size: var(--tea-text-lg); font-weight: var(--tea-weight-black); }
+.linkNote { display: block; font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+.linkPoints { flex: none; min-width: var(--tea-touch-min); padding: 2px var(--tea-space-2); border: var(--tea-border-gold-thin); border-radius: var(--tea-radius-pill); background: var(--tea-surface-jade-raised); color: var(--tea-ivory-bright); font-size: var(--tea-text-lg); text-align: center; }
+.linkPair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--tea-space-1); margin-top: var(--tea-space-1); }
+.linkWord { display: flex; min-width: var(--tea-touch-min); min-height: var(--tea-touch-min); flex-direction: column; align-items: center; padding: var(--tea-space-1) 0; border: 0; border-radius: var(--tea-radius-sm); background: none; color: inherit; font: inherit; line-height: var(--tea-leading-tight); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.linkWord:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offset: 1px; }
+.linkWord .pinyin { font-size: var(--tea-text-md); white-space: nowrap; }
+/* one colour for the whole syllable: initial and final are told apart in the Detailed Explanation only */
+.linkWord .syllable > * { color: var(--tea-jade-800); text-decoration: none; }
+.linkTiles { --small-tile-width: 36px; display: flex; gap: 3px; padding-block: 4px 6px; }
+.linkSound { display: flex; flex-direction: column; align-items: center; font-size: var(--tea-text-sm); font-weight: var(--tea-weight-bold); color: var(--tea-jade-800); white-space: nowrap; }
+/* the question, the three words and the verdict fit on a small phone together */
+.drill [role='group'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.drill [role='group'] button { padding-inline: 4px; }
+/* The connecting character: jade on a golden tile, and it leans once towards its partner */
+.linkTile > div > span { background: linear-gradient(155deg, var(--tea-gold-200), var(--tea-gold-400)); color: var(--tea-jade-800); }
+.linkTile { animation: meet 900ms ease-in-out 250ms 1; }
+.linkTile[data-side='first'] { --lean: -5px; }
+@keyframes meet { 45% { transform: translate(var(--lean, 5px), -3px); } }
+@media (prefers-reduced-motion: reduce) { .linkTile { animation: none; } }
+
+/* Keep the two words and the comparison on one line on narrow phones. */
+@media (max-width: 359px) {
+  .linkCard { padding-inline: var(--tea-space-1); }
+  .linkTiles { --small-tile-width: 30px; }
+  .linkWord .pinyin { font-size: var(--tea-text-sm); }
+  .linkPair { column-gap: 2px; }
+}
+/* Leave the full button width for both characters after marking an answer. */
+@media (max-width: 399px) {
+  .drill [role='group'] button { flex-direction: column; gap: 2px; padding-inline: 2px; }
+}
