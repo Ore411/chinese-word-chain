@@ -414,7 +414,7 @@ test('one long-lived audio element, one context and one gain: the player never b
   assert.match(src, /startGame: \(buffer, region, offset\) => startLoop\(ctx as unknown as LoopContext, gainNode, buffer as AudioBuffer, region, offset\),/);
   assert.match(src, /loadGame: async id => \{\s+const response = await fetch\(GAME_TRACKS\[id\]\.url\);/);
   assert.match(src, /return ctx!\.decodeAudioData\(await response\.arrayBuffer\(\)\);/);
-  assert.match(src, /const MUSIC_PAGES = \['\/', '\/vocabulary', '\/vocabulary\/study'\];/);       // the menu music pages are as they were
+  assert.match(src, /const MUSIC_PAGES = \['\/', '\/vocabulary', '\/vocabulary\/study', '\/academy\/match', '\/academy\/challenge'\];/);       // the menu music pages are as they were
   const music = read('src/lib/music.ts');
   assert.match(music, /source\.loop = true;\n  source\.loopStart = region\.start;\n  source\.loopEnd = end;/);
   assert.doesNotMatch(music, /audio\.loop/);

@@ -17,6 +17,7 @@ import { TeahouseButton, TeahouseIcon, TeahouseMenuSign, TeahouseTileShelf, useM
 import type { ChainMode } from '@/lib/gameRules';
 import { closeWelcome, isWelcomeOpen, replayWelcome, subscribeWelcome } from '@/lib/academy/newcomer';
 import { RULESET_CHOICE } from '@/lib/features';
+import { keepPictures } from '@/lib/pictures';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
 import plaque from '@/components/teahouse/backPlaque.module.css';
 import styles from './menu.module.css';
@@ -71,8 +72,9 @@ interface StageMenu {
   tiles: [TileShelfItem, TileShelfItem, TileShelfItem];
 }
 
-/** Pictures of the menus behind the main menu, loaded while it is shown so that the turn never waits for a picture */
+/** Pictures of the menus behind the main menu, loaded and decoded while it is shown so that the turn never waits for a picture; and its own, for the way back */
 const BACK_PICTURES = ['/art/tile-lion-gold.webp', '/art/tile-ox.webp', '/art/tile-horse.webp', '/art/tile-tiger.webp', '/art/tile-mouse.webp', '/art/tile-monkeys.webp'];
+const MAIN_PICTURES = ['/art/tile-dragon-gold.webp', '/art/tile-bamboo-panda.webp', '/art/teahouse/turtle-scroll.webp'];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -90,7 +92,7 @@ export default function Home() {
   // The welcome for new players (once per device; the Academy can show it again)
   const welcome = useSyncExternalStore(subscribeWelcome, isWelcomeOpen, () => false);
 
-  useEffect(() => { BACK_PICTURES.forEach(src => { const img = new window.Image(); img.src = src; }); }, []);
+  useEffect(() => { keepPictures([...BACK_PICTURES, ...MAIN_PICTURES]); }, []);
 
   const go = (next: View) => { playTileClick(); setView(next); };
   const back = () => go(view === 'computer' || view === 'pass' ? 'training' : 'main');
@@ -181,7 +183,7 @@ export default function Home() {
         {front && (
           <div key="stage" className={styles.view}>
             <div className={styles.mainStage}>
-              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} dir={turn.dir} bare slotsRef={slotsRef} />
+              <TeahouseTileShelf label={front.label} tiles={front.tiles} back={incoming?.tiles ?? null} phase={turn.phase} side={turn.side} dir={turn.dir} bare slotsRef={slotsRef} />
             </div>
             {/* The two buttons belong to the main menu; in the other menus their place stays empty so that nothing moves */}
             <div className={styles.mainActions}>

@@ -53,14 +53,14 @@ test('the tea cup is part of the stage: mounted all the time, shown in all three
 // ── The tiles: same place, same size, in every frame ───────────────────────────
 
 test('all three menus use the same bare shelf: one formula for the size, the gap and the row, no rail that could appear or go', () => {
-  assert.match(page, /phase=\{turn\.phase\} dir=\{turn\.dir\} bare slotsRef=\{slotsRef\} \/>/);
+  assert.match(page, /phase=\{turn\.phase\} side=\{turn\.side\} dir=\{turn\.dir\} bare slotsRef=\{slotsRef\} \/>/);
   assert.match(shelf, /\{!bare && <div className=\{styles\.rail\}/);
   const bare = shelfCss.slice(shelfCss.indexOf('.shelf.bare {'), shelfCss.indexOf('.shelf.bare {') + 400);
   assert.match(bare, /--w: min\(calc\(min\(100cqw, 660px\) \/ 3\.44\), var\(--w-cap, 22dvh\)\);/);
   assert.match(bare, /--gap: calc\(var\(--w\) \* 0\.22\);/);
   assert.match(shelfCss, /\.art \{ display: block; flex: none; width: calc\(var\(--w\) \* 1\.14\); height: var\(--art-h\); \}/);   // every motif in a box of one size
   // nothing in a face depends on which menu it holds: the back face has the same box as the front
-  assert.match(shelfCss, /\.back \{ position: absolute; inset: 0; visibility: hidden; transform: rotateY\(180deg\); \}/);
+  assert.match(shelfCss, /\.face \{ grid-area: 1 \/ 1; \}/);
   assert.match(shelfCss, /\.slot, \.turn, \.face \{ height: 100%; \}/);
 });
 
@@ -115,8 +115,7 @@ test('each place turns by rotateY only, around its own middle axis, tile and lab
   assert.equal(TILE_TURN_MS, 480);
   // tile and label are in the same face: one control holds the picture and the plate, and a face holds one control
   assert.match(shelf, /<span className=\{styles\.art\}>[\s\S]*?<\/span>\s*<span className=\{styles\.plate\}>/);
-  assert.match(shelf, /<div className=\{styles\.face\} data-side="front"><TileControl tile=\{front\} \/><\/div>/);
-  assert.match(shelf, /<div className=\{`\$\{styles\.face\} \$\{styles\.back\}`\} data-side="back" aria-hidden="true"><TileControl tile=\{back\} \/><\/div>/);
+  assert.match(shelf, /<div key=\{face\} className=\{styles\.face\} data-face=\{face\} data-side=\{isFront \? 'front' : 'back'\} aria-hidden=\{isFront \? undefined : true\}><TileControl tile=\{tile\} \/><\/div>/);
   assert.equal(shelf.match(/styles\.plate\b/g)?.length, 1);                                            // no label of its own outside the faces
 });
 
@@ -124,12 +123,12 @@ test('Safari: the old label never shows mirrored beside the new picture: backfac
   const rules = strip(shelfCss);
   assert.match(rules, /\.face \{ -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; \}/);
   assert.match(rules, /\.face, \.face \* \{ -webkit-backface-visibility: hidden; backface-visibility: hidden; \}/);   // the label that overlaps the picture is a composited child
-  assert.match(rules, /\.back \{ position: absolute; inset: 0; visibility: hidden; transform: rotateY\(180deg\); \}/);   // hidden before the turn
+  assert.match(rules, /\.face\[data-face='1'\] \{ transform: rotateY\(180deg\); \}\s*\.face\[data-side='back'\] \{ visibility: hidden; \}/);   // hidden before the turn
   assert.match(rules, /\.turn\[data-phase='run'\] > \.face\[data-side='front'\] \{ animation: faceAway var\(--turn-ms, 480ms\) linear both; \}/);
-  assert.match(rules, /\.turn\[data-phase='run'\] > \.back \{ animation: faceTowards var\(--turn-ms, 480ms\) linear both; \}/);
+  assert.match(rules, /\.turn\[data-phase='run'\] > \.face\[data-side='back'\] \{ animation: faceTowards var\(--turn-ms, 480ms\) linear both; \}/);
   assert.match(rules, /@keyframes faceAway \{ 0%, 49\.9% \{ visibility: visible; \} 50%, 100% \{ visibility: hidden; \} \}/);
   assert.match(rules, /@keyframes faceTowards \{ 0%, 49\.9% \{ visibility: hidden; \} 50%, 100% \{ visibility: visible; \} \}/);
-  assert.match(rules, /\.turn \{ position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; \}/);
+  assert.match(rules, /\.turn \{ position: relative; display: grid; grid-template: [^;]+; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY\(var\(--rest, 0deg\)\); \}/);
   // the faces and the turn have the same duration and start together, so 50 % of the faces' time is the 90° point of the turn: the easing of the turn is symmetric
   const bezier = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {
     const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
@@ -146,7 +145,7 @@ test('Safari: the old label never shows mirrored beside the new picture: backfac
     assert.equal(front !== back, true, `t=${t}`);
   }
   // reduced motion: no animation, the menu simply changes
-  assert.match(rules, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.turn\[data-phase='run'\], \.turn\[data-phase='run'\] > \.face\[data-side='front'\], \.turn\[data-phase='run'\] > \.back \{ animation: none; \}/);
+  assert.match(rules, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.turn\[data-phase='run'\], \.turn\[data-phase='run'\] > \.face\[data-side='front'\], \.turn\[data-phase='run'\] > \.face\[data-side='back'\] \{ animation: none; \}/);
 });
 
 test('forward and backward: going deeper turns +180°, coming back −180°; the end of a turn changes the content without changing any place', () => {

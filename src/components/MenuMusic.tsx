@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { isListening, subscribeListening } from '@/lib/academy/quietRoom';
 import { usePathname } from 'next/navigation';
 import { chooseTrack, createMusicController, GAME_TRACKS, MUSIC_KEY, startLoop, type LoopContext, readMusicMuted, subscribeMusicMuted, writeMusicMuted, type MusicTrack } from '@/lib/music';
 import { readGameMusic, subscribeGameMusic } from '@/lib/gameMusic';
@@ -9,8 +8,8 @@ import { readGameMusic, subscribeGameMusic } from '@/lib/gameMusic';
 export { MUSIC_KEY };
 const gestureEvents = ['touchend', 'click', 'pointerup', 'keydown'] as const;
 
-/** Pages where the menu music plays: the main menu and My Vocabulary. Not in games. */
-const MUSIC_PAGES = ['/', '/vocabulary', '/vocabulary/study'];
+/** Pages where the menu music plays, without a break between them: the main menu (with How to Play, the Academy, its film and the welcome), My Vocabulary, and the two practice tables of the Academy (AUDIO-08). Not in games. */
+export const MUSIC_PAGES = ['/', '/vocabulary', '/vocabulary/study', '/academy/match', '/academy/challenge'];
 
 export const MUSIC_URL = process.env.NEXT_PUBLIC_MUSIC_URL ?? '/music/a-peaceful-morning.mp3';
 
@@ -24,7 +23,7 @@ export function setMusicMuted(value: boolean): void {
 
 /**
  * Soft guzheng music on a loop, living once in the root layout so it keeps playing
- * (without restarting) when you move between the main menu and My Vocabulary. While a game is being played (status "playing") it changes, softly, to the track of
+ * (without restarting) when you move between the main menu, the Academy and My Vocabulary. While a game is being played (status "playing") it changes, softly, to the track of
  * that kind of game (Solo, vs Computer, Pass & Play and online each have one), on the same gain and the same audio context, and back when the game ends.
  * A game track is a decoded buffer played as a seamless loop over the region of the file that is meant to loop (loopStart, loopEnd); it is only requested when
  * the game is playing, never in the menu or while muted.
@@ -36,8 +35,7 @@ export function setMusicMuted(value: boolean): void {
 export function MusicPlayer() {
   const muted = useMusicMuted();
   const pathname = usePathname();
-  const listening = useSyncExternalStore(subscribeListening, isListening, () => false);
-  const active = MUSIC_PAGES.includes(pathname) && !listening;
+  const active = MUSIC_PAGES.includes(pathname);
   const gameTrack = useSyncExternalStore(subscribeGameMusic, readGameMusic, () => null);
   // one mute switch for all tracks
   const wantedTrack: MusicTrack | null = chooseTrack({ muted, gameTrack, menuPage: active });
@@ -81,12 +79,15 @@ export function MusicPlayer() {
     };
     const onVisibility = () => control.visibility(document.hidden);
     const onMetadata = () => control.metadata();
+    // A precaution: iPhone Safari may pause the music when a film with sound starts. Only then: a pause from the media keys or the lock screen is the player's own.
+    const onPause = () => { if ([...document.querySelectorAll('video')].some(film => !film.paused)) control.pausedByFilm(); };
     // The system may stop the audio itself (a call, the lock screen): the next tap or the return to the page starts it again
     const onPageShow = () => control.gesture();
 
     control.visibility(document.hidden);   // a page that opens in the background does not start playing
     controlRef.current = control;
     audio.addEventListener('loadedmetadata', onMetadata);
+    audio.addEventListener('pause', onPause);
     gestureEvents.forEach(name => window.addEventListener(name, onGesture));
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
@@ -97,6 +98,7 @@ export function MusicPlayer() {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pageshow', onPageShow);
       audio.removeEventListener('loadedmetadata', onMetadata);
+      audio.removeEventListener('pause', onPause);
       control.dispose();
     };
   }, []);

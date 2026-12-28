@@ -56,11 +56,10 @@ test('tile and jade label are one control; keyboard focus shows around both', ()
 test('three stable places hold the turning pieces: front face always, back face only while a turn runs', () => {
   assert.match(shelf, /export \{ TILE_TURN_MS \};/);
   assert.match(shelf, /<div className=\{styles\.slot\} data-slot=\{index\}>\s*<div className=\{styles\.turn\} data-phase=\{phase\}/);
-  assert.match(shelf, /<div className=\{styles\.face\} data-side="front">/);
-  assert.match(shelf, /\{back && <div className=\{`\$\{styles\.face\} \$\{styles\.back\}`\} data-side="back" aria-hidden="true">/);
+  assert.match(shelf, /const tile = isFront \? front : back;\s*return tile && <div key=\{face\} className=\{styles\.face\}/);
   assert.match(shelf, /key=\{index\}/, 'a place keeps its identity when the tiles change');
   assert.match(shelfCss, /\.slot \{ position: relative; perspective: 900px; -webkit-perspective: 900px; \}/);
-  assert.match(shelfCss, /\.turn \{ position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; \}/);
+  assert.match(shelfCss, /\.turn \{ position: relative; display: grid; [^}]*-webkit-transform-style: preserve-3d; transform-style: preserve-3d;/);
   assert.match(shelfCss, /\.face \{ -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; \}/);
 });
 

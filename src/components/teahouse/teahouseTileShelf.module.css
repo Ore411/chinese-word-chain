@@ -76,14 +76,17 @@
    switch at 50 % with a linear timing. The back is not visible at all before that point, the front not after it. */
 .slot { position: relative; perspective: 900px; -webkit-perspective: 900px; }
 .slot, .turn, .face { height: 100%; }
-.turn { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+/* The two faces lie in one grid cell. The piece rests at --rest (0deg, or 180deg after a turn), exactly where the turn ended: at the end nothing is replaced, moved or taken off its layer (UI-26). */
+.turn { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(var(--rest, 0deg)); }
 .turn[data-phase='run'] { animation: tileTurn var(--turn-ms, 480ms) ease-in-out both; }   /* only rotateY, around the place's own middle axis */
 .face { -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform; }
 .face, .face * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.back { position: absolute; inset: 0; visibility: hidden; transform: rotateY(180deg); }
+.face { grid-area: 1 / 1; }
+.face[data-face='1'] { transform: rotateY(180deg); }
+.face[data-side='back'] { visibility: hidden; }
 .turn[data-phase='run'] > .face[data-side='front'] { animation: faceAway var(--turn-ms, 480ms) linear both; }
-.turn[data-phase='run'] > .back { animation: faceTowards var(--turn-ms, 480ms) linear both; }
-@keyframes tileTurn { from { transform: rotateY(0deg); } to { transform: rotateY(calc(var(--dir, 1) * 180deg)); } }
+.turn[data-phase='run'] > .face[data-side='back'] { animation: faceTowards var(--turn-ms, 480ms) linear both; }
+@keyframes tileTurn { from { transform: rotateY(var(--rest, 0deg)); } to { transform: rotateY(calc(var(--rest, 0deg) + var(--dir, 1) * 180deg)); } }
 @keyframes faceAway { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
 @keyframes faceTowards { 0%, 49.9% { visibility: hidden; } 50%, 100% { visibility: visible; } }
 
@@ -157,6 +160,8 @@
 /* hover, press and keyboard focus: the whole control (tile and label) answers, never only a part of it */
 .control:focus-visible { outline: 3px solid var(--tea-gold-400); outline-offset: 4px; }
 .control:active .image { filter: brightness(0.93) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.55)); }   /* pressed: a little darker, never moved */
+/* A finger: the tile darkens at once, without a transition. A precaution for iPhone Safari (UI-26): an animated filter may get a layer of its own and lose it again just when the turn begins. */
+@media (hover: none) { .image { transition: none; } }
 @media (hover: hover) {
   /* hover: a glow, never a move: the tile, its label and the gaps stay exactly where they are */
   .control:not([aria-disabled='true']):hover .image { filter: drop-shadow(0 0 12px rgba(240, 190, 90, 0.65)) drop-shadow(0 10px 9px rgba(0, 0, 0, 0.5)); }
@@ -168,7 +173,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .image { transition: none; }
-  .turn[data-phase='run'], .turn[data-phase='run'] > .face[data-side='front'], .turn[data-phase='run'] > .back { animation: none; }
+  .turn[data-phase='run'], .turn[data-phase='run'] > .face[data-side='front'], .turn[data-phase='run'] > .face[data-side='back'] { animation: none; }
 }
 
 /* UI-22: fit the visible tile, not the transparent canvas, to the same

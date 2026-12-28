@@ -97,6 +97,7 @@ export function createMusicController(env: MusicEnv) {
   let seeked = false;
   let pending = 0;                     // play() calls of the menu element that have not resolved yet
   let pauseTimer: number | null = null;
+  let filmResumedAt = -Infinity;       // when the music last carried on after a film had paused it (context time)
   let target = 0;                      // the volume the fade is heading for
   // the game tracks: one decoded buffer is kept (the last one used, for a re-match), one load at a time, one running source
   let gameBuffer: { id: GameTrackId; buffer: unknown } | null = null;
@@ -270,6 +271,23 @@ export function createMusicController(env: MusicEnv) {
     visibility(isHidden: boolean) {
       hidden = isHidden;
       if (isHidden) { switching = false; clearPauseTimer(); audio.pause(); stopGameSource(); } else run();
+    },
+    /**
+     * The browser paused the menu music because a film started. It carries on at once from the same place and at the same volume (no new fade-in). Tried once a second
+     * at most, so the two can never pause each other in a circle; if the browser refuses, the next tap starts the music as after any interruption.
+     */
+    pausedByFilm() {
+      if (track !== 'menu' || loaded !== 'menu' || hidden || disposed || switching || pending || !audio.paused) return;
+      if (!context || context.state !== 'running' || context.currentTime - filmResumedAt < 1) return;
+      filmResumedAt = context.currentTime;
+      pending++;
+      try {
+        void Promise.resolve(audio.play()).then(() => {
+          pending--;
+          if (track !== 'menu' || hidden || disposed) { if (!pending) audio.pause(); return; }
+          if (target !== TRACK_VOLUME.menu) fadeTo(TRACK_VOLUME.menu, TRACK_FADE_IN.menu);
+        }, () => { pending--; });
+      } catch { pending--; }
     },
     /** The audio element's metadata is known */
     metadata() { seekRandomly(); },

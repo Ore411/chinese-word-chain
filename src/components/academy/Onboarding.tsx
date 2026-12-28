@@ -6,7 +6,6 @@ import { TeahouseButton, TeahouseDialog, TeahouseSeats } from '@/components/teah
 import { moveBreakdown } from '@/lib/gameRules';
 import { academyWord, judge, ONBOARDING_CHOICE, ONBOARDING_SCORE, ONBOARDING_STEPS, explainSimply, type OnboardingStep } from '@/lib/academy';
 import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
-import { useQuietRoom } from '@/lib/academy/quietRoom';
 import { playTileClick } from '@/lib/sound';
 import { STARTING_LIVES } from '@/lib/timeoutRules';
 import Frame from './Frame';
@@ -24,7 +23,6 @@ export interface OnboardingProps {
 
 /** The welcome for new players: short steps with Back and Next below, Skip in the corner */
 export default function Onboarding({ onClose, onMenu }: OnboardingProps) {
-  useQuietRoom();
   const close = () => { playTileClick(); onClose(); };
   return (
     <TeahouseDialog open portal onClose={onClose} dismissible={false} scrollContent size="wide" title="Welcome">

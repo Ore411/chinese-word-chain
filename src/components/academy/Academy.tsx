@@ -3,7 +3,6 @@
 import { useState, type ComponentType } from 'react';
 import { TeahouseButton, TeahouseTileRow } from '@/components/teahouse';
 import { CHAPTERS, type AcademyView, type ChapterId } from '@/lib/academy/chapters';
-import { useQuietRoom } from '@/lib/academy/quietRoom';
 import AcademyFilm from '@/components/academy/AcademyFilm';
 import CharacterLab from '@/components/academy/CharacterLab';
 import MatchingRules from './MatchingRules';
@@ -30,7 +29,6 @@ export interface AcademyProps {
 
 /** The Academy: the pages of the menu, or the pages of the room that is open. Loaded only when How to Play is opened. Every deck opens again where it was left. */
 export default function Academy({ view, onOpen, onClose, onReplayWelcome }: AcademyProps) {
-  useQuietRoom();
   const [places] = useState(() => new Map<string, string>());
   const Room = view === 'menu' ? null : ROOMS[view];
   return (

@@ -23,8 +23,10 @@ export interface TurnState<M extends TurnMenu> {
   sign: M | null;
   /** The menu on the back of the tiles while a turn runs */
   incoming: M | null;
-  /** idle: no turn · prep: the back is mounted at rest · run: the turn is on its way */
+  /** idle: no turn · prep: the back is mounted at rest and its pictures are being decoded · run: the turn is on its way */
   phase: TurnPhase;
+  /** Which of the two faces of a tile looks at the player. It changes with every turn: the face that arrived stays, with its pictures, and the other one takes the next menu (UI-26) */
+  side: 0 | 1;
   /** 1 forward (+180°), -1 backward (-180°) */
   dir: 1 | -1;
   /** The newest request, still to be shown when it differs from `shown` */
@@ -39,11 +41,13 @@ export type TurnEvent<M extends TurnMenu> =
   | { type: 'mid' }
   | { type: 'end' };
 
-export const initialTurnState = <M extends TurnMenu>(): TurnState<M> => ({ shown: null, sign: null, incoming: null, phase: 'idle', dir: 1, wanted: null, reduced: false });
+export const initialTurnState = <M extends TurnMenu>(): TurnState<M> => ({ shown: null, sign: null, incoming: null, phase: 'idle', side: 0, dir: 1, wanted: null, reduced: false });
+
+const otherSide = (side: 0 | 1): 0 | 1 => (side === 0 ? 1 : 0);
 
 function begin<M extends TurnMenu>(state: TurnState<M>, target: M): TurnState<M> {
   const shown = state.shown!;
-  if (state.reduced) return { ...state, shown: target, sign: target, incoming: null, phase: 'idle', wanted: target };
+  if (state.reduced) return { ...state, shown: target, sign: target, incoming: null, phase: 'idle', side: otherSide(state.side), wanted: target };
   return { ...state, incoming: target, phase: 'prep', dir: target.depth >= shown.depth ? 1 : -1, wanted: target };
 }
 
@@ -56,8 +60,10 @@ export function turnReducer<M extends TurnMenu>(state: TurnState<M>, event: Turn
       // First appearance: no turn, just show it
       if (!state.shown) return { ...state, shown: target, sign: target, incoming: null, phase: 'idle', wanted: target, reduced };
       const next = { ...state, wanted: target, reduced };
-      if (state.phase !== 'idle') return next;                       // a turn is running: the request waits for its end
-      if (target.key === state.shown.key) return next;
+      if (state.phase === 'run') return next;                        // a turn is running: the request waits for its end
+      // Nothing moves yet (prep: the pictures of the back are being decoded): the newest request simply takes the place of the one before
+      if (target.key === state.shown.key) return { ...next, incoming: null, phase: 'idle' };
+      if (target.key === state.incoming?.key) return next;
       return begin(next, target);
     }
     case 'run':
@@ -66,7 +72,7 @@ export function turnReducer<M extends TurnMenu>(state: TurnState<M>, event: Turn
       return state.phase === 'run' && state.incoming ? { ...state, sign: state.incoming } : state;
     case 'end': {
       if (state.phase === 'idle' || !state.incoming) return state;
-      const arrived = { ...state, shown: state.incoming, sign: state.incoming, incoming: null, phase: 'idle' as const };
+      const arrived = { ...state, shown: state.incoming, sign: state.incoming, incoming: null, phase: 'idle' as const, side: otherSide(state.side) };
       // Something else was asked for while turning: go on to it
       if (arrived.wanted && arrived.wanted.key !== arrived.shown!.key) return begin(arrived, arrived.wanted);
       return arrived;

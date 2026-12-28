@@ -102,12 +102,12 @@ test('while a turn runs nothing on either face can be focused, clicked or read; 
   const shelf = read('src/components/teahouse/TeahouseTileShelf.tsx');
   assert.match(shelf, /inert=\{turning \|\| undefined\}/);
   assert.match(shelf, /aria-busy=\{turning \|\| undefined\}/);
-  assert.match(shelf, /data-side="back" aria-hidden="true"/);
+  assert.match(shelf, /data-side=\{isFront \? 'front' : 'back'\} aria-hidden=\{isFront \? undefined : true\}/);
   assert.match(shelf, /\[data-slot="\$\{focusSlot\.current\}"\] a, \[data-slot="\$\{focusSlot\.current\}"\] button/);
   const css = read('src/components/teahouse/teahouseTileShelf.module.css');
   assert.match(css, /\.turn\[data-phase='run'\] \{ animation: tileTurn var\(--turn-ms, 480ms\) ease-in-out both; \}/);
-  assert.match(css, /@keyframes tileTurn \{ from \{ transform: rotateY\(0deg\); \} to \{ transform: rotateY\(calc\(var\(--dir, 1\) \* 180deg\)\); \} \}/);
-  assert.match(css, /\.back \{ position: absolute; inset: 0; visibility: hidden; transform: rotateY\(180deg\); \}/, 'the back is turned the other way round, so the writing is never mirrored');
+  assert.match(css, /@keyframes tileTurn \{ from \{ transform: rotateY\(var\(--rest, 0deg\)\); \} to \{ transform: rotateY\(calc\(var\(--rest, 0deg\) \+ var\(--dir, 1\) \* 180deg\)\); \} \}/);
+  assert.match(css, /\.face\[data-face='1'\] \{ transform: rotateY\(180deg\); \}\n\.face\[data-side='back'\] \{ visibility: hidden; \}/, 'the back is turned the other way round, so the writing is never mirrored');
   assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.turn\[data-phase='run'\][^}]*\{ animation: none; \}/);
 });
 

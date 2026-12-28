@@ -44,15 +44,20 @@ function TileControl({ tile }: { tile: TileShelfItem }) {
 
 /**
  * One fixed place. The turning piece inside it has the front face and, while a menu change runs, the back face with the new tile.
+ * The two faces (0 and 1) keep their places in the page: after a turn the piece rests where it stopped, and the face that arrived is the front. Its picture is never
+ * taken out or replaced while the player looks at it (a new picture may need a frame or more before it is painted, UI-26); only the face that looks away gets a new tile.
  * The back is turned away (rotated 180° and hidden when it faces away), so its writing is never mirrored; while a turn runs
  * everything is inert: no focus, no click, no screen reader on either face.
  */
-function TileSlot({ front, back, index, phase, dir }: { front: TileShelfItem; back?: TileShelfItem; index: number; phase: TurnPhase; dir: 1 | -1 }) {
+function TileSlot({ front, back, index, phase, side, dir }: { front: TileShelfItem; back?: TileShelfItem; index: number; phase: TurnPhase; side: 0 | 1; dir: 1 | -1 }) {
   return (
     <div className={styles.slot} data-slot={index}>
-      <div className={styles.turn} data-phase={phase} style={{ '--dir': dir, '--turn-ms': `${TILE_TURN_MS}ms` } as CSSProperties}>
-        <div className={styles.face} data-side="front"><TileControl tile={front} /></div>
-        {back && <div className={`${styles.face} ${styles.back}`} data-side="back" aria-hidden="true"><TileControl tile={back} /></div>}
+      <div className={styles.turn} data-phase={phase} style={{ '--rest': `${side * 180}deg`, '--dir': dir, '--turn-ms': `${TILE_TURN_MS}ms` } as CSSProperties}>
+        {([0, 1] as const).map(face => {
+          const isFront = face === side;
+          const tile = isFront ? front : back;
+          return tile && <div key={face} className={styles.face} data-face={face} data-side={isFront ? 'front' : 'back'} aria-hidden={isFront ? undefined : true}><TileControl tile={tile} /></div>;
+        })}
       </div>
     </div>
   );
@@ -65,11 +70,11 @@ type Three = [TileShelfItem, TileShelfItem, TileShelfItem];
  * control. The places, the gaps and the visible height never change when the tiles change, and the row never wraps:
  * on a narrow phone the label may take two lines instead.
  *
- * `back` and `phase` come from `useMenuTurn`: when a menu change runs, all three tiles turn together around their own upright axis,
+ * `back`, `phase` and `side` (the face that is the front) come from `useMenuTurn`: when a menu change runs, all three tiles turn together around their own upright axis,
  * `dir` 1 forward and -1 backward. Keyboard focus stays on the same place across the turn.
  */
-export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', dir = 1, bare = false, slotsRef, className }: {
-  label: string; tiles: Three; back?: Three | null; phase?: TurnPhase; dir?: 1 | -1;
+export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', side = 0, dir = 1, bare = false, slotsRef, className }: {
+  label: string; tiles: Three; back?: Three | null; phase?: TurnPhase; side?: 0 | 1; dir?: 1 | -1;
   /** The tiles stand free on the table: no board, no rail, no rivets and no room for them; bigger tiles with more air between them (the main menu, UI-21) */
   bare?: boolean; slotsRef?: Ref<HTMLDivElement>; className?: string;
 }) {
@@ -100,7 +105,7 @@ export default function TeahouseTileShelf({ label, tiles, back, phase = 'idle', 
       >
         {!bare && <div className={styles.rail} aria-hidden="true"><span className={styles.inlay} /></div>}
         <div ref={slotsRef} className={styles.slots} inert={turning || undefined}>
-          {tiles.map((tile, index) => <TileSlot key={index} front={tile} back={back ? back[index] : undefined} index={index} phase={phase} dir={dir} />)}
+          {tiles.map((tile, index) => <TileSlot key={index} front={tile} back={back ? back[index] : undefined} index={index} phase={phase} side={side} dir={dir} />)}
         </div>
       </div>
     </div>

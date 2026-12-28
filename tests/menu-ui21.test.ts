@@ -57,7 +57,7 @@ test('the tiles stand free: no board, no rail, no rivets, no inlay and none of t
   assert.match(shell, /bare = false/);
   assert.match(shell, /\{!bare && <div className=\{styles\.rail\} aria-hidden="true"><span className=\{styles\.inlay\} \/><\/div>\}/);   // the rail, with its rivets (::before, ::after) and its inlay, is not in the page
   assert.match(shell, /className=\{bare \? `\$\{styles\.shelf\} \$\{styles\.bare\}` : styles\.shelf\}/);
-  assert.match(page, /phase=\{turn\.phase\} dir=\{turn\.dir\} bare slotsRef=\{slotsRef\} \/>/);          // UI-22: Play Online and Training stand on the same bare stage
+  assert.match(page, /phase=\{turn\.phase\} side=\{turn\.side\} dir=\{turn\.dir\} bare slotsRef=\{slotsRef\} \/>/);          // UI-22: Play Online and Training stand on the same bare stage
   const bare = shelfCss.slice(shelfCss.indexOf('.shelf.bare {'), shelfCss.indexOf('/* ── the shelf: a rosewood board'));
   assert.match(bare, /--pad: 0px;/);
   assert.match(bare, /--w: min\(calc\(min\(100cqw, 660px\) \/ 3\.44\), var\(--w-cap, 22dvh\)\);/);
