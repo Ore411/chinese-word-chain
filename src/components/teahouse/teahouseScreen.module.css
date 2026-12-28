@@ -45,6 +45,16 @@
 :global([data-typing]) .sign { display: none; }
 :global([data-typing]) .withSign .back, :global([data-typing]) .withSign .music { top: max(8px, env(safe-area-inset-top)); }
 
+/* backText (My Vocabulary): the wooden plaque of the menu is wider than the round button. Beside the sign it is centred on the board; on a narrow screen there is no room beside the
+   sign, so the plaque and the music button get the row above it, as in the Training menu, and the sign hangs below them. */
+.withPlaque .back { top: calc(var(--sign-top) + var(--sign-w) * 0.354 - var(--tea-button-h-sm) / 2); }
+:global([data-typing]) .withPlaque .back { top: calc(max(8px, env(safe-area-inset-top)) + 1px); }   /* 46 px beside the 48 px music button: one centre line */
+@media (max-width: 639px) and (min-height: 421px), (max-width: 499px) {
+  .screen.withPlaque { --sign-top: calc(max(8px, env(safe-area-inset-top)) + var(--tea-button-h-sm) + var(--tea-space-1)); }
+  .withPlaque .music { top: max(8px, env(safe-area-inset-top)); }
+  .withPlaque .back { top: calc(max(8px, env(safe-area-inset-top)) + 1px); left: 14px; }   /* the place it has in the Training menu */
+}
+
 /* fill: the page does not scroll; the content column is a full-height flex column that arranges and scrolls itself */
 .fill .content { display: flex; flex-direction: column; overflow: hidden; }
 .fill .inner { display: flex; flex: 1 1 0; height: auto; min-height: 0; flex-direction: column; padding-bottom: max(var(--tea-space-3), env(safe-area-inset-bottom)); }

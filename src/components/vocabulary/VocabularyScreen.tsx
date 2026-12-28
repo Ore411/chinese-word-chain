@@ -147,7 +147,7 @@ export default function VocabularyScreen({ store = realVocabularyStore, hskUrl =
   const noMatches = loaded && words.length > 0 && shown.length === 0;
 
   return (
-    <TeahouseScreen title={SIGN_TITLES.vocabulary.title} titleParts={SIGN_TITLES.vocabulary.parts} subtitle={VOCABULARY_SIGN_ZH} backHref="/" backLabel="Back to the menu" fill wide compactSign>
+    <TeahouseScreen title={SIGN_TITLES.vocabulary.title} titleParts={SIGN_TITLES.vocabulary.parts} subtitle={VOCABULARY_SIGN_ZH} backHref="/" backText="Main menu" fill wide compactSign>
       <div className={styles.layout}>
         <div className={styles.side}>
       {!empty && (

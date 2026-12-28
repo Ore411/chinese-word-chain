@@ -41,7 +41,7 @@ test('the sign: a compact sign only where it is asked for, with a rule that does
   // only My Vocabulary and its flashcards ask for it
   const users = sourceFiles('src').filter(f => /<TeahouseScreen[^>]*compactSign/.test(read(f)));
   assert.deepEqual(users.sort(), ['src/components/study/StudyScreen.tsx', 'src/components/vocabulary/VocabularyScreen.tsx']);   // My Vocabulary and its flashcards (UI-19)
-  assert.match(screen, /backLabel="Back to the menu" fill wide compactSign>/);
+  assert.match(screen, /backText="Main menu" fill wide compactSign>/);
 });
 
 test('an iPad sideways: two columns, search and flashcards left, the scroll at full height right; a desktop window keeps the stacked layout', () => {

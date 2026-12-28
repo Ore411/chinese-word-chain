@@ -13,6 +13,12 @@
   :global([data-typing]) .layout .scrollSlot { min-height: 0; }
 }
 
+/* A short phone held upright: the plaque has its own row above the sign, so the scroll may become lower than its usual minimum (its list scrolls) and Study Flashcards stays on screen.
+   Where there is room nothing changes, the scroll fills the rest of the height as before. */
+@media (orientation: portrait) and (max-width: 639px) {
+  :global(html:not([data-typing])) .layout .scrollSlot { min-height: 0; }   /* with the keyboard open the shared scroll keeps its own minimum */
+}
+
 /* An iPad held sideways (touch, taller than a phone): the same two columns, search and flashcards on the left, the whole height for the scroll on the right.
    The list always scrolls inside the paper to its last word; a desktop window keeps the stacked layout. */
 @media (orientation: landscape) and (pointer: coarse) and (min-height: 521px) and (max-height: 900px) {

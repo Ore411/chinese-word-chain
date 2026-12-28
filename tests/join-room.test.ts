@@ -46,16 +46,34 @@ test('the Join Room page keeps its navigation: four characters go to /room/<code
 
 test('"Main menu" and "Training" are the shared secondary button, one hit area, same centre line as the music button', () => {
   const page = read('src/app/page.tsx');
-  assert.match(page, /<TeahouseButton variant="secondary" size="sm" className=\{styles\.backPlaque\} onClick=\{back\}>/);
+  assert.match(page, /<TeahouseButton variant="secondary" size="sm" className=\{plaque\.backPlaque\} onClick=\{back\}>/);
   assert.match(page, /view === 'computer' \|\| view === 'pass' \? 'Training' : 'Main menu'/);   // the label changes as before
   assert.match(page, /const back = \(\) => go\(view === 'computer' \|\| view === 'pass' \? 'training' : 'main'\)/);
   assert.doesNotMatch(page, /styles\.backButton/);
   const css = read('src/app/menu.module.css');
-  assert.match(css, /\.topbar \.backPlaque \{[^}]*margin-bottom: 0/);                    // no bottom margin: centred like the music button
-  assert.match(css, /\.topbar \.backPlaque \{[^}]*min-width: var\(--tea-touch-min\)/);
+  const plaque = read('src/components/teahouse/backPlaque.module.css');
+  assert.match(plaque, /\.backPlaque\.backPlaque \{[^}]*margin-bottom: 0/);              // no bottom margin: centred like the music button
+  assert.match(plaque, /\.backPlaque\.backPlaque \{[^}]*min-width: var\(--tea-touch-min\)/);
   assert.match(css, /left: max\(12px, env\(safe-area-inset-left\)\)/);                   // sideways phone: clear of the notch
   const tokens = read('src/design/tokens.css');
   assert.ok(Number(tokens.match(/--tea-button-h-sm:\s*(\d+)px/)?.[1]) >= 44);            // the plaque is at least 44 px high
+});
+
+test('UI-25: My Vocabulary goes back with the same plaque and the same rule; every other screen keeps the round button', () => {
+  const shell = read('src/components/teahouse/TeahouseScreen.tsx');
+  assert.match(shell, /import plaque from '\.\/backPlaque\.module\.css';/);
+  assert.match(shell, /\{backText\s*\? <TeahouseButton variant="secondary" size="sm" className=\{plaque\.backPlaque\} \{\.\.\.back\}><TeahouseIcon name="back" size=\{20\} \/>\{backText\}<\/TeahouseButton>\s*: <TeahouseButton variant="icon"/);   // one or the other, never both
+  assert.match(read('src/app/page.tsx'), /import plaque from '@\/components\/teahouse\/backPlaque\.module\.css';/);
+  for (const file of ['src/app/menu.module.css', 'src/components/teahouse/teahouseScreen.module.css']) assert.doesNotMatch(read(file), /\.backPlaque/, file);   // no copy of the rule
+  // the fade of the menu plaque: one shared transition, off with reduced motion; only the plaque arrives with it, never the round button
+  const rule = read('src/components/teahouse/backPlaque.module.css');
+  assert.match(rule, /^\.fade \{ transition: opacity 260ms ease, visibility 0s; \}/m);
+  assert.match(rule, /@starting-style \{ \.arriving \{ opacity: 0; \} \}/);
+  assert.match(rule, /prefers-reduced-motion: reduce\) \{ \.fade \{ transition: none; \} \}/);
+  assert.match(read('src/app/menu.module.css'), /\.topbarBack \{ composes: fade from '\.\.\/components\/teahouse\/backPlaque\.module\.css'; \}/);
+  assert.match(shell, /className=\{backText \? `\$\{styles\.back\} \$\{plaque\.fade\} \$\{plaque\.arriving\}` : styles\.back\}/);
+  assert.match(read('src/components/vocabulary/VocabularyScreen.tsx'), /<TeahouseScreen [^>]*backHref="\/" backText="Main menu"/);
+  for (const file of ['src/components/study/StudyScreen.tsx', 'src/components/lobby/Lobby.tsx', 'src/components/lobby/RoomEntry.tsx', 'src/app/not-found.tsx']) assert.doesNotMatch(read(file), /backText/, file);
 });
 
 test('the code tiles use tokens only and are part of the design system', () => {

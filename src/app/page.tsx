@@ -18,6 +18,7 @@ import type { ChainMode } from '@/lib/gameRules';
 import { closeWelcome, isWelcomeOpen, replayWelcome, subscribeWelcome } from '@/lib/academy/newcomer';
 import { RULESET_CHOICE } from '@/lib/features';
 import { playTileClick, playGameStart, prepareGameStart } from '@/lib/sound';
+import plaque from '@/components/teahouse/backPlaque.module.css';
 import styles from './menu.module.css';
 import { GAME_NAME, GAME_NAME_ZH, GAME_TAGLINE, GAME_LOGO } from '@/lib/brand';
 import { SIGN_TITLES, type SignTitlePart } from '@/lib/signTitle';
@@ -153,7 +154,7 @@ export default function Home() {
         <div className={styles.topbar}>
           {/* The back plaque stays in the page and fades in and out (nothing is added or removed, so nothing moves); it is out of reach while it is hidden */}
           <div className={styles.topbarBack} data-away={view === 'main' || undefined} inert={view === 'main' || undefined} aria-hidden={view === 'main' || undefined}>
-            <TeahouseButton variant="secondary" size="sm" className={styles.backPlaque} onClick={back}>
+            <TeahouseButton variant="secondary" size="sm" className={plaque.backPlaque} onClick={back}>
               <TeahouseIcon name="back" size={20} />
               {view === 'computer' || view === 'pass' ? 'Training' : 'Main menu'}
             </TeahouseButton>

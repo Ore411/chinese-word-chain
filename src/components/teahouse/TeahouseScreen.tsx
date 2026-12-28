@@ -6,6 +6,7 @@ import type { SignTitlePart } from '@/lib/signTitle';
 import MenuMusic from '@/components/MenuMusic';
 import TeahouseButton from './TeahouseButton';
 import TeahouseIcon from './icons';
+import plaque from './backPlaque.module.css';
 import styles from './teahouseScreen.module.css';
 
 export interface TeahouseScreenProps {
@@ -22,6 +23,8 @@ export interface TeahouseScreenProps {
   backHref?: string;
   onBack?: () => void;
   backLabel?: string;
+  /** The way back as the wooden plaque of the menu (“‹ Main menu”) with this text, instead of the round button (My Vocabulary) */
+  backText?: string;
   /** Round music button on the right (default true) */
   music?: boolean;
   /** Use a wider content column on tablets and desktops */
@@ -39,17 +42,19 @@ export interface TeahouseScreenProps {
  * music buttons, and a centred, scrolling content column. Content scrolls inside the shell, never the page; the sign and the buttons are its first part,
  * so on a low screen the whole height can be scrolled and the sign leaves with the content. A `fill` screen keeps them at the top and scrolls only its own list.
  */
-export default function TeahouseScreen({ children, title, subtitle, titleParts, scene = 'dusk', backHref, onBack, backLabel = 'Back', music = true, wide = false, fill = false, compactSign = false, className }: TeahouseScreenProps) {
+export default function TeahouseScreen({ children, title, subtitle, titleParts, scene = 'dusk', backHref, onBack, backLabel = 'Back', backText, music = true, wide = false, fill = false, compactSign = false, className }: TeahouseScreenProps) {
   const back = backHref ? { href: backHref } : onBack ? { onClick: onBack } : null;
   return (
-    <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', fill ? styles.fill : '', compactSign ? styles.compactSign : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
+    <div className={[styles.screen, styles[scene], title ? styles.withSign : '', wide ? styles.wide : '', fill ? styles.fill : '', compactSign ? styles.compactSign : '', back && backText ? styles.withPlaque : '', className ?? ''].filter(Boolean).join(' ')} data-teahouse-screen>
       <div className={styles.content}>
         {/* The sign with its chains and the round buttons are the top of the content: they scroll away with it (a screen that fills the height keeps them in place) */}
         <div className={styles.chrome}>
           {title && <HangingSign className={styles.sign} title={title} subtitle={subtitle} titleParts={titleParts} />}
           {back && (
-            <span className={styles.back}>
-              <TeahouseButton variant="icon" aria-label={backLabel} {...back}><TeahouseIcon name="back" /></TeahouseButton>
+            <span className={backText ? `${styles.back} ${plaque.fade} ${plaque.arriving}` : styles.back}>
+              {backText
+                ? <TeahouseButton variant="secondary" size="sm" className={plaque.backPlaque} {...back}><TeahouseIcon name="back" size={20} />{backText}</TeahouseButton>
+                : <TeahouseButton variant="icon" aria-label={backLabel} {...back}><TeahouseIcon name="back" /></TeahouseButton>}
             </span>
           )}
           {music && <span className={styles.music}><MenuMusic /></span>}

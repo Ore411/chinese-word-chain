@@ -82,7 +82,7 @@
 .mainActions { display: flex; flex: none; width: min(100%, 22rem); gap: var(--tea-space-3); margin-bottom: clamp(10px, 3.2dvh, 30px); }
 .mainActions > * { flex: 1 1 0; min-width: 0; }
 /* the back plaque of the stage menus: a soft fade, and it takes no room when it is away (the top bar keeps its place). How to Play and Settings do not fade: they are always there, at the same place, in all three menus. */
-.topbarBack { transition: opacity 260ms ease, visibility 0s; }
+.topbarBack { composes: fade from '../components/teahouse/backPlaque.module.css'; }
 .topbarBack[data-away] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 260ms ease, visibility 0s linear 260ms; }
 @media (prefers-reduced-motion: reduce) { .topbarBack, .topbarBack[data-away] { transition: none; } }
 @media (max-height: 700px) { .mainActions { --tea-button-h: 48px; margin-bottom: clamp(6px, 2dvh, 16px); } .mainActions > * { font-size: 17px; padding-inline: var(--tea-space-3); } }
@@ -103,9 +103,6 @@
 .panelTitle { margin: 0 0 4px; font-size: 26px; font-weight: 900; color: #f4e6c4; text-align: center; }
 .panelHint { margin: 0 0 16px; font-size: 14px; color: #d3c0a0; text-align: center; }
 .back { display: flex; width: 100%; max-width: 520px; align-items: center; }
-/* "Main menu" / "Training": a compact wooden plaque with a thin gold edge, the same TeahouseButton (secondary) as How to Play and Settings.
-   Arrow and text are one button, 46 px high; no bottom margin, so its centre line is the music button's. */
-.topbar .backPlaque { min-width: var(--tea-touch-min); margin-bottom: 0; gap: var(--tea-space-1); padding: 0 var(--tea-space-4) 0 var(--tea-space-3); font-size: var(--tea-text-md); }
 .optionLabel { margin: 18px 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #cdb98f; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { height: 44px; padding: 0 16px; border: 1.5px solid #8a6a3a; border-radius: 12px; background: transparent; color: #f0e4cc; font: inherit; font-size: 15px; cursor: pointer; }

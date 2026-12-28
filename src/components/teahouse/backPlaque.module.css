@@ -1,0 +1,10 @@
+/* "‹ Main menu" / "‹ Training": a compact wooden plaque with a thin gold edge, the same TeahouseButton (secondary, sm) as How to Play and Settings.
+   Arrow and text are one button, 46 px high; no bottom margin, so its centre line is the music button's. The one rule for the menu and for TeahouseScreen (`backText`);
+   the class is written twice so that it wins against the button's own padding and margin in every stylesheet order. */
+.backPlaque.backPlaque { min-width: var(--tea-touch-min); margin-bottom: 0; gap: var(--tea-space-1); padding: 0 var(--tea-space-4) 0 var(--tea-space-3); font-size: var(--tea-text-md); }
+
+/* The soft fade of the plaque's wrapper: the menu composes it (`.topbarBack`, whose plaque is always mounted and is faded with data-away), TeahouseScreen uses it with `arriving`,
+   because its plaque is there from the first paint of the page. */
+.fade { transition: opacity 260ms ease, visibility 0s; }
+@starting-style { .arriving { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fade { transition: none; } }

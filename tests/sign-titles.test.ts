@@ -58,7 +58,7 @@ test('the Chinese lines under the titles, centred: 在线对战, 练习模式, �
 
 test('the sign of My Vocabulary reverses its two lines: MY VOCABULARY on top, 生词本 under it (it was 生词本 over My Vocabulary); the flashcards sign is as it was', () => {
   const vocabulary = read('src/components/vocabulary/VocabularyScreen.tsx');
-  assert.match(vocabulary, /<TeahouseScreen title=\{SIGN_TITLES\.vocabulary\.title\} titleParts=\{SIGN_TITLES\.vocabulary\.parts\} subtitle=\{VOCABULARY_SIGN_ZH\} backHref="\/" backLabel="Back to the menu" fill wide compactSign>/);
+  assert.match(vocabulary, /<TeahouseScreen title=\{SIGN_TITLES\.vocabulary\.title\} titleParts=\{SIGN_TITLES\.vocabulary\.parts\} subtitle=\{VOCABULARY_SIGN_ZH\} backHref="\/" backText="Main menu" fill wide compactSign>/);
   assert.doesNotMatch(vocabulary, /title="生词本"/);
   assert.match(read('src/components/study/StudyScreen.tsx'), /<TeahouseScreen title="生词本" subtitle="Study Flashcards" backHref="\/vocabulary"/);
   const screen = read('src/components/teahouse/TeahouseScreen.tsx');
