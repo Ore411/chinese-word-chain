@@ -72,3 +72,19 @@
 @media (min-width: 700px) and (max-height: 900px) { .turtle { width: min(26%, 88px); } .empty { gap: var(--tea-space-2); } }
 @media (prefers-reduced-motion: reduce) { .pinyin, .meaning { animation: none; } }
 .difficulty { font-size: var(--tea-text-sm); color: var(--tea-ink-soft); }
+
+/* A short landscape card needs room for the level above the paper's bottom fade. */
+@media (orientation: landscape) and (max-height: 440px) {
+  .layout .scrollSlot:has(.card) { margin-top: calc(-1 * var(--tea-space-3)); }
+  .front { flex: none; padding: clamp(4px, 30dvh - 108px, 24px) 0 0; }
+  .xl, .lg { font-size: clamp(34px, 11dvh, 48px); }
+  .answer { flex: none; padding-bottom: var(--tea-space-3); }
+  .pinyin { margin: 0; font-size: var(--tea-text-md); line-height: 1.15; }
+  .meaning { line-height: 1.15; }
+  .difficulty { display: block; line-height: 1.2; }
+}
+/* A narrower scroll leaves more vertical space between its proportional rollers. */
+@media (orientation: landscape) and (max-height: 370px) {
+  .layout:has(.card) { --study-column: 16rem; }
+  .layout .scrollSlot:has(.card) { margin-block: calc(-1 * var(--tea-space-4)) calc(-1 * var(--tea-space-2)); }
+}
