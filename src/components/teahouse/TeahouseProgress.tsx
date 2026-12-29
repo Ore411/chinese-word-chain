@@ -6,7 +6,7 @@ import styles from './teahouseProgress.module.css';
 export interface TeahouseProgressProps {
   /** 0 to 1. Leave it out for an endless loading bar. */
   value?: number;
-  /** Timer displays three equal scoring tiers. */
+  /** Timer displays the three stages of the time bonus: +2 (half of the turn), +1 (a third), +0 (a sixth). */
   tone?: 'gold' | 'jade' | 'timer';
   /** Only a running game timer interpolates between whole-second updates. */
   durationSeconds?: number;
@@ -21,15 +21,15 @@ export interface TeahouseProgressProps {
 export default function TeahouseProgress({ value, tone = 'gold', low = false, label, className, durationSeconds }: TeahouseProgressProps) {
   const indeterminate = value === undefined;
   const clamped = indeterminate ? 0 : Math.min(1, Math.max(0, value));
-  const thirds = useRef<HTMLDivElement>(null);
+  const stages = useRef<HTMLDivElement>(null);
   const sweep = useRef<Animation | null>(null);
   const duration = tone === 'timer' && !indeterminate && durationSeconds ? durationSeconds * 1000 : 0;
 
   // One linear sweep per turn. Keep the static clip as a fallback, and leave the
   // clock and scoring to the game. Both timer positions run even when hidden.
   useLayoutEffect(() => {
-    if (!thirds.current?.animate || duration <= 0) return;
-    const animation = thirds.current.animate(
+    if (!stages.current?.animate || duration <= 0) return;
+    const animation = stages.current.animate(
       [{ clipPath: 'inset(0 0 0 0%)' }, { clipPath: 'inset(0 0 0 100%)' }],
       { duration, easing: 'linear', fill: 'both' },
     );
@@ -61,7 +61,7 @@ export default function TeahouseProgress({ value, tone = 'gold', low = false, la
       aria-valuenow={indeterminate ? undefined : Math.round(clamped * 100)}
     >
       {tone === 'timer' && !indeterminate ? (
-        <div ref={thirds} className={styles.thirds} style={{ clipPath: `inset(0 0 0 ${(1 - clamped) * 100}%)` }}>
+        <div ref={stages} className={styles.stages} style={{ clipPath: `inset(0 0 0 ${(1 - clamped) * 100}%)` }}>
           <span /><span /><span />
         </div>
       ) : (

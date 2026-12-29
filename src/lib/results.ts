@@ -17,8 +17,8 @@ export interface ResultChainEntry {
   playedBy: string | number;
   score: number;
   connectionType: string;
-  /** The time factor the move was scored with (1, 2 or 3). Optional: older chains do not have it. */
-  speedMultiplier?: number;
+  /** The time bonus inside `score` (0, 1 or 2; GAME-18). Optional: older chains do not have it, which counts as 0. */
+  timeBonus?: number;
   /** The word bonus inside `score` (GAME-11). Optional: older chains do not have it, which counts as 0. */
   bonusScore?: number;
   bonusType?: WordBonusType | string;
@@ -153,7 +153,7 @@ export interface ReviewWord {
   isStart: boolean;
   /** A starting word the game chose after the first one: the history marks it as a New Chain */
   newChain?: boolean;
-  /** Why this word scored, for example "Same Character +4" */
+  /** Why this word scored, for example "Same Character +8" */
   connection: string | null;
 }
 
@@ -161,14 +161,14 @@ export function shortMeaning(english: string, n = 2): string {
   return formatDefinition(english, n);
 }
 
-/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time factor ("Same Character +4 · Chengyu +2 · ×2"). */
+/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time bonus if there is one ("Same Character +8 · Chengyu +2 · Time +1"). */
 export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
   void _chainMode;
   let text = playedLinkTitle(entry.connectionType, entry.word.wordLength);
   if (!text) return null;
   const bonusType = entry.bonusType as Exclude<WordBonusType, 'none'>;
   if (entry.bonusScore && entry.bonusScore > 0 && WORD_BONUS_LABELS[bonusType]) text += ` · ${WORD_BONUS_LABELS[bonusType]} +${entry.bonusScore}`;
-  if (entry.speedMultiplier) text += ` · ×${entry.speedMultiplier}`;
+  if (entry.timeBonus) text += ` · Time +${entry.timeBonus}`;
   return text;
 }
 

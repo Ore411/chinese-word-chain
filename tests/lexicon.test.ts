@@ -65,7 +65,7 @@ test('existing game restrictions, alternative readings, tones and bonuses still 
   assert.equal(evaluateMove(get('森林'),get('临时'),used).baseScore,3);
   assert.equal(toToneMarks('nu:1 nu:2 nu:3 nu:4 nu:5'),'nǖ nǘ nǚ nǜ nü');
   assert.ok(isVerifiedChengyu('一举两得'));
-  assert.equal(evaluateMove(get('第一'),get('一举两得'),used).totalScore,18);
+  assert.equal(evaluateMove(get('第一'),get('一举两得'),used).totalScore,12);
 });
 
 test('generation checks provenance, uniqueness, conflicting metadata and verified idioms', () => {

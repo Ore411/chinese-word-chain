@@ -27,7 +27,7 @@ export interface ChainEntry {
   playedBy: 0 | 1 | 'start';
   score: number;
   connectionType: ConnectionType | '';
-  speedMultiplier: number;
+  timeBonus: number;
   /** The word bonus that was part of `score` (GAME-11). Optional: a chain saved before the bonus has none, which counts as 0. */
   bonusScore?: number;
   bonusType?: WordBonusType;
@@ -183,7 +183,7 @@ export function useGameState() {
           setGameOverReason('exhausted');
           return;
         }
-        const entry: ChainEntry = { word, playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1, newChain: reason };
+        const entry: ChainEntry = { word, playedBy: 'start', score: 0, connectionType: '', timeBonus: 0, newChain: reason };
         const withStart = [...chainNow, entry];
         setChain(withStart);
         chainRef.current = withStart;
@@ -203,14 +203,14 @@ export function useGameState() {
           return;
         }
 
-        // The computer always answers two seconds into the turn, so it always scores in the first third (×3).
+        // The computer always answers two seconds into the turn, so it always gets the full time bonus (+2).
         const ts = turnSecondsRef.current;
         const computerTimeRemaining = ts - 2;
         const result = evaluateMove(afterWord, move, afterUsed, computerTimeRemaining, ts);
         setLastMoveResult(result);
         const entry: ChainEntry = {
           word: move, playedBy: 1,
-          score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+          score: result.totalScore, connectionType: result.connectionType, timeBonus: result.timeBonus,
           bonusScore: result.bonusScore, bonusType: result.bonusType,
         };
         const newChain = [...afterChain, entry];
@@ -280,7 +280,7 @@ export function useGameState() {
     practiceRef.current = practice;
     const startWord = (practice && suggestPractice(dict,dict,new Set(),practice,true)) ?? pickOpeningWord(dict);
     // Without a starting word there is nothing to play: the game ends in order instead of starting on a made-up word
-    const initialChain: ChainEntry[] = startWord ? [{ word: startWord, playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1 }] : [];
+    const initialChain: ChainEntry[] = startWord ? [{ word: startWord, playedBy: 'start', score: 0, connectionType: '', timeBonus: 0 }] : [];
     const initialLives: [number, number] = [STARTING_LIVES, STARTING_LIVES];
 
     stopComputer();
@@ -324,7 +324,7 @@ export function useGameState() {
 
     const { entry, reason } = lookupSubmission(simplified, lookupWord);
     if (!entry) {
-      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
+      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', timeBonus: 0, totalScore: 0, reason });
       return;
     }
 
@@ -340,13 +340,13 @@ export function useGameState() {
 
     setLastMoveResult(result);
     // the musical reward of a move typed here (Solo, Pass & Play and the player in vs Computer); the computer's own words are silent
-    playMoveReward({ baseScore: result.baseScore, speedMultiplier: result.speedMultiplier, bonusType: result.bonusType, totalScore: result.totalScore });
+    playMoveReward({ baseScore: result.baseScore, timeBonus: result.timeBonus, bonusType: result.bonusType, totalScore: result.totalScore });
     stopTimer();
     failedRef.current = [];
 
     const player = currentPlayerRef.current;
     const newEntry: ChainEntry = {
-      word: entry, playedBy: player, score: result.totalScore, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+      word: entry, playedBy: player, score: result.totalScore, connectionType: result.connectionType, timeBonus: result.timeBonus,
       bonusScore: result.bonusScore, bonusType: result.bonusType,
     };
     const newChain = [...prevChain, newEntry];

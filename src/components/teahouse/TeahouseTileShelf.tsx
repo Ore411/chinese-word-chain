@@ -14,7 +14,7 @@ export interface TileShelfItem {
   src: string;
   width: number;
   height: number;
-  /** Shown but not usable yet (Quick Match): dimmed, not focusable as an action, reads "Soon" */
+  /** Shown but not usable yet: dimmed, not focusable as an action, reads "Soon" */
   soon?: boolean;
   onSelect?: () => void;
   href?: string;

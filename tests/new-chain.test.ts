@@ -228,7 +228,7 @@ test('browser: a New Chain keeps scores, lives, the history and the used words, 
   const body = hook.slice(hook.indexOf('newChain(reason: NewChainReason'), hook.indexOf('computerMove(afterWord: WordEntry'));
   assert.match(body, /usedSet\(chainNow\)/);                                        // the words of the whole history are used
   assert.match(body, /const withStart = \[\.\.\.chainNow, entry\]/);                  // history kept, the start joins it
-  assert.match(body, /playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1, newChain: reason/);
+  assert.match(body, /playedBy: 'start', score: 0, connectionType: '', timeBonus: 0, newChain: reason/);
   assert.ok(!/setScores|setLives|setPlayerTurnsLeft/.test(body));
   assert.match(body, /flow\.handOver\(next, word, withStart/);                       // a new clock for the next player
   assert.match(body, /setGameOverReason\('exhausted'\)/);                             // every chain used up: a controlled end
@@ -249,7 +249,7 @@ test('Worker: authoritative New Chain, one write for state and used words, a clo
   assert.match(begin, /this\.startTimer\(\)/);
   // atomic save and restore
   assert.match(server, /this\.ctx\.storage\.put\(\{ state: this\.state, usedWords: \[\.\.\.this\.usedWords\] \}\)/);
-  assert.match(server, /this\.ctx\.storage\.get<RoomState \| string\[\]>\(\['state', 'usedWords'\]\)/);
+  assert.match(server, /this\.ctx\.storage\.get<RoomState \| string\[\]>\(\['state', 'usedWords', 'reserved'\]\)/);
   assert.match(server, /await this\.resumeTurn\(\)/);
   assert.match(server, /this\.startTimer\(left, deadline\)/);
   // turn ids: the timer, the time-out and a word each check the turn they belong to

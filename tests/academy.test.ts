@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { calcSpeedMultiplier, evaluateMove, type InvalidReason, type WordEntry } from '../src/lib/gameRules';
+import { evaluateMove, type InvalidReason, type WordEntry } from '../src/lib/gameRules';
 import { linkCategory } from '../src/lib/linkCategory';
 import { lookupSubmission } from '../src/lib/lexicon';
 import { compatible, FINAL_PAIRS, INITIAL_GROUPS, parseSyllable } from '../src/lib/pinyin';
@@ -274,7 +274,6 @@ test('only a Mandarin voice speaks, mainland first, never Cantonese', () => {
   assert.equal(pickMandarinVoice([v('en-US'), v('zh-HK'), v('zh-TW'), v('zh_CN', false)])?.lang, 'zh_CN');
   assert.equal(pickMandarinVoice([v('zh-HK'), v('zh-TW')])?.lang, 'zh-TW');
   assert.equal(pickMandarinVoice([v('zh-HK'), v('yue-Hant-HK'), v('en-GB')]), null);
-  assert.equal(calcSpeedMultiplier(25, 30), 3);
 });
 
 test('the Academy is lazy, stores nothing of a match, speaks on a tap only and has no colours of its own', () => {

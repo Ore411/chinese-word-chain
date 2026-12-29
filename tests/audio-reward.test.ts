@@ -5,7 +5,7 @@ import { planReward, pitchClass, layerPower, PENTATONIC, FINALE_POINTS, MIX_TARG
 
 // AUDIO-03: the musical reward of an accepted move. First the plan (pure data), then the Web Audio that plays it, with a mocked page.
 
-const info = (over: Partial<RewardInfo> = {}): RewardInfo => ({ baseScore: 1, speedMultiplier: 1, bonusType: 'none', totalScore: 1, ...over });
+const info = (over: Partial<RewardInfo> = {}): RewardInfo => ({ baseScore: 1, timeBonus: 0, bonusType: 'none', totalScore: 1, ...over });
 const samples = (layers: RewardLayer[]) => layers.filter((l): l is Extract<RewardLayer, { kind: 'sample' }> => l.kind === 'sample');
 const hz = (l: Extract<RewardLayer, { kind: 'sample' }>) => (l.sample === 'c2' ? NOTE.D5 : NOTE.G4) * 2 ** (l.semitones / 12);
 
@@ -19,7 +19,7 @@ test('base 1: one gentle guzheng tone; base 2: two rising tones; base 3: the exi
   assert.deepEqual(samples(two.layers).map(l => l.sample), ['c1', 'c2']);
   assert.ok(one.layers.some(l => l.kind === 'bell' && l.freq === NOTE.B4 && l.at > 0 && l.decay < 0.4));
   assert.ok(two.layers.some(l => l.kind === 'bell' && l.freq === NOTE.G5 && l.at > 0.075 && l.decay < 0.4));
-  assert.equal(planReward(info({baseScore:1, speedMultiplier:3, totalScore:3})).tier, 1);
+  assert.equal(planReward(info({baseScore:1, timeBonus: 2, totalScore:3})).tier, 1);
   const [a, b] = samples(two.layers);
   assert.ok(b.at > a.at && hz(b) > hz(a));                                   // ascending: G4 then D5
   const three = planReward(info({ baseScore: 3, totalScore: 3 }));
@@ -44,19 +44,19 @@ test('base 4: a bright rising arpeggio with the chord and a fine, short bell', (
   assert.equal(planReward(info({ baseScore: 7 })).tier, 4);                    // anything from 4 up is the same-character reward
 });
 
-test('the time factor: ×2 adds a warmer fullness, ×3 that and a bright accent; ×1 adds nothing', () => {
+test('the time bonus: +1 adds a warmer fullness, +2 that and a bright accent; +0 adds nothing', () => {
   for (const base of [1, 2, 3, 4]) {
-    const x1 = planReward(info({ baseScore: base, speedMultiplier: 1 }));
-    const x2 = planReward(info({ baseScore: base, speedMultiplier: 2 }));
-    const x3 = planReward(info({ baseScore: base, speedMultiplier: 3 }));
-    assert.equal(x2.layers.length, x1.layers.length + 1, `base ${base} ×2`);
-    assert.equal(x3.layers.length, x1.layers.length + 2, `base ${base} ×3`);
-    const warm = samples(x2.layers).at(-1)!;
+    const t0 = planReward(info({ baseScore: base, timeBonus: 0 }));
+    const t1 = planReward(info({ baseScore: base, timeBonus: 1 }));
+    const t2 = planReward(info({ baseScore: base, timeBonus: 2 }));
+    assert.equal(t1.layers.length, t0.layers.length + 1, `base ${base} +1`);
+    assert.equal(t2.layers.length, t0.layers.length + 2, `base ${base} +2`);
+    const warm = samples(t1.layers).at(-1)!;
     assert.deepEqual([warm.sample, warm.semitones, warm.primary], ['c1', -12, false]);   // an octave below, never the one the reward depends on
-    const accent = samples(x3.layers).at(-1)!;
+    const accent = samples(t2.layers).at(-1)!;
     assert.deepEqual([accent.sample, accent.semitones, accent.primary, accent.dur <= 0.4], ['c2', 12, false, true]);
     assert.ok(accent.gain < warm.gain);
-    assert.deepEqual(samples(x3.layers).at(-2), warm);          // the warmth is still there
+    assert.deepEqual(samples(t2.layers).at(-2), warm);          // the warmth is still there
   }
 });
 
@@ -75,13 +75,13 @@ test('a verified Chengyu adds a quick pipa-like run and tremolo; no other bonus 
   assert.deepEqual([...new Set(plucks.slice(5).map(p => p.freq))], [NOTE.E6]);   // the tremolo on the top note
 });
 
-test('15 points in all add a short festive finale; 14 do not; everything combines', () => {
+test('11 points in all add a short festive finale; 10 do not; everything combines', () => {
   const bells = (p: ReturnType<typeof planReward>) => p.layers.filter(l => l.kind === 'bell').length;
-  assert.equal(FINALE_POINTS, 15);
-  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 14 }))), 0);
-  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 15 }))), 3);
-  assert.equal(bells(planReward(info({ baseScore: 4, totalScore: 21 }))), 4);          // the arpeggio's own bell and the finale
-  const all = planReward(info({ baseScore: 4, speedMultiplier: 3, bonusType: 'chengyu', totalScore: 18 }));
+  assert.equal(FINALE_POINTS, 11);
+  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 10 }))), 0);
+  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 11 }))), 3);
+  assert.equal(bells(planReward(info({ baseScore: 4, totalScore: 12 }))), 4);          // the arpeggio's own bell and the finale
+  const all = planReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 12 }));
   assert.equal(all.layers.filter(l => l.kind === 'pluck').length, 8);
   assert.equal(all.layers.filter(l => l.kind === 'bell').length, 4);
   assert.ok(Math.max(...all.layers.map(l => l.at)) < 0.9);                              // still compact
@@ -92,8 +92,8 @@ test('15 points in all add a short festive finale; 14 do not; everything combine
 
 test('everything is in the pentatonic scale of the G/D sound: G A B D E', () => {
   const classes = new Set<number>(PENTATONIC);
-  for (const base of [1, 2, 3, 4]) for (const speed of [1, 2, 3]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 30]) {
-    for (const layer of planReward(info({ baseScore: base, speedMultiplier: speed, bonusType, totalScore })).layers) {
+  for (const base of [1, 2, 3, 4]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 12]) {
+    for (const layer of planReward(info({ baseScore: base, timeBonus: time, bonusType, totalScore })).layers) {
       assert.ok(classes.has(pitchClass(layer)!), `${JSON.stringify(layer)} is out of the scale`);
     }
   }
@@ -101,10 +101,10 @@ test('everything is in the pentatonic scale of the G/D sound: G A B D E', () => 
 
 test('gain staging: the sum of any reward stays under the target, and the biggest is only a little louder than the smallest', () => {
   let smallest = Infinity; let biggest = 0;
-  for (const base of [1, 2, 3, 4]) for (const speed of [1, 2, 3]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 30]) {
-    const plan = planReward(info({ baseScore: base, speedMultiplier: speed, bonusType, totalScore }));
+  for (const base of [1, 2, 3, 4]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 12]) {
+    const plan = planReward(info({ baseScore: base, timeBonus: time, bonusType, totalScore }));
     const power = Math.sqrt(plan.layers.reduce((s, l) => s + layerPower(l) ** 2, 0)) * plan.scale;
-    assert.ok(power <= MIX_TARGET + 1e-9, `${base}/${speed}/${bonusType}/${totalScore}: ${power}`);
+    assert.ok(power <= MIX_TARGET + 1e-9, `${base}/${time}/${bonusType}/${totalScore}: ${power}`);
     assert.ok(plan.scale > 0.5 && plan.scale <= 1);                                      // never squashed to nothing
     smallest = Math.min(smallest, power); biggest = Math.max(biggest, power);
   }
@@ -112,8 +112,8 @@ test('gain staging: the sum of any reward stays under the target, and the bigges
 });
 
 test('the plan follows the points that were scored: only the base, the time factor, the bonus type and the total matter', () => {
-  const a = planReward(info({ baseScore: 3, speedMultiplier: 2, bonusType: 'length', totalScore: 10 }));
-  const b = planReward(info({ baseScore: 3, speedMultiplier: 2, bonusType: 'none', totalScore: 10 }));
+  const a = planReward(info({ baseScore: 3, timeBonus: 1, bonusType: 'length', totalScore: 10 }));
+  const b = planReward(info({ baseScore: 3, timeBonus: 1, bonusType: 'none', totalScore: 10 }));
   assert.deepEqual(a, b);
   assert.deepEqual(planReward(info({ baseScore: Number.NaN })).tier, 1);
 });
@@ -196,14 +196,14 @@ test('base 4 plays the arpeggio at the pitches of the scale, the chord and the b
   assert.deepEqual(bellFreqs, [1568, Math.round(1568 * 2.43), Math.round(1568 * 3.92)]);   // the bell's partials
 });
 
-test('×2 adds a warm octave below, ×3 a bright high accent; the plain move has neither', async () => {
+test('+1 adds a warm octave below, +2 a bright high accent; the plain move has neither', async () => {
   const sound = await load();
   const rates = () => started('source').map(s => Number(s.playbackRate.value.toFixed(3)));
-  sound.playMoveReward(info({ baseScore: 1, speedMultiplier: 1 })); await flush();
+  sound.playMoveReward(info({ baseScore: 1, timeBonus: 0 })); await flush();
   assert.deepEqual(rates(), [1]);
-  nodes = []; sound.playMoveReward(info({ baseScore: 1, speedMultiplier: 2 })); await flush();
+  nodes = []; sound.playMoveReward(info({ baseScore: 1, timeBonus: 1 })); await flush();
   assert.deepEqual(rates().sort(), [0.5, 1]);
-  nodes = []; sound.playMoveReward(info({ baseScore: 1, speedMultiplier: 3 })); await flush();
+  nodes = []; sound.playMoveReward(info({ baseScore: 1, timeBonus: 2 })); await flush();
   assert.deepEqual(rates().sort(), [0.5, 1, 2]);
 });
 
@@ -214,19 +214,19 @@ test('a Chengyu adds the pipa ornament, played with oscillators only (no file); 
   assert.equal(started('osc').length, 19);  // eight plucks with two oscillators plus three bell partials
   for (const f of [784, 880, 988, 1175, 1319]) assert.ok(freqs.includes(f), String(f));
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 3, totalScore: 15 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 11 })); await flush();
   assert.equal(started('osc').length, 9);                                                 // three bells of three partials
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 3, totalScore: 14 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 10 })); await flush();
   assert.equal(started('osc').length, 0);
 });
 
 test('every reward runs through one master gain and a limiter, and the master carries the plan\'s scale', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 4, speedMultiplier: 3, bonusType: 'chengyu', totalScore: 18 })); await flush();
+  sound.playMoveReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 12 })); await flush();
   assert.equal(compressors, 1);
   const master = nodes.find(x => x.kind === 'gain')!;
-  const plan = planReward(info({ baseScore: 4, speedMultiplier: 3, bonusType: 'chengyu', totalScore: 18 }));
+  const plan = planReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 12 }));
   assert.deepEqual(master.gain.sets[0], [plan.scale, 0]);
   const limiter = nodes.find(x => x.kind === 'limiter') as unknown as { threshold: Param; ratio: Param };
   assert.ok(limiter.threshold.value < 0 && limiter.ratio.value > 1);
@@ -269,7 +269,7 @@ test('a missing sample: the old plucks play if the reward cannot do without it, 
   assert.equal(started('source').length, 0);
   assert.equal(audios.filter(a => a.playCalls > 0).length, 1);                           // the fallback element
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 3, speedMultiplier: 3 })); await flush();       // the chord does not need c1: only the warm layer is missing
+  sound.playMoveReward(info({ baseScore: 3, timeBonus: 2 })); await flush();       // the chord does not need c1: only the warm layer is missing
   assert.deepEqual(sampleIds(), [3, 2]);                                                    // the chord and the bright accent; the warm layer (c1) is left out
 });
 
@@ -307,13 +307,13 @@ test('the start bell, the gong, the music and the menu click are as they were', 
 
 test('the call sites: own moves only, with what the move scored; nothing for the computer, a start or a reconnect', () => {
   const offline = readFileSync('src/hooks/useGameState.ts', 'utf-8');
-  assert.match(offline, /playMoveReward\(\{ baseScore: result\.baseScore, speedMultiplier: result\.speedMultiplier, bonusType: result\.bonusType, totalScore: result\.totalScore \}\);/);
+  assert.match(offline, /playMoveReward\(\{ baseScore: result\.baseScore, timeBonus: result\.timeBonus, bonusType: result\.bonusType, totalScore: result\.totalScore \}\);/);
   assert.equal(offline.match(/playMoveReward\(/g)?.length, 1);
   const computer = offline.slice(offline.indexOf('const move = pickComputerMove'), offline.indexOf('const newChain = [...afterChain, entry];'));
   assert.doesNotMatch(computer, /playMoveReward|playSound/);
   const online = readFileSync('src/hooks/useMultiplayerGame.ts', 'utf-8');
   assert.match(online, /const own = added\.filter\(e => e\.playedBy !== 'start' && e\.playerIndex === msg\.you\)\.at\(-1\);/);
-  assert.match(online, /playMoveReward\(\{ baseScore: linkPoints\(own\.connectionType as ConnectionType, own\.word\.wordLength\), speedMultiplier: own\.speedMultiplier, bonusType: own\.bonusType, totalScore: own\.score \}\)/);
+  assert.match(online, /playMoveReward\(\{ baseScore: linkPoints\(own\.connectionType as ConnectionType, own\.word\.wordLength\), timeBonus: own\.timeBonus, bonusType: own\.bonusType, totalScore: own\.score \}\)/);
   assert.match(online, /chain\.length > prevChainLenRef\.current && prevChainLenRef\.current > 0 && msg\.you !== null/);
   assert.match(online, /prevChainLenRef\.current = 0; prevStatusRef\.current = null;/);
   assert.doesNotMatch(online, /playSound\('correct'\)/);

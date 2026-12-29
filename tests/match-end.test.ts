@@ -13,9 +13,10 @@ const load = createRequire(path);
 const compiled = transpileModule(readFileSync(path, 'utf8'), {
   compilerOptions: { target: ScriptTarget.ES2022, module: ModuleKind.CommonJS },
 });
-const worker = { GameRoom: class {} };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const worker: { GameRoom: new () => any; QuickQueue: new () => any } = { GameRoom: class {}, QuickQueue: class {} };
 new Function('exports', 'require', compiled.outputText)(worker, (name: string) =>
-  name === 'partyserver' ? { Server: class {} } : load(name));
+  name === 'partyserver' ? { Server: class {}, getServerByName: (binding: unknown) => binding } : load(name));
 
 // The generated TSV is absent on a clean checkout. Use the same five columns
 // and real entries for the start, legal replies and a possible continuation.
@@ -26,19 +27,18 @@ const dictionary = (JSON.parse(readFileSync('public/dictionary.json', 'utf8')) a
 
 function connection() {
   return {
-    state: {}, last: { state: { winnerId: null, status: '' } },
+    readyState: 1, state: {}, last: { type: '', roomId: '', state: { winnerId: null, status: '' } },
     send(message: string) { this.last = JSON.parse(message); },
     setState(value: object) { this.state = value; },
   };
 }
 
-async function fixture(count = 2) {
+async function fixture(count = 2, quick = false) {
   const clients = Array.from({ length: count }, connection);
   const saved = new Map<string, unknown>();
   const restart = async () => {
     // The worker has no Node runtime types. Access private turn state only in this fixture.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const room: any = new worker.GameRoom();
+    const room = new worker.GameRoom();
     room.env = { ASSETS: { fetch: async () => new Response(dictionary) } };
     room.getConnections = () => clients;
     room.ctx = { storage: {
@@ -49,21 +49,22 @@ async function fixture(count = 2) {
     return room;
   };
   const room = await restart();
+  if (quick) await room.reserveQuick(['client0', 'client1']);
   for (const [i, client] of clients.entries()) await room.handleJoin(client, 'Player ' + i, 'client' + i);
-  await room.onMessage(clients[0], JSON.stringify({ type: 'start', turnSeconds: 30, targetScore: 200, livesMode: 1 }));
+  if (!quick) await room.onMessage(clients[0], JSON.stringify({ type: 'start', turnSeconds: 30, targetScore: 200, livesMode: 1 }));
   room.stopTimer();
   const state = room.state;
   assert.equal(state.targetScore, 100);
   assert.equal(state.livesMode, 3);
-  state.currentPlayerIndex = 0;
+  if (!quick) state.currentPlayerIndex = 0;
   state.turnDeadline = null;
-  state.timeRemaining = 5;
+  state.timeRemaining = quick ? 30 : 5;
   state.chain[0].word = room.words.get('今天');
   room.usedWords = new Set(['今天']);
   return { room, clients, restart, state };
 }
 
-for (const [start, word, finish] of [[96, '天气', 100], [98, '天气', 102], [99, '甜点', 102]] as const) {
+for (const [start, word, finish] of [[92, '天气', 100], [94, '天气', 102], [96, '甜点', 102]] as const) {
   test('worker awards exactly one win at ' + start + ' → ' + finish + ', including after reconnect', async () => {
     const { room, clients, restart, state } = await fixture();
     state.players[0].score = start;
@@ -135,4 +136,115 @@ test('legacy running rooms retain their own goal and lives across restart', asyn
     assert.equal(resumed.state.livesMode, 5);
     assert.equal(resumed.state.status, 'playing');
   } finally { resumed.stopTimer(); }
+});
+
+// Quick Match reserves a dedicated two-seat room. Transport is the only stub.
+test('queue removes cancelled searches, rejects a second tab and pairs exactly two different IDs', async () => {
+  const queue = new worker.QuickQueue();
+  const seats: string[][] = [];
+  queue.env = { GameRoom: { reserveQuick: (ids: string[]) => seats.push(ids) } };
+  const search = (c: ReturnType<typeof connection>, id: string) =>
+    queue.onMessage(c, JSON.stringify({ type: 'search', clientId: id }));
+  const [cancelled, a, duplicate, b, c] = Array.from({ length: 5 }, connection);
+  await search(cancelled, 'cancelled');
+  queue.onClose(cancelled);
+  await search(a, 'A');
+  await search(duplicate, 'A');
+  assert.equal(duplicate.last.type, 'error');
+  queue.onClose(duplicate);
+  await Promise.all([search(b, 'B'), search(c, 'C')]);
+  assert.deepEqual(seats, [['A', 'B']]);
+  assert.equal(c.last.type, 'searching');
+  assert.equal(a.last.type, 'paired');
+  assert.deepEqual(a.last, b.last);
+  assert.match(a.last.roomId, /^q-[0-9a-f-]{36}$/);
+  assert.deepEqual(Object.keys(a.last).sort(), ['roomId', 'type']);
+});
+
+for (const seat of [0, 1]) {
+  test('Quick Match draws seat ' + seat + ', scores the opening in full and rotates after each accepted offer', async t => {
+    // A deterministic draw on either side of 0.5 also fixes the test dictionary choices.
+    t.mock.method(Math, 'random', () => seat ? 0.75 : 0.25);
+    const { room, clients, restart, state } = await fixture(2, true);
+    const [a, b] = clients;
+    const outsider = connection();
+    room.onConnect(outsider);
+    assert.equal(outsider.last.type, '');
+    await room.handleJoin(outsider, 'Other', 'third');
+    assert.equal(outsider.last.type, 'error');
+    assert.equal(state.players.length, 2);
+    assert.equal(state.hostId, null);
+    assert.equal(state.currentPlayerIndex, seat);
+    assert.equal(state.turnSeconds, 30);
+    assert.deepEqual(state.quick.wins, [0, 0]);
+    assert.ok(!JSON.stringify(a.last).includes('client0'));
+
+    state.players[seat].score = 90;
+    const play = (i: number) => room.handlePlay(clients[i], '天气', state.turnId);
+    await play(seat);
+    assert.equal(state.status, 'game-over');
+    assert.equal(state.players[seat].score, 100);
+    assert.equal(state.chain[1].timeBonus, 2);
+    assert.equal(state.chain[1].score, 10);
+    await play(1 - seat);
+    assert.equal(state.chain.length, 2);
+    assert.equal(state.quick.wins[seat], 1);
+    const id = state.turnId;
+    const send = (i: number, action: string, revision = state.quick.revision, turnId = id) =>
+      room.onMessage(clients[i], JSON.stringify({ type: 'rematch', action, turnId, revision }));
+    await send(1, 'offer');
+    const old = state.quick.revision;
+    await send(1, 'accept'); // no self-acceptance
+    await send(0, 'decline');
+    assert.equal(state.quick.offeredBy, null);
+    await send(1, 'offer');
+    await send(0, 'accept', old); // late click after a decline
+    assert.equal(state.status, 'game-over');
+    assert.equal(state.quick.game, 1);
+    await send(0, 'accept');
+    room.stopTimer();
+    assert.equal(state.currentPlayerIndex, 1 - seat);
+    assert.equal(state.quick.game, 2);
+    assert.equal(state.chain.length, 1);
+    assert.notEqual(state.chain[0].word.simplified, '今天');
+    assert.equal(room.usedWords.size, 1);
+    assert.ok(state.turnId > id);
+    for (const p of state.players) assert.deepEqual([p.score, p.lives, p.eliminated], [0, 3, false]);
+
+    // Now the opener loses. The next starter must still change.
+    state.players[1 - seat].lives = 1;
+    await room.handleTurnTimeout(state.turnId);
+    assert.equal(state.winnerId, state.players[seat].id);
+    assert.equal(state.quick.wins[seat], 2);
+    await send(0, 'offer'); // stale turn
+    assert.equal(state.quick.offeredBy, null);
+    await send(0, 'offer', state.quick.revision, state.turnId);
+    await room.onClose(b);
+    assert.equal(state.quick.offeredBy, null);
+    const fresh = await restart();
+    await fresh.handleJoin(outsider, 'Other', 'third');
+    assert.equal(outsider.last.type, 'error');
+    await fresh.handleJoin(a, 'Rejoin', 'client0');
+    await fresh.handleJoin(b, 'Rejoin', 'client1');
+    const current = fresh.state;
+    assert.deepEqual(current.quick.wins, state.quick.wins);
+    await fresh.handleRematch(a, 'offer', current.turnId, current.quick.revision);
+    await fresh.handleRematch(b, 'accept', current.turnId, current.quick.revision);
+    fresh.stopTimer();
+    assert.equal(current.quick.game, 3);
+    assert.equal(current.currentPlayerIndex, seat);
+  });
+}
+
+test('a private table keeps its host lobby and rotates the previous opener for a rematch', async () => {
+  const {room, state, clients} = await fixture();
+  const former = state.starterId;
+  state.players[0].score = 95;
+  await room.handlePlay(clients[0], '天气', state.turnId);
+  await room.handleRematch(clients[0]);
+  assert.equal(state.status, 'waiting');
+  await room.handleStart(clients[0], 30);
+  room.stopTimer();
+  assert.notEqual(state.starterId, former);
+  assert.equal(state.players[state.currentPlayerIndex].id, state.starterId);
 });

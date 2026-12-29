@@ -142,7 +142,7 @@ test('review words carry tone-marked pinyin, a short meaning, the HSK level and 
   assert.equal(words[1].pinyin, 'zhōng guó');
   assert.equal(words[1].meaning, 'China; Middle Kingdom');
   assert.equal(words[1].hskLevel, 1);
-  assert.equal(words[1].connection, 'Same Character +4');
+  assert.equal(words[1].connection, 'Same Character +8');
 });
 
 test('the starting word is not offered for saving', () => {
@@ -157,8 +157,8 @@ test('an empty chain gives an empty review', () => {
 
 test('review captions name the link only, in both modes: no length bonus for a long word or an idiom', () => {
   const long = entry('一心一意', 0, 12, 'sameCharacter', { isChengyu: true });
-  assert.equal(connectionCaption(long, 'learner'), 'Same Character +4');
-  assert.equal(connectionCaption(long, 'advanced'), 'Same Character +4');
+  assert.equal(connectionCaption(long, 'learner'), 'Same Character +8');
+  assert.equal(connectionCaption(long, 'advanced'), 'Same Character +8');
   assert.equal(connectionCaption(entry('x', 'start', 0, ''), 'learner'), null);
 });
 

@@ -5,7 +5,7 @@ import { formatDefinition } from '@/lib/definition';
 import WordLevel from './vocabulary/WordLevel';
 import { toToneMarks } from '@/lib/pinyin';
 import { continuationHint, describeUnits, sameCharacterLabel, type ContinuationHint } from '@/lib/continuation';
-import { calcSpeedMultiplier, type WordEntry } from '@/lib/gameRules';
+import { calcTimeBonus, type WordEntry } from '@/lib/gameRules';
 import type { HistoryItem } from '@/lib/wordHistory';
 import { hasUmlaut, isSubmitEnter, needsCharacters } from '@/lib/ime';
 import { setMuted, useEffectsMuted } from '@/lib/sound';
@@ -77,15 +77,15 @@ interface Props {
   matArt?: string;
 }
 
-/** The turn countdown: a three-stage bar and the seconds with the speed multiplier. Shown in the score panel, and above the input while the keyboard is open. */
-function Countdown({ className, timeRemaining, turnSeconds, multiplier, paused }: { className: string; paused: boolean; timeRemaining: number; turnSeconds: number; multiplier: number }) {
+/** The turn countdown: a three-stage bar and the seconds with the time bonus. Shown in the score panel, and above the input while the keyboard is open. */
+function Countdown({ className, timeRemaining, turnSeconds, timeBonus, paused }: { className: string; paused: boolean; timeRemaining: number; turnSeconds: number; timeBonus: number }) {
   return (
-    <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, ${multiplier} times points`}>
+    <div className={className} role="timer" aria-label={`${timeRemaining} seconds left, time bonus ${timeBonus}`}>
       <div className={styles.inlay} aria-hidden="true">
         <TeahouseProgress value={timeRemaining / turnSeconds} tone="timer" durationSeconds={paused ? undefined : turnSeconds} label="Time left" />
       </div>
       <span className={styles.seconds}>
-        <span>{timeRemaining}</span>s · ×<span>{multiplier}</span>
+        <span>{timeRemaining}</span>s · +<span>{timeBonus}</span>
       </span>
     </div>
   );
@@ -204,7 +204,7 @@ export default function TeahouseTable({
   // What the next word may start with: the same character, or a syllable of the same group with this final (or a directly similar one).
   // The hint comes from the same phonetic rules that score the move.
   const hint = continuationHint(current.pinyin, current.lastChar);
-  const multiplier = calcSpeedMultiplier(timeRemaining, turnSeconds);
+  const timeBonus = calcTimeBonus(timeRemaining, turnSeconds);
 
   return (
     <div className={styles.scene} data-teahouse>
@@ -251,8 +251,8 @@ export default function TeahouseTable({
 
           <div className={styles.entry} data-score-anchor="entry">
             <div className={styles.messageSlot}>{remind && !input ? <span role="status" className={styles.keyboardHint}>Please enter Chinese characters.</span> : notice}</div>
-            {/* One countdown, always above the input: the bar, the seconds and the multiplier */}
-            {!untimed && <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} multiplier={multiplier} />}
+            {/* One countdown, always above the input: the bar, the seconds and the time bonus */}
+            {!untimed && <Countdown key={current.simplified} paused={timerPaused} className={styles.timer} timeRemaining={timeRemaining} turnSeconds={turnSeconds} timeBonus={timeBonus} />}
             <div className={styles.entryRow} data-find={latin || undefined}>
               <div className={styles.inputWrap}>
                 {/* The same field as before (attributes, handlers, focus): only the look is shared. The four autofill and spelling attributes stay unset, as they were. */}

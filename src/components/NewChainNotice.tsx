@@ -9,9 +9,9 @@ export const NEW_CHAIN_NOTICE_MS = 4000;
 
 /** The move that ended the chain, when it is the player's own: its points join this one message instead of a second one. */
 export interface ScoredMove {
-  /** “Same Character +4” */
+  /** “Same Character +8” */
   label: string;
-  /** “4 × 3 speed = +12 pts” */
+  /** “8 link + 2 time = +10 pts” */
   breakdown: string;
   points: number;
 }

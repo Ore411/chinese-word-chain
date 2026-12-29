@@ -442,7 +442,7 @@ async function strikeCorrect(startedAt: number, ticket: number): Promise<void> {
 }
 
 // ── Accepted word: the musical reward ─────────────────────────────────────────
-// What is played for a move of our own is planned in lib/moveReward.ts (tier by base points, warmth and accent by the time factor, a pipa ornament for a Chengyu,
+// What is played for a move of our own is planned in lib/moveReward.ts (tier by base points, warmth and accent by the time bonus, a pipa ornament for a Chengyu,
 // a finale from 15 points); here the plan becomes Web Audio. The reward before fades quickly when the next one starts, and the sum goes through a gentle limiter.
 
 const REWARD_FILES = { c1: '/sounds/correct-1.wav', c2: '/sounds/correct-2.wav' } as const;

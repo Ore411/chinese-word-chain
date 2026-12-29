@@ -3,7 +3,13 @@
   "main": "src/game.ts",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "durable_objects": { "bindings": [{ "name": "GameRoom", "class_name": "GameRoom" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "durable_objects": { "bindings": [
+    { "name": "GameRoom", "class_name": "GameRoom" },
+    { "name": "QuickQueue", "class_name": "QuickQueue" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["QuickQueue"] }
+  ],
   "observability": { "enabled": true }
 }

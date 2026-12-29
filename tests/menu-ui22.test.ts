@@ -73,7 +73,7 @@ test('the label: one size and one fixed height for every label of every menu, so
   assert.match(rules, /\.soon \{\s+position: absolute;/);                                           // out of the flow: it takes no room
   assert.match(shelf, /<span className=\{styles\.plate\}>\s*<span className=\{styles\.plateText\}>\{tile\.label\}<\/span>\s*<\/span>\s*\{tile\.soon && <span className=\{styles\.soon\}>Soon<\/span>\}/);
   assert.match(rules, /\.control \{\s+position: relative;/);
-  assert.match(page, /label: 'Quick Match', src: '\/art\/tile-horse\.webp', width: 700, height: 932, soon: true/);
+  assert.match(page, /label: 'Quick Match', src: '\/art\/tile-horse\.webp', width: 700, height: 932, onSelect: \(\) => \{ playTileClick\(\); router\.push\('\/room\/quick'\)/);
   // the longest labels fit two lines at every width the shelf can have (a model: a bold serif letter is about 0.6 em wide, the plate has 4 px padding and a 2 px border on each side)
   const labels = ['Play Online', 'Training', 'My Vocabulary', 'Create Room', 'Join Room', 'Quick Match', 'Play vs Computer', 'Solo Practice', 'Pass & Play'];
   const font = (w: number) => Math.min(22, Math.max(10, Math.min(w * 0.15, (w - 14) / 6.4)));

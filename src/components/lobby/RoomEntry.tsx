@@ -9,6 +9,7 @@ import { GAME_NAME } from '@/lib/brand';
 
 /** Asks for the player's name before joining a table. The name is remembered on this device. */
 export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string; onEnter: (name: string) => void; onBack: () => void }) {
+  const quick = roomId === 'quick';
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const submit = () => {
@@ -17,10 +18,15 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
   };
 
   return (
-    <TeahouseScreen title={GAME_NAME} subtitle="Enter a table" onBack={onBack} backLabel="Back to the menu" music={false}>
+    <TeahouseScreen title={GAME_NAME} subtitle={quick ? 'Quick Match' : 'Enter a table'} onBack={onBack} backLabel="Back to the menu" music={false}>
       <TeahousePanel variant="wood" ornaments padding="lg">
         <form className={styles.entryForm} onSubmit={e => { e.preventDefault(); submit(); }}>
-          <div className={styles.entryCode}><RoomCodeTiles roomId={roomId} caption="Table code" /></div>
+          {quick ? (
+            <div className={[styles.entryCode, styles.connectingText].join(' ')}>
+              <p>First to 100 · 3 lives · 30s per turn</p>
+              <p>We draw who goes first. The other player starts the rematch.</p>
+            </div>
+          ) : <div className={styles.entryCode}><RoomCodeTiles roomId={roomId} caption="Table code" /></div>}
           <TeahouseInput
             ref={el => {
               inputRef.current = el;
@@ -34,7 +40,7 @@ export default function RoomEntry({ roomId, onEnter, onBack }: { roomId: string;
             onEnter={submit}
           />
           <div className={styles.entryActions}>
-            <TeahouseButton type="submit" fullWidth>Enter Room</TeahouseButton>
+            <TeahouseButton type="submit" fullWidth>{quick ? 'Find opponent' : 'Enter Room'}</TeahouseButton>
             <TeahouseButton fullWidth variant="secondary" size="sm" onClick={onBack}>Back</TeahouseButton>
           </div>
         </form>

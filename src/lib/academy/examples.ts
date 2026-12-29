@@ -73,7 +73,7 @@ export const MATCH_LESSONS: readonly MatchLesson[] = [
   },
   {
     kind: 'single',
-    idea: 'An everyday word of one character may follow by sound. It may not copy the last character, and it earns 1 point even when the pinyin is the same.',
+    idea: 'An everyday word of one character may follow by sound. It may not copy the last character, and it earns 2 points even when the pinyin is the same.',
     moves: [{ prev: '朋友', next: '有' }, { prev: '森林', next: '您' }],
   },
   {

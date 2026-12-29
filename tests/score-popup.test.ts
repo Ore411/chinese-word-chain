@@ -20,9 +20,9 @@ test('display the awarded score once per accepted word, including consecutive eq
   assert.equal(popupPoints(1, [start, nine], 'vs-computer'), 9);
 });
 
-test('the sizes the game really produces all show: +0.5, +9, +15, +21', () => {
-  for (const points of [0.5, 9, 15, 21]) assert.equal(popupPoints(1, [start, { playedBy: 0, score: points }], 'solo'), points);
-  assert.deepEqual([0.5, 9, 15, 21].map(popupLabel), ['+0.5', '+9', '+15', '+21']);
+test('the sizes the game really produces all show: +2, +6, +10, +12', () => {
+  for (const points of [2, 6, 10, 12]) assert.equal(popupPoints(1, [start, { playedBy: 0, score: points }], 'solo'), points);
+  assert.deepEqual([2, 6, 10, 12].map(popupLabel), ['+2', '+6', '+10', '+12']);
 });
 
 test('no popup on initial snapshot, rejection, clock tick or chain reset', () => {
@@ -59,10 +59,10 @@ test('timeline: pops in 0.2 s, sparks at 0.4 s, gone at 1.1 s', () => {
   assert.deepEqual([POPUP_POP_MS, POPUP_SPARKS_MS, POPUP_TOTAL_MS], [200, 400, 1100]);
 });
 
-test('a few more sparks from 15 points', () => {
-  assert.equal(BIG_HIT_POINTS, 15);
-  assert.deepEqual([0.5, 6, 9, 14].map(sparkCount), [SPARKS_NORMAL, SPARKS_NORMAL, SPARKS_NORMAL, SPARKS_NORMAL]);
-  assert.deepEqual([15, 18, 21].map(sparkCount), [SPARKS_BIG, SPARKS_BIG, SPARKS_BIG]);
+test('a few more sparks from 11 points', () => {
+  assert.equal(BIG_HIT_POINTS, 11);
+  assert.deepEqual([2, 6, 9, 10].map(sparkCount), [SPARKS_NORMAL, SPARKS_NORMAL, SPARKS_NORMAL, SPARKS_NORMAL]);
+  assert.deepEqual([11, 12].map(sparkCount), [SPARKS_BIG, SPARKS_BIG]);
   assert.ok(SPARKS_BIG > SPARKS_NORMAL);
 });
 
@@ -143,5 +143,5 @@ test('wired into the solo / vs computer / pass and play page and into the online
 test('the design-system preview shows the popup for every size', () => {
   const preview = read('src/app/dev/design-system/DesignSystemPreview.tsx');
   assert.match(preview, /import \{ ScorePopupView \} from '@\/components\/ScorePopup'/);
-  assert.match(preview, /\[0\.5, 1\.5, 9, 15, 21\]\.map/);
+  assert.match(preview, /\[2, 6, 10, 11, 12\]\.map/);
 });

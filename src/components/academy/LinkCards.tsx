@@ -18,7 +18,7 @@ function read({ prev, next }: ExampleMove) {
   const category = linkCategory(judged.move.connectionType, judged.move.baseScore);
   const pair = linkPair(before, judged);
   if (!category || !pair || !judged.entry) throw new Error(`Not a link: ${prev} → ${next}`);
-  return { category, pair, before, entry: judged.entry, points: judged.move.baseScore };
+  return { category, pair, before, entry: judged.entry, points: category.points };
 }
 
 /** All four kinds of link in one view: the same word 今天, four answers. A tap on a word says it. */
@@ -38,7 +38,7 @@ function LinkCard({ move }: { move: ExampleMove }) {
   const info = gloss(move.next)!;
   return (
     <li>
-      <button type="button" className={styles.linkCard} onClick={() => speak(move.next)} aria-label={`${category.name}, ${points} ${points === 1 ? 'point' : 'points'}. ${category.note} Hear ${move.next}, ${info.pinyin}, ${info.meaning}`}>
+      <button type="button" className={styles.linkCard} onClick={() => speak(move.next)} aria-label={`${category.name}, ${points} points. ${category.note} Hear ${move.next}, ${info.pinyin}, ${info.meaning}`}>
         <b className={styles.linkPoints}>+{points}</b>
         <span className={styles.linkText}><b className={styles.linkName}>{category.name}</b><span className={styles.linkNote}>{category.note}</span></span>
         <span className={styles.linkWord}>

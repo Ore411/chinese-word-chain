@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  scoreConnection, evaluateMove, findValidMoves, calcSpeedMultiplier,
+  scoreConnection, evaluateMove, findValidMoves, calcTimeBonus,
   CONNECTION_POINTS, SINGLE_WORD_POINTS, type WordEntry,
 } from '../src/lib/gameRules';
 import { FINAL_PAIRS, GROUP_NAMES, INITIAL_GROUPS, compatible, initialKey, parseSyllable } from '../src/lib/pinyin';
@@ -87,10 +87,10 @@ test('the base points of the rules sheet, with the dictionary: 4 4 3 2 2 0 1 0 �
   }
 });
 
-test('荒谬 → 谬论 and 谬误 are valid moves, 4 points', () => {
+test('荒谬 → 谬论 and 谬误 are valid moves, a link of 4 points', () => {
   for (const w of ['谬论', '谬误']) {
     const r = evaluateMove(real('荒谬'), real(w), new Set(['荒谬']), 30, 30);
-    assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.totalScore], [true, 'sameCharacter', 4, 12], w);
+    assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.totalScore], [true, 'sameCharacter', 4, 10], w);
   }
 });
 
@@ -109,8 +109,8 @@ test('the same character scores 4 even when the two words read it differently, a
 test('the length of the new word never changes the link points (2 to 6 syllables); the word bonus is a separate part of the result (GAME-11)', () => {
   for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) {
     const r = evaluateMove(real('中国'), real(next), new Set(), 30, 30);
-    assert.deepEqual([r.baseScore, r.speedMultiplier], [4, 3], next);
-    assert.equal(r.totalScore, (4 + r.bonusScore) * 3, next);
+    assert.deepEqual([r.baseScore, r.timeBonus], [4, 2], next);
+    assert.equal(r.totalScore, 2 * 4 + r.bonusScore + 2, next);
     assert.ok(!('lengthBonus' in r));
   }
   assert.deepEqual(['森林→临时', '森林→临时关系'].length, 2);
@@ -120,7 +120,7 @@ test('the length of the new word never changes the link points (2 to 6 syllables
 
 test('a copy of the last character as a one-character word is invalid, as a longer word it is the best link', () => {
   const r = evaluateMove(real('森林'), real('您'), new Set(['森林']), 30, 30);
-  assert.deepEqual([r.valid, r.baseScore, r.totalScore], [true, 1, 3]);
+  assert.deepEqual([r.valid, r.baseScore, r.totalScore], [true, 1, 4]);
   const copy = evaluateMove(real('中国'), real('国'), new Set(['中国']), 30, 30);
   assert.deepEqual([copy.valid, copy.reason, copy.totalScore], [false, 'copied-character', 0]);
 });
@@ -348,27 +348,23 @@ test('an invalid connection is rejected with no score', () => {
   assert.equal(result.totalScore, 0);
 });
 
-test('the total is the points of the best link times the time factor, at every second: 4 × 3 = 12 at most', () => {
+test('the total is twice the best link plus the time bonus, at every second: 2 × 4 + 2 = 10 at most without a word bonus', () => {
   for (const turn of [15, 30, 60]) for (let left = 1; left <= turn; left++) {
-    const factor = calcSpeedMultiplier(left, turn);
-    assert.equal(evaluateMove(real('中国'), real('国家'), new Set(), left, turn).totalScore, 4 * factor);
-    assert.equal(evaluateMove(real('森林'), real('临时'), new Set(), left, turn).totalScore, 3 * factor);
-    assert.equal(evaluateMove(real('森林'), real('您好'), new Set(), left, turn).totalScore, 2 * factor);
-    assert.equal(evaluateMove(real('森林'), real('您'), new Set(), left, turn).totalScore, 1 * factor);
-  }
-  assert.deepEqual([30, 21, 20, 11, 10, 1].map(t => evaluateMove(real('中国'), real('国家'), new Set(), t, 30).totalScore), [12, 12, 8, 8, 4, 4]);
-  assert.deepEqual([30, 21, 20, 11, 10, 1].map(t => evaluateMove(real('森林'), real('您'), new Set(), t, 30).totalScore), [3, 3, 2, 2, 1, 1]);
-});
-
-test('each timer spends exactly one third of its seconds in each tier', () => {
-  for (const seconds of [15, 30, 60]) {
-    const third = seconds / 3;
-    for (let left = seconds; left > 0; left--) {
-      assert.equal(calcSpeedMultiplier(left, seconds), left > 2 * third ? 3 : left > third ? 2 : 1);
+    const time = calcTimeBonus(left, turn);
+    for (const [a, b, link] of [['中国', '国家', 4], ['森林', '临时', 3], ['森林', '您好', 2], ['森林', '您', 1]] as const) {
+      assert.equal(evaluateMove(real(a), real(b), new Set(), left, turn).totalScore, 2 * link + time, `${a} → ${b} ${left}/${turn}`);
     }
   }
-  assert.equal(calcSpeedMultiplier(0, 30), 1);
-  assert.equal(calcSpeedMultiplier(31, 30), 3);
+  assert.deepEqual([30, 16, 15, 6, 5, 1].map(t => evaluateMove(real('中国'), real('国家'), new Set(), t, 30).totalScore), [10, 10, 9, 9, 8, 8]);
+  assert.deepEqual([30, 16, 15, 6, 5, 1].map(t => evaluateMove(real('森林'), real('您'), new Set(), t, 30).totalScore), [4, 4, 3, 3, 2, 2]);
+});
+
+test('each timer gives +2 in its first half, +1 in the next third and +0 in the last sixth', () => {
+  for (const seconds of [15, 30, 60]) for (let left = seconds; left > 0; left--) {
+    assert.equal(calcTimeBonus(left, seconds), left > seconds / 2 ? 2 : left > seconds / 6 ? 1 : 0, `${left}/${seconds}`);
+  }
+  assert.equal(calcTimeBonus(0, 30), 0);
+  assert.equal(calcTimeBonus(31, 30), 2);
 });
 
 test('findValidMoves returns exactly the unused words that connect (computer opponent)', () => {

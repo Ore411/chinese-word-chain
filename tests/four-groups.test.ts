@@ -95,7 +95,7 @@ test('words: 城市 → 是 (shi → shi) links as a one-character word, 城市 
 
 test('the character comes first: 人参 (shen) → 参加 (can) is 4 points although sh and c are in two groups', () => {
   assert.deepEqual(scoreConnection(real('人参'), real('参加')), { type: 'sameCharacter', points: 4 });
-  assert.equal(evaluateMove(real('人参'), real('参加'), new Set(['人参']), 30, 30).totalScore, 12);
+  assert.equal(evaluateMove(real('人参'), real('参加'), new Set(['人参']), 30, 30).totalScore, 10);
   assert.equal(scoreConnection(real('银行'), real('行走')).points, 4);   // háng → xíng, the same character
 });
 

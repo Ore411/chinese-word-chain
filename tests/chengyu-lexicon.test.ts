@@ -19,9 +19,9 @@ test('every published Chengyu has a single reviewed, playable reading in the act
   assert.deepEqual(verifiedWords(lexicon, words), index);
   for (const key of index) {
     assert.ok(isVerifiedChengyu(key) && isPlayableWord(key));
-    assert.equal(wordBonus(key).points, [...key].length >= 5 ? 3 : 2);
+    assert.equal(wordBonus(key).points, 2);
   }
-  assert.equal(wordBonus('百闻不如一见').points, 3);
+  assert.equal(wordBonus('百闻不如一见').points, 2);
   assert.equal(wordBonus('自相矛盾').points, 2);
   assert.equal(wordBonus('成语接龙').points, 1);
 });

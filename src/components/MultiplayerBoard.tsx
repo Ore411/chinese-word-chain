@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import type { RoomState } from '@/hooks/useMultiplayerGame';
+import { TeahouseButton, TeahouseNotification } from '@/components/teahouse';
+import type { RematchAction } from '@/lib/quickMatch';
 import GameResults from '@/components/results/GameResults';
 import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
@@ -19,15 +21,16 @@ interface Props {
   myIndex: number | null;
   isMyTurn: boolean;
   isHost: boolean;
+  connected: boolean;
   serverError: string | null;
   roomId: string;
   onSubmit: (word: string) => void;
-  onRematch: () => void;
+  onRematch: (action?: RematchAction) => void;
   onLeave: () => void;
 }
 
 export default function MultiplayerBoard({
-  roomState, myIndex, isMyTurn, isHost, serverError, roomId, onSubmit, onRematch, onLeave,
+  roomState, myIndex, isMyTurn, isHost, connected, serverError, roomId, onSubmit, onRematch, onLeave,
 }: Props) {
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,6 +47,9 @@ export default function MultiplayerBoard({
   }
 
   const { players, chain, currentPlayerIndex, turnSeconds, timeRemaining, targetScore, livesMode, chainMode, status, gameOverReason, lastMoveError } = roomState;
+
+  const { quick, starterId } = roomState;
+  const table = quick ? 'Quick Match · Game ' + quick.game : 'Table ' + roomId.toUpperCase();
 
   // ── Game Over ─────────────────────────────────────────────────────────────
   if (status === 'game-over') {
@@ -65,7 +71,7 @@ export default function MultiplayerBoard({
       eliminated: r.player.eliminated,
     }));
 
-    const meta = [`Table ${roomId.toUpperCase()}`, targetScore ? `First to ${targetScore}` : null, livesMode ? `${livesMode} ${livesMode === 1 ? 'life' : 'lives'}` : null].filter(Boolean).join(' · ');
+    const meta = [table, targetScore ? `First to ${targetScore}` : null, livesMode ? `${livesMode} ${livesMode === 1 ? 'life' : 'lives'}` : null].filter(Boolean).join(' · ');
 
     return (
       <GameResults
@@ -76,9 +82,34 @@ export default function MultiplayerBoard({
         detail={onlineReasonText(gameOverReason)}
         meta={meta}
         entries={entries}
-        chain={chain}
+        chain={chain.map(entry => entry.timeBonus === undefined ? { ...entry, connectionType: '' } : entry)}
         chainMode={effectiveChainMode(chainMode)}
         playAgain={isHost ? onRematch : undefined}
+        rematchActions={quick && me ? guard => {
+          const other = players.find(p => p.id !== me.id)!;
+          const myOffer = quick.offeredBy === me.id;
+          const canPlay = connected && other.connected;
+          const next = starterId === me.id ? other.name + ' starts next.' : 'You start next.';
+          const status = !connected ? 'Reconnecting…' : !other.connected ? 'Opponent disconnected.'
+            : !quick.offeredBy ? [quick.response, next].filter(Boolean).join(' ') : myOffer ? 'Waiting for a reply…' : other.name + ' wants a rematch.';
+          return (
+            <>
+              <TeahouseNotification title={'Series · You ' + quick.wins[me.index] + ' – ' + quick.wins[other.index] + ' ' + other.name}>
+                {status} {canPlay && quick.offeredBy && next}
+              </TeahouseNotification>
+              {canPlay && !myOffer && (
+                <TeahouseButton fullWidth onClick={guard(() => onRematch(quick.offeredBy ? 'accept' : 'offer'))}>
+                  {quick.offeredBy ? 'Accept rematch' : 'Request rematch'}
+                </TeahouseButton>
+              )}
+              {canPlay && quick.offeredBy && (
+                <TeahouseButton variant="secondary" size="sm" fullWidth onClick={() => onRematch('decline')}>
+                  {myOffer ? 'Cancel request' : 'Decline'}
+                </TeahouseButton>
+              )}
+            </>
+          );
+        } : undefined}
         waitingText="Waiting for the host to start again…"
         onMenu={onLeave}
       />
@@ -105,7 +136,7 @@ export default function MultiplayerBoard({
   const scoreTitle = scored && success ? `${nameOf(scored.playerIndex)} · ${link}` : '';
   return (
     <TeahouseTable
-      subtitle={`Table ${roomId.toUpperCase()} · ${turnSeconds}s per move${targetScore ? ` · first to ${targetScore}` : ''}`}
+      subtitle={quick ? table : `${table} · ${turnSeconds}s per move${targetScore ? ` · first to ${targetScore}` : ''}`}
       seats={players.map(p => ({
         key: p.id,
         name: nameOf(p.index),
@@ -131,11 +162,11 @@ export default function MultiplayerBoard({
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : current.newChain ? (
           // One message: a New Chain, with the points of the move that ended the chain
-          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored ? { label: scoreTitle, breakdown: moveBreakdown(points, scored.speedMultiplier, scored.score, bonus, bonusType), points: scored.score } : null} />
+          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored && scored.timeBonus !== undefined ? { label: scoreTitle, breakdown: moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType), points: scored.score } : null} />
         )
-        : success && scored && (
+        : success && scored && scored.timeBonus !== undefined && (
           <MoveFeedback key={chain.length} title={scoreTitle} score={scored.score}>
-            {moveBreakdown(points, scored.speedMultiplier, scored.score, bonus, bonusType)}
+            {moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType)}
           </MoveFeedback>
         )}
       wrong={error || null}

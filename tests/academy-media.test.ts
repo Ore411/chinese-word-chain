@@ -31,9 +31,9 @@ test('the examples voiced in the film still match the game', () => {
     assert.ok(next);
     const move=evaluateMove(dict.get(a)!,next,new Set([a]),26,30);
     assert.ok(move.valid);
-    assert.equal(linkTitle(move.connectionType, move.baseScore), labels[score] + ' +' + score);
+    assert.equal(linkTitle(move.connectionType, move.baseScore), labels[score] + ' +' + 2 * score);
     assert.ok(captions.includes(labels[score]));
-    assert.deepEqual([move.baseScore,move.totalScore],[score,score*3]);
+    assert.deepEqual([move.baseScore,move.totalScore],[score,2*score+2]);
   }
   for(const lang of ['en','zh']){
     const vtt=readFileSync('public/academy/teahouse.'+lang+'.vtt','utf8');

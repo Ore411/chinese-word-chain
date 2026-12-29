@@ -32,6 +32,8 @@ export interface GameResultsProps {
   chainMode?: ChainMode;
   /** The next game. Leave out when this player cannot start one (a guest online); then `waitingText` is shown. */
   playAgain?: () => void;
+  /** Ask about unsaved words before committing to the next Quick Match. */
+  rematchActions?: (guard: (action: () => void) => () => void) => React.ReactNode;
   waitingText?: string;
   onMenu: () => void;
 }
@@ -41,7 +43,7 @@ export interface GameResultsProps {
  * this component adds the statistics, the vocabulary review with saving, and the actions. It also asks before
  * leaving when words the player picked have not been saved.
  */
-export default function GameResults({ kind, reviewPresentation, tone, title, detail, meta, entries, practiceScore, chain, chainMode = 'learner', playAgain, waitingText, onMenu }: GameResultsProps) {
+export default function GameResults({ kind, reviewPresentation, tone, title, detail, meta, entries, practiceScore, chain, chainMode = 'learner', playAgain, rematchActions, waitingText, onMenu }: GameResultsProps) {
   const words = useMemo(() => reviewWords(chain, chainMode), [chain, chainMode]);
   const savable = useMemo(() => savableWords(words), [words]);
   const stats = useMemo(() => deriveResultStats(chain), [chain]);
@@ -134,7 +136,7 @@ export default function GameResults({ kind, reviewPresentation, tone, title, det
         )}
         actions={(
           <>
-            {playAgain
+            {rematchActions ? rematchActions(leave) : playAgain
               ? <TeahouseButton fullWidth onClick={leave(playAgain)}>Play Again</TeahouseButton>
               : waitingText && <TeahouseNotification tone="info" title={waitingText} />}
             <div className={styles.actionRow}>

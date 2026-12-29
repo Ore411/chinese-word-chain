@@ -4,8 +4,9 @@ import KeyboardTip from '@/components/KeyboardTip';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { MAX_WORD_LENGTH } from '@/lib/wordLength';
-import { SINGLE_WORD_POINTS, wordBonus, CONNECTION_POINTS, MAX_SPEED_MULTIPLIER } from '@/lib/gameRules';
-import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MAX_SPEED_TEXT, MOST_POINTS, SINGLE_SPEED_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
+import { wordBonus, MAX_TIME_BONUS } from '@/lib/gameRules';
+import { linkCategoryById } from '@/lib/linkCategory';
+import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MOST_POINTS, SINGLE_TIME_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
 import { GOAL_TEXT } from '@/lib/academy/matchDemo';
 import { MAX_TIMEOUTS, STARTING_LIVES, TIMEOUT_PENALTY } from '@/lib/timeoutRules';
 import LinkCards from './LinkCards';
@@ -18,7 +19,8 @@ import styles from './academy.module.css';
 export default function RulesReference() {
   const { onOpen } = useRoom();
   const example = wordBonus('一举两得');
-  const base = CONNECTION_POINTS.sameCharacter;
+  const base = linkCategoryById('character').points;
+  const single = linkCategoryById('single').points;
   const slides: Slide[] = [
     { id: 'idea', title: 'The idea', parts: [
       <p key="idea">Use dictionary words of up to {MAX_WORD_LENGTH} Chinese characters. Each word must start with a character that connects to the <b>last character</b> of the previous word.</p>,
@@ -32,9 +34,9 @@ export default function RulesReference() {
       <p key="modes">Computer, Pass &amp; Play and Online all use this goal. Every player has {STARTING_LIVES} lives; the computer has unlimited lives. More than {DEFAULT_TARGET_SCORE} points win too. Whoever is out of lives cannot win any more, even with the highest score.</p>,
       <p key="solo">Solo Practice and the Academy have no goal.</p>,
     ] },
-    { id: 'speed', title: 'Speed', parts: [
-      <p key="speed"><b>Speed</b> multiplies your points. The first third of your turn earns ×{MAX_SPEED_TEXT} (green), the middle third ×2 (gold) and the last third ×1 (red).</p>,
-      <p key="clock">On a 30-second clock the multiplier changes at 20 and 10 seconds left.</p>,
+    { id: 'speed', title: 'Time bonus', parts: [
+      <p key="speed">A quick answer adds points. The first half of your turn adds +{MAX_TIME_BONUS} (green), the next third +1 (gold) and the last sixth +0 (red).</p>,
+      <p key="clock">On a 30-second clock the bonus changes at 15 and 5 seconds left. Without a clock there is no time bonus.</p>,
     ] },
     { id: 'refused', title: 'A word that is not accepted', parts: [
       <p key="why">It is not in the dictionary, was already used, does not connect, or only copies the last character. The message says why.</p>,
@@ -67,20 +69,20 @@ export default function RulesReference() {
       <div key="groups"><p>The groups:</p><ul className={styles.list}>{GROUPS_TEXT.map(g => <li key={g}>{g}</li>)}</ul></div>,
       <p key="close">Close finals, both ways: {FINAL_PAIRS_TEXT}. They are not chained: an–ang does not make an–eng.</p>,
       <p key="none">Syllables without an initial (a, an, e, er …) only link to each other, and y and w count with their group (yue ↔ jue, wo ↔ bo).</p>,
-      <p key="me">The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for 2 points, as in <span lang="zh-CN">什么 → 模型</span>.</p>,
+      <p key="me">The neutral <span lang="zh-CN">么</span> (me) is the one special case: it also links to bo, po, mo, fo and wo for {linkCategoryById('similar').points} points, as in <span lang="zh-CN">什么 → 模型</span>.</p>,
     ] },
     { id: 'stones', title: 'Exact: the stones at the table', parts: [
       <p key="stones">They show every sound that connects: the first sounds, a plus and the ending, and a slash between choices (<i>b p m f + en / eng</i>).</p>,
       <p key="same">The stone with the last character is the <b>Same Character</b> option: any word of two or more syllables that starts with it, in any reading.</p>,
     ] },
     { id: 'single', title: 'Exact: One-character Word', parts: [
-      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {SINGLE_WORD_POINTS} point, times the speed bonus ({SINGLE_SPEED_POINTS.join(' / ')} points).</p>,
-      <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{SINGLE_WORD_POINTS}, then +{base}.</p>,
+      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {single} points, plus the time bonus ({SINGLE_TIME_POINTS.join(' / ')} points).</p>,
+      <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{single}, then +{base}, plus the time bonus.</p>,
     ] },
     { id: 'bonus', title: 'Exact: word bonus', parts: [
       <p key="rule">Only the highest bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no bonus.</p>,
       <p key="words"><span lang="zh-CN">公共汽车</span> earns +{wordBonus('公共汽车').points}. <span lang="zh-CN">一举两得</span> earns +{example.points}.</p>,
-      <p key="sum">The speed multiplies the link and the word bonus together. For example, <span lang="zh-CN">第一 → 一举两得</span> earns ({base} + {example.points}) × {MAX_SPEED_MULTIPLIER} = {(base + example.points) * MAX_SPEED_MULTIPLIER} in the first third. The most a move can earn is {MOST_POINTS} points.</p>,
+      <p key="sum">Link, word bonus and time bonus are added up. For example, <span lang="zh-CN">第一 → 一举两得</span> earns {base} + {example.points} + {MAX_TIME_BONUS} = {base + example.points + MAX_TIME_BONUS} in the first half of the turn. The most a move can earn is {MOST_POINTS} points.</p>,
     ] },
   ];
   return <RememberedDeck id="rules" name="All rules" slides={slides} onBack={() => onOpen('menu')} onFinish={() => onOpen('menu')} />;

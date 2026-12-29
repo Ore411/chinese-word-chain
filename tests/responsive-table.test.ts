@@ -231,7 +231,7 @@ test('a portrait tablet with room above the keyboard keeps its word history belo
   assert.match(css, /@container game \(min-width: 700px\) and \(min-height: 500px\) \{\s+:global\(\[data-orientation='portrait'\]\[data-typing\]\) \.history \{ display: flex/);
 });
 
-test('the countdown uses the existing progress bar and speed multiplier', () => {
+test('the countdown uses the existing progress bar and the time bonus', () => {
   assert.match(read('src/components/teahouse/TeahouseProgress.tsx'), /durationSeconds/);                // the countdown bar is the one of UI-07
-  assert.match(table, /calcSpeedMultiplier\(timeRemaining, turnSeconds\)/);
+  assert.match(table, /calcTimeBonus\(timeRemaining, turnSeconds\)/);
 });

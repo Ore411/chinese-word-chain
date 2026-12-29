@@ -5,7 +5,7 @@ import { chengyuAccentMs } from './moveReward';
 type Move = {
   playedBy: number | string; score: number; playerIndex?: number;
   /** What the move was scored with (optional: older chains have none); a verified Chengyu adds the “成语 Chengyu” label */
-  bonusType?: string; speedMultiplier?: number; connectionType?: string; word?: { wordLength: number };
+  bonusType?: string; timeBonus?: number; connectionType?: string; word?: { wordLength: number };
 };
 
 /** The timeline of the points popup (milliseconds). scorePopup.module.css uses the same numbers; tests/score-popup.test.ts checks that. */
@@ -13,8 +13,8 @@ export const POPUP_POP_MS = 200;      // the number pops up
 export const POPUP_SPARKS_MS = 400;   // the golden sparks start
 export const POPUP_TOTAL_MS = 1100;   // the number is gone
 
-/** From this many points the burst gets a few more sparks. */
-export const BIG_HIT_POINTS = 15;
+/** From this many points (12 is the most a move can earn) the burst gets a few more sparks. */
+export const BIG_HIT_POINTS = 11;
 export const SPARKS_NORMAL = 6;
 export const SPARKS_BIG = 10;
 
@@ -114,6 +114,6 @@ export function popupInfo(previousLength: number, chain: readonly Move[], mode: 
   if (!move) return null;
   if (move.bonusType !== 'chengyu') return { points: move.score, chengyuMs: null };
   const baseScore = linkPoints((move.connectionType ?? 'invalid') as ConnectionType, move.word?.wordLength ?? 2) || 1;
-  const chengyuMs = chengyuAccentMs({ baseScore, speedMultiplier: move.speedMultiplier ?? 1, bonusType: 'chengyu', totalScore: move.score });
+  const chengyuMs = chengyuAccentMs({ baseScore, timeBonus: move.timeBonus ?? 0, bonusType: 'chengyu', totalScore: move.score });
   return { points: move.score, chengyuMs };
 }

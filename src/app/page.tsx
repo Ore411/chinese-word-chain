@@ -128,7 +128,7 @@ export default function Home() {
     tiles: [
       { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
       { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
-      { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, soon: true },
+      { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, onSelect: () => { playTileClick(); router.push('/room/quick'); } },
     ],
   };
   const trainingMenu: StageMenu = {

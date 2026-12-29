@@ -48,12 +48,12 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'bonus', title: 'Word bonus', start: '商店', choices: ['电影院', '电视机', '电话'],
     task: 'Longer words earn a bonus. Play a word of three or more characters that connects with 店 (diàn).',
-    hints: ['Three or four characters earn 1 extra point, five or more earn 3.', '电影院 (diànyǐngyuàn) means “cinema”. It has three characters.'],
+    hints: ['Three or four characters earn 1 extra point, five or more earn 2.', '电影院 (diànyǐngyuàn) means “cinema”. It has three characters.'],
     other: 'It connects, but it has no word bonus. Try three or more characters.',
   },
   {
     id: 'clock', title: 'Against the clock', start: '飞机', choices: ['机场', '鸡蛋', '手机'], clock: true,
-    task: 'Now the clock runs. Green earns ×3, gold ×2 and red ×1. Look for 机, then the sound ji, then the stones.',
+    task: 'Now the clock runs. Green adds 2 points, gold 1 and red none. Look for 机, then the sound ji, then the stones.',
     hints: ['Start with 机, with the sound ji, or with qi, xi or yi from the stones.', '机场 (jīchǎng) means “airport”. It starts with 机.'],
     other: '',
   },

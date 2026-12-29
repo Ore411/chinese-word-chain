@@ -12,7 +12,7 @@ import type { ChainEntry } from '@/hooks/useGameState';
 import { academyWord, explainSimply, judge, LESSONS, lessonTimeout, reachesGoal, type Judgement } from '@/lib/academy';
 import { clockCue } from '@/lib/countdownSound';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
-import { calcSpeedMultiplier, moveBreakdown, type WordEntry } from '@/lib/gameRules';
+import { moveBreakdown, type WordEntry } from '@/lib/gameRules';
 import { linkTitle } from '@/lib/linkCategory';
 import { isSubmitEnter } from '@/lib/ime';
 import { playCountdownTick, playMoveReward, playSound, playTileClick, playTimeoutGong } from '@/lib/sound';
@@ -29,10 +29,8 @@ import styles from './guidedMatch.module.css';
 import looks from './academy.module.css';
 
 const TURN = 30;
-/** Lessons without a clock are scored as if half of the time were left: ×2 */
-const CALM_SECONDS = 15;
 
-const opening = (at: number): ChainEntry => ({ word: academyWord(LESSONS[at].start), playedBy: 'start', score: 0, connectionType: '', speedMultiplier: 1 });
+const opening = (at: number): ChainEntry => ({ word: academyWord(LESSONS[at].start), playedBy: 'start', score: 0, connectionType: '', timeBonus: 0 });
 
 type Said =
   | { kind: 'task' }
@@ -101,8 +99,8 @@ export default function GuidedMatch() {
   const play = async (typed: string) => {
     if (locked || !typed.trim()) return;
     const prev = current.word;
-    // the clock stands while a word is looked up, so the time that counts is the time of the tap
-    const options = { used: chain.map(e => e.word.simplified), seconds: lesson.clock ? seconds : CALM_SECONDS, turnSeconds: TURN };
+    // a lesson without a clock has no time bonus; the clock stands while a word is looked up, so the time that counts is the time of the tap
+    const options = { used: chain.map(e => e.word.simplified), seconds, turnSeconds: lesson.clock ? TURN : 0 };
     let judged = judge(prev, typed, options);
     if (judged.move.reason === 'not-found' && !lesson.choices.includes(typed)) {
       // Not in the small extract: ask the whole dictionary, which is fetched the first time it is needed
@@ -128,7 +126,7 @@ export default function GuidedMatch() {
     if (!reachesGoal(lesson.id, move, entry)) { setSaid({ kind: 'other', prev, judged }); return; }
     playMoveReward(move);
     setRunning(false);
-    setChain([...chain, { word: entry, playedBy: 0, score: move.totalScore, connectionType: move.connectionType, speedMultiplier: move.speedMultiplier, bonusScore: move.bonusScore, bonusType: move.bonusType }]);
+    setChain([...chain, { word: entry, playedBy: 0, score: move.totalScore, connectionType: move.connectionType, timeBonus: move.timeBonus, bonusScore: move.bonusScore, bonusType: move.bonusType }]);
     setSaid({ kind: 'done', prev, judged });
   };
 
@@ -143,7 +141,7 @@ export default function GuidedMatch() {
   const coach = (
     <div className={styles.coach} data-lesson={lesson.id}>
       <p aria-live="polite"><b>{done ? 'Well done.' : `${lesson.title}.`}</b> {said.kind === 'done' ? explainSimply(said.prev, said.judged) : lesson.task}</p>
-      {!done && !running && !hints && said.kind === 'task' && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : `No time limit. Tap a word or type your own. Practice points ×${calcSpeedMultiplier(CALM_SECONDS, TURN)}.`}</p>}
+      {!done && !running && !hints && said.kind === 'task' && <p className={styles.calm}>{waiting ? 'The clock is paused until you start it.' : 'No time limit. Tap a word or type your own. There is no time bonus here.'}</p>}
       {said.kind === 'refused' && <p role="status">{explainSimply(said.prev, said.judged)}</p>}
       {!done && hints > 0 && said.kind === 'task' && <p role="status">Hint: {lesson.hints[hints - 1]}</p>}
     </div>
@@ -155,7 +153,7 @@ export default function GuidedMatch() {
       <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} onStudyMenu={setReviewing} localPinyin untimed={!lesson.clock}
         subtitle={`Lesson ${at + 1} of ${LESSONS.length}`}
         seats={[{ key: 'you', name: 'You', score, isMe: true, active: true, lives: lesson.clock ? lives : undefined }]}
-        timeRemaining={lesson.clock ? seconds : CALM_SECONDS}
+        timeRemaining={seconds}
         timerPaused={!running}
         turnSeconds={TURN}
         current={current.word} teachingMeaning={gloss(current.word.simplified)?.meaning}
@@ -223,7 +221,7 @@ function Notice({ said, other }: { said: Said; other: string }) {
     case 'other': return <TeahouseNotification compact title={`${said.judged.entry!.simplified} connects too`}>{other}</TeahouseNotification>;
     case 'done': {
       const { move } = said.judged;
-      return <MoveFeedback title={linkTitle(move.connectionType, move.baseScore)} score={move.totalScore}>{moveBreakdown(move.baseScore, move.speedMultiplier, move.totalScore, move.bonusScore, move.bonusType)}</MoveFeedback>;
+      return <MoveFeedback title={linkTitle(move.connectionType, move.baseScore)} score={move.totalScore}>{moveBreakdown(move.baseScore, move.timeBonus, move.totalScore, move.bonusScore, move.bonusType)}</MoveFeedback>;
     }
   }
 }

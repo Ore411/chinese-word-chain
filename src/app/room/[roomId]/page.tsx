@@ -15,6 +15,7 @@ import type { ReviewWord } from '@/lib/results';
 import Lobby from '@/components/lobby/Lobby';
 import RoomEntry from '@/components/lobby/RoomEntry';
 import RoomConnecting from '@/components/lobby/RoomConnecting';
+import { QuickSearch, QuickWaiting } from '@/components/lobby/QuickSearch';
 import RoomFull from '@/components/lobby/RoomFull';
 import { GAME_NAME } from '@/lib/brand';
 import { useGameMusic } from '@/lib/gameMusic';
@@ -53,6 +54,9 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   }
 
   if (roomFull) return <RoomFull onBack={leave} />;
+  if (roomId.startsWith('q-') && (!roomState || roomState.status === 'waiting')) {
+    return <QuickWaiting error={serverError} onRetry={() => router.replace('/room/quick')} onBack={leave} />;
+  }
   if (!roomState) return <RoomConnecting onRetry={onRetry} onBack={leave} />;
 
   // Waiting for players: the teahouse lobby. Leaving the table asks first (the host role passes to the next player).
@@ -88,6 +92,8 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
     <GameShell roomId={roomId}>
       <ScorePopup chain={roomState.chain} mode="online" myIndex={myIndex} />
       <MultiplayerBoard
+        connected={connected}
+        key={roomState.quick?.game}
         roomState={roomState}
         myIndex={myIndex}
         isMyTurn={isMyTurn}
@@ -129,6 +135,10 @@ function RoomContent({ roomId }: { roomId: string }) {
   // Changing the attempt number remounts the session, which opens a fresh connection
   const [attempt, setAttempt] = useState(0);
 
+  if (roomId.startsWith('q-')) {
+    // Refreshing reclaims the same seat. A third browser cannot join.
+    return <GameSession key={roomId} roomId={roomId} playerName="" onRetry={() => router.replace('/room/quick')} />;
+  }
   if (!playerName) {
     return (
       <RoomEntry
@@ -139,6 +149,9 @@ function RoomContent({ roomId }: { roomId: string }) {
     );
   }
 
+  if (roomId === 'quick') {
+    return <QuickSearch key={attempt} onRetry={() => setAttempt(a => a + 1)} onBack={() => router.push('/')} />;
+  }
   return <GameSession key={attempt} roomId={roomId} playerName={playerName} onRetry={() => setAttempt(a => a + 1)} />;
 }
 

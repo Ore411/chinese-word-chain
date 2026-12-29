@@ -25,8 +25,8 @@ test('Standard and Advanced score exactly the same: the mode is not an input of 
   // GAME-11: the word bonus is the same for both modes and never read from the dictionary's isChengyu guess: with or without the flag the score is the same
   const plain = evaluateMove(prev, { ...idiom, isChengyu: false }, new Set(), 30, 30);
   assert.equal(move.totalScore, plain.totalScore);
-  assert.equal(move.totalScore, (4 + move.bonusScore) * 3);
-  // a verified Chengyu earns +2: 统一 → 一举两得 at ×3 = (4 + 2) × 3
+  assert.equal(move.totalScore, 2 * 4 + move.bonusScore + 2);
+  // a verified Chengyu earns +2: 统一 → 一举两得 with the full time bonus = 2 × 4 + 2 + 2
   const verified = evaluateMove(word('统一', 'tong3 yi1'), word('一举两得', 'yi1 ju3 liang3 de2', { isChengyu: false }), new Set(), 30, 30);
-  assert.deepEqual([verified.bonusType, verified.bonusScore, verified.totalScore], ['chengyu', 2, 18]);
+  assert.deepEqual([verified.bonusType, verified.bonusScore, verified.totalScore], ['chengyu', 2, 12]);
 });

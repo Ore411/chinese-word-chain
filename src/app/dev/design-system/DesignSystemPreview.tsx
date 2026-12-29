@@ -223,21 +223,21 @@ export default function DesignSystemPreview() {
           <TeahouseButton href="/dev/results?s=online-long" variant="secondary">Online results with vocabulary scroll</TeahouseButton>
         </Section>
 
-        <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 15 points), drifts up, gone at 1.1 s. A verified Chengyu adds a smaller golden “成语 Chengyu” beside the number: it pops with its own sparks at the last rising pipa tone and fades out with the number. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
+        <Section title="Points popup" note="After your own accepted word: golden number with a dark outline pops up in 0.2 s, sparks at 0.4 s (more from 11 points), drifts up, gone at 1.1 s. A verified Chengyu adds a smaller golden “成语 Chengyu” beside the number: it pops with its own sparks at the last rising pipa tone and fades out with the number. Reduced motion: a plain fade, no sparks. In the game it sits on the score panel, or above the input while the keyboard is open.">
           <div style={{ position: 'relative', height: 120 }}>{popup && <ScorePopupView key={popup.n} points={popup.points} chengyuMs={popup.chengyuMs ?? null} />}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {[0.5, 1.5, 9, 15, 21].map(points => (
+            {[2, 6, 10, 11, 12].map(points => (
               <TeahouseButton key={points} size="sm" variant="secondary" onClick={() => setPopup(p => ({ points, n: (p?.n ?? 0) + 1 }))}>+{points}</TeahouseButton>
             ))}
-            <TeahouseButton size="sm" variant="secondary" onClick={() => setPopup(p => ({ points: 18, n: (p?.n ?? 0) + 1, chengyuMs: 320 }))}>+18 成语 Chengyu</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => setPopup(p => ({ points: 12, n: (p?.n ?? 0) + 1, chengyuMs: 320 }))}>+12 成语 Chengyu</TeahouseButton>
           </div>
         </Section>
 
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
           <div className={styles.col} key={noticeKey}>
-            <TeahouseNotification tone="success" title="Same Character +4">4 × 2 speed = +8 pts</TeahouseNotification>
+            <TeahouseNotification tone="success" title="Same Character +8">8 link + 1 time = +9 pts</TeahouseNotification>
             <TeahouseNotification tone="error" title="Doesn’t connect to the previous word">The word must start with rén, en or a related sound.</TeahouseNotification>
-            <TeahouseNotification tone="reward" title="New best word">丁丁炒面 +15</TeahouseNotification>
+            <TeahouseNotification tone="reward" title="New best word">丁丁炒面 +11</TeahouseNotification>
             <TeahouseNotification tone="info" title="Mei Lin ran out of time">She loses 5 points and a life.</TeahouseNotification>
             <TeahouseNotification tone="success" title="Saved 4 words to My Vocabulary" onClose={() => undefined} />
           </div>
@@ -252,7 +252,7 @@ export default function DesignSystemPreview() {
               { key: 'c', name: 'Wolfgang Amadeus Mozart', score: 0, active: true, note: 'offline' }, { key: 'd', name: 'You', score: 0, isYou: true, lives: 1 },
             ]} />
             <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), targetScore: DEFAULT_TARGET_SCORE, name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
-            <TeahouseNotification compact tone="success" title="Same Character +4" trailing="+12">4 × 3 speed = +12 pts</TeahouseNotification>
+            <TeahouseNotification compact tone="success" title="Same Character +8" trailing="+10">8 link + 2 time = +10 pts</TeahouseNotification>
             <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
           </div>
         </Section>
@@ -329,12 +329,12 @@ export default function DesignSystemPreview() {
           </div>
         </Section>
 
-        <Section title="Progress" note="Game timer (tone=&quot;timer&quot;): three equal thirds, jade ×3, gold ×2, cinnabar ×1. Gold inlay for other progress and loading.">
+        <Section title="Progress" note="Game timer (tone=&quot;timer&quot;): the stages of the time bonus, jade +2 (half of the turn), gold +1 (a third), cinnabar +0 (a sixth). Gold inlay for other progress and loading.">
           <div className={styles.col}>
             <TeahouseProgress label="Time left (counting down)" value={seconds / 30} tone="timer" />
-            <TeahouseProgress label="25 s left: ×3" value={25 / 30} tone="timer" />
-            <TeahouseProgress label="15 s left: ×2" value={15 / 30} tone="timer" />
-            <TeahouseProgress label="5 s left: ×1" value={5 / 30} tone="timer" />
+            <TeahouseProgress label="25 s left: +2" value={25 / 30} tone="timer" />
+            <TeahouseProgress label="15 s left: +1" value={15 / 30} tone="timer" />
+            <TeahouseProgress label="5 s left: +0" value={5 / 30} tone="timer" />
             <TeahouseProgress label="Dictionary loading" />
             <TeahouseProgress label="Quieter progress" value={0.6} tone="jade" />
             <TeahouseProgress label="Almost out of time" value={0.2} low />

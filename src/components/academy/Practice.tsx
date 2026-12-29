@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { TeahouseButton, TeahouseChoices } from '@/components/teahouse';
-import { calcSpeedMultiplier } from '@/lib/gameRules';
+import { calcTimeBonus } from '@/lib/gameRules';
 import { gloss, QUIZ, quizOptions, type QuizQuestion } from '@/lib/academy';
 import { Feedback, LevelTabs, SpeechNote, Word, WordPair } from './parts';
 import Chapter, { useLevel } from './Room';
@@ -51,7 +51,7 @@ function Question({ q, count, picked, onPick }: { q: QuizQuestion; count: string
       <>
         <p className={styles.count}>{count}{q.kind !== 'rule' && ` · ${q.skill}`}</p>
         {q.kind === 'score' || q.kind === 'rule' ? <WordPair prev={q.prev} next={q.next} /> : 'prev' in q && <Word word={q.prev} mark={q.kind === 'character' ? undefined : 'last'} />}
-        {q.kind === 'score' && <p className={styles.ask}>{q.seconds} of 30 seconds are left: speed ×{calcSpeedMultiplier(q.seconds, 30)}.</p>}
+        {q.kind === 'score' && <p className={styles.ask}>{q.seconds} of 30 seconds are left: time bonus +{calcTimeBonus(q.seconds, 30)}.</p>}
       </>
       <>
         <TeahouseChoices
@@ -65,7 +65,7 @@ function Question({ q, count, picked, onPick }: { q: QuizQuestion; count: string
         <div role="status">
           {/* The sum of a score question is the answer itself, so it is told only after the right one */}
           {answer && <Feedback right={answer.right} title={answer.right ? 'Right' : 'Not quite, try another one'}>
-            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'Multiply the link by the speed.' : 'Take the link, add the word bonus, then multiply by the speed.'}
+            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'Add the time bonus to the link.' : 'Add the link, the word bonus and the time bonus.'}
           </Feedback>}
         </div>
       </>

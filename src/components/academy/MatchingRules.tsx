@@ -50,7 +50,7 @@ export default function MatchingRules() {
     ...drills,
   ];
   const detailed: Slide[] = [
-    { id: 'intro', title: 'The exact rules', parts: [<div key="intro">{tabs}<p>Only the best link counts. A word bonus and your speed come on top; see Scoring.</p><SpeechNote /></div>] },
+    { id: 'intro', title: 'The exact rules', parts: [<div key="intro">{tabs}<p>Only the best link counts. A word bonus and a time bonus come on top; see Scoring.</p><SpeechNote /></div>] },
     ...MATCH_LESSONS.map(lesson => detail(lesson.kind)),
   ];
   return (

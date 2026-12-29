@@ -39,32 +39,37 @@ export type InvalidReason = LookupReason | 'blocked' | 'already-used' | 'no-conn
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, before the word bonus and the time factor. */
+  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, as they are: they count twice (LINK_FACTOR) in `totalScore`. */
   baseScore: number;
-  /** The word bonus (0–3) added to the link before the time factor; 0 for most words. */
+  /** The word bonus (0–2) added once; 0 for most words. */
   bonusScore: number;
   /** Which word bonus it is, so the feedback can name it. */
   bonusType: WordBonusType;
-  /** 1, 2 or 3 by third of the turn (a one-character word gets it too). */
-  speedMultiplier: number;
+  /** 2, 1 or 0 fixed points for the time (a one-character word gets them too); 0 without a clock. */
+  timeBonus: number;
   totalScore: number;
   reason?: InvalidReason;
 }
 
 /**
- * The time factor: the turn is split into three equal thirds, ×3 in the first, ×2 in the middle, ×1 in the last.
- * `timeRemaining` is the whole second shown on the clock. On a 30 s turn: 30–21 → ×3, 20–11 → ×2, 10–1 → ×1.
+ * The time bonus (GAME-18): fixed points, never a factor. +2 in the first half of the turn, +1 in the next third, +0 in the last sixth.
+ * `timeRemaining` is the whole second shown on the clock. On a 30 s turn: 30–16 → +2, 15–6 → +1, 5–0 → +0; other lengths in proportion.
+ * A game without a clock (`turnSeconds` 0) has none.
  * The same function runs in the browser (offline games, the clock) and in the Cloudflare Worker (online games).
  */
-export const MAX_SPEED_MULTIPLIER = 3;
-export function calcSpeedMultiplier(timeRemaining: number, turnSeconds: number): number {
-  if (!(turnSeconds > 0) || !Number.isFinite(timeRemaining)) return 1;
-  const left = Math.min(Math.max(timeRemaining, 0), turnSeconds);
-  return Math.max(1, Math.ceil(left * MAX_SPEED_MULTIPLIER / turnSeconds));
+export const MAX_TIME_BONUS = 2;
+export function calcTimeBonus(timeRemaining: number, turnSeconds: number): number {
+  if (!(turnSeconds > 0) || !Number.isFinite(turnSeconds) || !Number.isFinite(timeRemaining)) return 0;
+  const left = Math.ceil(Math.min(Math.max(timeRemaining, 0), turnSeconds));   // a fraction belongs to the second still being shown
+  if (left * 2 > turnSeconds) return MAX_TIME_BONUS;
+  return left * 6 > turnSeconds ? 1 : 0;
 }
 
-/** A whitelisted one-character word whose sound connects is worth 1 point, whichever tier the link would be (the time factor applies as usual). */
+/** A whitelisted one-character word whose sound connects has a link of 1, whichever tier the link would be (it counts twice and gets the time bonus, as every link). */
 export const SINGLE_WORD_POINTS = 1;
+
+/** Every link counts twice in the total (GAME-18), so the players see 8, 6, 4 and 2 points for the four kinds of link. */
+export const LINK_FACTOR = 2;
 
 /** Link points. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) is separate and comes on top. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
@@ -93,7 +98,7 @@ export interface WordBonus {
 
 export const LENGTH_BONUS_POINTS = 1;    // 3–4 Han characters
 export const CHENGYU_BONUS_POINTS = 2;   // a verified Chengyu (3–4 Han characters)
-export const LONG_BONUS_POINTS = 3;      // 5 or more Han characters, whatever the word is
+export const LONG_BONUS_POINTS = 2;      // 5 or more Han characters, whatever the word is
 export const LONG_WORD_MIN = 5;
 export const LENGTH_BONUS_MIN = 3;
 
@@ -112,11 +117,11 @@ export function hanCount(text: string): number {
 }
 
 /**
- * The word bonus, added once to the link points before the time factor. Only the highest bonus counts, never a sum:
+ * The word bonus, added once to the points of the move. Only the highest bonus counts, never a sum:
  *   1–2 Han characters  +0
  *   3–4                 +1 (length)
  *   a verified Chengyu  +2 (3–4 characters; it replaces the +1)
- *   5 or more           +3 (long word, always, a Chengyu or not)
+ *   5 or more           +2 (long word, always, a Chengyu or not)
  * “Verified” is the list of `isVerifiedChengyu` (src/lib/chengyu.ts); the dictionary flag `isChengyu` is only a guess and plays no part here.
  */
 export function wordBonus(hanzi: string): WordBonus {
@@ -128,12 +133,13 @@ export function wordBonus(hanzi: string): WordBonus {
 }
 
 /**
- * The line under a scored word, the same offline and online: "3 × 2 speed = +6 pts", and with a word bonus
- * "Chengyu bonus +2 · (3 + 2) ×2 = +10". `bonus` is 0 or left out for a word without one.
+ * The line under a scored word, the same offline and online: "6 link + 1 time = +7 pts", and with a word bonus
+ * "6 link + 2 Chengyu + 1 time = +9 pts". `link` is the base score (4, 3, 2, 1), shown doubled as it counts;
+ * `bonus` is 0 or left out for a word without one.
  */
-export function moveBreakdown(link: number, speed: number, total: number, bonus = 0, bonusType: WordBonusType = 'none'): string {
-  if (bonus > 0 && bonusType !== 'none') return `${WORD_BONUS_LABELS[bonusType]} bonus +${bonus} · (${link} + ${bonus}) ×${speed} = +${total}`;
-  return `${link} × ${speed} speed = +${total} pts`;
+export function moveBreakdown(link: number, timeBonus: number, total: number, bonus = 0, bonusType: WordBonusType = 'none'): string {
+  const word = bonus > 0 && bonusType !== 'none' ? ` + ${bonus} ${bonusType === 'chengyu' ? WORD_BONUS_LABELS.chengyu : 'word length'}` : '';
+  return `${LINK_FACTOR * link} link${word} + ${timeBonus} time = +${total} pts`;
 }
 
 /** Player-facing names for the connection types, shared by the feedback banner and the word review. */
@@ -217,7 +223,7 @@ export function evaluateMove(
   turnSeconds = 30,
 ): MoveResult {
   const invalid = (reason: InvalidReason): MoveResult =>
-    ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', speedMultiplier: 1, totalScore: 0, reason });
+    ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', timeBonus: 0, totalScore: 0, reason });
 
   if (tooLong(next.simplified)) return invalid('too-long');
   if (isExcluded(next.simplified)) return invalid('multiple-words');
@@ -233,7 +239,7 @@ export function evaluateMove(
   const baseScore = connection.points;
   // the word bonus is looked up once, for a valid move only
   const bonus = wordBonus(next.simplified);
-  const mult = calcSpeedMultiplier(timeRemaining, turnSeconds);
+  const timeBonus = calcTimeBonus(timeRemaining, turnSeconds);
 
   return {
     valid: true,
@@ -241,9 +247,9 @@ export function evaluateMove(
     baseScore,
     bonusScore: bonus.points,
     bonusType: bonus.type,
-    speedMultiplier: mult,
-    // (link + word bonus) × time factor, once, nothing is rounded: always a whole number
-    totalScore: (baseScore + bonus.points) * mult,
+    timeBonus,
+    // 2 × link + word bonus + time bonus, nothing is rounded: always a whole number
+    totalScore: LINK_FACTOR * baseScore + bonus.points + timeBonus,
   };
 }
 

@@ -7,8 +7,9 @@
 @keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } .indeterminate .fill { animation: none; width: 100%; opacity: 0.6; } }
 
-/* Elapsed time clears from the left, leaving the current tier at the leading edge. */
-.thirds { display: flex; height: 100%; gap: 2px; }
-.thirds > span { flex: 1; border-radius: 3px; background: var(--tea-fill-gold); }
-.thirds > span:first-child { background: var(--tea-fill-jade); }
-.thirds > span:last-child { background: var(--tea-fill-cinnabar); }
+/* Elapsed time clears from the left, leaving the current stage at the leading edge.
+   The widths are the time windows of calcTimeBonus: 1/2, 1/3 and 1/6 of the turn. */
+.stages { display: flex; height: 100%; gap: 2px; }
+.stages > span { flex: 2; border-radius: 3px; background: var(--tea-fill-gold); }
+.stages > span:first-child { flex: 3; background: var(--tea-fill-jade); }
+.stages > span:last-child { flex: 1; background: var(--tea-fill-cinnabar); }

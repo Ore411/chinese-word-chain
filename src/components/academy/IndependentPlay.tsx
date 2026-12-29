@@ -59,7 +59,7 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
         setHint(easy ? 'Try ' + easy.simplified + ' (' + toToneMarks(easy.pinyin) + ', ' + (gloss(easy.simplified)?.meaning ?? formatDefinition(easy.english,1)) + '). Type ' + spelling(easy.pinyin) + ' and tap Find.' : 'No move left. Try another start.');
         return;
       }
-      const result = judge(current,input.trim(),{used,lookup:lookupWord,seconds:15,turnSeconds:30});
+      const result = judge(current,input.trim(),{used,lookup:lookupWord,turnSeconds:0});
       const {entry,move} = result;
       setFeedback((move.valid ? linkTitle(move.connectionType,move.baseScore) + '. ' : '') + explainSimply(current,result));
       if (!entry || !move.valid) { playSound('wrong'); setInput(''); return; }
@@ -78,7 +78,7 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
       input={input} inputRef={inputRef} inputDisabled={busy || done} placeholder="Chinese or pinyin…"
       onInput={setInput} onKey={e=>{if(e.key==='Enter') void attempt();}} onPlay={()=>void attempt()} onLeave={leave}
       notice={<div className={styles.coach} role="status">
-        <b>{count ? 'Connect one more word.' : 'Connect two words without a list.'} No timer · practice points ×2.</b>
+        <b>{count ? 'Connect one more word.' : 'Connect two words without a list.'} No timer, so no time bonus.</b>
         <p>{busy ? 'Looking up…' : feedback || 'Type Chinese and tap Play. Or type pinyin without tones, tap Find, choose the word, then Play.'}</p>
         {hint && <p className={styles.calm}>{hint}</p>}
       </div>}

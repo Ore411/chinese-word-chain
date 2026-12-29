@@ -54,7 +54,7 @@ test('the keyboard layout is kept: the countdown above the input, header (and, u
   assert.equal((table.match(/<Countdown /g) ?? []).length, 1);                         // one component, one place: above the input
   assert.ok(table.indexOf('<Countdown') > table.indexOf('{notice}') && table.indexOf('<Countdown') < table.indexOf('<TeahouseInput'));
   assert.equal((table.match(/role="timer"/g) ?? []).length, 1);
-  assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, \$\{multiplier\} times points`\}/);   // same announcement
+  assert.match(table, /aria-label=\{`\$\{timeRemaining\} seconds left, time bonus \$\{timeBonus\}`\}/);   // same announcement
   assert.match(feedback, /className=\{score === undefined \? 'mb-2' : 'typing:hidden mb-2'\}/);                                // the points banner is hidden while typing
   assert.match(board, /typing:hidden/);
 });
@@ -76,8 +76,8 @@ test('local and online moves share wording and show the authoritative points', (
   assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'no-connection': 'This word doesn’t match the previous tile.'/);
   assert.match(online, /onlineMoveErrorText\(error\)/);
   assert.match(online, /score=\{scored\.score\}/);
-  assert.match(board, /moveBreakdown\(result\.baseScore, result\.speedMultiplier, result\.totalScore, result\.bonusScore, result\.bonusType\)/);
-  assert.match(online, /moveBreakdown\(points, scored\.speedMultiplier, scored\.score, bonus, bonusType\)/);
+  assert.match(board, /moveBreakdown\(result\.baseScore, result\.timeBonus, result\.totalScore, result\.bonusScore, result\.bonusType\)/);
+  assert.match(online, /moveBreakdown\(points, scored\.timeBonus, scored\.score, bonus, bonusType\)/);
   assert.match(board, /score=\{result.totalScore\}/);
 });
 
@@ -93,10 +93,10 @@ test('the seats show every player (up to ten) without scrolling, mark whose turn
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
 });
 
-test('the countdown reserves a fixed readout including two seconds digits and the multiplier', () => {
+test('the countdown reserves a fixed readout including two seconds digits and the time bonus', () => {
   assert.match(tableCss, /\.seconds \{ flex: 0 0 [\d.]+em;/);
   assert.match(tableCss, /\.seconds > span:first-child \{ width: 2ch;/);
-  assert.match(table, /<span>\{timeRemaining\}<\/span>s · ×<span>\{multiplier\}<\/span>/);
+  assert.match(table, /<span>\{timeRemaining\}<\/span>s · \+<span>\{timeBonus\}<\/span>/);
 });
 
 test('both clocks restart on a new word, interpolate between ticks and stop for the computer', () => {

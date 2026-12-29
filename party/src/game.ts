@@ -1,15 +1,17 @@
 import { activeWinner, DEFAULT_TARGET_SCORE, reachedTarget } from '../../src/lib/matchGoal';
 import { lookupSubmission } from '../../src/lib/lexicon';
-import { Server, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
+import { Server, getServerByName, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
 import { MOVE_ERROR_TEXT, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
 import { STARTING_LIVES, MAX_TIMEOUTS, TIMEOUT_PENALTY } from '../../src/lib/timeoutRules';
 import { isPastDeadline, secondsLeft, tickLeft } from '../../src/lib/turnClock';
 import { isDeadEnd, nextActivePlayer, pickNewChainWord, pickOpeningWord, registerFailure, type NewChainReason } from '../../src/lib/newChain';
 import { effectiveChainMode } from '../../src/lib/features';
+import type { QuickSeries, RematchAction } from '../../src/lib/quickMatch';
 import { parseDictionary } from './dictionary';
 
 interface Env {
   GameRoom: DurableObjectNamespace<GameRoom>;
+  QuickQueue: DurableObjectNamespace<QuickQueue>;
   ASSETS: Fetcher;
 }
 
@@ -21,7 +23,7 @@ interface ChainEntry {
   playerIndex: number;
   score: number;
   connectionType: string;
-  speedMultiplier: number;
+  timeBonus?: number; // missing on moves saved before GAME-18
   /** The word bonus inside `score` (GAME-11); missing on moves saved before it: 0 */
   bonusScore?: number;
   bonusType?: WordBonusType;
@@ -46,6 +48,8 @@ export interface PlayerInfo {
 export interface RoomState {
   status: RoomStatus;
   hostId: string | null;
+  starterId?: string; // retained through the lobby, independent of winner and last turn
+  quick?: QuickSeries;
   players: PlayerInfo[];
   chain: ChainEntry[];
   currentPlayerIndex: number;
@@ -77,7 +81,7 @@ type ClientMsg =
   | { type: 'join'; name: string; clientId: string }
   | { type: 'start'; turnSeconds: number; targetScore: number | null; livesMode: number | null; chainMode: ChainMode }
   | { type: 'setMode'; chainMode: ChainMode }
-  | { type: 'rematch' }
+  | { type: 'rematch'; action?: RematchAction; turnId?: number; revision?: number }
   | { type: 'play'; word: string; turnId?: number };
 
 // ── Dictionary ───────────────────────────────────────────────────────────────
@@ -103,6 +107,58 @@ function clientIdOf(conn: Connection): string | undefined {
 const TURN_SECONDS = 30;
 const MAX_PLAYERS = 10;
 
+// A single queue of live sockets. Reserve both seats before disclosing the room
+// to the pair. No player names or browser IDs are broadcast in the queue.
+export class QuickQueue extends Server<Env> {
+  private waiting = new Map<string, Connection>();
+  private matching = new Set<string>();
+
+  onClose(conn: Connection) {
+    const id = clientIdOf(conn);
+    if (id && this.waiting.get(id) === conn) this.waiting.delete(id);
+  }
+
+  async onMessage(sender: Connection, raw: WSMessage) {
+    if (typeof raw !== 'string' || clientIdOf(sender)) return;
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    const id = msg?.clientId;
+    if (msg?.type !== 'search' || typeof id !== 'string' || !id || id.length > 100) return;
+    if (this.waiting.has(id) || this.matching.has(id)) {
+      sender.send(JSON.stringify({ type: 'error', message: 'Already searching in another tab.' }));
+      return;
+    }
+    sender.setState({ clientId: id });
+    const first = this.waiting.entries().next().value;
+    if (!first) {
+      this.waiting.set(id, sender);
+      sender.send(JSON.stringify({ type: 'searching' }));
+      return;
+    }
+
+    const [otherId, other] = first;
+    this.waiting.delete(otherId);
+    this.matching.add(id);
+    this.matching.add(otherId);
+    try {
+      const roomId = 'q-' + crypto.randomUUID();
+      const room = await getServerByName<Env, GameRoom>(this.env.GameRoom, roomId);
+      await room.reserveQuick([otherId, id]);
+      if (other.readyState !== 1 || sender.readyState !== 1) throw new Error('Player left');
+      const paired = JSON.stringify({ type: 'paired', roomId });
+      other.send(paired);
+      sender.send(paired);
+    } catch {
+      for (const conn of [other, sender]) {
+        if (conn.readyState === 1) conn.send(JSON.stringify({ type: 'error', message: 'Could not start this match. Please try again.' }));
+      }
+    } finally {
+      this.matching.delete(id);
+      this.matching.delete(otherId);
+    }
+  }
+}
+
 // ── Room server ──────────────────────────────────────────────────────────────
 
 export class GameRoom extends Server<Env> {
@@ -124,6 +180,16 @@ export class GameRoom extends Server<Env> {
     turnDeadline: null,
   };
 
+  // Kept outside RoomState: seat reservations never go over the client socket.
+  private reserved?: string[];
+
+  async reserveQuick(ids: [string, string]) {
+    if (this.reserved || this.state.players.length || ids[0] === ids[1]) throw new Error('Invalid reservation');
+    this.reserved = ids;
+    this.state.quick = { game: 0, wins: [0, 0], offeredBy: null, revision: 0 };
+    await this.ctx.storage.put({ reserved: ids, state: this.state });
+  }
+
   private words = new Map<string, WordEntry>();
   private dict: WordEntry[] = [];
   private usedWords = new Set<string>();
@@ -132,14 +198,22 @@ export class GameRoom extends Server<Env> {
   async onStart() {
     this.words = await getDictionary(this.env);
     this.dict = [...this.words.values()];
-    // One read for both keys, so the state and its used words always belong together
-    const saved = await this.ctx.storage.get<RoomState | string[]>(['state', 'usedWords']);
+    // Restore the state, its used words and any private reservations together.
+    const saved = await this.ctx.storage.get<RoomState | string[]>(['state', 'usedWords', 'reserved']);
+    this.reserved = saved.get('reserved') as string[] | undefined;
     const savedState = saved.get('state') as RoomState | undefined;
     if (savedState) {
       this.state = { ...savedState, failedPlayers: savedState.failedPlayers ?? [], turnId: savedState.turnId ?? 0, turnDeadline: savedState.turnDeadline ?? null };
     }
     const savedUsed = saved.get('usedWords') as string[] | undefined;
     if (savedUsed) this.usedWords = new Set(savedUsed);
+    // The server uses regular (non-hibernating) sockets. After a restart
+    // both players must reconnect before a fresh game can begin.
+    if (this.state.quick) {
+      for (const player of this.state.players) player.connected = false;
+      this.state.quick.offeredBy = null;
+      this.state.quick.revision++;
+    }
     await this.resumeTurn();
   }
 
@@ -173,10 +247,11 @@ export class GameRoom extends Server<Env> {
     let msg: ClientMsg;
     try { msg = JSON.parse(raw) as ClientMsg; } catch { return; }
 
+    if (!msg) return;
     if (msg.type === 'join') await this.handleJoin(sender, msg.name, msg.clientId);
     else if (msg.type === 'start') await this.handleStart(sender, msg.turnSeconds, msg.chainMode);
     else if (msg.type === 'setMode') await this.handleSetMode(sender, msg.chainMode);
-    else if (msg.type === 'rematch') await this.handleRematch(sender);
+    else if (msg.type === 'rematch') await this.handleRematch(sender, msg.action, msg.turnId, msg.revision);
     else if (msg.type === 'play') await this.handlePlay(sender, msg.word, msg.turnId);
   }
 
@@ -187,12 +262,16 @@ export class GameRoom extends Server<Env> {
     const stillHere = [...this.getConnections()].some(c => c !== conn && clientIdOf(c) === player.clientId);
     if (stillHere) return;
 
-    if (this.state.status === 'playing') {
-      // Mark offline but keep in game — timer will handle their turn naturally
+    if (this.state.quick || this.state.status !== 'waiting') {
+      // Keep a reserved seat on disconnect. An active turn still has its deadline.
       player.connected = false;
+      if (this.state.quick) {
+        this.state.quick.offeredBy = null;
+        this.state.quick.revision++;
+      }
       this.broadcastState();
       await this.saveState();
-    } else if (this.state.status === 'waiting') {
+    } else {
       this.state.players = this.state.players.filter(p => p !== player);
       this.state.players.forEach((p, i) => { p.index = i; });
       if (this.state.hostId === player.id) {
@@ -213,6 +292,7 @@ export class GameRoom extends Server<Env> {
   }
 
   private sendState(conn: Connection) {
+    if (this.state.quick && !this.playerFor(conn)) return;
     // Only public seat fields go over the wire, including when sending a saved final result.
     const players = this.state.players.map(({ id, index, name, score, connected, timeouts, lives, eliminated }) =>
       ({ id, index, name, score, connected, timeouts, lives, eliminated }));
@@ -228,10 +308,17 @@ export class GameRoom extends Server<Env> {
   private async handleJoin(conn: Connection, name: string, clientId: string) {
     if (typeof clientId !== 'string' || !clientId) return;
 
+    if ((this.state.quick && !this.reserved?.includes(clientId)) ||
+        (clientIdOf(conn) && clientIdOf(conn) !== clientId)) {
+      this.send(conn, { type: 'error', message: 'This match is reserved for two other players.' });
+      return;
+    }
+
     // Reconnect: player already exists with this clientId
     if (this.state.players.some(p => p.clientId === clientId)) {
       conn.setState({ clientId });
       this.playerFor(conn)!.connected = true;
+      if (this.quickReady()) return this.beginQuick();
       this.broadcastState();
       await this.saveState();
       return;
@@ -252,14 +339,30 @@ export class GameRoom extends Server<Env> {
     this.state.players.push({ id, clientId, index, name: trimmedName, score: 0, connected: true, timeouts: 0, lives: 0, eliminated: false });
     conn.setState({ clientId });
 
-    if (!this.state.hostId) this.state.hostId = id;
+    if (!this.state.quick && !this.state.hostId) this.state.hostId = id;
+    if (this.quickReady()) {
+      this.sendState(conn); // both seats observe waiting → playing for the start bell
+      return this.beginQuick();
+    }
 
     this.broadcastState();
     await this.saveState();
   }
 
+  private quickReady() {
+    return this.state.quick && this.state.status === 'waiting' &&
+      this.state.players.length === 2 && this.state.players.every(p => p.connected);
+  }
+
+  private async beginQuick() {
+    const previous = this.state.chain[0]?.word.simplified;
+    const word = pickOpeningWord(this.dict, new Set(previous ? [previous] : [])) ?? pickOpeningWord(this.dict);
+    if (!word) throw new Error('No starting word available');
+    await this.startGame(word, TURN_SECONDS, DEFAULT_TARGET_SCORE, STARTING_LIVES, 'learner');
+  }
+
   private async handleStart(conn: Connection, turnSeconds: number, chainMode: ChainMode = 'learner') {
-    if (this.state.status !== 'waiting') return;
+    if (this.state.status !== 'waiting' || this.state.quick) return;
     if (this.state.hostId !== this.playerFor(conn)?.id) {
       this.send(conn, { type: 'error', message: 'Only the host can start the game' });
       return;
@@ -280,21 +383,43 @@ export class GameRoom extends Server<Env> {
 
   /** The host picks Learner or Advanced in the lobby; everyone in the room sees it at once. */
   private async handleSetMode(conn: Connection, chainMode: ChainMode) {
-    if (this.state.status !== 'waiting') return;
+    if (this.state.status !== 'waiting' || this.state.quick) return;
     if (this.state.hostId !== this.playerFor(conn)?.id) return;
     this.state.chainMode = effectiveChainMode(chainMode);
     this.broadcastState();
     await this.saveState();
   }
 
-  private async handleRematch(conn: Connection) {
+  private async handleRematch(conn: Connection, action?: RematchAction, turnId?: number, revision?: number) {
     if (this.state.status !== 'game-over') return;
+    const quick = this.state.quick;
+    if (quick) {
+      const player = this.playerFor(conn);
+      if (!player || !this.state.players.every(p => p.connected) ||
+          turnId !== this.state.turnId || revision !== quick.revision) return;
+      if (action === 'offer' && !quick.offeredBy) {
+        quick.offeredBy = player.id;
+        delete quick.response;
+      } else if (action === 'accept' && quick.offeredBy && quick.offeredBy !== player.id) {
+        return this.beginQuick();
+      } else if (action === 'decline' && quick.offeredBy) {
+        quick.response = quick.offeredBy === player.id ? 'Request cancelled.' : 'Rematch declined.';
+        quick.offeredBy = null;
+      } else return;
+      quick.revision++;
+      this.broadcastState();
+      await this.saveState();
+      return;
+    }
     if (this.state.hostId !== this.playerFor(conn)?.id) {
       this.send(conn, { type: 'error', message: 'Only the host can start a rematch' });
       return;
     }
     this.stopTimer();
     this.usedWords = new Set();
+    this.state.starterId ??= this.state.players[this.state.chain[0]?.playerIndex]?.id;
+    this.state.players = this.state.players.filter(p => p.connected);
+    this.state.players.forEach((p, i) => { p.index = i; });
     this.state.status = 'waiting';
     this.state.chain = [];
     this.state.targetScore = null;
@@ -343,7 +468,7 @@ export class GameRoom extends Server<Env> {
     }
 
     const prevWord = this.state.chain[this.state.chain.length - 1].word;
-    // The speed comes from the time that is really left, so a tick that came late does not give a faster factor than the deadline allows
+    // The speed comes from the time that is really left, so a tick that came late does not give a larger bonus than the deadline allows
     const timeLeft = this.state.turnDeadline === null ? this.state.timeRemaining : Math.min(this.state.timeRemaining, secondsLeft(this.state.turnDeadline, Date.now()));
     const result = evaluateMove(prevWord, entry, this.usedWords, timeLeft, this.state.turnSeconds);
     if (!result.valid) {
@@ -360,7 +485,7 @@ export class GameRoom extends Server<Env> {
     const score = result.totalScore;
     this.state.chain.push({
       word: entry, playedBy: player.id, playerIndex: player.index,
-      score, connectionType: result.connectionType, speedMultiplier: result.speedMultiplier,
+      score, connectionType: result.connectionType, timeBonus: result.timeBonus,
       bonusScore: result.bonusScore, bonusType: result.bonusType,
     });
     this.usedWords.add(simplified);
@@ -370,7 +495,7 @@ export class GameRoom extends Server<Env> {
     if (reachedTarget(player.score, this.state.targetScore)) {
       this.state.winnerId = player.id;
       this.state.turnDeadline = null;
-      this.state.status = 'game-over';
+      this.finishGame();
       this.state.gameOverReason = `${player.name} reached ${this.state.targetScore} points!`;
       this.broadcastState();
       await this.saveState();
@@ -393,7 +518,20 @@ export class GameRoom extends Server<Env> {
   private async startGame(startWord: WordEntry, turnSeconds: number = TURN_SECONDS, targetScore: number | null = null, livesMode: number | null = null, chainMode: ChainMode = 'learner') {
     this.usedWords = new Set([startWord.simplified]);
 
-    const firstPlayer = Math.floor(Math.random() * this.state.players.length);
+    // Draw once. A rematch rotates from the previous opening seat, even
+    // after a timeout, a New Chain, a reconnect or a win by the other seat.
+    const prior = this.state.players.findIndex(p => p.id === this.state.starterId);
+    const firstPlayer = prior < 0
+      ? Math.floor(Math.random() * this.state.players.length)
+      : (prior + 1) % this.state.players.length;
+    this.state.starterId = this.state.players[firstPlayer].id;
+    const quick = this.state.quick;
+    if (quick) {
+      quick.game++;
+      delete quick.response;
+      quick.offeredBy = null;
+      quick.revision++;
+    }
     this.state.status = 'playing';
     this.state.turnSeconds = turnSeconds;
     this.state.targetScore = targetScore;
@@ -401,7 +539,7 @@ export class GameRoom extends Server<Env> {
     this.state.chainMode = effectiveChainMode(chainMode);
     this.state.chain = [{
       word: startWord, playedBy: 'start', playerIndex: firstPlayer,
-      score: 0, connectionType: '', speedMultiplier: 1,
+      score: 0, connectionType: '', timeBonus: 0,
     }];
     this.state.currentPlayerIndex = firstPlayer;
     this.state.timeRemaining = turnSeconds;
@@ -465,7 +603,7 @@ export class GameRoom extends Server<Env> {
         this.stopTimer();
         this.state.turnDeadline = null;
         this.state.winnerId = active[0]?.id ?? null;
-        this.state.status = 'game-over';
+        this.finishGame();
         this.state.gameOverReason =
           active.length === 1 ? `${active[0].name} is the last player standing!` : 'All players eliminated';
         this.broadcastState();
@@ -494,19 +632,25 @@ export class GameRoom extends Server<Env> {
     const word = pickNewChainWord(this.dict, this.usedWords);
     if (!word) {
       this.stopTimer();
-      this.state.status = 'game-over';
       this.state.turnDeadline = null;
       this.state.winnerId = activeWinner(this.state.players);
+      this.finishGame();
       this.state.gameOverReason = 'Every chain is used up — the game ends here.';
       return;
     }
     const next = nextActivePlayer(lastActor, this.state.players);
     this.usedWords.add(word.simplified);
-    this.state.chain.push({ word, playedBy: 'start', playerIndex: next, score: 0, connectionType: '', speedMultiplier: 1, newChain: reason });
+    this.state.chain.push({ word, playedBy: 'start', playerIndex: next, score: 0, connectionType: '', timeBonus: 0, newChain: reason });
     this.state.failedPlayers = [];
     this.state.lastMoveError = null;
     this.state.currentPlayerIndex = next;
     this.startTimer();
+  }
+
+  private finishGame() {
+    this.state.status = 'game-over';
+    const winner = this.state.players.find(p => p.id === this.state.winnerId);
+    if (winner && this.state.quick) this.state.quick.wins[winner.index]++;
   }
 
   private advanceToNextPlayer() {

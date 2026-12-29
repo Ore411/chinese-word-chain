@@ -5,6 +5,7 @@ import usePartySocket from 'partysocket/react';
 import { playSound, playMoveReward, playCountdownTick, playTimeoutGong, ringGameStart } from '@/lib/sound';
 import { clockSnapshotOf, onlineClockCue, type ClockSnapshot, type HeardCue } from '@/lib/countdownSound';
 import { linkPoints, type ConnectionType } from '@/lib/gameRules';
+import type { QuickSeries, RematchAction } from '@/lib/quickMatch';
 import { judgeState, snapshotOf, type PendingInput, type RejectionSnapshot } from '@/lib/ownRejection';
 
 export interface WordEntry {
@@ -24,7 +25,7 @@ export interface ChainEntry {
   playerIndex: number;
   score: number;
   connectionType: string;
-  speedMultiplier: number;
+  timeBonus?: number; // absent in pre-GAME-18 rooms
   /** The word bonus inside `score` (GAME-11); missing on moves of a room that began before it: 0 */
   bonusScore?: number;
   bonusType?: 'none' | 'length' | 'chengyu' | 'long';
@@ -49,6 +50,8 @@ export type ChainMode = 'learner' | 'advanced';
 export interface RoomState {
   status: RoomStatus;
   hostId: string | null;
+  quick?: QuickSeries;
+  starterId?: string;
   players: PlayerInfo[];
   chain: ChainEntry[];
   currentPlayerIndex: number;
@@ -71,13 +74,13 @@ type ServerMsg =
   | { type: 'error'; message: string };
 
 // The online server (party/). Local development uses `npm run server:dev`.
-const PARTYKIT_HOST = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? (
+export const PARTYKIT_HOST = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? (
   process.env.NODE_ENV === 'development'
     ? 'localhost:8787'
     : 'chinese-word-chain.mandarin-word-chain-claude.workers.dev'
 );
 
-function getOrCreateClientId(): string {
+export function getOrCreateClientId(): string {
   const key = 'mpClientId';
   const existing = localStorage.getItem(key);
   if (existing) return existing;
@@ -115,7 +118,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
       prevChainLenRef.current = 0; prevStatusRef.current = null;   // nor for the words that are already on the table
       prevClockRef.current = null; heardClockRef.current = null;   // nor for a clock that is already running
       // Fires on first connect and every reconnect; the server matches us by clientId.
-      ws.send(JSON.stringify({ type: 'join', name: playerName, clientId: getOrCreateClientId() }));
+      ws.send(JSON.stringify({ type: 'join', name: playerName || localStorage.getItem('playerName'), clientId: getOrCreateClientId() }));
     },
     onClose() {
       setConnected(false);
@@ -126,14 +129,14 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
       if (msg.type === 'state') {
         const chain = msg.state.chain;
         // The bell rings once, for everyone, when a lobby becomes a game: never on joining or reconnecting
-        if (prevStatusRef.current === 'waiting' && msg.state.status === 'playing' && chain.length <= 1) ringGameStart();
+        if ((prevStatusRef.current === 'waiting' || prevStatusRef.current === 'game-over') && msg.state.status === 'playing' && chain.length <= 1) ringGameStart();
         prevStatusRef.current = msg.state.status;
         // Chime when a word was added and it was our own move (a New Chain adds a starting word after a move: look at all that is new).
         if (chain.length > prevChainLenRef.current && prevChainLenRef.current > 0 && msg.you !== null) {
           const added = chain.slice(prevChainLenRef.current);
           // one reward, for the newest word of ours that the table confirmed, by what the server scored it with
           const own = added.filter(e => e.playedBy !== 'start' && e.playerIndex === msg.you).at(-1);
-          if (own) playMoveReward({ baseScore: linkPoints(own.connectionType as ConnectionType, own.word.wordLength), speedMultiplier: own.speedMultiplier, bonusType: own.bonusType, totalScore: own.score });
+          if (own && own.timeBonus !== undefined) playMoveReward({ baseScore: linkPoints(own.connectionType as ConnectionType, own.word.wordLength), timeBonus: own.timeBonus, bonusType: own.bonusType, totalScore: own.score });
         }
         prevChainLenRef.current = chain.length;
         // A word of ours that the server refused: the gong plays once, for the state that answers it (the refusal reaches everybody in the table state)
@@ -176,9 +179,10 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     ws?.send(JSON.stringify({ type: 'setMode', chainMode }));
   }, [ws]);
 
-  const rematch = useCallback(() => {
-    ws?.send(JSON.stringify({ type: 'rematch' }));
-  }, [ws]);
+  const revision = roomState?.quick?.revision;
+  const rematch = useCallback((action?: RematchAction) => {
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'rematch', action, turnId, revision }));
+  }, [ws, turnId, revision]);
 
   const myPlayer = myIndex === null ? undefined : roomState?.players[myIndex];
   const isMyTurn = myIndex !== null && roomState?.currentPlayerIndex === myIndex;

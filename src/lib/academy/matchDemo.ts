@@ -27,7 +27,7 @@ export const MODE_FACTS: readonly ModeFacts[] = [
   { id: 'solo', name: 'Solo', turns: 'You play every turn yourself.', timeout: 'You lose nothing. A New Chain starts.', end: 'You stop when you like and review your words. There is no goal to reach.', winner: 'Nobody has to win. This is free practice.' },
   { id: 'computer', name: 'Computer', turns: 'You and the computer take turns.', timeout: `You lose one of your ${STARTING_LIVES} lives, and the computer answers the word.`, end: END, winner: 'Reach the goal first and you win. The computer has unlimited lives: if yours run out, it wins.' },
   { id: 'pass', name: 'Pass & Play', turns: 'Two players share one device.', timeout: `You lose one of your ${STARTING_LIVES} lives, and the other player gets the same word.`, end: END, winner: 'The first to reach the goal, or the player who still has lives, even with fewer points.' },
-  { id: 'online', name: 'Online', turns: 'Two to ten players take turns. A random player begins.', timeout: `You lose ${TIMEOUT_PENALTY} points and a life, and the next player gets the same word.`, end: END, winner: 'The first to reach the goal, or the last player still in. A player who is out cannot win, even with more points.' },
+  { id: 'online', name: 'Online', turns: 'Private rooms seat 2–10 players. Quick Match pairs two. The first starter is drawn at random. Take turns starting each rematch.', timeout: `You lose ${TIMEOUT_PENALTY} points and a life, and the next player gets the same word.`, end: END, winner: 'The first to reach the goal, or the last player still in. A player who is out cannot win, even with more points.' },
 ];
 
 /** Three chains; a New Chain moves on to the next one */

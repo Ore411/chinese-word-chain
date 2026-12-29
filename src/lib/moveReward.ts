@@ -5,16 +5,16 @@
 //   base 2  two rising plucks followed by a brighter bell
 //   base 3  the guzheng chord (correct-chord.mp3: G/D)
 //   base 4  a bright rising arpeggio with the chord and a fine, short bianzhong bell
-//   ×2      a warmer fullness (an octave below), ×3 that and a bright accent
+//   time +1 a warmer fullness (an octave below), +2 that and a bright accent
 //   Chengyu a short, quick pipa-like run and tremolo (synthesised)
-//   15+ points in all: a short festive finale of bell tones
+//   11+ points in all (12 is the most): a short festive finale of bell tones
 // The layers add up; the gain of each is small and the sum is scaled and limited, so nothing clips and the biggest reward is only a little louder than the smallest.
 
 export interface RewardInfo {
-  /** The link points before bonus and time factor: 1–3, or 4 for the same character */
+  /** The link points as they are, before they count twice: 1–3, or 4 for the same character */
   baseScore: number;
-  /** 1, 2 or 3 by the third of the turn */
-  speedMultiplier: number;
+  /** 0, 1 or 2 points for the time */
+  timeBonus: number;
   /** 'chengyu' for a verified Chengyu; the other bonuses make no sound of their own */
   bonusType?: string | null;
   /** The points of the whole move */
@@ -41,7 +41,7 @@ export interface RewardPlan {
 }
 
 /** From this many points in all a move gets the festive finale */
-export const FINALE_POINTS = 15;
+export const FINALE_POINTS = 11;
 /** The pentatonic scale of the G/D sound, as semitones above G */
 export const PENTATONIC = [0, 2, 4, 7, 9] as const;
 /** Notes of the scale in Hz (G4 = 392) */
@@ -93,9 +93,9 @@ export function planReward(info: RewardInfo): RewardPlan {
     );
   }
 
-  // the time factor: ×2 a warmer fullness (an octave below), ×3 that and a bright accent (a high D)
-  if (info.speedMultiplier >= 2) layers.push(sample('c1', 0, -12, tier < 3 ? 0.12 : 0.32, tier < 3 ? 0.32 : 1, false, tier < 3 ? 0.12 : 0.5));
-  if (info.speedMultiplier >= 3) layers.push(sample('c2', tier < 3 ? 0.18 : 0.03, 12, tier < 3 ? 0.09 : 0.26, 0.4, false, 0.15));
+  // the time bonus: +1 a warmer fullness (an octave below), +2 that and a bright accent (a high D)
+  if (info.timeBonus >= 1) layers.push(sample('c1', 0, -12, tier < 3 ? 0.12 : 0.32, tier < 3 ? 0.32 : 1, false, tier < 3 ? 0.12 : 0.5));
+  if (info.timeBonus >= 2) layers.push(sample('c2', tier < 3 ? 0.18 : 0.03, 12, tier < 3 ? 0.09 : 0.26, 0.4, false, 0.15));
 
   const mainEnd = Math.max(...layers.map(l => l.at));
 
@@ -111,7 +111,7 @@ export function planReward(info: RewardInfo): RewardPlan {
     chengyuAccentAt = start + (run.length - 1) * 0.04;   // the top note of the run, before the tremolo
   }
 
-  // 15 or more points: a short festive finale of bell tones
+  // 11 or more points: a short festive finale of bell tones
   if (info.totalScore >= FINALE_POINTS) {
     const start = ornamentEnd + 0.08;
     [NOTE.G5, NOTE.D6, NOTE.G6].forEach((freq, i) => layers.push({ kind: 'bell', at: start + i * 0.07, freq, gain: 0.18, decay: 0.9 }));
