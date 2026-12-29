@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  evaluateMove, scoreConnection, calcTimeBonus, moveBreakdown, findValidMoves,
+  evaluateMove, scoreConnection, calcTimeBonus, moveBreakdown, findValidMoves, pointsText,
   CONNECTION_POINTS, SINGLE_WORD_POINTS, wordBonus, type WordEntry,
 } from '../src/lib/gameRules';
 import { parseDictionary } from '../party/src/dictionary';
@@ -10,10 +10,10 @@ import { connectionCaption, type ResultChainEntry } from '../src/lib/results';
 import { pickComputerMove } from '../src/lib/computerPlayer';
 import { popupLabel, popupPoints } from '../src/lib/scorePopup';
 
-// The scoring (GAME-18), checked against the real dictionary with real Chinese words:
-//   link: same character 4 · same syllable (tone ignored) 3 · same group with the same or a similar final 2 · whitelisted one-character word 1 (best hit only)
+// The scoring (GAME-21, Model T10), checked against the real dictionary with real Chinese words:
+//   link: same character 6 · same syllable (tone ignored) 5 · same group with the same or a similar final 4 · whitelisted one-character word 1 (best hit only)
 //   word bonus (GAME-11), once, only the highest: 1–2 Han characters +0 · 3–4 +1 · verified Chengyu +2 · 5 or more +2
-//   2 × link + word bonus + time bonus: a 30 s turn gives +2 before second 15, +1 before second 25, then +0 (other lengths in proportion), one-character words included
+//   link + word bonus + time bonus, nothing multiplied or capped, 1 to 10 in all: a 30 s turn gives +2 before second 15, +1 before second 25, then +0 (other lengths in proportion), one-character words included
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const json = JSON.parse(read('public/dictionary.json')) as WordEntry[];
@@ -40,7 +40,7 @@ test('only 0, 1 or 2 ever come out, a late or odd clock never breaks it, and a g
   for (const turn of [0, -1, Number.NaN, Infinity]) assert.equal(calcTimeBonus(5, turn), 0, String(turn));
   assert.equal(calcTimeBonus(Number.NaN, 30), 0);
   const untimed = play('中国', '国家', 30, 0);
-  assert.deepEqual([untimed.valid, untimed.timeBonus, untimed.totalScore], [true, 0, 8]);
+  assert.deepEqual([untimed.valid, untimed.timeBonus, untimed.totalScore], [true, 0, 6]);
 });
 
 test('15 s and 60 s turns are split in the same proportion: 15–8 / 7–3 / 2–0 and 60–31 / 30–11 / 10–0', () => {
@@ -62,22 +62,22 @@ test('the stages of the clock bar are exactly the time windows: 1/2, 1/3 and 1/6
 
 // ── Concrete Chinese examples ─────────────────────────────────────────────────
 
-test('same character (4, counts twice): 音乐 → 乐器 · 快乐 → 乐器 8 + 2 = 10; with the word bonus 国家 10, 国务院 11, 5 and 6 characters 12', () => {
-  assert.deepEqual([play('音乐', '乐器').connectionType, play('音乐', '乐器').totalScore], ['sameCharacter', 10]);
-  assert.deepEqual([play('快乐', '乐器').connectionType, play('快乐', '乐器').totalScore], ['sameCharacter', 10]);
+test('same character (6): 音乐 → 乐器 · 快乐 → 乐器 6 + 2 = 8; with the word bonus 国家 8, 国务院 9, 5 and 6 characters 10', () => {
+  assert.deepEqual([play('音乐', '乐器').connectionType, play('音乐', '乐器').totalScore], ['sameCharacter', 8]);
+  assert.deepEqual([play('快乐', '乐器').connectionType, play('快乐', '乐器').totalScore], ['sameCharacter', 8]);
   const totals = ['国家', '国务院', '国家图书馆', '国内生产总值'].map(w => play('中国', w).totalScore);
-  assert.deepEqual(totals, [10, 11, 12, 12]);
+  assert.deepEqual(totals, [8, 9, 10, 10]);
 });
 
-test('same syllable, tone ignored (3): 森林 → 临时 · 女儿 → 耳机 at +2, +1, +0 → 8 / 7 / 6', () => {
+test('same syllable, tone ignored (5): 森林 → 临时 · 女儿 → 耳机 at +2, +1, +0 → 7 / 6 / 5', () => {
   for (const [a, b, type] of [['森林', '临时', 'samePronunciation'], ['女儿', '耳机', 'differentTone']] as const) {
     assert.equal(play(a, b).connectionType, type);
-    assert.deepEqual([25, 15, 5].map(t => play(a, b, t).totalScore), [8, 7, 6], `${a}→${b}`);
+    assert.deepEqual([25, 15, 5].map(t => play(a, b, t).totalScore), [7, 6, 5], `${a}→${b}`);
   }
   assert.equal(CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.differentTone);
 });
 
-test('same group + final (2): 森林 → 您好 · 灵活 · 周末 → 我们 · 使用 → 工作 · 什么 → 模型 → 6 / 5 / 4', () => {
+test('same group + final (4): 森林 → 您好 · 灵活 · 周末 → 我们 · 使用 → 工作 · 什么 → 模型 → 6 / 5 / 4', () => {
   for (const [a, b] of [['森林', '您好'], ['森林', '灵活'], ['周末', '我们'], ['使用', '工作'], ['什么', '模型'], ['怎么', '播放'], ['为什么', '破坏'], ['那么', '我们']] as const) {
     assert.equal(play(a, b).connectionType, 'relatedInitial', `${a}→${b}`);
     assert.deepEqual([25, 15, 5].map(t => play(a, b, t).totalScore), [6, 5, 4], `${a}→${b}`);
@@ -86,39 +86,39 @@ test('same group + final (2): 森林 → 您好 · 灵活 · 周末 → 我们 �
 
 test('the word bonus and the time bonus are each added once, never multiplied, and the dictionary flag isChengyu never decides it', () => {
   const r = play('中国', '国务院');
-  assert.deepEqual([r.baseScore, r.bonusScore, r.bonusType, r.timeBonus, r.totalScore], [4, 1, 'length', 2, 11]);
-  assert.equal(play('中国', '国务院', 10).totalScore, 10);
+  assert.deepEqual([r.baseScore, r.bonusScore, r.bonusType, r.timeBonus, r.totalScore], [6, 1, 'length', 2, 9]);
+  assert.equal(play('中国', '国务院', 10).totalScore, 8);
   // the same word with the guess flag turned around scores the same: only the verified list counts
   const word = real('国务院');
-  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: true }, new Set(), 30, 30).totalScore, 11);
-  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: false }, new Set(), 30, 30).totalScore, 11);
+  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: true }, new Set(), 30, 30).totalScore, 9);
+  assert.equal(evaluateMove(real('中国'), { ...word, isChengyu: false }, new Set(), 30, 30).totalScore, 9);
 });
 
-test('the best a move can earn is 12: the best link (2 × 4), the best word bonus (2) and the full time bonus (2)', () => {
+test('the best a move can earn is 10: the best link (6), the best word bonus (2) and the full time bonus (2)', () => {
   let best = 0;
   for (const w of json) {
     if (scoreConnection(real('中国'), w).type === 'invalid') continue;
     best = Math.max(best, evaluateMove(real('中国'), w, new Set(), 30, 30).totalScore);
   }
-  assert.equal(best, 12);
+  assert.equal(best, 10);
 });
 
 // ── One-character words ───────────────────────────────────────────────────────
 
-test('a valid one-character word is worth 2 × 1 plus the normal time bonus in every second, for every link type', () => {
+test('a valid one-character word is worth 1 plus the normal time bonus in every second, for every link type', () => {
   for (const [prev, next, type] of [['文化', '话', 'samePronunciation'], ['中国', '过', 'differentTone'], ['森林', '您', 'relatedInitial'], ['什么', '我', 'relatedInitial']] as const) {
     for (const turn of [15, 30, 60]) for (let left = 0; left <= turn; left++) {
       const r = play(prev, next, left, turn);
       const time = calcTimeBonus(left, turn);
-      assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.timeBonus, r.totalScore], [true, type, 1, time, 2 + time], `${prev}→${next} ${left}/${turn}`);
+      assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.timeBonus, r.totalScore], [true, type, 1, time, 1 + time], `${prev}→${next} ${left}/${turn}`);
     }
   }
   assert.equal(SINGLE_WORD_POINTS, 1);
 });
 
-test('one-character word, 30 s turn, second by second: 30–16 → 4, 15–6 → 3, 5–1 → 2', () => {
+test('one-character word, 30 s turn, second by second: 30–16 → 3, 15–6 → 2, 5–1 → 1', () => {
   const at = (left: number) => play('文化', '话', left).totalScore;
-  for (let left = 30; left >= 1; left--) assert.equal(at(left), left >= 16 ? 4 : left >= 6 ? 3 : 2, `${left} s`);
+  for (let left = 30; left >= 1; left--) assert.equal(at(left), left >= 16 ? 3 : left >= 6 ? 2 : 1, `${left} s`);
 });
 
 test('copying the last character as a one-character word is invalid (中国 → 国, 文化 → 化), a longer word with it is not', () => {
@@ -131,8 +131,8 @@ test('copying the last character as a one-character word is invalid (中国 → 
 });
 
 test('after a one-character word the next word links from that character (文化 → 话 → 话题)', () => {
-  assert.equal(play('文化', '话').totalScore, 2 * 1 + 2);
-  assert.equal(play('话', '话题').totalScore, 2 * 4 + 2);
+  assert.equal(play('文化', '话').totalScore, 1 + 2);
+  assert.equal(play('话', '话题').totalScore, 6 + 2);
 });
 
 test('the computer never plays a copied one-character word', () => {
@@ -142,18 +142,44 @@ test('the computer never plays a copied one-character word', () => {
 
 // ── Totals are whole numbers and the full table is consistent ───────────────────
 
-test('every link × every second: total = 2 × link + word bonus + time bonus, a whole number between 2 and 12', () => {
+test('every link × every second: total = link + word bonus + time bonus, a whole number between 1 and 10', () => {
   const prev = real('时间');
   for (const w of json) {
     const link = scoreConnection(prev, w);
     if (link.type === 'invalid') continue;
-    assert.ok([1, 2, 3, 4].includes(link.points), w.simplified);
+    assert.ok([1, 4, 5, 6].includes(link.points), w.simplified);
     for (const left of [30, 25, 16, 15, 10, 6, 5, 1]) {
       const r = evaluateMove(prev, w, new Set(), left, 30);
-      assert.equal(r.totalScore, 2 * link.points + wordBonus(w.simplified).points + calcTimeBonus(left, 30));
-      assert.ok(Number.isInteger(r.totalScore) && r.totalScore >= 2 && r.totalScore <= 12);
+      assert.equal(r.totalScore, link.points + wordBonus(w.simplified).points + calcTimeBonus(left, 30));
+      assert.ok(Number.isInteger(r.totalScore) && r.totalScore >= 1 && r.totalScore <= 10);
     }
   }
+});
+
+test('T10: the four links are 6, 5, 4 and 1, they are never multiplied, and with 0–2 for the word and 0–2 for the time every total from 1 to 10 comes out, nothing else', () => {
+  assert.deepEqual([CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.differentTone, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS], [6, 5, 5, 4, 1]);
+  const totals = new Set<number>();
+  for (const prev of ['时间', '中国', '统一', '文化', '森林'].map(real)) for (const w of json) {
+    if (scoreConnection(prev, w).type === 'invalid') continue;
+    for (const left of [30, 15, 5]) {
+      const r = evaluateMove(prev, w, new Set(), left, 30);
+      if (r.valid) totals.add(r.totalScore);
+    }
+  }
+  assert.deepEqual([...totals].sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  // the plain sum: no factor and no cap in the one place that adds it up
+  const rules = read('src/lib/gameRules.ts');
+  assert.match(rules, /totalScore: baseScore \+ bonus\.points \+ timeBonus,/);
+  for (const f of ['src/lib/gameRules.ts', 'src/lib/linkCategory.ts', 'src/lib/howToPlay.ts', 'src/lib/academy/judge.ts', 'src/components/academy/Scoring.tsx', 'party/src/game.ts', 'PINYIN-RULES.md']) assert.doesNotMatch(read(f), /LINK_FACTOR|2 × link|counts? twice/, f);
+});
+
+test('T10: the level of a word earns nothing', () => {
+  const word = real('国家');
+  for (const hskLevel of [null, 1, 3, 6]) assert.equal(evaluateMove(real('中国'), { ...word, hskLevel }, new Set(), 30, 30).totalScore, 8);
+});
+
+test('one point is written in the singular', () => {
+  assert.deepEqual([1, 4, 6].map(pointsText), ['1 point', '4 points', '6 points']);
 });
 
 test('nothing in the rules reads the Learner / Advanced mode any more', () => {
@@ -165,10 +191,10 @@ test('nothing in the rules reads the Learner / Advanced mode any more', () => {
 // ── Display ───────────────────────────────────────────────────────────────────
 
 test('the points line is built in one place and reads like the calculation', () => {
-  assert.equal(moveBreakdown(4, 2, 10), '8 link + 2 time = +10 pts');
-  assert.equal(moveBreakdown(2, 1, 5), '4 link + 1 time = +5 pts');
-  assert.equal(moveBreakdown(1, 0, 2), '2 link + 0 time = +2 pts');
-  assert.equal(moveBreakdown(3, 1, 9, 2, 'chengyu'), '6 link + 2 Chengyu + 1 time = +9 pts');
+  assert.equal(moveBreakdown(6, 2, 8), '6 link + 2 time = +8 pts');
+  assert.equal(moveBreakdown(4, 1, 5), '4 link + 1 time = +5 pts');
+  assert.equal(moveBreakdown(1, 0, 1), '1 link + 0 time = +1 pt');
+  assert.equal(moveBreakdown(5, 1, 8, 2, 'chengyu'), '5 link + 2 Chengyu + 1 time = +8 pts');
   assert.match(read('src/components/GameBoard.tsx'), /moveBreakdown\(result\.baseScore, result\.timeBonus, result\.totalScore, result\.bonusScore, result\.bonusType\)/);
   const online = read('src/components/MultiplayerBoard.tsx');
   assert.match(online, /linkPoints\(connection as ConnectionType, scored\.word\.wordLength\)/);
@@ -180,13 +206,13 @@ test('the review caption names the link, the word bonus if there is one, and the
     const w = real(word);
     return { word: { simplified: w.simplified, pinyin: w.pinyin, english: w.english, wordLength: w.wordLength, isChengyu: w.isChengyu, hskLevel: w.hskLevel }, playedBy: 0, score: 0, connectionType: 'sameCharacter', ...extra };
   };
-  assert.equal(connectionCaption(e('国家图书馆', { timeBonus: 1, bonusScore: 2, bonusType: 'long' })), 'Same Character +8 · Word length +2 · Time +1');
-  assert.equal(connectionCaption(e('国家图书馆', { timeBonus: 1 })), 'Same Character +8 · Time +1');   // a chain saved before the bonus has none
-  assert.equal(connectionCaption(e('国家', { timeBonus: 2 })), 'Same Character +8 · Time +2');
-  assert.equal(connectionCaption(e('国家')), 'Same Character +8');
-  assert.equal(connectionCaption(e('话', { connectionType: 'samePronunciation', score: 3 })), 'One-character Word +2');
-  assert.equal(connectionCaption(e('您', { connectionType: 'relatedInitial', score: 3, timeBonus: 1 })), 'One-character Word +2 · Time +1');
-  assert.equal(connectionCaption(e('耳机', { connectionType: 'differentTone', timeBonus: 0 })), 'Same Pinyin +6');
+  assert.equal(connectionCaption(e('国家图书馆', { timeBonus: 1, bonusScore: 2, bonusType: 'long' })), 'Same Character +6 · Word length +2 · Time +1');
+  assert.equal(connectionCaption(e('国家图书馆', { timeBonus: 1 })), 'Same Character +6 · Time +1');   // a chain saved before the bonus has none
+  assert.equal(connectionCaption(e('国家', { timeBonus: 2 })), 'Same Character +6 · Time +2');
+  assert.equal(connectionCaption(e('国家')), 'Same Character +6');
+  assert.equal(connectionCaption(e('话', { connectionType: 'samePronunciation', score: 3 })), 'One-character Word +1');
+  assert.equal(connectionCaption(e('您', { connectionType: 'relatedInitial', score: 3, timeBonus: 1 })), 'One-character Word +1 · Time +1');
+  assert.equal(connectionCaption(e('耳机', { connectionType: 'differentTone', timeBonus: 0 })), 'Same Pinyin +5');
 });
 
 test('no old numbers are left in the player-facing text or the docs of the rules', () => {
@@ -262,10 +288,10 @@ test('the table shows the same time bonus the move will be scored with (one func
 
 // ── One-character words: every place says the same thing ──────────────────────
 
-test('help, rules doc and displays agree: 2 plus the time bonus for a one-character word', async () => {
+test('help, rules doc and displays agree: 1 plus the time bonus for a one-character word', async () => {
   const { SINGLE_TIME_POINTS } = await import('../src/lib/howToPlay');
-  assert.deepEqual(SINGLE_TIME_POINTS, [4, 3, 2]);
-  assert.deepEqual([2, 1, 0].map(time => 2 * SINGLE_WORD_POINTS + time), SINGLE_TIME_POINTS);
+  assert.deepEqual(SINGLE_TIME_POINTS, [3, 2, 1]);
+  assert.deepEqual([2, 1, 0].map(time => SINGLE_WORD_POINTS + time), SINGLE_TIME_POINTS);
   const board = read('src/components/GameBoard.tsx');
   assert.ok(!/SINGLE_WORD_POINTS|One-character word/.test(board));                 // the same line as every other word
   const rules = read('PINYIN-RULES.md');
@@ -273,16 +299,16 @@ test('help, rules doc and displays agree: 2 plus the time bonus for a one-charac
   assert.ok(!/0\.5 base points|1\.5 \/ 1 \/ 0\.5/.test(rules));
 });
 
-test('the popup shows what a move earned: +1, +4, +12', () => {
-  assert.deepEqual([1, 4, 12].map(popupLabel), ['+1', '+4', '+12']);
-  for (const points of [1, 4, 12]) assert.equal(popupPoints(1, [{ playedBy: 'start', score: 0 }, { playedBy: 0, score: points }], 'solo'), points);
+test('the popup shows what a move earned: +1, +4, +10', () => {
+  assert.deepEqual([1, 4, 10].map(popupLabel), ['+1', '+4', '+10']);
+  for (const points of [1, 4, 10]) assert.equal(popupPoints(1, [{ playedBy: 'start', score: 0 }, { playedBy: 0, score: points }], 'solo'), points);
 });
 
-test('the computer plays by the same rule: after two seconds a one-character word is worth 4 on a 30 s turn', () => {
-  assert.equal(evaluateMove(real('文化'), real('话'), new Set(), 30 - 2, 30).totalScore, 4);
+test('the computer plays by the same rule: after two seconds a one-character word is worth 3 on a 30 s turn', () => {
+  assert.equal(evaluateMove(real('文化'), real('话'), new Set(), 30 - 2, 30).totalScore, 3);
 });
 
-test('evaluateMove takes the base once from the connection and the total is exactly 2 × base + time bonus, for every one-character word, every second, 15 / 30 / 60 s', () => {
+test('evaluateMove takes the base once from the connection and the total is exactly base + time bonus, for every one-character word, every second, 15 / 30 / 60 s', () => {
   const rules = read('src/lib/gameRules.ts');
   const body = rules.slice(rules.indexOf('export function evaluateMove'), rules.indexOf('export function findValidMoves'));
   assert.equal(body.match(/connection\.points/g)?.length, 1);                      // one place only
@@ -294,9 +320,9 @@ test('evaluateMove takes the base once from the connection and the total is exac
     for (const turn of [15, 30, 60]) for (let left = 1; left <= turn; left++) {
       const r = evaluateMove(prev, w, new Set(), left, turn);
       assert.equal(r.baseScore, 1);
-      assert.equal(r.totalScore, 2 * r.baseScore + r.timeBonus);
+      assert.equal(r.totalScore, r.baseScore + r.timeBonus);
       assert.equal(r.timeBonus, calcTimeBonus(left, turn));
-      assert.ok([2, 3, 4].includes(r.totalScore));
+      assert.ok([1, 2, 3].includes(r.totalScore));
       checked++;
     }
   }

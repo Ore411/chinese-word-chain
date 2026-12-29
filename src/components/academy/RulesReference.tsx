@@ -4,7 +4,7 @@ import KeyboardTip from '@/components/KeyboardTip';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { MAX_WORD_LENGTH } from '@/lib/wordLength';
-import { wordBonus, MAX_TIME_BONUS } from '@/lib/gameRules';
+import { pointsText, wordBonus, MAX_TIME_BONUS } from '@/lib/gameRules';
 import { linkCategoryById } from '@/lib/linkCategory';
 import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MOST_POINTS, SINGLE_TIME_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
 import { GOAL_TEXT } from '@/lib/academy/matchDemo';
@@ -76,7 +76,7 @@ export default function RulesReference() {
       <p key="same">The stone with the last character is the <b>Same Character</b> option: any word of two or more syllables that starts with it, in any reading.</p>,
     ] },
     { id: 'single', title: 'Exact: One-character Word', parts: [
-      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {single} points, plus the time bonus ({SINGLE_TIME_POINTS.join(' / ')} points).</p>,
+      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {pointsText(single)}, plus the time bonus ({SINGLE_TIME_POINTS.join(' / ')} points).</p>,
       <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{single}, then +{base}, plus the time bonus.</p>,
     ] },
     { id: 'bonus', title: 'Exact: word bonus', parts: [

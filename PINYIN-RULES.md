@@ -2,18 +2,18 @@
 
 Where the connection between two words is decided: `src/lib/gameRules.ts` (`scoreConnection`, `evaluateMove`, `findValidMoves`), with the sound rules in `src/lib/phonetics/` (re-exported by `src/lib/pinyin.ts`: `spelling`, `display`, `syllable`, `groups`). The hint at the table is `src/lib/continuation.ts`, New Chain is `src/lib/newChain.ts`. The browser (every mode) and the Cloudflare Worker use the same files, so a rule change reaches players only when **both** Vercel and the Worker (`npm run server:deploy`) are deployed.
 
-These are the final rules (GAME-09, 25.12.2026; GAME-10 splits Retroflex from Tongue Tip, 25.12.2026). They replace the earlier point tables and the older initial groups; GAME-11 adds the word bonus. GAME-18 (29.12.2026) replaces the time factor: every link counts twice, and the word bonus and a fixed time bonus are added.
+These are the final rules (GAME-09, 25.12.2026; GAME-10 splits Retroflex from Tongue Tip, 25.12.2026). They replace the earlier point tables and the older initial groups; GAME-11 adds the word bonus. GAME-18 (29.12.2026) replaces the time factor by a fixed time bonus. GAME-21 (29.12.2026, “Model T10”) sets the link points to 6, 5, 4 and 1: they count as they are, and the word bonus and the time bonus are added.
 
 ## How two words connect
 The last character of the previous word is compared with the first character of the new word. Each syllable is read in the reading it has inside its own word (音乐 ends in yuè, 快乐 in lè). Only the **highest** tier that applies counts, never a sum. The **word bonus** (GAME-11, below) and the **time bonus** (GAME-18) come on top of the link.
 
-The link points below are the base score (`baseScore`). They **count twice** in the total (`LINK_FACTOR`), so players see 8, 6, 4 and 2 points.
+The link points below are the base score (`baseScore`). They are added to the total exactly as they are, with no factor; players see the same numbers.
 
 | Tier | Link points | Rule | Example |
 | --- | --- | --- | --- |
-| Same character | **4** | The last character is the first character of a word with two or more syllables, whatever its reading or tone | 音乐 → 乐器 (yuè → yuè), 快乐 → 乐器 (lè → yuè) |
-| Same syllable | **3** | The same normalised syllable, tone ignored | 森林 → 临时 (lín → lín), 女儿 → 耳机 (ér → ěr) |
-| Same group + final | **2** | Initials in the same one of the four groups, and the same final or a directly similar one | 森林 → 您好 · 灵活 (lín → nín · líng), 周末 → 我们 (mò → wǒ), 使用 → 工作 (yòng → gōng) |
+| Same character | **6** | The last character is the first character of a word with two or more syllables, whatever its reading or tone | 音乐 → 乐器 (yuè → yuè), 快乐 → 乐器 (lè → yuè) |
+| Same syllable | **5** | The same normalised syllable, tone ignored | 森林 → 临时 (lín → lín), 女儿 → 耳机 (ér → ěr) |
+| Same group + final | **4** | Initials in the same one of the four groups, and the same final or a directly similar one | 森林 → 您好 · 灵活 (lín → nín · líng), 周末 → 我们 (mò → wǒ), 使用 → 工作 (yòng → gōng) |
 | One-character word | **1** | A whitelisted one-character word whose sound connects by the same syllable or the same group + final; copying the last character is never valid | 森林 → 您 (lín → nín) |
 | Nothing | 0 | Not valid | 森林 → 民族 (l is Tongue Tip, m is Labial), 广播 → 国家 (b is Labial, g is Tongue Body), 女儿 → 医院 (er has no initial, yi is written with y) |
 
@@ -40,9 +40,9 @@ A valid move earns, besides its link, **one word bonus**, looked up once from th
 
 “Verified” means `isVerifiedChengyu(hanzi)` in `src/lib/chengyu.ts` (the reviewed lexicon). The dictionary field `isChengyu` is only a guess from the English gloss and is used neither for the bonus nor for the Chengyu count of the results. Examples (bonus only): 朋友 0, 图书馆 1, 公共汽车 1, 一举两得 2, 电子计算机 2, 不可再生资源 2.
 
-**Total = 2 × link + word bonus + time bonus**, always a whole number between 2 and 12. 音乐 → 乐器 at 25 s left: 8 + 2 = 10; 森林 → 您好 at 15 s: 4 + 1 = 5; 统一 → 一举两得 at 25 s: 8 + 2 + 2 = 12; 中国 → 国家图书馆 at 25 s: 8 + 2 + 2 = 12; 森林 → 您 at 5 s: 2 + 0 = 2. A one-character word never has a word bonus. The rule is the same for every mode, the computer and the Worker (`evaluateMove`); the Worker also sends `bonusScore`, `bonusType` and `timeBonus` with each move so the clients can show them.
+**Total = link + word bonus + time bonus**, always a whole number from 1 to 10, without a cap. 音乐 → 乐器 at 25 s left: 6 + 2 = 8; 森林 → 临时 at 25 s: 5 + 2 = 7; 森林 → 您好 at 15 s: 4 + 1 = 5; 统一 → 一举两得 at 25 s: 6 + 2 + 2 = 10; 中国 → 国家图书馆 at 25 s: 6 + 2 + 2 = 10; 森林 → 您 at 5 s: 1 + 0 = 1. How difficult a word is earns nothing. A one-character word never has a word bonus. The rule is the same for every mode, the computer and the Worker (`evaluateMove`); the Worker also sends `bonusScore`, `bonusType` and `timeBonus` with each move so the clients can show them.
 
-**Feedback.** Every valid move shows its line (also inside the New Chain message, and in the review): `6 link + 1 time = +7 pts` without a word bonus, `6 link + 2 Chengyu + 1 time = +9 pts` with one; the link is shown doubled, as it counts. The review caption reads `Same Character +8 · Word length +2 · Time +1`; a time bonus of 0 is left out. Chains saved before GAME-11 have no bonus fields and show no bonus. The festive finale of the reward sound and the bigger burst of sparks start at 11 points. The Chengyu count of the results counts verified Chengyu only. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
+**Feedback.** Every valid move shows its line (also inside the New Chain message, and in the review): `5 link + 1 time = +6 pts` without a word bonus, `5 link + 2 Chengyu + 1 time = +8 pts` with one, and `+1 pt` for a single point. The review caption reads `Same Character +6 · Word length +2 · Time +1`; a time bonus of 0 is left out. Chains saved before GAME-11 have no bonus fields and show no bonus. The festive finale of the reward sound and the bigger burst of sparks start at 9 points. The Chengyu count of the results counts verified Chengyu only. The Learner / Advanced label still exists in old links and saved rooms but no longer changes any points.
 
 ## Groups (initials)
 | Group | Initials |
@@ -52,7 +52,7 @@ A valid move earns, besides its link, **one word bonus**, looked up once from th
 | Retroflex / 卷舌音 | zh ch sh r |
 | Tongue Body / 舌面音 | j q x g k h y |
 
-There is no sound relation across groups, even with the same or a similar final: b never links to g, l never links to m, and **z c s never link to zh ch sh r** (zi → zhi, si → shi, zu → zhu are not links). The character rule (tier 4) stays first for words with two or more syllables. **y and w** are written as initials in yi, yue, wu, wai … and sit with their groups (w with the labials, y with the tongue body), but they stay orthographically separate: tier 3 needs the very same letters, so yue → jue is tier 2, yue → yue tier 3. The syllables that are written with no consonant at all (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a **special case**: they are a group of their own and link only to each other, under the same final rules.
+There is no sound relation across groups, even with the same or a similar final: b never links to g, l never links to m, and **z c s never link to zh ch sh r** (zi → zhi, si → shi, zu → zhu are not links). The character rule (same character, 6 points) stays first for words with two or more syllables. **y and w** are written as initials in yi, yue, wu, wai … and sit with their groups (w with the labials, y with the tongue body), but they stay orthographically separate: the same syllable needs the very same letters, so yue → jue is 4 points, yue → yue 5. The syllables that are written with no consonant at all (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a **special case**: they are a group of their own and link only to each other, under the same final rules.
 
 ## Finals
 The same final, or a **directly similar** one. The pairs are symmetric and are not chained:
@@ -61,7 +61,7 @@ an–ang · en–eng · in–ing · ian–iang · uan–uang · uen–ueng · o�
 
 an–ang does not make an–eng, there is no general e–o, ai–ei and ui–ei are not similar, **er** stands alone, and u and ü are different finals (lu / lü).
 
-**One special connection:** only the neutral **么 (me)**, as the last character of a word, also links to the labial o syllables **bo po mo fo wo** (什么 → 模型, 怎么 → 播放, 为什么 → 破坏, 那么 → 我们), with 2 link points at most (1 for a one-character word). The hint shows it as "me". It does not work for any other character or tone, and not in the other direction. There are no further exceptions.
+**One special connection:** only the neutral **么 (me)**, as the last character of a word, also links to the labial o syllables **bo po mo fo wo** (什么 → 模型, 怎么 → 播放, 为什么 → 破坏, 那么 → 我们), with 4 link points at most (1 for a one-character word). The hint shows it as "me". It does not work for any other character or tone, and not in the other direction. There are no further exceptions.
 
 ## Spelling is normalised first
 - Tone marks and tone numbers give the same result; the neutral tone is tone 5.
@@ -69,11 +69,11 @@ an–ang does not make an–eng, there is no general e–o, ai–ei and ui–ei 
 - y- and w- are expanded to the full final: yi → i, ya → ia, you → iou, yu → ü, yue → üe, yuan → üan, yun → ün, wu → u, wa → ua, wo → uo, wai → uai, wei → uei, wan → uan, wen → uen, wang → uang, weng → ueng. So bo (final o) and wo (final uo) are the o–uo pair.
 - The apical vowel of zhi chi shi ri zi ci si is its own final `-i`, not the i of bi, yi, li.
 - Polyphonic characters use the reading of the word they stand in (银行 ends in háng, 步行 in xíng).
-- **Erhua:** a separate r (一下儿 yi1 xia4 r5) is not a syllable: the word ends in xià, never in er. A real 儿 (er2, as in 女儿) is er. The character itself still counts as a character for tier 4.
+- **Erhua:** a separate r (一下儿 yi1 xia4 r5) is not a syllable: the word ends in xià, never in er. A real 儿 (er2, as in 女儿) is er. The character itself still counts as a character for the same-character link.
 - **yo** is not a game syllable: nothing links to or from it (only the same character does). The three words that end in it, 哎唷 哎哟 啊哟, are blocked (GAME-08).
 
 ## One-character words
-1,120 standalone characters (`scripts/single-words.json`, one reading and a gloss each; this file is the whitelist in the browser and the Worker) are legal words in every mode. A one-character word needs a sound connection (same syllable, or same group + final) and **may not copy the last character** (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Its link is worth **1**, which counts twice, plus the time bonus: 4 / 3 / 2 points. Words are used once per game; the server answers a copy with "Copied character". A character that is not on the whitelist (林) is not a word of the game.
+1,120 standalone characters (`scripts/single-words.json`, one reading and a gloss each; this file is the whitelist in the browser and the Worker) are legal words in every mode. A one-character word needs a sound connection (same syllable, or same group + final) and **may not copy the last character** (文化 → 化 is refused, 文化 → 话 is fine because 话 only sounds like 化). Its link is worth **1**, plus the time bonus: 3 / 2 / 1 points. Words are used once per game; the server answers a copy with "Copied character". A character that is not on the whitelist (林) is not a word of the game.
 
 ## When a word is refused
 Not in the dictionary · blocked (哎唷 哎哟 啊哟: "Word not allowed: no possible follow-up") · already used · no connection · a copy of the last character. A refused word **never ends the turn**: the message says why, nothing is lost, the clock keeps running, and you can type another word in the same turn.
@@ -93,7 +93,7 @@ What running out of time costs: Practice nothing (and, as the only player, a New
 
 Finals are written the way the syllable is written after the initial, so y and w read correctly: w + ei, w + en / eng (not uen), y + an / ang next to j q x + ian / iang, `[b][p][m][f][w] + [o]` for bo po mo fo wo (o–uo), `[g][k][h][y] + [ong] / [j][q][x] + [iong]` (ong–iong), j q x y + u for ju qu xu yu. When the two finals of a pair do not have the same initials there are two groups, each with its own initials and plus, told apart by a slash: 森林 (lin) `[n][l] + [in] / [d][t][n][l] + [ing]`, 一点 (dian) `[d][t][n][l] + [ian] / [n][l] + [iang]`, 柔软 (ruan) `[zh][ch][sh][r] + [uan] / [zh][ch][sh] + [uang]`, Tongue Tip *en* `[n][z][c][s] + [en] / [d][t][n][l][z][c][s] + [eng]`. The neutral 么 shows `[m] + [e] / [b][p][m][f][w] + [o]` and one sentence about the special case. `tests/stone-hint.test.ts` checks every syllable of the dictionary against the rule.
 
-**The same character** is an option of its own, next to the stones: the last hanzi on a small stone, “Same character · 2+ syllables · any reading”. It stands for any word of two or more syllables that starts with that character (tier 4), whatever its reading, and it names no word. With the on-screen keyboard open on a narrow phone the hint is shown above the input instead of on the mat (it scrolls inside, nothing is clipped). A screen reader hears the stones as “b, p, m, f plus en or eng” and the option as “Or any word of two or more syllables that starts with 为, in any reading”.
+**The same character** is an option of its own, next to the stones: the last hanzi on a small stone, “Same character · 2+ syllables · any reading”. It stands for any word of two or more syllables that starts with that character (6 points), whatever its reading, and it names no word. With the on-screen keyboard open on a narrow phone the hint is shown above the input instead of on the mat (it scrolls inside, nothing is clipped). A screen reader hears the stones as “b, p, m, f plus en or eng” and the option as “Or any word of two or more syllables that starts with 为, in any reading”.
 
 ## Tests
 `tests/stone-hint.test.ts` (the hint stones against the rule), `tests/four-groups.test.ts`, `tests/scoring.test.ts` (tiers, groups, finals, every pair of syllables against the specification, the base points of the rules sheet), `tests/new-scoring.test.ts` (time bonus, totals, display, online = offline), `tests/new-chain.test.ts` (follow-up counting, start words, failures and turn order), `tests/pinyin.test.ts`, `tests/phonetic-engine.test.ts`, `tests/y-jqx-group.test.ts`, `tests/w-gkh-group.test.ts`, `tests/single-words.test.ts`, `tests/blocked-words.test.ts`, `tests/pinyin-display.test.ts`.

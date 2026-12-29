@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreConnection, CONNECTION_POINTS, LINK_FACTOR, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
+import { scoreConnection, CONNECTION_POINTS, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
 import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MOST_POINTS, SINGLE_TIME_POINTS, WORD_BONUS_TEXT } from '../src/lib/howToPlay';
 import { LINK_CATEGORIES } from '../src/lib/linkCategory';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 
 test('the help lists the four kinds of link with exactly the points the game scores', () => {
-  assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 8], ['Same Pinyin', 6], ['Similar Sound', 4], ['One-character Word', 2]]);
-  assert.deepEqual(LINK_CATEGORIES.map(c => c.points), [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS].map(link => LINK_FACTOR * link));
+  assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 6], ['Same Pinyin', 5], ['Similar Sound', 4], ['One-character Word', 1]]);
+  assert.deepEqual(LINK_CATEGORIES.map(c => c.points), [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS]);
   assert.match(read('src/components/academy/RulesReference.tsx'), /<LinkCards(?: key="cards")? \/>/);
 });
 
@@ -17,8 +17,8 @@ test('the examples in the text of the help really are that kind of link (the car
   const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
   const get = (w: string) => { const e = dictionary.get(w); assert.ok(e, w); return e; };
   assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
-  assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
-  assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
+  assert.equal(scoreConnection(get('您'), get('您好')).points, 6);
+  assert.equal(scoreConnection(get('什么'), get('模型')).points, 4);
   assert.ok(read('src/components/academy/RulesReference.tsx').includes('森林 → 您 → 您好'));
   assert.ok(read('src/components/academy/RulesReference.tsx').includes('什么 → 模型'));
 });
@@ -26,8 +26,8 @@ test('the examples in the text of the help really are that kind of link (the car
 test('the help text about groups, finals, time bonus and one-character words comes from the rules, so it cannot drift', () => {
   assert.deepEqual(GROUPS_TEXT, ['Labial / 唇音: b p m f w', 'Tongue Tip / 舌尖音: d t n l z c s', 'Retroflex / 卷舌音: zh ch sh r', 'Tongue Body / 舌面音: j q x g k h y']);
   assert.equal(FINAL_PAIRS_TEXT, 'an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong');
-  assert.deepEqual(SINGLE_TIME_POINTS, [4, 3, 2]);
-  assert.equal(MOST_POINTS, 12);   // 2 × 4 + 2 + 2
+  assert.deepEqual(SINGLE_TIME_POINTS, [3, 2, 1]);
+  assert.equal(MOST_POINTS, 10);   // 6 + 2 + 2
   assert.deepEqual(WORD_BONUS_TEXT, { length: '3–4 characters +1', chengyu: 'a verified Chengyu +2', long: '5 or more characters +2' });
 });
 

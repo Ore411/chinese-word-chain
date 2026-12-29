@@ -10,7 +10,7 @@ import { SYLLABLES } from '../src/lib/syllables';
 import { GROUPS_TEXT } from '../src/lib/howToPlay';
 
 // GAME-10: four groups. Retroflex (zh ch sh r) is no longer part of Tongue Tip (d t n l z c s); two groups never link by sound,
-// whatever their finals. The character rule (tier 4) still comes first for words with two or more syllables.
+// whatever their finals. The character rule (tier 6) still comes first for words with two or more syllables.
 
 const dict: WordEntry[] = JSON.parse(readFileSync('public/dictionary.json', 'utf-8'));
 const byWord = new Map(dict.map(w => [w.simplified, w]));
@@ -78,10 +78,10 @@ test('Retroflex against Tongue Tip, in every direction: zi ↔ zhi, ci ↔ chi, 
     }
   }
   // inside one group they still link, with the same and the similar final
-  assert.equal(scoreConnection(entry('x1 zhi1'), entry('shi4 x1')).points, 2);
-  assert.equal(scoreConnection(entry('x1 zi1'), entry('si4 x1')).points, 2);
-  assert.equal(scoreConnection(entry('x1 zhan1'), entry('chang2 x1')).points, 2);
-  assert.equal(scoreConnection(entry('x1 zan1'), entry('cang2 x1')).points, 2);
+  assert.equal(scoreConnection(entry('x1 zhi1'), entry('shi4 x1')).points, 4);
+  assert.equal(scoreConnection(entry('x1 zi1'), entry('si4 x1')).points, 4);
+  assert.equal(scoreConnection(entry('x1 zhan1'), entry('chang2 x1')).points, 4);
+  assert.equal(scoreConnection(entry('x1 zan1'), entry('cang2 x1')).points, 4);
 });
 
 test('words: 城市 → 是 (shi → shi) links as a one-character word, 城市 → 四 / 紫 do not; 孩子 → 字 links, 孩子 → 是 does not', () => {
@@ -93,10 +93,10 @@ test('words: 城市 → 是 (shi → shi) links as a one-character word, 城市 
   assert.equal(scoreConnection(real('孩子'), real('四')).points, 1);   // zi → si: both Tongue Tip, the same final -i
 });
 
-test('the character comes first: 人参 (shen) → 参加 (can) is 4 points although sh and c are in two groups', () => {
-  assert.deepEqual(scoreConnection(real('人参'), real('参加')), { type: 'sameCharacter', points: 4 });
-  assert.equal(evaluateMove(real('人参'), real('参加'), new Set(['人参']), 30, 30).totalScore, 10);
-  assert.equal(scoreConnection(real('银行'), real('行走')).points, 4);   // háng → xíng, the same character
+test('the character comes first: 人参 (shen) → 参加 (can) is 6 points although sh and c are in two groups', () => {
+  assert.deepEqual(scoreConnection(real('人参'), real('参加')), { type: 'sameCharacter', points: 6 });
+  assert.equal(evaluateMove(real('人参'), real('参加'), new Set(['人参']), 30, 30).totalScore, 8);
+  assert.equal(scoreConnection(real('银行'), real('行走')).points, 6);   // háng → xíng, the same character
 });
 
 test('every follow-up of a word that ends in a Retroflex or Tongue Tip syllable is in its own group (or the same character)', () => {

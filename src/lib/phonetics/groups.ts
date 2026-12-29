@@ -3,8 +3,8 @@ import type { Syllable } from './syllable';
 // The four groups of the game, by where the sound is made. The names are what a learner sees; the letters are the initials
 // as they are written in Pinyin. Retroflex (zh ch sh r) and Tongue Tip (d t n l z c s) are separate groups, and so are all the others:
 // there is no sound bridge between two groups, whatever their finals. w and y are written as initials in yi, yue, wu, wai … and sit with their groups
-// (w with the labials, y with the tongue body); they stay separate from a real initial in one rule: tier 3 (the same
-// syllable) needs the very same initial, so yue and jue are tier 2, never tier 3.
+// (w with the labials, y with the tongue body); they stay separate from a real initial in one rule: Same Pinyin (the same
+// syllable) needs the very same initial, so yue and jue are a Similar Sound, never Same Pinyin.
 // The syllables that are written without any consonant (a, ai, an, ang, ao, e, ei, en, eng, er, o, ou) are a special case:
 // they are a group of their own (0) and link only to each other. There is no sound relation across groups.
 export const GROUP_NAMES = ['Labial / 唇音', 'Tongue Tip / 舌尖音', 'Retroflex / 卷舌音', 'Tongue Body / 舌面音'] as const;

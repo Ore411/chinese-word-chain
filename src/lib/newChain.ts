@@ -31,7 +31,7 @@ export interface Followers {
 }
 
 interface CharInfo {
-  /** Playable words with two or more characters that start with this character: tier 4, whatever their sound */
+  /** Playable words with two or more characters that start with this character: the best link, whatever their sound */
   multi: Followers;
   /** Of these, how many start with each first-syllable key */
   multiByKey: Map<string, Followers>;
@@ -95,7 +95,7 @@ export function buildFollowerIndex(dictionary: readonly WordEntry[]) {
   return index;
 }
 
-/** The first-syllable keys that connect to a last syllable (tier 2 or 3), computed by the rule itself and remembered per syllable. */
+/** The first-syllable keys that connect to a last syllable (Same Pinyin or Similar Sound), computed by the rule itself and remembered per syllable. */
 function compatKeysFor(index: FollowerIndex, last: Syllable, lastChar: string): { signature: string; keys: Set<string> } {
   const signature = `${keyOf(last)}${isNeutralMe(last, lastChar) ? '|me' : ''}`;
   let keys = index.compatKeys.get(signature);
@@ -122,7 +122,7 @@ function rawFollowers(index: FollowerIndex, word: WordEntry): Followers {
   }
   const info = index.byChar.get(word.lastChar);
   if (info) {
-    // Words that start with the same character are tier 4 whatever their sound: add those the sound rule did not already count
+    // Words that start with the same character link whatever their sound: add those the sound rule did not already count
     const counted = none();
     for (const key of keys) {
       const f = info.multiByKey.get(key);

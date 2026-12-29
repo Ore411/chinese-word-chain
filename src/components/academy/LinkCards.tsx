@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { MahjongTile } from '@/components/teahouse';
 import { academyWord, gloss, judge, LINK_EXAMPLES, LINK_START, linkPair, pinyinTokens, syllableParts, type ExampleMove } from '@/lib/academy';
 import { speak } from '@/lib/academy/speech';
+import { pointsText } from '@/lib/gameRules';
 import { INITIAL_GROUPS } from '@/lib/pinyin';
 import { LINK_CATEGORIES, linkCategory, type LinkCategory } from '@/lib/linkCategory';
 import { Split } from './SlideDeck';
@@ -38,7 +39,7 @@ function LinkCard({ move }: { move: ExampleMove }) {
   const info = gloss(move.next)!;
   return (
     <li>
-      <button type="button" className={styles.linkCard} onClick={() => speak(move.next)} aria-label={`${category.name}, ${points} points. ${category.note} Hear ${move.next}, ${info.pinyin}, ${info.meaning}`}>
+      <button type="button" className={styles.linkCard} onClick={() => speak(move.next)} aria-label={`${category.name}, ${pointsText(points)}. ${category.note} Hear ${move.next}, ${info.pinyin}, ${info.meaning}`}>
         <b className={styles.linkPoints}>+{points}</b>
         <span className={styles.linkText}><b className={styles.linkName}>{category.name}</b><span className={styles.linkNote}>{category.note}</span></span>
         <span className={styles.linkWord}>

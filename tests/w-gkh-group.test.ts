@@ -43,19 +43,19 @@ test('the finals of the specification table normalise to the same final (ui = ue
 });
 
 test('w links to the labials with the same final or a similar one: wu ↔ bu pu mu fu, wo ↔ bo po mo fo (o–uo), wen ↔ weng (uen–ueng)', () => {
-  for (const b of ['bu', 'pu', 'mu', 'fu']) { assert.equal(link('wu1', `${b}4`).points, 2, b); assert.equal(link(`${b}4`, 'wu1').points, 2, b); }
-  for (const b of ['bo', 'po', 'mo', 'fo']) { assert.equal(link('wo1', `${b}4`).points, 2, b); assert.equal(link(`${b}4`, 'wo1').points, 2, b); }
-  assert.equal(link('wen1', 'weng4').points, 2);
-  assert.equal(link('weng1', 'wen4').points, 2);
+  for (const b of ['bu', 'pu', 'mu', 'fu']) { assert.equal(link('wu1', `${b}4`).points, 4, b); assert.equal(link(`${b}4`, 'wu1').points, 4, b); }
+  for (const b of ['bo', 'po', 'mo', 'fo']) { assert.equal(link('wo1', `${b}4`).points, 4, b); assert.equal(link(`${b}4`, 'wo1').points, 4, b); }
+  assert.equal(link('wen1', 'weng4').points, 4);
+  assert.equal(link('weng1', 'wen4').points, 4);
   // wei is uei, not ei: bei is another final
   assert.equal(link('wei1', 'bei4').points, 0);
   assert.equal(link('wai1', 'bai4').points, 0);
 });
 
-test('the same syllable keeps its tone scores (wu → wu): 3 points, and wu ↔ bu is only 2', () => {
+test('the same syllable keeps its tone scores (wu → wu): 5 points, and wu ↔ bu is only 4', () => {
   assert.equal(link('wu3', 'wu3').type, 'samePronunciation');
   assert.equal(link('wu3', 'wu4').type, 'differentTone');
-  assert.equal(link('wu3', 'wu4').points, 3);
+  assert.equal(link('wu3', 'wu4').points, 5);
   assert.equal(link('gu3', 'gu1').type, 'differentTone');
   assert.equal(link('wu3', 'bu4').type, 'relatedInitial');
 });

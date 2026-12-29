@@ -50,7 +50,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'pass-and-play': { label: 'Pass & Play', props: () => ({ kind: 'competitive', tone: 'victory', title: 'Player 2 wins', detail: 'Out of lives', meta: 'Pass & Play', entries: [
     { id: '1', name: 'Player 2', position: 1, score: 0, isWinner: true, lives: { current: 3, max: 3 } }, { id: '0', name: 'Player 1', position: 2, score: 0, lives: { current: 0, max: 3 } }], chain: makeChain(0), playAgain: noop, onMenu: noop }) },
   'solo': { label: 'Solo practice (7 words)', props: () => ({ kind: 'practice', tone: 'practice', title: 'Practice complete', practiceScore: 73, chain: makeChain(7, ['0']), playAgain: noop, onMenu: noop }) },
-  'solo-one': { label: 'Solo practice (1 word)', props: () => ({ kind: 'practice', tone: 'practice', title: 'Practice complete', practiceScore: 12, chain: makeChain(1, ['0']), playAgain: noop, onMenu: noop }) },
+  'solo-one': { label: 'Solo practice (1 word)', props: () => ({ kind: 'practice', tone: 'practice', title: 'Practice complete', practiceScore: 8, chain: makeChain(1, ['0']), playAgain: noop, onMenu: noop }) },
   'solo-empty': { label: 'Solo practice (no words played)', props: () => ({ kind: 'practice', tone: 'practice', title: 'Practice complete', practiceScore: 0, chain: makeChain(0), playAgain: noop, onMenu: noop }) },
   'long-vocab': { label: 'Solo practice (38 words)', props: () => ({ kind: 'practice', tone: 'practice', title: 'Practice complete', practiceScore: 412, chain: makeChain(38, ['0']), playAgain: noop, onMenu: noop }) },
   'long-names': { label: 'Long and Chinese names', props: () => online([{ name: 'Wolfgang Amadeus Mozart the Third', score: 22 }, { name: '欧阳娜娜欧阳娜娜欧阳', score: 31 }], 1, { host: true }) },

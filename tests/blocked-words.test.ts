@@ -56,13 +56,13 @@ test('a blocked word is refused as a move, whatever the previous word and the ti
 test('the same links to other words score as the rules say (the block changes nothing else)', () => {
   const r = evaluateMove(get('可爱'), get('爱'), new Set(['可爱']), 30, 30);
   assert.equal(r.reason, 'copied-character');
-  // the same sound to an allowed word: 可爱 → 爱好 (same character) 2 × 4 + 2 = 10 at 30 s
+  // the same sound to an allowed word: 可爱 → 爱好 (same character) 6 + 2 = 8 at 30 s
   const same = evaluateMove(get('可爱'), get('爱好'), new Set(['可爱']), 30, 30);
-  assert.deepEqual([same.valid, same.connectionType, same.totalScore], [true, 'sameCharacter', 10]);
+  assert.deepEqual([same.valid, same.connectionType, same.totalScore], [true, 'sameCharacter', 8]);
   // and a blocked word is not "not found": a word that really is missing keeps its own reason
   assert.equal(evaluateMove(get('可爱'), { ...get('爱好'), simplified: '爱好好' }, new Set(), 30, 30).reason, undefined);
   const ok = evaluateMove(get('中国'), get('国家'), new Set(['中国']), 30, 30);
-  assert.deepEqual([ok.valid, ok.connectionType, ok.baseScore, ok.timeBonus, ok.totalScore], [true, 'sameCharacter', 4, 2, 10]);
+  assert.deepEqual([ok.valid, ok.connectionType, ok.baseScore, ok.timeBonus, ok.totalScore], [true, 'sameCharacter', 6, 2, 8]);
   const fin = evaluateMove(get('中国'), get('火车'), new Set(['中国']), 15, 30);
   assert.deepEqual([fin.valid, fin.connectionType, fin.totalScore], [true, 'relatedInitial', 5]);
 });

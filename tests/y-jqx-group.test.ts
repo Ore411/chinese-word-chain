@@ -41,14 +41,14 @@ test('the y flag does not change how a y-syllable is split (the initial stays em
   assert.equal(parseSyllable('yue4')!.w, undefined);
 });
 
-test('every family: all twelve ordered pairs are 2 points (same group, same final), in both directions', () => {
+test('every family: all twelve ordered pairs are 4 points (same group, same final), in both directions', () => {
   for (const [final, spellings] of FAMILIES) {
     for (const s of spellings) assert.equal(parseSyllable(s + '1')!.final, final, `${s} has final ${final}`);
     for (const a of spellings) for (const b of spellings) {
       if (a === b) continue;
       const forward = link(`x ${a}1`, `${b}4 x`);                  // tones differ
       assert.equal(forward.type, 'relatedInitial', `${a} → ${b}`);
-      assert.equal(forward.points, 2);
+      assert.equal(forward.points, 4);
     }
   }
 });
@@ -61,11 +61,11 @@ test('the examples of the specification: yi yin ying yang yuan yu yue', () => {
   }
 });
 
-test('the same syllable keeps its tone-based label (yue → yue) and is worth 3, jue is only 2', () => {
+test('the same syllable keeps its tone-based label (yue → yue) and is worth 5, jue is only 4', () => {
   assert.equal(link('yin1 yue4', 'yue4 liang5').type, 'samePronunciation');
   assert.equal(link('yin1 yue4', 'yue2 liang5').type, 'differentTone');
-  assert.equal(link('yin1 yue4', 'yue2 liang5').points, 3);
-  assert.equal(link('yin1 yue4', 'jue2').points, 2);
+  assert.equal(link('yin1 yue4', 'yue2 liang5').points, 5);
+  assert.equal(link('yin1 yue4', 'jue2').points, 4);
 });
 
 test('different finals do not connect, and neither do the other groups', () => {

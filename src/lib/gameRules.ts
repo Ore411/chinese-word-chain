@@ -23,7 +23,7 @@ export type ChainMode = 'learner' | 'advanced';
 
 /**
  * The link of a valid move, by tier:
- *   sameCharacter 4 · samePronunciation / differentTone 3 (the same syllable, tone ignored) · relatedInitial 2 (same group, same or similar final).
+ *   sameCharacter 6 · samePronunciation / differentTone 5 (the same syllable, tone ignored) · relatedInitial 4 (same group, same or similar final).
  * 'sameFinal' belongs to the earlier rules: nothing scores it any more, it only lets old saved chains show their label.
  */
 export type ConnectionType =
@@ -39,7 +39,7 @@ export type InvalidReason = LookupReason | 'blocked' | 'already-used' | 'no-conn
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, as they are: they count twice (LINK_FACTOR) in `totalScore`. */
+  /** The points of the highest link (6, 5, 4) or 1 for a one-character word, exactly as they count in `totalScore`. */
   baseScore: number;
   /** The word bonus (0–2) added once; 0 for most words. */
   bonusScore: number;
@@ -65,18 +65,15 @@ export function calcTimeBonus(timeRemaining: number, turnSeconds: number): numbe
   return left * 6 > turnSeconds ? 1 : 0;
 }
 
-/** A whitelisted one-character word whose sound connects has a link of 1, whichever tier the link would be (it counts twice and gets the time bonus, as every link). */
+/** A whitelisted one-character word whose sound connects has a link of 1, whichever tier the link would be (it gets the time bonus, as every link). */
 export const SINGLE_WORD_POINTS = 1;
 
-/** Every link counts twice in the total (GAME-18), so the players see 8, 6, 4 and 2 points for the four kinds of link. */
-export const LINK_FACTOR = 2;
-
-/** Link points. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) is separate and comes on top. */
+/** Link points (GAME-21), added as they are, never multiplied. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) is separate and comes on top. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
-  sameCharacter: 4,      // 音乐 → 乐器, 快乐 → 乐器: the last character is the first character of a word with two or more syllables
-  samePronunciation: 3,  // 森林 → 临时   (lín → lín)
-  differentTone: 3,      // 女儿 → 耳机 (ér → ěr): the same syllable, another tone
-  relatedInitial: 2,     // 森林 → 您好 (lín → nín), 周末 → 我们 (mò → wǒ): same group, same or directly similar final
+  sameCharacter: 6,      // 音乐 → 乐器, 快乐 → 乐器: the last character is the first character of a word with two or more syllables
+  samePronunciation: 5,  // 森林 → 临时   (lín → lín)
+  differentTone: 5,      // 女儿 → 耳机 (ér → ěr): the same syllable, another tone
+  relatedInitial: 4,     // 森林 → 您好 (lín → nín), 周末 → 我们 (mò → wǒ): same group, same or directly similar final
   sameFinal: 0,          // earlier rules only
   invalid: 0,
 };
@@ -132,14 +129,16 @@ export function wordBonus(hanzi: string): WordBonus {
   return { type: 'length', points: LENGTH_BONUS_POINTS };
 }
 
+/** “1 point”, “6 points”: a one-character word earns a single point */
+export const pointsText = (points: number): string => `${points} ${points === 1 ? 'point' : 'points'}`;
+
 /**
- * The line under a scored word, the same offline and online: "6 link + 1 time = +7 pts", and with a word bonus
- * "6 link + 2 Chengyu + 1 time = +9 pts". `link` is the base score (4, 3, 2, 1), shown doubled as it counts;
- * `bonus` is 0 or left out for a word without one.
+ * The line under a scored word, the same offline and online: "5 link + 1 time = +6 pts", and with a word bonus
+ * "5 link + 2 Chengyu + 1 time = +8 pts". `link` is the base score (6, 5, 4, 1); `bonus` is 0 or left out for a word without one.
  */
 export function moveBreakdown(link: number, timeBonus: number, total: number, bonus = 0, bonusType: WordBonusType = 'none'): string {
   const word = bonus > 0 && bonusType !== 'none' ? ` + ${bonus} ${bonusType === 'chengyu' ? WORD_BONUS_LABELS.chengyu : 'word length'}` : '';
-  return `${LINK_FACTOR * link} link${word} + ${timeBonus} time = +${total} pts`;
+  return `${link} link${word} + ${timeBonus} time = +${total} ${total === 1 ? 'pt' : 'pts'}`;
 }
 
 /** Player-facing names for the connection types, shared by the feedback banner and the word review. */
@@ -154,7 +153,7 @@ export const CONNECTION_LABELS: Record<ConnectionType, string> = {
 
 export interface ConnectionScore {
   type: ConnectionType;
-  /** 1–4 for a valid connection, 0 for an invalid one. */
+  /** 6, 5, 4 or 1 for a valid connection, 0 for an invalid one. */
   points: number;
 }
 
@@ -163,11 +162,11 @@ const NO_CONNECTION: ConnectionScore = { type: 'invalid', points: 0 };
 /**
  * The one place that decides how two words connect: the last character of `prev` against the first character of `next`,
  * the single highest tier that applies, and nothing else.
- *   4  the same character, and the new word has two or more syllables (reading and tone do not matter)
- *   3  the same syllable without the tone (森林 lín → 临时 lín; 女儿 ér → 耳机 ěr)
- *   2  the same group (Labial, Tongue Tip, Retroflex, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
+ *   6  the same character, and the new word has two or more syllables (reading and tone do not matter)
+ *   5  the same syllable without the tone (森林 lín → 临时 lín; 女儿 ér → 耳机 ěr)
+ *   4  the same group (Labial, Tongue Tip, Retroflex, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
  *      ian–iang, uan–uang, uen–ueng, o–uo, iong–ong), and for the neutral 么 me the labial o/uo syllables (bo po mo fo wo)
- *   1  a one-character word from the whitelist whose sound connects by tier 3 or 2; copying the last character is never valid
+ *   1  a one-character word from the whitelist whose sound connects by one of the two sound links; copying the last character is never valid
  *   0  anything else is invalid
  * Pronunciation comes from each word's own pinyin, so polyphonic characters use their reading in that word; an erhua r is not a syllable of its own.
  */
@@ -248,8 +247,8 @@ export function evaluateMove(
     bonusScore: bonus.points,
     bonusType: bonus.type,
     timeBonus,
-    // 2 × link + word bonus + time bonus, nothing is rounded: always a whole number
-    totalScore: LINK_FACTOR * baseScore + bonus.points + timeBonus,
+    // link + word bonus + time bonus, nothing is multiplied, rounded or capped: always a whole number from 1 to 10
+    totalScore: baseScore + bonus.points + timeBonus,
   };
 }
 

@@ -1,17 +1,19 @@
 // The musical reward for an accepted move of our own (AUDIO-03): what is played, as plain data, so the rules of the music can be tested without any audio.
 // `sound.ts` turns a plan into Web Audio. Everything is tuned to the G/D sound of the existing samples, in the pentatonic scale G A B D E.
 //
-//   base 1  a soft pluck with a rising jade bell
-//   base 2  two rising plucks followed by a brighter bell
-//   base 3  the guzheng chord (correct-chord.mp3: G/D)
-//   base 4  a bright rising arpeggio with the chord and a fine, short bianzhong bell
+//   link 1  a soft pluck with a rising jade bell
+//   link 4  two rising plucks followed by a brighter bell
+//   link 5  the guzheng chord (correct-chord.mp3: G/D)
+//   link 6  a bright rising arpeggio with the chord and a fine, short bianzhong bell
 //   time +1 a warmer fullness (an octave below), +2 that and a bright accent
 //   Chengyu a short, quick pipa-like run and tremolo (synthesised)
-//   11+ points in all (12 is the most): a short festive finale of bell tones
+//   9+ points in all (10 is the most): a short festive finale of bell tones
 // The layers add up; the gain of each is small and the sum is scaled and limited, so nothing clips and the biggest reward is only a little louder than the smallest.
 
+import { CONNECTION_POINTS } from './gameRules';
+
 export interface RewardInfo {
-  /** The link points as they are, before they count twice: 1–3, or 4 for the same character */
+  /** The link points: 1 for a one-character word, 4 similar sound, 5 same pinyin, 6 same character */
   baseScore: number;
   /** 0, 1 or 2 points for the time */
   timeBonus: number;
@@ -32,6 +34,7 @@ export type RewardLayer =
   | { kind: 'pluck'; at: number; freq: number; gain: number; decay: number };
 
 export interface RewardPlan {
+  /** The kind of reward, from the link: 1 one-character word, 2 similar sound, 3 same pinyin, 4 same character */
   tier: 1 | 2 | 3 | 4;
   layers: RewardLayer[];
   /** Applied to the whole reward, so that the sum of the layers keeps its headroom */
@@ -41,7 +44,7 @@ export interface RewardPlan {
 }
 
 /** From this many points in all a move gets the festive finale */
-export const FINALE_POINTS = 11;
+export const FINALE_POINTS = 9;
 /** The pentatonic scale of the G/D sound, as semitones above G */
 export const PENTATONIC = [0, 2, 4, 7, 9] as const;
 /** Notes of the scale in Hz (G4 = 392) */
@@ -68,7 +71,7 @@ export function layerPower(layer: RewardLayer): number {
 
 export function planReward(info: RewardInfo): RewardPlan {
   const base = Number.isFinite(info.baseScore) ? info.baseScore : 1;
-  const tier = (base >= 4 ? 4 : base >= 3 ? 3 : base >= 2 ? 2 : 1) as RewardPlan['tier'];
+  const tier = (base >= CONNECTION_POINTS.sameCharacter ? 4 : base >= CONNECTION_POINTS.samePronunciation ? 3 : base >= CONNECTION_POINTS.relatedInitial ? 2 : 1) as RewardPlan['tier'];
   const layers: RewardLayer[] = [];
 
   if (tier === 1) {
@@ -111,7 +114,7 @@ export function planReward(info: RewardInfo): RewardPlan {
     chengyuAccentAt = start + (run.length - 1) * 0.04;   // the top note of the run, before the tremolo
   }
 
-  // 11 or more points: a short festive finale of bell tones
+  // 9 or more points: a short festive finale of bell tones
   if (info.totalScore >= FINALE_POINTS) {
     const start = ornamentEnd + 0.08;
     [NOTE.G5, NOTE.D6, NOTE.G6].forEach((freq, i) => layers.push({ kind: 'bell', at: start + i * 0.07, freq, gain: 0.18, decay: 0.9 }));

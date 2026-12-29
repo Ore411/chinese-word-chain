@@ -14,7 +14,7 @@ export interface TeahouseNotificationProps {
   children?: ReactNode;
   /** Adds a small close button */
   onClose?: () => void;
-  /** A short value on the right, for example the points of a move ("+14") */
+  /** A short value on the right, for example the points of a move ("+9") */
   trailing?: ReactNode;
   /** One tight row for the game table: smaller seal and padding */
   compact?: boolean;

@@ -64,7 +64,7 @@ async function fixture(count = 2, quick = false) {
   return { room, clients, restart, state };
 }
 
-for (const [start, word, finish] of [[92, '天气', 100], [94, '天气', 102], [96, '甜点', 102]] as const) {
+for (const [start, word, finish] of [[94, '天气', 100], [96, '天气', 102], [96, '甜点', 101]] as const) {
   test('worker awards exactly one win at ' + start + ' → ' + finish + ', including after reconnect', async () => {
     const { room, clients, restart, state } = await fixture();
     state.players[0].score = start;
@@ -179,13 +179,13 @@ for (const seat of [0, 1]) {
     assert.deepEqual(state.quick.wins, [0, 0]);
     assert.ok(!JSON.stringify(a.last).includes('client0'));
 
-    state.players[seat].score = 90;
+    state.players[seat].score = 92;
     const play = (i: number) => room.handlePlay(clients[i], '天气', state.turnId);
     await play(seat);
     assert.equal(state.status, 'game-over');
     assert.equal(state.players[seat].score, 100);
     assert.equal(state.chain[1].timeBonus, 2);
-    assert.equal(state.chain[1].score, 10);
+    assert.equal(state.chain[1].score, 8);
     await play(1 - seat);
     assert.equal(state.chain.length, 2);
     assert.equal(state.quick.wins[seat], 1);

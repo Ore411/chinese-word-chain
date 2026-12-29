@@ -9,10 +9,10 @@ import { linkPoints } from '../src/lib/gameRules';
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const start = { playedBy: 'start', score: 0 };
-const move = (over: Record<string, unknown> = {}) => ({ playedBy: 0, score: 12, connectionType: 'sameCharacter', timeBonus: 2, bonusType: 'chengyu', word: { wordLength: 4 }, ...over });
-const COMBOS = [1, 2, 3, 4].flatMap(base => [0, 1, 2].flatMap(time => [3, 7, 12].map(total => ({ base, time, total }))));
-const CONNECTION_OF = { 1: 'relatedInitial', 2: 'relatedInitial', 3: 'samePronunciation', 4: 'sameCharacter' } as const;
-const entryFor = ({ base, time, total }: { base: number; time: number; total: number }) => move({ score: total, timeBonus: time, connectionType: base === 1 ? 'relatedInitial' : CONNECTION_OF[base as 1 | 2 | 3 | 4], word: { wordLength: base === 1 ? 1 : 4 } });
+const move = (over: Record<string, unknown> = {}) => ({ playedBy: 0, score: 10, connectionType: 'sameCharacter', timeBonus: 2, bonusType: 'chengyu', word: { wordLength: 4 }, ...over });
+const COMBOS = [1, 4, 5, 6].flatMap(base => [0, 1, 2].flatMap(time => [3, 7, 10].map(total => ({ base, time, total }))));
+const CONNECTION_OF = { 1: 'relatedInitial', 4: 'relatedInitial', 5: 'samePronunciation', 6: 'sameCharacter' } as const;
+const entryFor = ({ base, time, total }: { base: number; time: number; total: number }) => move({ score: total, timeBonus: time, connectionType: base === 1 ? 'relatedInitial' : CONNECTION_OF[base as 1 | 4 | 5 | 6], word: { wordLength: base === 1 ? 1 : 4 } });
 
 test('every own accepted Chengyu shows the label, whatever it scored, with any time bonus and even with none in the last seconds', () => {
   for (const combo of COMBOS) {
@@ -28,7 +28,7 @@ test('every own accepted Chengyu shows the label, whatever it scored, with any t
 test('no label without a verified Chengyu: the other bonuses and old chains show the normal popup', () => {
   for (const bonusType of ['none', 'length', 'long', undefined, null, '', 'Chengyu']) {
     const info = popupInfo(1, [start, move({ bonusType })], 'solo');
-    assert.deepEqual(info, { points: 12, chengyuMs: null }, String(bonusType));
+    assert.deepEqual(info, { points: 10, chengyuMs: null }, String(bonusType));
   }
   assert.equal(popupInfo(1, [start, { playedBy: 0, score: 9 }], 'solo')!.chengyuMs, null);          // a chain without the fields
 });
@@ -66,8 +66,8 @@ test('the label pops at the last rising pipa tone: the timing is the sound plan\
     // the label has time to pop and to be seen before the common fade-out
     assert.ok(popup.chengyuMs! > 0 && popup.chengyuMs! + POPUP_POP_MS < POPUP_TOTAL_MS * 0.72, `${popup.chengyuMs} ms`);
   }
-  assert.equal(chengyuAccentMs({ baseScore: 2, timeBonus: 0, bonusType: 'length', totalScore: 4 }), null);
-  assert.equal(planReward({ baseScore: 2, timeBonus: 0, bonusType: 'none', totalScore: 4 }).chengyuAccentAt, null);
+  assert.equal(chengyuAccentMs({ baseScore: 4, timeBonus: 0, bonusType: 'length', totalScore: 4 }), null);
+  assert.equal(planReward({ baseScore: 4, timeBonus: 0, bonusType: 'none', totalScore: 4 }).chengyuAccentAt, null);
 });
 
 test('the sound is unchanged: the ornament is played once per Chengyu move, from the same single call as before, and the popup does not depend on sound or mute', () => {
@@ -80,7 +80,7 @@ test('the sound is unchanged: the ornament is played once per Chengyu move, from
     assert.doesNotMatch(src, /lib\/sound|from '\.\/sound'|isMuted|setMuted|soundMuted/, file);       // the animation is kept when the sound is muted
   }
   // nothing in the plan's sound layers changed for the other bonuses
-  const plain = planReward({ baseScore: 3, timeBonus: 1, bonusType: 'length', totalScore: 9 });
+  const plain = planReward({ baseScore: 5, timeBonus: 1, bonusType: 'length', totalScore: 7 });
   assert.equal(plain.layers.filter(l => l.kind === 'pluck').length, 0);
 });
 

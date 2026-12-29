@@ -48,7 +48,7 @@ test('a dead end is a word with no unused follow-up: dictionary, whitelist, engi
   assert.equal(isDeadEnd(small, a, new Set([a.simplified])), false);                              // b follows a (shi → shi)
   assert.equal(isDeadEnd(small, a, new Set([a.simplified, b.simplified, c.simplified])), true);   // everything that connects is used
   assert.equal(isDeadEnd(small, b, new Set([b.simplified])), true);                              // nothing starts with jian, qian, xian …
-  assert.equal(countFollowers(small, a, new Set([a.simplified])), 2);                            // b (same syllable) and c (tier 2: both Tongue Tip, the same final)
+  assert.equal(countFollowers(small, a, new Set([a.simplified])), 2);                            // b (same syllable) and c (Similar Sound: both Tongue Tip, the same final)
 });
 
 test('the blocked yo words are a dead end for the chain: nothing connects after them', () => {

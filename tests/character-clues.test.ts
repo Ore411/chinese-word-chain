@@ -20,5 +20,5 @@ test('Three qing links and one wrong guess use the live score',()=>{
     const real=evaluateMove(dict.get(mood.simplified)!,dict.get(w.simplified)!,new Set(['心情']),8,30);
     assert.deepEqual(tryLink(w.simplified).move,real);
     return real.totalScore;
-  }),[7,7,7,0]);
+  }),[6,6,6,0]);
 });

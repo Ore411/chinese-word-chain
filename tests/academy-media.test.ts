@@ -12,7 +12,7 @@ import { lookupSubmission } from '../src/lib/lexicon';
 test('the examples voiced in the film still match the game', () => {
   const words:WordEntry[] = JSON.parse(readFileSync('public/dictionary.json','utf8'));
   const dict=new Map(words.map(w=>[w.simplified,w]));
-  const labels = ['', 'One-character Word', 'Similar Sound', 'Same Pinyin', 'Same Character'];
+  const labels = { 1: 'One-character Word', 4: 'Similar Sound', 5: 'Same Pinyin', 6: 'Same Character' } as const;
   const captions = readFileSync('public/academy/teahouse.en.vtt', 'utf8').replace(/\s+/g, ' ');
   assert.ok(captions.includes("Tones don't matter."));
   for (const [word, reading, meaning] of [
@@ -26,14 +26,14 @@ test('the examples voiced in the film still match the game', () => {
     assert.ok(captions.includes(word), word);
   }
   assert.match(captions, /hundred points first, or be the last player standing/);
-  for (const [a,b,score] of [['今天','天气',4],['今天','甜点',3],['今天','电脑',2],['今天','电',1]] as const) {
+  for (const [a,b,score] of [['今天','天气',6],['今天','甜点',5],['今天','电脑',4],['今天','电',1]] as const) {
     const next=lookupSubmission(b,w=>dict.get(w)).entry;
     assert.ok(next);
     const move=evaluateMove(dict.get(a)!,next,new Set([a]),26,30);
     assert.ok(move.valid);
-    assert.equal(linkTitle(move.connectionType, move.baseScore), labels[score] + ' +' + 2 * score);
+    assert.equal(linkTitle(move.connectionType, move.baseScore), labels[score] + ' +' + score);
     assert.ok(captions.includes(labels[score]));
-    assert.deepEqual([move.baseScore,move.totalScore],[score,2*score+2]);
+    assert.deepEqual([move.baseScore,move.totalScore],[score,score+2]);
   }
   for(const lang of ['en','zh']){
     const vtt=readFileSync('public/academy/teahouse.'+lang+'.vtt','utf8');
@@ -41,6 +41,16 @@ test('the examples voiced in the film still match the game', () => {
     assert.match(vtt,/00:01:09.880/);
   }
   assert.ok(statSync('public/academy/teahouse.mp4').size>100000);
+});
+
+test('the film says the points the game gives (GAME-21): 6, 5, 4 and 1, and 6 + 2 = 8', () => {
+  const captions = readFileSync('public/academy/teahouse.en.vtt', 'utf8').replace(/\s+/g, ' ');
+  for (const line of [/Same Character\. Six points\./, /Same Pinyin\. Five points\./, /Similar Sound\. Four points\./, /One-character Word\. One point\./, /Two characters score four\. One scores one\./, /Six plus two is eight\./]) assert.match(captions, line);
+  assert.doesNotMatch(captions, /Eight points|Two points|scores two|Eight plus two/);
+  const chinese = readFileSync('public/academy/teahouse.zh.vtt', 'utf8');
+  for (const phrase of ['同字相接，得六分', '拼音相同，得五分', '读音相近，得四分', '单字词，得一分', '六分加两分，得八分']) {
+    assert.ok(chinese.includes(phrase), phrase);
+  }
 });
 
 test('each recorded example has a local clip, other words use device pronunciation',()=>{

@@ -1,4 +1,4 @@
-import { evaluateMove, LINK_FACTOR, type InvalidReason, type MoveResult, type WordEntry } from '../gameRules';
+import { evaluateMove, pointsText, type InvalidReason, type MoveResult, type WordEntry } from '../gameRules';
 import { lookupSubmission } from '../lexicon';
 import { LINK_CATEGORIES, linkCategory } from '../linkCategory';
 import { GROUP_NAMES, firstSyllableOf, initialGroup, initialKey, isNeutralMe, lastSyllableOf, lastSyllableToken, normalizeUmlaut, parseSyllable, similarFinal, syllableGroup, toToneMarks, type Syllable } from '../pinyin';
@@ -117,7 +117,7 @@ function whyNotLinked(prev: WordEntry, next: WordEntry): string {
 export function explain(prev: WordEntry, { entry, move }: Judgement): string {
   if (entry && move.valid) {
     const why = whyLinked(prev, entry, move);
-    return entry.wordLength === 1 ? `${why} It is a one-character word, so the link earns ${LINK_FACTOR * move.baseScore} points.` : why;
+    return entry.wordLength === 1 ? `${why} It is a one-character word, so the link earns ${pointsText(move.baseScore)}.` : why;
   }
   switch (move.reason) {
     case 'no-connection': return entry ? whyNotLinked(prev, entry) : '';
@@ -151,7 +151,7 @@ export function explainSimply(prev: WordEntry, judged: Judgement): string {
     const erhua = connectingIndex(prev) < pinyinTokens(prev).length - 1;
     if (erhua || prev.lastChar === '么') return explain(prev, judged);
     const why = pair.same ? `${prev.lastChar} and ${entry.firstChar} are both ${pair.left}. Tones don't matter.` : `${pair.left} and ${pair.right} sound similar.`;
-    return entry.wordLength === 1 ? `${why} One character earns ${LINK_FACTOR * move.baseScore} points.` : why;
+    return entry.wordLength === 1 ? `${why} One character earns ${pointsText(move.baseScore)}.` : why;
   }
   if (entry && move.reason === 'no-connection') return `${plain(lastSyllableToken(prev.pinyin))} and ${plain(pinyinTokens(entry)[0])} do not connect.`;
   return explain(prev, judged);
@@ -213,12 +213,12 @@ export function quizOptions(q: QuizQuestion): QuizOption[] {
       const answer = linkLabel(judged.move);
       return LINK_CATEGORIES.map(({ name }) => {
         const right = name === answer;
-        return { label: name, right, feedback: right ? `${explainSimply(prev, judged)} That link earns ${LINK_FACTOR * judged.move.baseScore} points.` : `Compare the end of ${q.prev} with the start of ${q.next}: first the characters, then the sounds.` };
+        return { label: name, right, feedback: right ? `${explainSimply(prev, judged)} That link earns ${pointsText(judged.move.baseScore)}.` : `Compare the end of ${q.prev} with the start of ${q.next}: first the characters, then the sounds.` };
       });
     }
     case 'score': {
       const { move } = judge(academyWord(q.prev), q.next, { seconds: q.seconds });
-      const link = LINK_FACTOR * move.baseScore;
+      const link = move.baseScore;
       const word = move.bonusScore > 0;
       const steps = `${linkLabel(move)} ${link}${word ? `, word bonus ${move.bonusScore}` : ''}, and time bonus ${move.timeBonus} with ${q.seconds} of 30 seconds left: ${link}${word ? ` + ${move.bonusScore}` : ''} + ${move.timeBonus} = ${move.totalScore}.`;
       return q.options.map(points => ({ label: String(points), right: points === move.totalScore, feedback: steps }));

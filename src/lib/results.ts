@@ -153,7 +153,7 @@ export interface ReviewWord {
   isStart: boolean;
   /** A starting word the game chose after the first one: the history marks it as a New Chain */
   newChain?: boolean;
-  /** Why this word scored, for example "Same Character +8" */
+  /** Why this word scored, for example "Same Character +6" */
   connection: string | null;
 }
 
@@ -161,7 +161,7 @@ export function shortMeaning(english: string, n = 2): string {
   return formatDefinition(english, n);
 }
 
-/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time bonus if there is one ("Same Character +8 · Chengyu +2 · Time +1"). */
+/** How a word scored, in the order of the rule: the link, the word bonus if there is one, then the time bonus if there is one ("Same Character +6 · Chengyu +2 · Time +1"). */
 export function connectionCaption(entry: ResultChainEntry, _chainMode?: ChainMode): string | null {
   void _chainMode;
   let text = playedLinkTitle(entry.connectionType, entry.word.wordLength);

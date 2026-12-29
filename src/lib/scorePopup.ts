@@ -13,8 +13,8 @@ export const POPUP_POP_MS = 200;      // the number pops up
 export const POPUP_SPARKS_MS = 400;   // the golden sparks start
 export const POPUP_TOTAL_MS = 1100;   // the number is gone
 
-/** From this many points (12 is the most a move can earn) the burst gets a few more sparks. */
-export const BIG_HIT_POINTS = 11;
+/** From this many points (10 is the most a move can earn) the burst gets a few more sparks. */
+export const BIG_HIT_POINTS = 9;
 export const SPARKS_NORMAL = 6;
 export const SPARKS_BIG = 10;
 
@@ -45,7 +45,7 @@ export function sparkLayout(count: number): Spark[] {
   });
 }
 
-/** The label of the popup: "+9", "+0.5" */
+/** The label of the popup: "+9", "+1" */
 export function popupLabel(points: number): string {
   return `+${points}`;
 }

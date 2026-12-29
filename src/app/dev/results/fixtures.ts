@@ -1,4 +1,5 @@
 // Real dictionary entries used as fixtures for the results preview (development only).
+import { linkPoints, wordBonus } from '@/lib/gameRules';
 import type { ResultChainEntry } from '@/lib/results';
 
 type Word = ResultChainEntry['word'];
@@ -317,14 +318,19 @@ export const WORDS: Word[] = [
  }
 ];
 
-const CONNECTIONS = ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial'];
+const CONNECTIONS = ['sameCharacter', 'samePronunciation', 'differentTone', 'relatedInitial'] as const;
 
 /** A chain of `count` played words after a starting word. Players alternate between `players` indexes. */
 export function makeChain(count: number, players: number | string[] = 2): ResultChainEntry[] {
   const start: ResultChainEntry = { word: WORDS[0], playedBy: 'start', score: 0, connectionType: '' };
   const played = Array.from({ length: count }, (_, i) => {
     const by = Array.isArray(players) ? players[i % players.length] : i % players;
-    return { word: WORDS[(i + 1) % WORDS.length], playedBy: by, score: ((i * 7) % 13) + 3, connectionType: CONNECTIONS[i % CONNECTIONS.length] } as ResultChainEntry;
+    const word = WORDS[(i + 1) % WORDS.length];
+    const connectionType = CONNECTIONS[i % CONNECTIONS.length];
+    const bonus = wordBonus(word.simplified);
+    const timeBonus = 2 - (i % 3);
+    const score = linkPoints(connectionType, word.wordLength) + bonus.points + timeBonus;
+    return { word, playedBy: by, score, connectionType, timeBonus, bonusScore: bonus.points, bonusType: bonus.type };
   });
   return count < 0 ? [] : [start, ...played];
 }

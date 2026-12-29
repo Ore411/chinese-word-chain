@@ -25,18 +25,18 @@ const play = (prev: string, next: string) => evaluateMove(must(prev), must(next)
 const files = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; });
 
 test('exactly four names; the base points decide, whatever the engine calls the link inside', () => {
-  assert.deepEqual(LINK_CATEGORIES.map(c => `${c.name} +${c.points}`), ['Same Character +8', 'Same Pinyin +6', 'Similar Sound +4', 'One-character Word +2']);
+  assert.deepEqual(LINK_CATEGORIES.map(c => `${c.name} +${c.points}`), ['Same Character +6', 'Same Pinyin +5', 'Similar Sound +4', 'One-character Word +1']);
   assert.equal(LINK_CATEGORIES[1].note, "Tones don't matter.");
-  assert.equal(linkTitle('sameCharacter', 4), 'Same Character +8');
-  assert.equal(linkTitle('samePronunciation', 3), 'Same Pinyin +6');
-  assert.equal(linkTitle('differentTone', 3), 'Same Pinyin +6');
-  assert.equal(linkTitle('relatedInitial', 2), 'Similar Sound +4');
+  assert.equal(linkTitle('sameCharacter', 6), 'Same Character +6');
+  assert.equal(linkTitle('samePronunciation', 5), 'Same Pinyin +5');
+  assert.equal(linkTitle('differentTone', 5), 'Same Pinyin +5');
+  assert.equal(linkTitle('relatedInitial', 4), 'Similar Sound +4');
   for (const type of ['samePronunciation', 'differentTone', 'relatedInitial'] as ConnectionType[]) {
-    assert.equal(linkTitle(type, 1), 'One-character Word +2', type);
-    assert.equal(playedLinkTitle(type, 1), 'One-character Word +2', type);   // online and in the review only the type and the word are known
+    assert.equal(linkTitle(type, 1), 'One-character Word +1', type);
+    assert.equal(playedLinkTitle(type, 1), 'One-character Word +1', type);   // online and in the review only the type and the word are known
   }
-  assert.equal(playedLinkTitle('differentTone', 2), 'Same Pinyin +6');
-  for (const none of ['', 'invalid', 'sameFinal', 'toString', null, undefined]) { assert.equal(linkCategory(none, 3), null); assert.equal(playedLinkTitle(none, 2), ''); }
+  assert.equal(playedLinkTitle('differentTone', 2), 'Same Pinyin +5');
+  for (const none of ['', 'invalid', 'sameFinal', 'toString', null, undefined]) { assert.equal(linkCategory(none, 5), null); assert.equal(playedLinkTitle(none, 2), ''); }
 });
 
 test('no screen has names of its own: the old labels are gone and the feedback asks the shared function', () => {
@@ -51,10 +51,10 @@ test('no screen has names of its own: the old labels are gone and the feedback a
 
 /** The words of the four cards, written out by hand: what a teacher would expect to read under them */
 const CARDS: [prev: string, prevPinyin: string, prevMeaning: string, next: string, nextPinyin: string, nextMeaning: string, title: string][] = [
-  ['今天', 'jīn tiān', 'today', '天气', 'tiān qì', 'weather', 'Same Character +8'],
-  ['今天', 'jīn tiān', 'today', '甜点', 'tián diǎn', 'dessert', 'Same Pinyin +6'],
+  ['今天', 'jīn tiān', 'today', '天气', 'tiān qì', 'weather', 'Same Character +6'],
+  ['今天', 'jīn tiān', 'today', '甜点', 'tián diǎn', 'dessert', 'Same Pinyin +5'],
   ['今天', 'jīn tiān', 'today', '电脑', 'diàn nǎo', 'computer', 'Similar Sound +4'],
-  ['今天', 'jīn tiān', 'today', '电', 'diàn', 'electricity', 'One-character Word +2'],
+  ['今天', 'jīn tiān', 'today', '电', 'diàn', 'electricity', 'One-character Word +1'],
 ];
 
 test('the four examples: in the dictionary, judged by the engine, read and translated as expected', () => {
@@ -64,7 +64,7 @@ test('the four examples: in the dictionary, judged by the engine, read and trans
     const move = play(prev, next);
     assert.ok(move.valid);
     assert.equal(linkTitle(move.connectionType, move.baseScore), title);
-    assert.equal(2 * move.baseScore, Number(title.at(-1)));
+    assert.equal(move.baseScore, Number(title.at(-1)));
     assert.deepEqual(A.gloss(prev), { pinyin: p1, meaning: m1 });
     assert.equal(A.gloss(next)!.pinyin, p2);
     assert.ok(A.gloss(next)!.meaning.startsWith(m2), next);
@@ -76,7 +76,8 @@ test('the cards show names, points, pinyin, meanings and what connects', async (
   const html = renderToStaticMarkup(h(LinkCards));
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
   assert.equal((html.match(/<li[ >]/g) ?? []).length, 4);
-  assert.match(text, /\+8 Same Character .*\+6 Same Pinyin Tones don't matter\. .*\+4 Similar Sound .*\+2 One-character Word/);
+  assert.match(text, /\+6 Same Character .*\+5 Same Pinyin Tones don't matter\. .*\+4 Similar Sound .*\+1 One-character Word/);
+  assert.ok(html.includes('One-character Word, 1 point. One character, 1 point.'));   // never “1 points”
   assert.equal((html.match(/class="linkTile"/g) ?? []).length, 5); // one shared start and four answers
   assert.ok(html.includes('Hear 今天, jīn tiān, today'));
   for (const c of CARDS) assert.ok(html.includes(`Hear ${c[3]}, ${c[4]}, ${c[5]}`), c[3]);
@@ -135,7 +136,7 @@ test('beginners read no technical words; the explanation is built from the move'
   assert.equal(say('学生', '生日'), '学生 ends with 生, and 生日 starts with it.');
   assert.equal(say('老师', '时间'), "师 and 时 are both shi. Tones don't matter.");
   assert.equal(say('飞机', '汽车'), 'ji and qi sound similar.');
-  assert.equal(say('朋友', '有'), "友 and 有 are both you. Tones don't matter. One character earns 2 points.");
+  assert.equal(say('朋友', '有'), "友 and 有 are both you. Tones don't matter. One character earns 1 point.");
   assert.equal(say('中国', '朋友'), 'guo and peng do not connect.');
   assert.match(say('什么', '模型'), /special rule/);
   assert.match(say('一下儿', '下雨'), /last full syllable/);

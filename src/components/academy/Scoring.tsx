@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { TeahouseButton, TeahouseProgress, TeahouseSlider } from '@/components/teahouse';
-import { calcTimeBonus, LINK_FACTOR, WORD_BONUS_LABELS } from '@/lib/gameRules';
+import { calcTimeBonus, WORD_BONUS_LABELS } from '@/lib/gameRules';
 import { academyWord, BONUS_MOVES, judge, linkLabel, SCORING_MOVES } from '@/lib/academy';
 import { MOST_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
 import { linkSlides } from './LinkCards';
@@ -72,7 +72,7 @@ function Sum({ detailed }: { detailed: boolean }) {
         <TeahouseSlider label="Time left" min={1} max={TURN} value={seconds} onChange={setSeconds} valueText={`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`} />
         <TeahouseProgress tone="timer" value={seconds / TURN} label="Time left on the clock" />
         <dl className={styles.sum} aria-live="polite">
-          <div><dt>{linkLabel(move)}</dt><dd>{LINK_FACTOR * move.baseScore}</dd></div>
+          <div><dt>{linkLabel(move)}</dt><dd>{move.baseScore}</dd></div>
           {move.bonusType !== 'none' && <div><dt>{WORD_BONUS_LABELS[move.bonusType]}</dt><dd>+ {move.bonusScore}</dd></div>}
           <div><dt>Time bonus</dt><dd>+ {move.timeBonus}</dd></div>
           <div className={styles.total}><dt>Total</dt><dd>{move.totalScore}</dd></div>

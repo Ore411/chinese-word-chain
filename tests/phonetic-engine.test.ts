@@ -29,7 +29,7 @@ test('four groups: Labial b p m f w · Tongue Tip d t n l z c s · Retroflex zh 
   assert.deepEqual(relatedInitials('f'), ['b', 'p', 'm', 'f', 'w']);
 });
 
-test('every group links in both directions, for the finals they share (same group + final, 2 points)', () => {
+test('every group links in both directions, for the finals they share (same group + final, 4 points)', () => {
   const cases: string[][] = [
     ['ba', 'pa', 'ma', 'fa'], ['bu', 'pu', 'mu', 'fu', 'wu'], ['ban', 'pan', 'man', 'fan'], ['ben', 'pen', 'men', 'fen'], ['bang', 'pang', 'mang', 'fang'], ['bei', 'pei', 'mei', 'fei'],
     ['da', 'ta', 'na', 'la', 'za', 'ca', 'sa'], ['zha', 'cha', 'sha'], ['dao', 'tao', 'nao', 'lao', 'zao', 'cao', 'sao'], ['zhao', 'chao', 'shao', 'rao'],
@@ -42,7 +42,7 @@ test('every group links in both directions, for the finals they share (same grou
       if (a === b) continue;
       const r = link(a, b);
       assert.equal(r.type, 'relatedInitial', `${a} → ${b}`);
-      assert.equal(r.points, 2);
+      assert.equal(r.points, 4);
     }
   }
 });

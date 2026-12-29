@@ -4,7 +4,7 @@ import { SYLLABLES } from './syllables';
 /**
  * What the table tells a learner about the next word: the syllable the last character is read as, its group, the final it needs
  * and the syllables that connect. It is built with the same function that scores a move (`compatible`), so it can never name a
- * connection the rules would refuse, and never leaves one out. Beyond this, the same character as the last one always connects (tier 4).
+ * connection the rules would refuse, and never leaves one out. Beyond this, the same character as the last one always connects (Same Character).
  */
 export interface ContinuationHint {
   /** The last syllable with its tone mark: “yuè”. The neutral 么 shows as “me”. */
@@ -29,7 +29,7 @@ export interface ContinuationHint {
    */
   units: HintUnit[];
   /**
-   * The last character, when it is known: a word of two or more syllables that starts with the same character connects whatever its reading (tier 4).
+   * The last character, when it is known: a word of two or more syllables that starts with the same character connects whatever its reading (Same Character).
    * It is an option of its own and names no word.
    */
   sameCharacter?: string;
