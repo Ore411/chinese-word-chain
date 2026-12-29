@@ -25,10 +25,10 @@ export const QUIZ: readonly QuizQuestion[] = [
   { id: 'next-similar', level: 'beginner', skill: 'Similar Sound', kind: 'next', ask: 'Which word starts with a similar sound?', prev: '今天', options: ['国家', '朋友', '电话'] },
   { id: 'single', level: 'beginner', skill: 'One-character Word', kind: 'next', ask: 'Which one-character word can follow?', prev: '朋友', options: ['友', '有', '五'] },
   { id: 'rule', level: 'beginner', skill: 'Name the link', kind: 'rule', ask: 'How do these two words connect?', prev: '飞机', next: '汽车' },
-  { id: 'score-simple', level: 'beginner', skill: 'Scoring', kind: 'score', ask: 'Six points for the link, and you were fast. What do you earn?', prev: '中国', next: '国家', seconds: 25, options: [6, 8, 10] },
+  { id: 'score-simple', level: 'beginner', skill: 'Scoring', kind: 'score', ask: 'This Beginner word matches the last tile. How many points do you get?', prev: '中国', next: '国家', seconds: 25, options: [4, 6, 8] },
   { id: 'initials', level: 'detailed', skill: 'Game groups', kind: 'initial', ask: 'Which sound is in the same game group as l?', initial: 'l', options: ['n', 'r', 'h'] },
   { id: 'finals', level: 'detailed', skill: 'Close finals', kind: 'final', ask: 'Which ending counts as close to the one in fan?', syllable: 'fan', options: ['fen', 'fang', 'fei'] },
   { id: 'next-group', level: 'detailed', skill: 'Similar Sound', kind: 'next', ask: 'Which word can follow?', prev: '周末', options: ['我们', '国家', '饿'] },
   { id: 'spot-invalid', level: 'detailed', skill: 'Spot the mistake', kind: 'invalid', ask: 'Which word would the game refuse?', prev: '学生', options: ['生日', '人口', '学习'] },
-  { id: 'score-chengyu', level: 'detailed', skill: 'Scoring with a bonus', kind: 'score', ask: 'A Chengyu, a little later in the turn. What does it earn?', prev: '第一', next: '一举两得', seconds: 15, options: [8, 9, 10] },
+  { id: 'score-chengyu', level: 'detailed', skill: 'Scoring with a bonus', kind: 'score', ask: 'An Advanced Chengyu matches the last tile. How many points do you get?', prev: '今天', next: '天衣无缝', seconds: 20, options: [8, 9, 10] },
 ];

@@ -76,8 +76,8 @@ test('local and online moves share wording and show the authoritative points', (
   assert.match(readFileSync('src/lib/gameRules.ts', 'utf8'), /'no-connection': 'This word doesn’t match the previous tile.'/);
   assert.match(online, /onlineMoveErrorText\(error\)/);
   assert.match(online, /score=\{scored\.score\}/);
-  assert.match(board, /moveBreakdown\(result\.baseScore, result\.timeBonus, result\.totalScore, result\.bonusScore, result\.bonusType\)/);
-  assert.match(online, /moveBreakdown\(points, scored\.timeBonus, scored\.score, bonus, bonusType\)/);
+  assert.match(board, /moveBreakdown\(result\.baseScore, result\.timeBonus, result\.totalScore, result\.bonusScore, result\.bonusType, result\.levelBonus\)/);
+  assert.match(online, /moveBreakdown\(points, scored\.timeBonus, scored\.score, bonus, bonusType, scored\.levelBonus\)/);
   assert.match(board, /score=\{result.totalScore\}/);
 });
 

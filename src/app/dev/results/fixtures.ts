@@ -1,5 +1,5 @@
 // Real dictionary entries used as fixtures for the results preview (development only).
-import { linkPoints, wordBonus } from '@/lib/gameRules';
+import { levelBonus, linkPoints, wordBonus } from '@/lib/gameRules';
 import type { ResultChainEntry } from '@/lib/results';
 
 type Word = ResultChainEntry['word'];
@@ -329,8 +329,10 @@ export function makeChain(count: number, players: number | string[] = 2): Result
     const connectionType = CONNECTIONS[i % CONNECTIONS.length];
     const bonus = wordBonus(word.simplified);
     const timeBonus = 2 - (i % 3);
-    const score = linkPoints(connectionType, word.wordLength) + bonus.points + timeBonus;
-    return { word, playedBy: by, score, connectionType, timeBonus, bonusScore: bonus.points, bonusType: bonus.type };
+    const baseScore = linkPoints(connectionType, word.wordLength);
+    const level = levelBonus(word.simplified);
+    const score = baseScore + bonus.points + level.points + timeBonus;
+    return { word, playedBy: by, score, connectionType, baseScore, levelBonus: level.points, timeBonus, bonusScore: bonus.points, bonusType: bonus.type };
   });
   return count < 0 ? [] : [start, ...played];
 }

@@ -4,6 +4,8 @@ import { isVerifiedChengyu } from './chengyu';
 import { compatible } from './phonetics/groups';
 import { firstSyllableOf, lastSyllableOf, initialKey } from './pinyin';
 import { SINGLE_WORDS } from './singleWords';
+import { groupNames, type DifficultyGroup } from './difficulty';
+import { wordLevel } from './wordLevel';
 
 export interface WordEntry {
   simplified: string;
@@ -23,7 +25,7 @@ export type ChainMode = 'learner' | 'advanced';
 
 /**
  * The link of a valid move, by tier:
- *   sameCharacter 6 · samePronunciation / differentTone 5 (the same syllable, tone ignored) · relatedInitial 4 (same group, same or similar final).
+ *   sameCharacter 4 · samePronunciation / differentTone 3 (the same syllable, tone ignored) · relatedInitial 2 (same group, same or similar final).
  * 'sameFinal' belongs to the earlier rules: nothing scores it any more, it only lets old saved chains show their label.
  */
 export type ConnectionType =
@@ -39,12 +41,16 @@ export type InvalidReason = LookupReason | 'blocked' | 'already-used' | 'no-conn
 export interface MoveResult {
   valid: boolean;
   connectionType: ConnectionType;
-  /** The points of the highest link (6, 5, 4) or 1 for a one-character word, exactly as they count in `totalScore`. */
+  /** The points of the highest link (4, 3, 2) or 1 for a one-character word, exactly as they count in `totalScore`. */
   baseScore: number;
   /** The word bonus (0–2) added once; 0 for most words. */
   bonusScore: number;
   /** Which word bonus it is, so the feedback can name it. */
   bonusType: WordBonusType;
+  /** The points for the learning level of the word (GAME-22): 0, 1 or 2; 0 for an invalid move */
+  levelBonus: number;
+  /** The learning level of the word that was played, null for an invalid move */
+  level: DifficultyGroup | null;
   /** 2, 1 or 0 fixed points for the time (a one-character word gets them too); 0 without a clock. */
   timeBonus: number;
   totalScore: number;
@@ -68,12 +74,12 @@ export function calcTimeBonus(timeRemaining: number, turnSeconds: number): numbe
 /** A whitelisted one-character word whose sound connects has a link of 1, whichever tier the link would be (it gets the time bonus, as every link). */
 export const SINGLE_WORD_POINTS = 1;
 
-/** Link points (GAME-21), added as they are, never multiplied. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) is separate and comes on top. */
+/** Link points (GAME-22), added as they are, never multiplied. Only the highest applicable tier counts, never a sum. The word bonus (wordBonus) and the level bonus (levelBonus) are separate and come on top. */
 export const CONNECTION_POINTS: Record<ConnectionType, number> = {
-  sameCharacter: 6,      // 音乐 → 乐器, 快乐 → 乐器: the last character is the first character of a word with two or more syllables
-  samePronunciation: 5,  // 森林 → 临时   (lín → lín)
-  differentTone: 5,      // 女儿 → 耳机 (ér → ěr): the same syllable, another tone
-  relatedInitial: 4,     // 森林 → 您好 (lín → nín), 周末 → 我们 (mò → wǒ): same group, same or directly similar final
+  sameCharacter: 4,      // 音乐 → 乐器, 快乐 → 乐器: the last character is the first character of a word with two or more syllables
+  samePronunciation: 3,  // 森林 → 临时   (lín → lín)
+  differentTone: 3,      // 女儿 → 耳机 (ér → ěr): the same syllable, another tone
+  relatedInitial: 2,     // 森林 → 您好 (lín → nín), 周末 → 我们 (mò → wǒ): same group, same or directly similar final
   sameFinal: 0,          // earlier rules only
   invalid: 0,
 };
@@ -129,16 +135,41 @@ export function wordBonus(hanzi: string): WordBonus {
   return { type: 'length', points: LENGTH_BONUS_POINTS };
 }
 
-/** “1 point”, “6 points”: a one-character word earns a single point */
+// ── The level bonus (GAME-22) ─────────────────────────────────────────────────────────────────────────────
+
+/** What the learning level of the word itself adds (LANG-13). It is the level of the word that is played, never the level a player chose. */
+export const LEVEL_BONUS_POINTS: Record<DifficultyGroup, number> = { beginner: 0, intermediate: 1, advanced: 2 };
+export const MAX_LEVEL_BONUS = LEVEL_BONUS_POINTS.advanced;
+
+export interface LevelBonus {
+  level: DifficultyGroup;
+  points: number;
+}
+
+/** The level bonus of a dictionary word, whatever its length: a one-character word gets it too. Not meaningful for a text that is not in the dictionary (see wordLevel.ts). */
+export function levelBonus(hanzi: string): LevelBonus {
+  const level = wordLevel(hanzi);
+  return { level, points: LEVEL_BONUS_POINTS[level] };
+}
+
+/** “Intermediate” or “Advanced” for the points a level added; '' for none */
+export function levelBonusLabel(points: number | undefined): string {
+  if (!points) return '';
+  const level = (Object.keys(LEVEL_BONUS_POINTS) as DifficultyGroup[]).find(l => LEVEL_BONUS_POINTS[l] === points);
+  return level ? groupNames[level] : '';
+}
+
+/** “1 point”, “4 points”: a one-character word earns a single point */
 export const pointsText = (points: number): string => `${points} ${points === 1 ? 'point' : 'points'}`;
 
 /**
- * The line under a scored word, the same offline and online: "5 link + 1 time = +6 pts", and with a word bonus
- * "5 link + 2 Chengyu + 1 time = +8 pts". `link` is the base score (6, 5, 4, 1); `bonus` is 0 or left out for a word without one.
+ * The line under a scored word, the same offline and online: "3 link + 1 time = +4 pts", and with a word bonus
+ * and a level bonus "3 link + 2 Chengyu + 2 Advanced + 1 time = +8 pts". `link` is the base score (4, 3, 2, 1); a bonus of 0 is left out.
  */
-export function moveBreakdown(link: number, timeBonus: number, total: number, bonus = 0, bonusType: WordBonusType = 'none'): string {
+export function moveBreakdown(link: number, timeBonus: number, total: number, bonus = 0, bonusType: WordBonusType = 'none', levelPoints = 0): string {
   const word = bonus > 0 && bonusType !== 'none' ? ` + ${bonus} ${bonusType === 'chengyu' ? WORD_BONUS_LABELS.chengyu : 'word length'}` : '';
-  return `${link} link${word} + ${timeBonus} time = +${total} ${total === 1 ? 'pt' : 'pts'}`;
+  const level = levelBonusLabel(levelPoints);
+  return `${link} link${word}${level && ` + ${levelPoints} ${level}`} + ${timeBonus} time = +${total} ${total === 1 ? 'pt' : 'pts'}`;
 }
 
 /** Player-facing names for the connection types, shared by the feedback banner and the word review. */
@@ -153,7 +184,7 @@ export const CONNECTION_LABELS: Record<ConnectionType, string> = {
 
 export interface ConnectionScore {
   type: ConnectionType;
-  /** 6, 5, 4 or 1 for a valid connection, 0 for an invalid one. */
+  /** 4, 3, 2 or 1 for a valid connection, 0 for an invalid one. */
   points: number;
 }
 
@@ -162,9 +193,9 @@ const NO_CONNECTION: ConnectionScore = { type: 'invalid', points: 0 };
 /**
  * The one place that decides how two words connect: the last character of `prev` against the first character of `next`,
  * the single highest tier that applies, and nothing else.
- *   6  the same character, and the new word has two or more syllables (reading and tone do not matter)
- *   5  the same syllable without the tone (森林 lín → 临时 lín; 女儿 ér → 耳机 ěr)
- *   4  the same group (Labial, Tongue Tip, Retroflex, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
+ *   4  the same character, and the new word has two or more syllables (reading and tone do not matter)
+ *   3  the same syllable without the tone (森林 lín → 临时 lín; 女儿 ér → 耳机 ěr)
+ *   2  the same group (Labial, Tongue Tip, Retroflex, Tongue Body) with the same final or a directly similar one (an–ang, en–eng, in–ing,
  *      ian–iang, uan–uang, uen–ueng, o–uo, iong–ong), and for the neutral 么 me the labial o/uo syllables (bo po mo fo wo)
  *   1  a one-character word from the whitelist whose sound connects by one of the two sound links; copying the last character is never valid
  *   0  anything else is invalid
@@ -214,6 +245,10 @@ export const MOVE_ERROR_TEXT: Record<InvalidReason, string> = {
   'blocked': BLOCKED_WORD_MESSAGE,
 };
 
+/** The result of a word that is not accepted: no points of any kind */
+export const invalidMove = (reason: InvalidReason): MoveResult =>
+  ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', levelBonus: 0, level: null, timeBonus: 0, totalScore: 0, reason });
+
 export function evaluateMove(
   prev: WordEntry,
   next: WordEntry,
@@ -221,23 +256,21 @@ export function evaluateMove(
   timeRemaining = 30,
   turnSeconds = 30,
 ): MoveResult {
-  const invalid = (reason: InvalidReason): MoveResult =>
-    ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', timeBonus: 0, totalScore: 0, reason });
-
-  if (tooLong(next.simplified)) return invalid('too-long');
-  if (isExcluded(next.simplified)) return invalid('multiple-words');
-  if (BLOCKED_WORDS.has(next.simplified)) return invalid('blocked');
-  if (!isPlayableWord(next.simplified)) return invalid(next.simplified.length === 1 ? 'single-not-allowed' : 'not-found');
-  if (usedWords.has(next.simplified)) return invalid('already-used');
+  if (tooLong(next.simplified)) return invalidMove('too-long');
+  if (isExcluded(next.simplified)) return invalidMove('multiple-words');
+  if (BLOCKED_WORDS.has(next.simplified)) return invalidMove('blocked');
+  if (!isPlayableWord(next.simplified)) return invalidMove(next.simplified.length === 1 ? 'single-not-allowed' : 'not-found');
+  if (usedWords.has(next.simplified)) return invalidMove('already-used');
 
   const connection = scoreConnection(prev, next);
   if (connection.type === 'invalid') {
-    return invalid(prev.lastChar === next.firstChar ? 'copied-character' : 'no-connection');
+    return invalidMove(prev.lastChar === next.firstChar ? 'copied-character' : 'no-connection');
   }
 
   const baseScore = connection.points;
-  // the word bonus is looked up once, for a valid move only
+  // both bonuses of the word are looked up once, for a valid move only
   const bonus = wordBonus(next.simplified);
+  const level = levelBonus(next.simplified);
   const timeBonus = calcTimeBonus(timeRemaining, turnSeconds);
 
   return {
@@ -246,9 +279,11 @@ export function evaluateMove(
     baseScore,
     bonusScore: bonus.points,
     bonusType: bonus.type,
+    levelBonus: level.points,
+    level: level.level,
     timeBonus,
-    // link + word bonus + time bonus, nothing is multiplied, rounded or capped: always a whole number from 1 to 10
-    totalScore: baseScore + bonus.points + timeBonus,
+    // link + word bonus + level bonus + time bonus, nothing is multiplied, rounded or capped: always a whole number from 1 to 10
+    totalScore: baseScore + bonus.points + level.points + timeBonus,
   };
 }
 

@@ -9,9 +9,9 @@ import { onlineReasonText, onlineTone, rankPlayers } from '@/lib/results';
 import TeahouseTable from '@/components/TeahouseTable';
 import NewChainNotice from '@/components/NewChainNotice';
 import { buildHistory } from '@/lib/wordHistory';
-import { moveBreakdown, linkPoints, type ConnectionType } from '@/lib/gameRules';
+import { moveBreakdown } from '@/lib/gameRules';
 import { activeWinner } from '@/lib/matchGoal';
-import { linkTitle } from '@/lib/linkCategory';
+import { playedLinkPoints, playedLinkTitle } from '@/lib/linkCategory';
 import MoveFeedback, { onlineMoveErrorText } from './MoveFeedback';
 import { effectiveChainMode } from '@/lib/features';
 import { onlineSeatState } from '@/lib/tableSeats';
@@ -125,12 +125,11 @@ export default function MultiplayerBoard({
   const error = lastMoveError ?? serverError;
   // The word that was just scored: the current one, or (when it ended the chain and a New Chain began) the one before it
   const scored = current.playedBy !== 'start' ? current : current.newChain === 'dead-end' ? chain[chain.length - 2] : undefined;
-  const connection = scored?.connectionType ?? '';
-  const points = scored ? linkPoints(connection as ConnectionType, scored.word.wordLength) : 0;
+  const points = scored ? playedLinkPoints(scored) : 0;
   // the word bonus the server added (GAME-11); a move saved before it has none
   const bonus = scored?.bonusScore ?? 0;
   const bonusType = scored?.bonusType ?? 'none';
-  const link = linkTitle(connection, points);
+  const link = scored ? playedLinkTitle(scored.connectionType, scored.word.wordLength, points) : '';
   const success = scored !== undefined && scored.playedBy !== 'start' && link !== '';
 
   const scoreTitle = scored && success ? `${nameOf(scored.playerIndex)} · ${link}` : '';
@@ -162,11 +161,11 @@ export default function MultiplayerBoard({
       notice={error ? <MoveFeedback title={onlineMoveErrorText(error)} />
         : current.newChain ? (
           // One message: a New Chain, with the points of the move that ended the chain
-          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored && scored.timeBonus !== undefined ? { label: scoreTitle, breakdown: moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType), points: scored.score } : null} />
+          <NewChainNotice key={chain.length} reason={current.newChain} scored={success && scored && scored.timeBonus !== undefined ? { label: scoreTitle, breakdown: moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType, scored.levelBonus), points: scored.score } : null} />
         )
         : success && scored && scored.timeBonus !== undefined && (
           <MoveFeedback key={chain.length} title={scoreTitle} score={scored.score}>
-            {moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType)}
+            {moveBreakdown(points, scored.timeBonus, scored.score, bonus, bonusType, scored.levelBonus)}
           </MoveFeedback>
         )}
       wrong={error || null}

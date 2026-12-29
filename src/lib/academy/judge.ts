@@ -1,4 +1,5 @@
-import { evaluateMove, pointsText, type InvalidReason, type MoveResult, type WordEntry } from '../gameRules';
+import { evaluateMove, invalidMove, pointsText, type MoveResult, type WordEntry } from '../gameRules';
+import { groupNames } from '../difficulty';
 import { lookupSubmission } from '../lexicon';
 import { LINK_CATEGORIES, linkCategory } from '../linkCategory';
 import { GROUP_NAMES, firstSyllableOf, initialGroup, initialKey, isNeutralMe, lastSyllableOf, lastSyllableToken, normalizeUmlaut, parseSyllable, similarFinal, syllableGroup, toToneMarks, type Syllable } from '../pinyin';
@@ -22,13 +23,10 @@ export interface Judgement {
   move: MoveResult;
 }
 
-const refused = (reason: InvalidReason): MoveResult =>
-  ({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', timeBonus: 0, totalScore: 0, reason });
-
 /** What the game answers when `typed` is played on `prev` */
 export function judge(prev: WordEntry, typed: string, { used = [], seconds = 30, turnSeconds = 30, lookup = academyLookup }: JudgeOptions = {}): Judgement {
   const { entry, reason } = lookupSubmission(typed, lookup);
-  if (!entry) return { entry: null, move: refused(reason) };
+  if (!entry) return { entry: null, move: invalidMove(reason) };
   return { entry, move: evaluateMove(prev, entry, new Set([prev.simplified, ...used]), seconds, turnSeconds) };
 }
 
@@ -219,8 +217,8 @@ export function quizOptions(q: QuizQuestion): QuizOption[] {
     case 'score': {
       const { move } = judge(academyWord(q.prev), q.next, { seconds: q.seconds });
       const link = move.baseScore;
-      const word = move.bonusScore > 0;
-      const steps = `${linkLabel(move)} ${link}${word ? `, word bonus ${move.bonusScore}` : ''}, and time bonus ${move.timeBonus} with ${q.seconds} of 30 seconds left: ${link}${word ? ` + ${move.bonusScore}` : ''} + ${move.timeBonus} = ${move.totalScore}.`;
+      const level = move.level ? groupNames[move.level] : 'Word level';
+      const steps = `${linkLabel(move)} ${link}, word bonus ${move.bonusScore}, ${level} ${move.levelBonus}, time bonus ${move.timeBonus}. ${link} + ${move.bonusScore} + ${move.levelBonus} + ${move.timeBonus} = ${move.totalScore}.`;
       return q.options.map(points => ({ label: String(points), right: points === move.totalScore, feedback: steps }));
     }
   }

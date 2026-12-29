@@ -22,6 +22,7 @@ export function academyWordList(): string[] {
   for (const l of listening) add(l.target, ...l.options);
   addMoves(SCORING_MOVES);
   addMoves(BONUS_MOVES);
+  add('国家图书馆', '一举两得'); // examples in All rules
   addMoves(Object.values(LINK_EXAMPLES));
   for (const d of LINK_DRILLS) add(d.prev, ...d.choices);
   add(FINDING_WORD, ...FINDING_STEPS.flatMap(s => s.choices));

@@ -58,14 +58,14 @@ test('existing game restrictions, alternative readings, tones and bonuses still 
     assert.equal(lookupSubmission(key,get).reason,code);
   assert.equal(evaluateMove(get('我的'),get('的'),used).reason,'copied-character');
   assert.equal(evaluateMove(get('什么'),get('我'),used).baseScore,1);
-  assert.equal(evaluateMove(get('什么'),get('我的'),used).baseScore,4);
+  assert.equal(evaluateMove(get('什么'),get('我的'),used).baseScore,2);
   assert.equal(evaluateMove(get('音乐'),get('我的'),used).reason,'no-connection');
   assert.equal(evaluateMove(get('什么'),get('我的'),new Set(['我的'])).reason,'already-used');
-  assert.equal(evaluateMove(get('快乐'),get('乐器'),used).baseScore,6);
-  assert.equal(evaluateMove(get('森林'),get('临时'),used).baseScore,5);
+  assert.equal(evaluateMove(get('快乐'),get('乐器'),used).baseScore,4);
+  assert.equal(evaluateMove(get('森林'),get('临时'),used).baseScore,3);
   assert.equal(toToneMarks('nu:1 nu:2 nu:3 nu:4 nu:5'),'nǖ nǘ nǚ nǜ nü');
   assert.ok(isVerifiedChengyu('一举两得'));
-  assert.equal(evaluateMove(get('第一'),get('一举两得'),used).totalScore,10);
+  assert.equal(evaluateMove(get('第一'),get('一举两得'),used).totalScore,9);
 });
 
 test('generation checks provenance, uniqueness, conflicting metadata and verified idioms', () => {

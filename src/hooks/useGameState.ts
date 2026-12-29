@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { lookupSubmission } from '@/lib/lexicon';
 import { loadDictionary, lookupWord } from '@/lib/dictionary';
 import type { WordEntry, MoveResult, ConnectionType, ChainMode, WordBonusType } from '@/lib/gameRules';
-import { evaluateMove } from '@/lib/gameRules';
+import { evaluateMove, invalidMove } from '@/lib/gameRules';
+import type { DifficultyGroup } from '@/lib/difficulty';
 import { effectiveChainMode } from '@/lib/features';
 export type { ChainMode };
 import { suggestPractice, type Practice } from '@/lib/practiceVocabulary';
@@ -31,6 +32,10 @@ export interface ChainEntry {
   /** The word bonus that was part of `score` (GAME-11). Optional: a chain saved before the bonus has none, which counts as 0. */
   bonusScore?: number;
   bonusType?: WordBonusType;
+  /** The link points, the level bonus (both inside `score`) and the level of the word (GAME-22); missing on older moves */
+  baseScore?: number;
+  levelBonus?: number;
+  level?: DifficultyGroup | null;
   /** Only on a starting word the game chose after the first one: why the chain was replaced (a New Chain). Scores nothing. */
   newChain?: NewChainReason;
 }
@@ -212,6 +217,7 @@ export function useGameState() {
           word: move, playedBy: 1,
           score: result.totalScore, connectionType: result.connectionType, timeBonus: result.timeBonus,
           bonusScore: result.bonusScore, bonusType: result.bonusType,
+          baseScore: result.baseScore, levelBonus: result.levelBonus, level: result.level,
         };
         const newChain = [...afterChain, entry];
         const newScores: [number, number] = [afterScores[0], afterScores[1] + result.totalScore];
@@ -324,7 +330,7 @@ export function useGameState() {
 
     const { entry, reason } = lookupSubmission(simplified, lookupWord);
     if (!entry) {
-      reject({ valid: false, connectionType: 'invalid', baseScore: 0, bonusScore: 0, bonusType: 'none', timeBonus: 0, totalScore: 0, reason });
+      reject(invalidMove(reason));
       return;
     }
 
@@ -348,6 +354,7 @@ export function useGameState() {
     const newEntry: ChainEntry = {
       word: entry, playedBy: player, score: result.totalScore, connectionType: result.connectionType, timeBonus: result.timeBonus,
       bonusScore: result.bonusScore, bonusType: result.bonusType,
+      baseScore: result.baseScore, levelBonus: result.levelBonus, level: result.level,
     };
     const newChain = [...prevChain, newEntry];
     const newUsed = new Set([...used, simplified]);

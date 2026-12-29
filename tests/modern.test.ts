@@ -29,9 +29,9 @@ test('yoga mat connects both ways under normal phonetic rules and repetition che
   const mat=get('瑜伽垫');
   assert.equal(toToneMarks(mat.pinyin),'yú jiā diàn');
   const move=evaluateMove(get('金鱼'),mat,new Set());
-  assert.equal(move.baseScore,5);
+  assert.equal(move.baseScore,3);
   assert.equal(move.bonusScore,1);
-  assert.equal(evaluateMove(mat,get('垫子'),new Set()).baseScore,6);
+  assert.equal(evaluateMove(mat,get('垫子'),new Set()).baseScore,4);
   assert.equal(evaluateMove(get('电脑'),mat,new Set()).reason,'no-connection');
   assert.equal(evaluateMove(get('金鱼'),mat,new Set(['瑜伽垫'])).reason,'already-used');
   assert.equal(lookupSubmission('喝茶',get).reason,'multiple-words');

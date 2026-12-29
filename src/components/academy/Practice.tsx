@@ -65,7 +65,7 @@ function Question({ q, count, picked, onPick }: { q: QuizQuestion; count: string
         <div role="status">
           {/* The sum of a score question is the answer itself, so it is told only after the right one */}
           {answer && <Feedback right={answer.right} title={answer.right ? 'Right' : 'Not quite, try another one'}>
-            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'Add the time bonus to the link.' : 'Add the link, the word bonus and the time bonus.'}
+            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'This short Beginner word earns just the link and time points.' : 'Add the link, the Chengyu bonus, the Advanced bonus and the time bonus.'}
           </Feedback>}
         </div>
       </>

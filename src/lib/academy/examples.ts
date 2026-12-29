@@ -73,7 +73,7 @@ export const MATCH_LESSONS: readonly MatchLesson[] = [
   },
   {
     kind: 'single',
-    idea: 'An everyday word of one character may follow by sound. It may not copy the last character, and it earns 1 point even when the pinyin is the same.',
+    idea: 'An everyday word of one character may follow by sound. It may not copy the last character, and its link earns 1 point even when the pinyin is the same.',
     moves: [{ prev: '朋友', next: '有' }, { prev: '森林', next: '您' }],
   },
   {
@@ -119,9 +119,10 @@ export const WORD_CASES: readonly WordCase[] = [
 /** Moves for the scoring table: the four kinds of link */
 export const SCORING_MOVES: readonly ExampleMove[] = Object.values(LINK_EXAMPLES);
 
-/** Moves with a word bonus, for the Detailed Explanation */
+/** Keep the link constant so the effects of length and difficulty are easy to compare. */
 export const BONUS_MOVES: readonly ExampleMove[] = [
-  { prev: '商店', next: '电影院' },
-  { prev: '第一', next: '一举两得' },
-  { prev: '中国', next: '国家图书馆' },
+  { prev: '今天', next: '天衣无缝' },
+  { prev: '今天', next: '天长地久' },
+  { prev: '今天', next: '天气预报' },
+  { prev: '今天', next: '天才' },
 ];

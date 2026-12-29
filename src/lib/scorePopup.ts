@@ -1,10 +1,11 @@
 import type { GameMode } from '../hooks/useGameState';
-import { linkPoints, type ConnectionType } from './gameRules';
+import { playedLinkPoints } from './linkCategory';
 import { chengyuAccentMs } from './moveReward';
 
 type Move = {
   playedBy: number | string; score: number; playerIndex?: number;
   /** What the move was scored with (optional: older chains have none); a verified Chengyu adds the “成语 Chengyu” label */
+  baseScore?: number; bonusScore?: number; levelBonus?: number;
   bonusType?: string; timeBonus?: number; connectionType?: string; word?: { wordLength: number };
 };
 
@@ -113,7 +114,7 @@ export function popupInfo(previousLength: number, chain: readonly Move[], mode: 
   const move = popupMove(previousLength, chain, mode, myIndex);
   if (!move) return null;
   if (move.bonusType !== 'chengyu') return { points: move.score, chengyuMs: null };
-  const baseScore = linkPoints((move.connectionType ?? 'invalid') as ConnectionType, move.word?.wordLength ?? 2) || 1;
+  const baseScore = playedLinkPoints(move) || 1;
   const chengyuMs = chengyuAccentMs({ baseScore, timeBonus: move.timeBonus ?? 0, bonusType: 'chengyu', totalScore: move.score });
   return { points: move.score, chengyuMs };
 }

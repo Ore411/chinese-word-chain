@@ -12,7 +12,7 @@ import Chapter from './Room';
 import { Split, type Slide } from './SlideDeck';
 import styles from './academy.module.css';
 
-const sum = (m: MoveResult) => moveBreakdown(m.baseScore, m.timeBonus, m.totalScore, m.bonusScore, m.bonusType);
+const sum = (m: MoveResult) => moveBreakdown(m.baseScore, m.timeBonus, m.totalScore, m.bonusScore, m.bonusType, m.levelBonus);
 
 /** What just happened, in the message the table uses */
 function Message({ state }: { state: DemoState }) {

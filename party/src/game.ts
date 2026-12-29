@@ -1,4 +1,5 @@
 import { activeWinner, DEFAULT_TARGET_SCORE, reachedTarget } from '../../src/lib/matchGoal';
+import type { DifficultyGroup } from '../../src/lib/difficulty';
 import { lookupSubmission } from '../../src/lib/lexicon';
 import { Server, getServerByName, routePartykitRequest, type Connection, type WSMessage } from 'partyserver';
 import { MOVE_ERROR_TEXT, evaluateMove, type WordEntry, type ChainMode, type WordBonusType } from '../../src/lib/gameRules';
@@ -27,6 +28,10 @@ interface ChainEntry {
   /** The word bonus inside `score` (GAME-11); missing on moves saved before it: 0 */
   bonusScore?: number;
   bonusType?: WordBonusType;
+  /** The link points, the level bonus (both inside `score`) and the level of the word (GAME-22); missing on older moves */
+  baseScore?: number;
+  levelBonus?: number;
+  level?: DifficultyGroup | null;
   /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain). Scores nothing. */
   newChain?: NewChainReason;
 }
@@ -487,6 +492,7 @@ export class GameRoom extends Server<Env> {
       word: entry, playedBy: player.id, playerIndex: player.index,
       score, connectionType: result.connectionType, timeBonus: result.timeBonus,
       bonusScore: result.bonusScore, bonusType: result.bonusType,
+      baseScore: result.baseScore, levelBonus: result.levelBonus, level: result.level,
     });
     this.usedWords.add(simplified);
     this.state.players[player.index].score += score;

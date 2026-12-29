@@ -8,7 +8,7 @@ import { LINK_CATEGORIES } from '../src/lib/linkCategory';
 const read = (p: string) => readFileSync(p, 'utf-8');
 
 test('the help lists the four kinds of link with exactly the points the game scores', () => {
-  assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 6], ['Same Pinyin', 5], ['Similar Sound', 4], ['One-character Word', 1]]);
+  assert.deepEqual(LINK_CATEGORIES.map(c => [c.name, c.points]), [['Same Character', 4], ['Same Pinyin', 3], ['Similar Sound', 2], ['One-character Word', 1]]);
   assert.deepEqual(LINK_CATEGORIES.map(c => c.points), [CONNECTION_POINTS.sameCharacter, CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.relatedInitial, SINGLE_WORD_POINTS]);
   assert.match(read('src/components/academy/RulesReference.tsx'), /<LinkCards(?: key="cards")? \/>/);
 });
@@ -17,8 +17,8 @@ test('the examples in the text of the help really are that kind of link (the car
   const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
   const get = (w: string) => { const e = dictionary.get(w); assert.ok(e, w); return e; };
   assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
-  assert.equal(scoreConnection(get('您'), get('您好')).points, 6);
-  assert.equal(scoreConnection(get('什么'), get('模型')).points, 4);
+  assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
+  assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
   assert.ok(read('src/components/academy/RulesReference.tsx').includes('森林 → 您 → 您好'));
   assert.ok(read('src/components/academy/RulesReference.tsx').includes('什么 → 模型'));
 });
@@ -27,7 +27,7 @@ test('the help text about groups, finals, time bonus and one-character words com
   assert.deepEqual(GROUPS_TEXT, ['Labial / 唇音: b p m f w', 'Tongue Tip / 舌尖音: d t n l z c s', 'Retroflex / 卷舌音: zh ch sh r', 'Tongue Body / 舌面音: j q x g k h y']);
   assert.equal(FINAL_PAIRS_TEXT, 'an–ang, en–eng, in–ing, ian–iang, uan–uang, uen–ueng, o–uo, iong–ong');
   assert.deepEqual(SINGLE_TIME_POINTS, [3, 2, 1]);
-  assert.equal(MOST_POINTS, 10);   // 6 + 2 + 2
+  assert.equal(MOST_POINTS, 10);   // 4 + 2 + 2 + 2
   assert.deepEqual(WORD_BONUS_TEXT, { length: '3–4 characters +1', chengyu: 'a verified Chengyu +2', long: '5 or more characters +2' });
 });
 
@@ -42,8 +42,8 @@ test('How to play keeps the complete rules on parchment with navigation outside 
   assert.match(rules, /<WordPair prev="中国" next="国家"/);
   for (const term of [
     'last character', 'Only the best matching link counts', '中国 → 国家 → 家人 → 人口', 'GOAL_TEXT',
-    'Find', 'KeyboardTip', 'PinyinInstructions', 'Only the highest link counts.', 'Only the highest bonus counts.',
-    'Link, word bonus and time bonus are added up.', 'Similar Sound', 'Syllables without an initial',
+    'Find', 'KeyboardTip', 'PinyinInstructions', 'Only the highest link counts.', 'Only the highest word bonus counts.',
+    'Points = link + word bonus + level bonus + time bonus', 'Similar Sound', 'Syllables without an initial',
     'show every sound that connects', 'in any reading', 'The neutral', 'on the list of everyday words and connect by sound',
     'the next third +1 (gold) and the last sixth +0 (red)', 'Without a clock there is no time bonus.', '森林 → 您 → 您好', '新的接龙', 'Nobody loses a life for a dead end',
     'A word that is not accepted', 'Running out of time', 'STARTING_LIVES', 'TIMEOUT_PENALTY', 'MAX_TIMEOUTS',

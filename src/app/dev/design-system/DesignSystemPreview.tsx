@@ -235,7 +235,7 @@ export default function DesignSystemPreview() {
 
         <Section title="Notifications" note="Place directly above the control they concern. Errors are announced immediately.">
           <div className={styles.col} key={noticeKey}>
-            <TeahouseNotification tone="success" title="Same Character +6">6 link + 1 time = +7 pts</TeahouseNotification>
+            <TeahouseNotification tone="success" title="Same Character +4">4 link + 1 Intermediate + 1 time = +6 pts</TeahouseNotification>
             <TeahouseNotification tone="error" title="Doesn’t connect to the previous word">The word must start with rén, en or a related sound.</TeahouseNotification>
             <TeahouseNotification tone="reward" title="New best word">丁丁炒面 +9</TeahouseNotification>
             <TeahouseNotification tone="info" title="Mei Lin ran out of time">She loses 5 points and a life.</TeahouseNotification>
@@ -252,7 +252,7 @@ export default function DesignSystemPreview() {
               { key: 'c', name: 'Wolfgang Amadeus Mozart', score: 0, active: true, note: 'offline' }, { key: 'd', name: 'You', score: 0, isYou: true, lives: 1 },
             ]} />
             <TeahouseSeats seats={Array.from({ length: 10 }, (_, i) => ({ key: String(i), targetScore: DEFAULT_TARGET_SCORE, name: ['Mei Lin', 'Tao', 'Wolfgang Amadeus Mozart', 'Anna', 'Ben', 'Chen Xiaoming', 'Dora', 'Emil', 'Fay', 'You'][i], score: [6, -5, 0, 9, 15, 15, 15, 15, 12, -5][i], isYou: i === 9, active: i === 1, out: i === 2, lives: i === 2 ? undefined : i % 2 ? 1 : 2, note: i === 2 ? 'out' : undefined }))} />
-            <TeahouseNotification compact tone="success" title="Same Character +6" trailing="+8">6 link + 2 time = +8 pts</TeahouseNotification>
+            <TeahouseNotification compact tone="success" title="Same Character +4" trailing="+10">4 link + 2 Chengyu + 2 Advanced + 2 time = +10 pts</TeahouseNotification>
             <TeahouseNotification compact tone="error" title="Doesn’t connect to the previous word" />
           </div>
         </Section>
@@ -277,8 +277,8 @@ export default function DesignSystemPreview() {
           <div style={{ display: 'grid', height: 360, maxWidth: 420 }}>
             <WordHistory items={buildHistory([
               { word: { simplified: '采取', pinyin: 'cai3 qu3', english: 'to adopt; to take (measures)' }, playedBy: 'start', score: 0 },
-              { word: { simplified: '取消', pinyin: 'qu3 xiao1', english: 'to cancel; to call off' }, playedBy: 0, score: 8 },
-              { word: { simplified: '消息', pinyin: 'xiao1 xi5', english: 'news; information' }, playedBy: 1, score: 7 },
+              { word: { simplified: '取消', pinyin: 'qu3 xiao1', english: 'to cancel; to call off' }, playedBy: 0, score: 7 },
+              { word: { simplified: '消息', pinyin: 'xiao1 xi5', english: 'news; information' }, playedBy: 1, score: 6 },
               { word: { simplified: '息怒', pinyin: 'xi1 nu4', english: 'to calm down' }, playedBy: 'start', score: 0, newChain: 'dead-end' },
               { word: { simplified: '国内生产总值', pinyin: 'guo2 nei4 sheng1 chan3 zong3 zhi2', english: 'gross domestic product (GDP); the total value of all goods and services produced within a country in a given year' }, playedBy: 0, score: 4 },
               { word: { simplified: '怒气', pinyin: 'nu4 qi4', english: 'anger' }, playedBy: 1, score: 3 },

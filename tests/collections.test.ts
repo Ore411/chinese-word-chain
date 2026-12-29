@@ -19,7 +19,7 @@ test('seven and eight characters are accepted only for matching dictionary entri
   for (const word of ['一寸光阴一寸金','一家人不说两家话']) {
     assert.equal(lookupSubmission(word,get).entry, get(word));
     const result=evaluateMove(get('第一'),get(word),new Set());
-    assert.equal(result.baseScore,6);
+    assert.equal(result.baseScore,4);
     assert.equal(result.bonusScore,2);
     assert.equal(evaluateMove(get('第一'),get(word),new Set([word])).reason,'already-used');
     assert.equal(evaluateMove(get('电脑'),get(word),new Set()).reason,'no-connection');

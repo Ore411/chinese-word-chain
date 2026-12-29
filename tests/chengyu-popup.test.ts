@@ -3,16 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { popupInfo, popupPoints, keepInside, POPUP_POP_MS, POPUP_TOTAL_MS, CHENGYU_LABEL_SPARKS, SPARKS_NORMAL } from '../src/lib/scorePopup';
 import { planReward, chengyuAccentMs, type RewardInfo } from '../src/lib/moveReward';
-import { linkPoints } from '../src/lib/gameRules';
 
 // AUDIO-04: the “成语 Chengyu” label of the points popup, for every own accepted move with bonusType chengyu, timed to the last rising pipa tone.
 
 const read = (p: string) => readFileSync(p, 'utf-8');
 const start = { playedBy: 'start', score: 0 };
 const move = (over: Record<string, unknown> = {}) => ({ playedBy: 0, score: 10, connectionType: 'sameCharacter', timeBonus: 2, bonusType: 'chengyu', word: { wordLength: 4 }, ...over });
-const COMBOS = [1, 4, 5, 6].flatMap(base => [0, 1, 2].flatMap(time => [3, 7, 10].map(total => ({ base, time, total }))));
-const CONNECTION_OF = { 1: 'relatedInitial', 4: 'relatedInitial', 5: 'samePronunciation', 6: 'sameCharacter' } as const;
-const entryFor = ({ base, time, total }: { base: number; time: number; total: number }) => move({ score: total, timeBonus: time, connectionType: base === 1 ? 'relatedInitial' : CONNECTION_OF[base as 1 | 4 | 5 | 6], word: { wordLength: base === 1 ? 1 : 4 } });
+const COMBOS = [1, 2, 3, 4].flatMap(base => [0, 1, 2].flatMap(time => [3, 7, 10].map(total => ({ base, time, total }))));
+const CONNECTION_OF = { 1: 'relatedInitial', 2: 'relatedInitial', 3: 'samePronunciation', 4: 'sameCharacter' } as const;
+const entryFor = ({ base, time, total }: { base: number; time: number; total: number }) => move({ score: total, baseScore: base, timeBonus: time, connectionType: CONNECTION_OF[base as 1 | 2 | 3 | 4], word: { wordLength: base === 1 ? 1 : 4 } });
 
 test('every own accepted Chengyu shows the label, whatever it scored, with any time bonus and even with none in the last seconds', () => {
   for (const combo of COMBOS) {
@@ -53,7 +52,7 @@ test('the same moves as before get a popup: your own only, once, none for the co
 test('the label pops at the last rising pipa tone: the timing is the sound plan\'s own', () => {
   for (const c of COMBOS) {
     const entry = entryFor(c);
-    const info: RewardInfo = { baseScore: linkPoints(entry.connectionType as 'sameCharacter', entry.word.wordLength), timeBonus: c.time, bonusType: 'chengyu', totalScore: c.total };
+    const info: RewardInfo = { baseScore: c.base, timeBonus: c.time, bonusType: 'chengyu', totalScore: c.total };
     const plan = planReward(info);
     const plucks = plan.layers.filter(l => l.kind === 'pluck').sort((a, b) => a.at - b.at);
     assert.equal(plucks.length, 8);                                                                   // the ornament plays, once, for every Chengyu
@@ -66,8 +65,8 @@ test('the label pops at the last rising pipa tone: the timing is the sound plan\
     // the label has time to pop and to be seen before the common fade-out
     assert.ok(popup.chengyuMs! > 0 && popup.chengyuMs! + POPUP_POP_MS < POPUP_TOTAL_MS * 0.72, `${popup.chengyuMs} ms`);
   }
-  assert.equal(chengyuAccentMs({ baseScore: 4, timeBonus: 0, bonusType: 'length', totalScore: 4 }), null);
-  assert.equal(planReward({ baseScore: 4, timeBonus: 0, bonusType: 'none', totalScore: 4 }).chengyuAccentAt, null);
+  assert.equal(chengyuAccentMs({ baseScore: 2, timeBonus: 0, bonusType: 'length', totalScore: 4 }), null);
+  assert.equal(planReward({ baseScore: 2, timeBonus: 0, bonusType: 'none', totalScore: 4 }).chengyuAccentAt, null);
 });
 
 test('the sound is unchanged: the ornament is played once per Chengyu move, from the same single call as before, and the popup does not depend on sound or mute', () => {
@@ -80,7 +79,7 @@ test('the sound is unchanged: the ornament is played once per Chengyu move, from
     assert.doesNotMatch(src, /lib\/sound|from '\.\/sound'|isMuted|setMuted|soundMuted/, file);       // the animation is kept when the sound is muted
   }
   // nothing in the plan's sound layers changed for the other bonuses
-  const plain = planReward({ baseScore: 5, timeBonus: 1, bonusType: 'length', totalScore: 7 });
+  const plain = planReward({ baseScore: 3, timeBonus: 1, bonusType: 'length', totalScore: 7 });
   assert.equal(plain.layers.filter(l => l.kind === 'pluck').length, 0);
 });
 

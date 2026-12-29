@@ -11,26 +11,26 @@ const hz = (l: Extract<RewardLayer, { kind: 'sample' }>) => (l.sample === 'c2' ?
 
 // ── The plan ───────────────────────────────────────────────────────────────────
 
-test('link 1: one gentle guzheng tone; link 4: two rising tones; link 5: the existing chord', () => {
+test('link 1: one gentle guzheng tone; link 2: two rising tones; link 3: the existing chord', () => {
   const one = planReward(info({ baseScore: 1 }));
   assert.equal(one.tier, 1);
   assert.deepEqual(samples(one.layers).map(l => [l.sample, l.semitones]), [['c1', 0]]);
-  const two = planReward(info({ baseScore: 4, totalScore: 4 }));
+  const two = planReward(info({ baseScore: 2, totalScore: 4 }));
   assert.deepEqual(samples(two.layers).map(l => l.sample), ['c1', 'c2']);
   assert.ok(one.layers.some(l => l.kind === 'bell' && l.freq === NOTE.B4 && l.at > 0 && l.decay < 0.4));
   assert.ok(two.layers.some(l => l.kind === 'bell' && l.freq === NOTE.G5 && l.at > 0.075 && l.decay < 0.4));
   assert.equal(planReward(info({baseScore:1, timeBonus: 2, totalScore:3})).tier, 1);
   const [a, b] = samples(two.layers);
   assert.ok(b.at > a.at && hz(b) > hz(a));                                   // ascending: G4 then D5
-  const three = planReward(info({ baseScore: 5, totalScore: 5 }));
+  const three = planReward(info({ baseScore: 3, totalScore: 5 }));
   assert.equal(three.tier, 3);
   assert.equal(three.layers.length, 1);
   const chord = three.layers[0] as Extract<RewardLayer, { kind: 'sample' }>;
   assert.deepEqual([chord.sample, chord.gain, chord.dur, chord.fadeFrom], ['chord', 0.75, 2, 1]);   // exactly the chord it always was: its level and its fade
 });
 
-test('link 6: a bright rising arpeggio with the chord and a fine, short bell', () => {
-  const plan = planReward(info({ baseScore: 6, totalScore: 6 }));
+test('link 4: a bright rising arpeggio with the chord and a fine, short bell', () => {
+  const plan = planReward(info({ baseScore: 4, totalScore: 6 }));
   assert.equal(plan.tier, 4);
   const notes = samples(plan.layers).filter(l => l.sample !== 'chord').sort((x, y) => x.at - y.at);
   assert.equal(notes.length, 5);
@@ -41,7 +41,7 @@ test('link 6: a bright rising arpeggio with the chord and a fine, short bell', (
   const bells = plan.layers.filter(l => l.kind === 'bell');
   assert.equal(bells.length, 1);
   assert.ok(bells[0].kind === 'bell' && bells[0].decay <= 0.8);              // short
-  assert.equal(planReward(info({ baseScore: 7 })).tier, 4);                    // anything from 6 up is the same-character reward
+  assert.equal(planReward(info({ baseScore: 7 })).tier, 4);                    // anything from 4 up is the same-character reward
 });
 
 test('the time bonus: +1 adds a warmer fullness, +2 that and a bright accent; +0 adds nothing', () => {
@@ -62,9 +62,9 @@ test('the time bonus: +1 adds a warmer fullness, +2 that and a bright accent; +0
 
 test('a verified Chengyu adds a quick pipa-like run and tremolo; no other bonus makes a sound of its own', () => {
   for (const bonusType of ['none', 'length', 'long', undefined, null]) {
-    assert.equal(planReward(info({ baseScore: 5, bonusType })).layers.filter(l => l.kind === 'pluck').length, 0, String(bonusType));
+    assert.equal(planReward(info({ baseScore: 3, bonusType })).layers.filter(l => l.kind === 'pluck').length, 0, String(bonusType));
   }
-  const plan = planReward(info({ baseScore: 4, bonusType: 'chengyu', totalScore: 8 }));
+  const plan = planReward(info({ baseScore: 2, bonusType: 'chengyu', totalScore: 8 }));
   const plucks = plan.layers.filter((l): l is Extract<RewardLayer, { kind: 'pluck' }> => l.kind === 'pluck').sort((a, b) => a.at - b.at);
   assert.equal(plucks.length, 8);
   const mainEnd = Math.max(...plan.layers.filter(l => l.kind !== 'pluck').map(l => l.at));
@@ -78,10 +78,10 @@ test('a verified Chengyu adds a quick pipa-like run and tremolo; no other bonus 
 test('9 points in all add a short festive finale; 8 do not; everything combines', () => {
   const bells = (p: ReturnType<typeof planReward>) => p.layers.filter(l => l.kind === 'bell').length;
   assert.equal(FINALE_POINTS, 9);
-  assert.equal(bells(planReward(info({ baseScore: 5, totalScore: 8 }))), 0);
-  assert.equal(bells(planReward(info({ baseScore: 5, totalScore: 9 }))), 3);
-  assert.equal(bells(planReward(info({ baseScore: 6, totalScore: 10 }))), 4);          // the arpeggio's own bell and the finale
-  const all = planReward(info({ baseScore: 6, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 }));
+  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 8 }))), 0);
+  assert.equal(bells(planReward(info({ baseScore: 3, totalScore: 9 }))), 3);
+  assert.equal(bells(planReward(info({ baseScore: 4, totalScore: 10 }))), 4);          // the arpeggio's own bell and the finale
+  const all = planReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 }));
   assert.equal(all.layers.filter(l => l.kind === 'pluck').length, 8);
   assert.equal(all.layers.filter(l => l.kind === 'bell').length, 4);
   assert.ok(Math.max(...all.layers.map(l => l.at)) < 0.9);                              // still compact
@@ -92,7 +92,7 @@ test('9 points in all add a short festive finale; 8 do not; everything combines'
 
 test('everything is in the pentatonic scale of the G/D sound: G A B D E', () => {
   const classes = new Set<number>(PENTATONIC);
-  for (const base of [1, 4, 5, 6]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 10]) {
+  for (const base of [1, 2, 3, 4]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 10]) {
     for (const layer of planReward(info({ baseScore: base, timeBonus: time, bonusType, totalScore })).layers) {
       assert.ok(classes.has(pitchClass(layer)!), `${JSON.stringify(layer)} is out of the scale`);
     }
@@ -101,7 +101,7 @@ test('everything is in the pentatonic scale of the G/D sound: G A B D E', () => 
 
 test('gain staging: the sum of any reward stays under the target, and the biggest is only a little louder than the smallest', () => {
   let smallest = Infinity; let biggest = 0;
-  for (const base of [1, 4, 5, 6]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 10]) {
+  for (const base of [1, 2, 3, 4]) for (const time of [0, 1, 2]) for (const bonusType of ['none', 'chengyu']) for (const totalScore of [3, 10]) {
     const plan = planReward(info({ baseScore: base, timeBonus: time, bonusType, totalScore }));
     const power = Math.sqrt(plan.layers.reduce((s, l) => s + layerPower(l) ** 2, 0)) * plan.scale;
     assert.ok(power <= MIX_TARGET + 1e-9, `${base}/${time}/${bonusType}/${totalScore}: ${power}`);
@@ -112,8 +112,8 @@ test('gain staging: the sum of any reward stays under the target, and the bigges
 });
 
 test('the plan follows the points that were scored: only the base, the time bonus, the bonus type and the total matter', () => {
-  const a = planReward(info({ baseScore: 5, timeBonus: 1, bonusType: 'length', totalScore: 8 }));
-  const b = planReward(info({ baseScore: 5, timeBonus: 1, bonusType: 'none', totalScore: 8 }));
+  const a = planReward(info({ baseScore: 3, timeBonus: 1, bonusType: 'length', totalScore: 8 }));
+  const b = planReward(info({ baseScore: 3, timeBonus: 1, bonusType: 'none', totalScore: 8 }));
   assert.deepEqual(a, b);
   assert.deepEqual(planReward(info({ baseScore: Number.NaN })).tier, 1);
 });
@@ -171,23 +171,23 @@ const load = async () => (await import(`../src/lib/sound.ts?reward=${++n}`)) as 
 const started = (kind: string) => nodes.filter(x => x.kind === kind && x.started > 0);
 const sampleIds = () => started('source').map(x => (x.buffer as { id: number }).id - 8);   // 1 c1, 2 c2, 3 chord
 
-test('link 1 plays one guzheng tone; link 4 two; link 5 the chord; nothing else, no fallback elements', async () => {
+test('link 1 plays one guzheng tone; link 2 two; link 3 the chord; nothing else, no fallback elements', async () => {
   const sound = await load();
   sound.playMoveReward(info({ baseScore: 1 })); await flush();
   assert.deepEqual(sampleIds(), [1]);
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 4 })); await flush();
+  sound.playMoveReward(info({ baseScore: 2 })); await flush();
   assert.deepEqual(sampleIds(), [1, 2]);
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 5 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3 })); await flush();
   assert.deepEqual(sampleIds(), [3]);
   assert.equal(started('osc').length, 0);
   assert.equal(audios.filter(a => a.playCalls > 0).length, 0);
 });
 
-test('link 6 plays the arpeggio at the pitches of the scale, the chord and the bell', async () => {
+test('link 4 plays the arpeggio at the pitches of the scale, the chord and the bell', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 6, totalScore: 6 })); await flush();
+  sound.playMoveReward(info({ baseScore: 4, totalScore: 6 })); await flush();
   const sources = started('source');
   assert.equal(sources.length, 6);                                                        // five notes and the chord
   const rates = sources.filter(s => (s.buffer as { id: number }).id !== 11).map(s => Number(s.playbackRate.value.toFixed(3)));
@@ -209,24 +209,24 @@ test('+1 adds a warm octave below, +2 a bright high accent; the plain move has n
 
 test('a Chengyu adds the pipa ornament, played with oscillators only (no file); a finale adds bells', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 4, bonusType: 'chengyu', totalScore: 8 })); await flush();
+  sound.playMoveReward(info({ baseScore: 2, bonusType: 'chengyu', totalScore: 8 })); await flush();
   const freqs = started('osc').map(o => Math.round(o.frequency.value));
   assert.equal(started('osc').length, 19);  // eight plucks with two oscillators plus three bell partials
   for (const f of [784, 880, 988, 1175, 1319]) assert.ok(freqs.includes(f), String(f));
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 5, totalScore: 9 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 9 })); await flush();
   assert.equal(started('osc').length, 9);                                                 // three bells of three partials
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 5, totalScore: 8 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 8 })); await flush();
   assert.equal(started('osc').length, 0);
 });
 
 test('every reward runs through one master gain and a limiter, and the master carries the plan\'s scale', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 6, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 })); await flush();
+  sound.playMoveReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 })); await flush();
   assert.equal(compressors, 1);
   const master = nodes.find(x => x.kind === 'gain')!;
-  const plan = planReward(info({ baseScore: 6, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 }));
+  const plan = planReward(info({ baseScore: 4, timeBonus: 2, bonusType: 'chengyu', totalScore: 10 }));
   assert.deepEqual(master.gain.sets[0], [plan.scale, 0]);
   const limiter = nodes.find(x => x.kind === 'limiter') as unknown as { threshold: Param; ratio: Param };
   assert.ok(limiter.threshold.value < 0 && limiter.ratio.value > 1);
@@ -234,7 +234,7 @@ test('every reward runs through one master gain and a limiter, and the master ca
 
 test('the reward before fades out quickly when the next one starts, and a first reward fades nothing', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 5 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3 })); await flush();
   const firstMaster = nodes.find(x => x.kind === 'gain')!;
   assert.equal(firstMaster.gain.ramps.length, 0);
   sound.playMoveReward(info({ baseScore: 1 })); await flush();
@@ -245,7 +245,7 @@ test('the reward before fades out quickly when the next one starts, and a first 
 
 test('mute stops a reward at once; one that was loading is not heard after unmuting; hidden, interrupted and late rewards are dropped', async () => {
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 6 })); await flush();
+  sound.playMoveReward(info({ baseScore: 4 })); await flush();
   const playing = nodes.filter(x => (x.kind === 'source' || x.kind === 'osc') && x.started > 0);
   assert.ok(playing.length > 0);
   sound.setMuted(true);
@@ -269,14 +269,14 @@ test('a missing sample: the old plucks play if the reward cannot do without it, 
   assert.equal(started('source').length, 0);
   assert.equal(audios.filter(a => a.playCalls > 0).length, 1);                           // the fallback element
   nodes = [];
-  sound.playMoveReward(info({ baseScore: 5, timeBonus: 2 })); await flush();       // the chord does not need c1: only the warm layer is missing
+  sound.playMoveReward(info({ baseScore: 3, timeBonus: 2 })); await flush();       // the chord does not need c1: only the warm layer is missing
   assert.deepEqual(sampleIds(), [3, 2]);                                                    // the chord and the bright accent; the warm layer (c1) is left out
 });
 
 test('no sample at all: still no exception, and the old plucks play once', async () => {
   fetchOk = () => false;
   const sound = await load();
-  assert.doesNotThrow(() => sound.playMoveReward(info({ baseScore: 6, totalScore: 6 })));
+  assert.doesNotThrow(() => sound.playMoveReward(info({ baseScore: 4, totalScore: 6 })));
   await flush();
   assert.equal(started('source').length, 0);
   assert.equal(audios.filter(a => a.playCalls > 0).length, 1);
@@ -290,7 +290,7 @@ test('preloading: the two tones and the chord are fetched ahead of time, once, a
   sound.prepareRewardSounds(); await flush();
   assert.ok(['/sounds/correct-1.wav', '/sounds/correct-2.wav', '/sounds/correct-chord.mp3'].every(u => requested.includes(u)));
   const before = requested.length;
-  for (let i = 0; i < 5; i++) { sound.playMoveReward(info({ baseScore: 6 })); await flush(); }
+  for (let i = 0; i < 5; i++) { sound.playMoveReward(info({ baseScore: 4 })); await flush(); }
   assert.equal(requested.length, before);
   sound.unlockGameAudio(); sound.prepareGameStart(); await flush();                       // the existing preloads include the reward
   assert.equal(requested.filter(u => u === '/sounds/correct-1.wav').length, 1);
@@ -313,7 +313,7 @@ test('the call sites: own moves only, with what the move scored; nothing for the
   assert.doesNotMatch(computer, /playMoveReward|playSound/);
   const online = readFileSync('src/hooks/useMultiplayerGame.ts', 'utf-8');
   assert.match(online, /const own = added\.filter\(e => e\.playedBy !== 'start' && e\.playerIndex === msg\.you\)\.at\(-1\);/);
-  assert.match(online, /playMoveReward\(\{ baseScore: linkPoints\(own\.connectionType as ConnectionType, own\.word\.wordLength\), timeBonus: own\.timeBonus, bonusType: own\.bonusType, totalScore: own\.score \}\)/);
+  assert.match(online, /playMoveReward\(\{ baseScore: playedLinkPoints\(own\), timeBonus: own\.timeBonus, bonusType: own\.bonusType, totalScore: own\.score \}\)/);
   assert.match(online, /chain\.length > prevChainLenRef\.current && prevChainLenRef\.current > 0 && msg\.you !== null/);
   assert.match(online, /prevChainLenRef\.current = 0; prevStatusRef\.current = null;/);
   assert.doesNotMatch(online, /playSound\('correct'\)/);
@@ -324,7 +324,7 @@ test('an old reward that is still loading is dropped when a newer one was asked 
   let releaseChord!: () => void;
   gates['/sounds/correct-chord.mp3'] = new Promise<void>(r => { releaseChord = r; });
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 5, totalScore: 5 })); await flush();             // the chord is still loading
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 5 })); await flush();             // the chord is still loading
   assert.equal(started('source').length, 0);
   sound.playMoveReward(info({ baseScore: 1 })); await flush();                              // the faster single tone
   assert.deepEqual(sampleIds(), [1]);
@@ -341,13 +341,13 @@ test('an old reward that fails to load after a newer one was asked for does not 
   gates['/sounds/correct-chord.mp3'] = new Promise<void>(r => { releaseChord = r; });
   fetchOk = url => !url.includes('chord');                                                  // the chord turns out to be missing
   const sound = await load();
-  sound.playMoveReward(info({ baseScore: 5, totalScore: 5 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 5 })); await flush();
   sound.playMoveReward(info({ baseScore: 1 })); await flush();
   releaseChord(); await flush();
   assert.deepEqual(sampleIds(), [1]);
   assert.equal(audios.filter(a => a.playCalls > 0).length, 0);                               // no fallback for the outdated one
   // the newest reward still falls back, as before
-  sound.playMoveReward(info({ baseScore: 5, totalScore: 5 })); await flush();
+  sound.playMoveReward(info({ baseScore: 3, totalScore: 5 })); await flush();
   assert.equal(audios.filter(a => a.playCalls > 0).length, 1);
 });
 

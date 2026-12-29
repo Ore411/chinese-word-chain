@@ -26,7 +26,7 @@ export default function MoveFeedback({ title, score, children }: Props) {
   return (
     <>
       {score !== undefined && children && (
-        <div role="status" className="hidden typing:block mb-1 rounded-[var(--tea-radius-sm)] bg-[var(--tea-jade-900)] px-1 text-center text-xs md:text-sm leading-tight text-[var(--tea-gold-300)]">
+        <div role="status" className="hidden typing:block mb-1 rounded-[var(--tea-radius-sm)] bg-[var(--tea-jade-900)] px-1 text-center text-balance text-xs md:text-sm leading-tight text-[var(--tea-gold-300)]">
           {children}
         </div>
       )}

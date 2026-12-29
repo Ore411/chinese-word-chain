@@ -20,5 +20,5 @@ test('Three qing links and one wrong guess use the live score',()=>{
     const real=evaluateMove(dict.get(mood.simplified)!,dict.get(w.simplified)!,new Set(['心情']),8,30);
     assert.deepEqual(tryLink(w.simplified).move,real);
     return real.totalScore;
-  }),[6,6,6,0]);
+  }),[4,5,4,0]);   // the same link and time; one of the words is Intermediate (+1)
 });

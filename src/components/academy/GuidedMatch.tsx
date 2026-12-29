@@ -126,7 +126,7 @@ export default function GuidedMatch() {
     if (!reachesGoal(lesson.id, move, entry)) { setSaid({ kind: 'other', prev, judged }); return; }
     playMoveReward(move);
     setRunning(false);
-    setChain([...chain, { word: entry, playedBy: 0, score: move.totalScore, connectionType: move.connectionType, timeBonus: move.timeBonus, bonusScore: move.bonusScore, bonusType: move.bonusType }]);
+    setChain([...chain, { word: entry, playedBy: 0, score: move.totalScore, baseScore: move.baseScore, level: move.level, levelBonus: move.levelBonus, connectionType: move.connectionType, timeBonus: move.timeBonus, bonusScore: move.bonusScore, bonusType: move.bonusType }]);
     setSaid({ kind: 'done', prev, judged });
   };
 
@@ -221,7 +221,7 @@ function Notice({ said, other }: { said: Said; other: string }) {
     case 'other': return <TeahouseNotification compact title={`${said.judged.entry!.simplified} connects too`}>{other}</TeahouseNotification>;
     case 'done': {
       const { move } = said.judged;
-      return <MoveFeedback title={linkTitle(move.connectionType, move.baseScore)} score={move.totalScore}>{moveBreakdown(move.baseScore, move.timeBonus, move.totalScore, move.bonusScore, move.bonusType)}</MoveFeedback>;
+      return <MoveFeedback title={linkTitle(move.connectionType, move.baseScore)} score={move.totalScore}>{moveBreakdown(move.baseScore, move.timeBonus, move.totalScore, move.bonusScore, move.bonusType, move.levelBonus)}</MoveFeedback>;
     }
   }
 }

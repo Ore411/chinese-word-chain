@@ -36,7 +36,7 @@ test('every phonetic link of a whitelisted one-character word gives 1 point plus
   ]) {
     for (const [time, timeBonus] of [[1, 0], [5, 0], [6, 1], [15, 1], [16, 2], [30, 2]]) {
       assert.deepEqual(evaluateMove(get(a), get(b), new Set(), time, 30), {
-        valid: true, connectionType: kind, baseScore: 1, bonusScore: 0, bonusType: 'none', timeBonus, totalScore: 1 + timeBonus,
+        valid: true, connectionType: kind, baseScore: 1, bonusScore: 0, bonusType: 'none', levelBonus: 0, level: 'beginner', timeBonus, totalScore: 1 + timeBonus,
       });
     }
   }
@@ -53,7 +53,7 @@ test('human and computer moves exclude copies, repeats and unrelated sounds', ()
   const pool = [...'化画水话'].map(get);
   assert.deepEqual(findValidMoves(prev, pool, used), [get('话')]);
   assert.equal(pickComputerMove(prev, pool, used), get('话'));
-  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 8);    // the same character, 6 + 2
+  assert.equal(evaluateMove(get('话'), get('话题'), used).totalScore, 6);    // the same character, 4 + 2
   assert.equal(evaluateMove(get('话'), get('花'), used).totalScore, 3);      // huà → huā, a one-character word: 1 + 2
 });
 
@@ -75,8 +75,8 @@ test('expanded single-word list uses the selected everyday readings', () => {
 test('new singles connect by sound and can lead into longer words', () => {
   const used = new Set(['中国']);
   const move = evaluateMove(get('中国'), get('锅'), used);
-  assert.equal(move.totalScore, 3);                                          // guó → guō, one-character word: 1 + 2
-  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 8);    // the same character: 6 + 2
+  assert.equal(move.totalScore, 4);                                          // guó → guō, one-character word: 1 + 2, and 锅 is Intermediate: + 1
+  assert.equal(evaluateMove(get('锅'), get('锅盖'), used).totalScore, 7);    // the same character: 4 + 2, Intermediate + 1
   assert.equal(evaluateMove(get('火锅'), get('锅'), used).reason, 'copied-character');
   used.add('锅');
   assert.equal(evaluateMove(get('中国'), get('锅'), used).reason, 'already-used');

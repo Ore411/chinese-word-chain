@@ -4,7 +4,7 @@ import KeyboardTip from '@/components/KeyboardTip';
 import { PinyinInstructions } from '@/components/PinyinNotice';
 import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import { MAX_WORD_LENGTH } from '@/lib/wordLength';
-import { pointsText, wordBonus, MAX_TIME_BONUS } from '@/lib/gameRules';
+import { pointsText, wordBonus, levelBonus, LEVEL_BONUS_POINTS, MAX_TIME_BONUS } from '@/lib/gameRules';
 import { linkCategoryById } from '@/lib/linkCategory';
 import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MOST_POINTS, SINGLE_TIME_POINTS, WORD_BONUS_TEXT } from '@/lib/howToPlay';
 import { GOAL_TEXT } from '@/lib/academy/matchDemo';
@@ -18,7 +18,8 @@ import styles from './academy.module.css';
 /** All rules, for looking something up: the short version first, then the exact rules page by page. The points and bonuses come from the rules. */
 export default function RulesReference() {
   const { onOpen } = useRoom();
-  const example = wordBonus('一举两得');
+  const example = wordBonus('天衣无缝');
+  const advanced = levelBonus('天衣无缝');
   const base = linkCategoryById('character').points;
   const single = linkCategoryById('single').points;
   const slides: Slide[] = [
@@ -33,6 +34,11 @@ export default function RulesReference() {
       <p key="goal" className={styles.formula}><b>{GOAL_TEXT}</b></p>,
       <p key="modes">Computer, Pass &amp; Play and Online all use this goal. Every player has {STARTING_LIVES} lives; the computer has unlimited lives. More than {DEFAULT_TARGET_SCORE} points win too. Whoever is out of lives cannot win any more, even with the highest score.</p>,
       <p key="solo">Solo Practice and the Academy have no goal.</p>,
+    ] },
+    { id: 'level', title: 'Word level', parts: [
+      <p key="formula"><b>Points = link + word bonus + level bonus + time bonus</b></p>,
+      <p key="level">Each word has a level. Beginner adds {LEVEL_BONUS_POINTS.beginner}, Intermediate adds {LEVEL_BONUS_POINTS.intermediate} and Advanced adds {LEVEL_BONUS_POINTS.advanced}. This applies even to a single character.</p>,
+      <p key="example">Both <span lang="zh-CN">天气</span> (weather) and <span lang="zh-CN">天才</span> (genius) start with <span lang="zh-CN">天</span>. The second word earns one more point because it is Intermediate.</p>,
     ] },
     { id: 'speed', title: 'Time bonus', parts: [
       <p key="speed">A quick answer adds points. The first half of your turn adds +{MAX_TIME_BONUS} (green), the next third +1 (gold) and the last sixth +0 (red).</p>,
@@ -76,13 +82,13 @@ export default function RulesReference() {
       <p key="same">The stone with the last character is the <b>Same Character</b> option: any word of two or more syllables that starts with it, in any reading.</p>,
     ] },
     { id: 'single', title: 'Exact: One-character Word', parts: [
-      <p key="rule">It must be on the list of everyday words and connect by sound. It is worth {pointsText(single)}, plus the time bonus ({SINGLE_TIME_POINTS.join(' / ')} points).</p>,
-      <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{single}, then +{base}, plus the time bonus.</p>,
+      <p key="rule">It must be on the list of everyday words and connect by sound. Its link earns {pointsText(single)}. A Beginner word like <span lang="zh-CN">电</span> scores {SINGLE_TIME_POINTS.join(' / ')} points on green, gold or red.</p>,
+      <p key="copy">Copying the last character is never allowed. For example <span lang="zh-CN">森林 → 您 → 您好</span> (lín → nín) earns +{single}, then +{base}, before level and time bonuses.</p>,
     ] },
     { id: 'bonus', title: 'Exact: word bonus', parts: [
-      <p key="rule">Only the highest bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no bonus.</p>,
-      <p key="words"><span lang="zh-CN">公共汽车</span> earns +{wordBonus('公共汽车').points}. <span lang="zh-CN">一举两得</span> earns +{example.points}.</p>,
-      <p key="sum">Link, word bonus and time bonus are added up. For example, <span lang="zh-CN">第一 → 一举两得</span> earns {base} + {example.points} + {MAX_TIME_BONUS} = {base + example.points + MAX_TIME_BONUS} in the first half of the turn. The most a move can earn is {MOST_POINTS} points.</p>,
+      <p key="rule">Only the highest word bonus counts. {WORD_BONUS_TEXT.length}, {WORD_BONUS_TEXT.chengyu} (an idiom from our checked list), {WORD_BONUS_TEXT.long}. One or two characters earn no length bonus.</p>,
+      <p key="words"><span lang="zh-CN">公共汽车</span> earns +{wordBonus('公共汽车').points}. <span lang="zh-CN">一举两得</span> earns +{wordBonus('一举两得').points}. <span lang="zh-CN">国家图书馆</span> earns +{wordBonus('国家图书馆').points}.</p>,
+      <p key="sum"><span lang="zh-CN">今天 → 天衣无缝</span> in the first half of the turn earns {base} for the link, {example.points} for the Chengyu, {advanced.points} for Advanced and {MAX_TIME_BONUS} for speed. That’s the maximum of {MOST_POINTS} points.</p>,
     ] },
   ];
   return <RememberedDeck id="rules" name="All rules" slides={slides} onBack={() => onOpen('menu')} onFinish={() => onOpen('menu')} />;

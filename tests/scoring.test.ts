@@ -35,25 +35,25 @@ const link = (last: string, first: string) => scoreConnection(word('甲乙', `x1
 
 // ── The tiers with the examples of the rules ──────────────────────────────────
 
-test('6 points: the same character, whatever its reading (音乐 → 乐器, 快乐 → 乐器)', () => {
-  assert.deepEqual(connect('音乐', '乐器'), { type: 'sameCharacter', points: 6 });   // yuè → yuè
-  assert.deepEqual(connect('快乐', '乐器'), { type: 'sameCharacter', points: 6 });   // lè → yuè: the character counts, not the reading
-  assert.deepEqual(connect('女儿', '儿子'), { type: 'sameCharacter', points: 6 });
-  assert.deepEqual(connect('荒谬', '谬论'), { type: 'sameCharacter', points: 6 });
-  assert.deepEqual(connect('荒谬', '谬误'), { type: 'sameCharacter', points: 6 });
+test('4 points: the same character, whatever its reading (音乐 → 乐器, 快乐 → 乐器)', () => {
+  assert.deepEqual(connect('音乐', '乐器'), { type: 'sameCharacter', points: 4 });   // yuè → yuè
+  assert.deepEqual(connect('快乐', '乐器'), { type: 'sameCharacter', points: 4 });   // lè → yuè: the character counts, not the reading
+  assert.deepEqual(connect('女儿', '儿子'), { type: 'sameCharacter', points: 4 });
+  assert.deepEqual(connect('荒谬', '谬论'), { type: 'sameCharacter', points: 4 });
+  assert.deepEqual(connect('荒谬', '谬误'), { type: 'sameCharacter', points: 4 });
 });
 
-test('5 points: the same syllable without the tone (森林 → 临时, 女儿 → 耳机)', () => {
-  assert.deepEqual(connect('森林', '临时'), { type: 'samePronunciation', points: 5 });   // lín → lín
-  assert.deepEqual(connect('女儿', '耳机'), { type: 'differentTone', points: 5 });       // ér → ěr
+test('3 points: the same syllable without the tone (森林 → 临时, 女儿 → 耳机)', () => {
+  assert.deepEqual(connect('森林', '临时'), { type: 'samePronunciation', points: 3 });   // lín → lín
+  assert.deepEqual(connect('女儿', '耳机'), { type: 'differentTone', points: 3 });       // ér → ěr
   assert.equal(CONNECTION_POINTS.samePronunciation, CONNECTION_POINTS.differentTone);
 });
 
-test('4 points: the same group with the same or a directly similar final (森林 → 您好 · 灵活, 周末 → 我们, 使用 → 工作)', () => {
-  assert.deepEqual(connect('森林', '您好'), { type: 'relatedInitial', points: 4 });   // l → n (Tongue Tip), in → in
-  assert.deepEqual(connect('森林', '灵活'), { type: 'relatedInitial', points: 4 });   // in → ing
-  assert.deepEqual(connect('周末', '我们'), { type: 'relatedInitial', points: 4 });   // m → w (Labial), o → uo
-  assert.deepEqual(connect('使用', '工作'), { type: 'relatedInitial', points: 4 });   // y → g (Tongue Body), iong → ong
+test('2 points: the same group with the same or a directly similar final (森林 → 您好 · 灵活, 周末 → 我们, 使用 → 工作)', () => {
+  assert.deepEqual(connect('森林', '您好'), { type: 'relatedInitial', points: 2 });   // l → n (Tongue Tip), in → in
+  assert.deepEqual(connect('森林', '灵活'), { type: 'relatedInitial', points: 2 });   // in → ing
+  assert.deepEqual(connect('周末', '我们'), { type: 'relatedInitial', points: 2 });   // m → w (Labial), o → uo
+  assert.deepEqual(connect('使用', '工作'), { type: 'relatedInitial', points: 2 });   // y → g (Tongue Body), iong → ong
 });
 
 test('1 point: a whitelisted one-character word whose sound connects (森林 → 您); 林 is not on the list: 0', () => {
@@ -69,17 +69,17 @@ test('0 points: the wrong group (森林 → 民族, 广播 → 国家) or a lone
   assert.deepEqual(connect('女儿', '医院'), { type: 'invalid', points: 0 });   // er has no initial, yi is written with y
 });
 
-test('neutral 么 me also links to bo po mo fo wo for 4 points: 什么 → 模型, 怎么 → 播放, 为什么 → 破坏, 那么 → 我们', () => {
+test('neutral 么 me also links to bo po mo fo wo for 2 points: 什么 → 模型, 怎么 → 播放, 为什么 → 破坏, 那么 → 我们', () => {
   for (const [a, b] of [['什么', '模型'], ['怎么', '播放'], ['为什么', '破坏'], ['那么', '我们']]) {
-    assert.deepEqual(connect(a, b), { type: 'relatedInitial', points: 4 }, `${a} → ${b}`);
+    assert.deepEqual(connect(a, b), { type: 'relatedInitial', points: 2 }, `${a} → ${b}`);
   }
 });
 
-test('the base points of the rules sheet, with the dictionary: 6 6 5 4 4 0 1 0 · 4 4 0 · 4 4 4 4 · 6 5 0', () => {
+test('the base points of the rules sheet, with the dictionary: 4 4 3 2 2 0 1 0 · 2 2 0 · 2 2 2 2 · 4 3 0', () => {
   const sheet: [string, string, number][] = [
-    ['音乐', '乐器', 6], ['快乐', '乐器', 6], ['森林', '临时', 5], ['森林', '您好', 4], ['森林', '灵活', 4], ['森林', '民族', 0], ['森林', '您', 1], ['森林', '林', 0],
-    ['周末', '我们', 4], ['使用', '工作', 4], ['广播', '国家', 0], ['什么', '模型', 4], ['怎么', '播放', 4], ['为什么', '破坏', 4], ['那么', '我们', 4],
-    ['女儿', '儿子', 6], ['女儿', '耳机', 5], ['女儿', '医院', 0],
+    ['音乐', '乐器', 4], ['快乐', '乐器', 4], ['森林', '临时', 3], ['森林', '您好', 2], ['森林', '灵活', 2], ['森林', '民族', 0], ['森林', '您', 1], ['森林', '林', 0],
+    ['周末', '我们', 2], ['使用', '工作', 2], ['广播', '国家', 0], ['什么', '模型', 2], ['怎么', '播放', 2], ['为什么', '破坏', 2], ['那么', '我们', 2],
+    ['女儿', '儿子', 4], ['女儿', '耳机', 3], ['女儿', '医院', 0],
   ];
   for (const [a, b, points] of sheet) {
     const next = dictionary.get(b) ?? word(b, 'lin2');   // 林 is not in the dictionary: a made-up one-character entry, which the rules refuse
@@ -87,35 +87,35 @@ test('the base points of the rules sheet, with the dictionary: 6 6 5 4 4 0 1 0 �
   }
 });
 
-test('荒谬 → 谬论 and 谬误 are valid moves, a link of 6 points', () => {
+test('荒谬 → 谬论 and 谬误 are valid moves, a link of 4 points', () => {
   for (const w of ['谬论', '谬误']) {
     const r = evaluateMove(real('荒谬'), real(w), new Set(['荒谬']), 30, 30);
-    assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.totalScore], [true, 'sameCharacter', 6, 8], w);
+    assert.deepEqual([r.valid, r.connectionType, r.baseScore, r.levelBonus, r.totalScore], [true, 'sameCharacter', 4, 2, 8], w);
   }
 });
 
 // ── Only the highest tier, no length bonus ─────────────────────────────────────
 
-test('only the highest tier counts: the same character is 6, never 6 + 5 for the sound as well', () => {
-  assert.equal(scoreConnection(word('中国', 'zhong1 guo2'), word('国家', 'guo2 jia1')).points, 6);
-  assert.equal(connect('时间', '坚强').points, 5);
+test('only the highest tier counts: the same character is 4, never 4 + 3 for the sound as well', () => {
+  assert.equal(scoreConnection(word('中国', 'zhong1 guo2'), word('国家', 'guo2 jia1')).points, 4);
+  assert.equal(connect('时间', '坚强').points, 3);
 });
 
-test('the same character scores 6 even when the two words read it differently, and for words of every length', () => {
-  assert.equal(scoreConnection(word('银行', 'yin2 hang2'), word('行走', 'xing2 zou3')).points, 6);
-  for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) assert.equal(connect('中国', next).points, 6, next);
+test('the same character scores 4 even when the two words read it differently, and for words of every length', () => {
+  assert.equal(scoreConnection(word('银行', 'yin2 hang2'), word('行走', 'xing2 zou3')).points, 4);
+  for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) assert.equal(connect('中国', next).points, 4, next);
 });
 
 test('the length of the new word never changes the link points (2 to 6 syllables); the word bonus is a separate part of the result (GAME-11)', () => {
   for (const next of ['国家', '国务院', '国泰民安', '国家图书馆', '国内生产总值']) {
     const r = evaluateMove(real('中国'), real(next), new Set(), 30, 30);
-    assert.deepEqual([r.baseScore, r.timeBonus], [6, 2], next);
-    assert.equal(r.totalScore, 6 + r.bonusScore + 2, next);
+    assert.deepEqual([r.baseScore, r.timeBonus], [4, 2], next);
+    assert.equal(r.totalScore, 4 + r.bonusScore + r.levelBonus + 2, next);
     assert.ok(!('lengthBonus' in r));
   }
   assert.deepEqual(['森林→临时', '森林→临时关系'].length, 2);
-  assert.equal(scoreConnection(real('森林'), word('临时抱佛脚', 'lin2 shi2 bao4 fo2 jiao3')).points, 5);
-  assert.equal(scoreConnection(real('森林'), word('您好吗朋友们', 'nin2 hao3 ma5 peng2 you3 men5')).points, 4);
+  assert.equal(scoreConnection(real('森林'), word('临时抱佛脚', 'lin2 shi2 bao4 fo2 jiao3')).points, 3);
+  assert.equal(scoreConnection(real('森林'), word('您好吗朋友们', 'nin2 hao3 ma5 peng2 you3 men5')).points, 2);
 });
 
 test('a copy of the last character as a one-character word is invalid, as a longer word it is the best link', () => {
@@ -133,15 +133,15 @@ test('the four groups are exactly Labial b p m f w · Tongue Tip d t n l z c s �
 });
 
 test('inside a group any two initials connect when the final matches; across groups nothing connects', () => {
-  assert.equal(link('bu1', 'wu4').points, 4);         // Labial: b / w
-  assert.equal(link('fa1', 'ma4').points, 4);
-  assert.equal(link('za1', 'da4').points, 4);         // Tongue Tip: z / d (d t n l z c s)
-  assert.equal(link('sha1', 'cha4').points, 4);       // Retroflex: sh / ch (zh ch sh r)
+  assert.equal(link('bu1', 'wu4').points, 2);         // Labial: b / w
+  assert.equal(link('fa1', 'ma4').points, 2);
+  assert.equal(link('za1', 'da4').points, 2);         // Tongue Tip: z / d (d t n l z c s)
+  assert.equal(link('sha1', 'cha4').points, 2);       // Retroflex: sh / ch (zh ch sh r)
   assert.equal(link('zha1', 'da4').points, 0);        // Retroflex against Tongue Tip: two groups, no bridge
   assert.equal(link('sha1', 'za4').points, 0);
   assert.equal(link('ga1', 'xia4').points, 0);        // different final (a / ia)
-  assert.equal(link('gu1', 'ku4').points, 4);         // Tongue Body: g / k
-  assert.equal(link('yi1', 'ji4').points, 4);         // y with j q x g k h
+  assert.equal(link('gu1', 'ku4').points, 2);         // Tongue Body: g / k
+  assert.equal(link('yi1', 'ji4').points, 2);         // y with j q x g k h
   assert.equal(link('yue4', 'hue4').points, 0);       // no such syllable but the rule: üe is not ue
   assert.equal(link('bu1', 'gu4').points, 0);         // Labial b against Tongue Body g
   assert.equal(link('da1', 'ba4').points, 0);         // Tongue Tip d against Labial b
@@ -151,8 +151,8 @@ test('inside a group any two initials connect when the final matches; across gro
 test('y and w are written as initials but stay separate: the same syllable needs the same letters (yue → yue 5, yue → jue 4)', () => {
   assert.equal(link('yue4', 'yue2').type, 'differentTone');
   assert.equal(link('yue4', 'jue2').type, 'relatedInitial');
-  assert.equal(link('yue4', 'xue2').points, 4);
-  assert.equal(link('wu3', 'wu4').points, 5);
+  assert.equal(link('yue4', 'xue2').points, 2);
+  assert.equal(link('wu3', 'wu4').points, 3);
   assert.equal(link('wu3', 'bu4').type, 'relatedInitial');   // w joins the labials
   assert.equal(link('wu3', 'gu4').points, 0);                // not the g k h of the other group
   assert.equal(link('yue4', 'lüe4').points, 0);              // l is Tongue Tip
@@ -168,8 +168,8 @@ test('the directly similar finals link both ways: an–ang en–eng in–ing ian
     const p = parseSyllable(a)!, q = parseSyllable(b)!;
     assert.ok(compatible(p, q, ''), `${a} → ${b}`);
     assert.ok(compatible(q, p, ''), `${b} → ${a} (reverse)`);
-    assert.equal(link(a, b).points, 4, `${a} → ${b}`);
-    assert.equal(link(b, a).points, 4, `${b} → ${a}`);
+    assert.equal(link(a, b).points, 2, `${a} → ${b}`);
+    assert.equal(link(b, a).points, 2, `${b} → ${a}`);
   }
 });
 
@@ -189,9 +189,9 @@ test('the pairs are not chained and nothing else is similar: an–eng, e–o, ai
 });
 
 test('syllables without an initial (a, an, e, er, o …) are special: they only link to each other', () => {
-  assert.equal(link('an1', 'ang4').points, 4);
-  assert.equal(link('an1', 'an4').points, 5);
-  assert.equal(link('en1', 'eng2').points, 4);
+  assert.equal(link('an1', 'ang4').points, 2);
+  assert.equal(link('an1', 'an4').points, 3);
+  assert.equal(link('en1', 'eng2').points, 2);
   assert.equal(link('an1', 'ban4').points, 0);     // not even the same final with an initial
   assert.equal(link('an1', 'yan4').points, 0);     // yan is ian
   assert.equal(link('ban1', 'an4').points, 0);
@@ -199,11 +199,11 @@ test('syllables without an initial (a, an, e, er, o …) are special: they only 
   assert.equal(link('a5', 'a1').type, 'differentTone');
 });
 
-test('the neutral 么 me: only that character, only as the neutral tone, only to the labial o syllables, only for 4 points', () => {
+test('the neutral 么 me: only that character, only as the neutral tone, only to the labial o syllables, only for 2 points', () => {
   const me = (char: string, pinyin: string) => word(`什${char}`, `shen2 ${pinyin}`);
   const to = (pinyin: string) => word('丙丁', `${pinyin} x1`);
   for (const syl of ['bo1', 'po2', 'mo3', 'fo2', 'wo3']) {
-    assert.deepEqual(scoreConnection(me('么', 'me5'), to(syl)), { type: 'relatedInitial', points: 4 }, syl);
+    assert.deepEqual(scoreConnection(me('么', 'me5'), to(syl)), { type: 'relatedInitial', points: 2 }, syl);
   }
   for (const syl of ['du1', 'duo1', 'guo2', 'ge1', 'ba1', 'mei2', 'ma1', 'yo1', 'o2']) {
     assert.equal(scoreConnection(me('么', 'me5'), to(syl)).type, 'invalid', `么 → ${syl}`);
@@ -238,27 +238,27 @@ test('iu = iou, ui = uei, un = uen, and jqx + u is ü', () => {
   assert.equal(link('dui4', 'wei4').points, 0);                 // d (Tongue Tip) against w (Labial), the finals are both uei
   assert.equal(link('gui4', 'wei4').points, 0);                 // Tongue Body against Labial
   assert.equal(link('bei4', 'wei4').points, 0);                 // b / w are one group, but uei is not ei
-  assert.equal(link('gun4', 'hun4').points, 4);                 // un = uen
-  assert.equal(link('jun4', 'yun4').points, 4);                 // jqx + un is ün
-  assert.equal(link('ju4', 'xu4').points, 4);                   // ü
+  assert.equal(link('gun4', 'hun4').points, 2);                 // un = uen
+  assert.equal(link('jun4', 'yun4').points, 2);                 // jqx + un is ün
+  assert.equal(link('ju4', 'xu4').points, 2);                   // ü
   assert.equal(link('ju4', 'bu4').points, 0);
   assert.equal(link('ju4', 'zhu4').points, 0);                  // ü against u (and another group)
   assert.equal(link('lü4', 'lu4').points, 0);                   // ü ≠ u after l
-  assert.equal(link('lu:4', 'nü4').points, 4);                  // u: = ü
+  assert.equal(link('lu:4', 'nü4').points, 2);                  // u: = ü
   assert.equal(link('wen1', 'gun4').points, 0);                 // uen in two groups
-  assert.equal(link('hun1', 'gun4').points, 4);
+  assert.equal(link('hun1', 'gun4').points, 2);
 });
 
 test('the apical vowel of shi is not the vowel of bi, yi and li', () => {
   assert.equal(link('shi4', 'bi3').points, 0);
   assert.equal(link('shi4', 'li3').points, 0);                  // another group, and the final -i against i
   assert.equal(link('shi4', 'zi3').points, 0);                  // both -i, but Retroflex and Tongue Tip are two groups
-  assert.equal(link('shi4', 'chi3').points, 4);                 // both -i, Retroflex
-  assert.equal(link('zi4', 'si3').points, 4);                   // both -i, Tongue Tip
-  assert.equal(link('li3', 'di3').points, 4);                   // i with i, Tongue Tip
+  assert.equal(link('shi4', 'chi3').points, 2);                 // both -i, Retroflex
+  assert.equal(link('zi4', 'si3').points, 2);                   // both -i, Tongue Tip
+  assert.equal(link('li3', 'di3').points, 2);                   // i with i, Tongue Tip
   assert.equal(link('shi4', 'shi1').type, 'differentTone');
-  assert.equal(link('li3', 'ni3').points, 4);
-  assert.equal(link('yi1', 'ji3').points, 4);
+  assert.equal(link('li3', 'ni3').points, 2);
+  assert.equal(link('yi1', 'ji3').points, 2);
 });
 
 test('an erhua r is not a syllable of its own: 一下儿 ends in xià, and the r never counts as er', () => {
@@ -268,14 +268,14 @@ test('an erhua r is not a syllable of its own: 一下儿 ends in xià, and the r
   assert.equal(scoreConnection(yixiar, word('下午', 'xia4 wu3')).type, 'samePronunciation');
   assert.equal(scoreConnection(yixiar, word('儿子', 'er2 zi5')).type, 'sameCharacter');   // the character 儿 is still the character 儿
   assert.equal(scoreConnection(word('一下', 'yi1 xia4'), word('耳机', 'er3 ji1')).type, 'invalid');
-  assert.equal(scoreConnection(real('女儿'), real('耳机')).points, 5);                   // a real er stays er
+  assert.equal(scoreConnection(real('女儿'), real('耳机')).points, 3);                   // a real er stays er
 });
 
 test('yo is excluded: nothing links to or from a yo syllable except the same character', () => {
   assert.equal(link('yo1', 'yo1').points, 0);
   assert.equal(link('bo1', 'yo1').points, 0);
   assert.equal(link('yu1', 'yo1').points, 0);
-  assert.equal(scoreConnection(word('甲哟', 'jia3 yo1'), word('哟哟', 'yo1 yo1')).points, 6);
+  assert.equal(scoreConnection(word('甲哟', 'jia3 yo1'), word('哟哟', 'yo1 yo1')).points, 4);
 });
 
 // ── Polyphonic characters use the reading inside their word ───────────────────
@@ -307,7 +307,7 @@ const GROUPS = [['b', 'p', 'm', 'f', 'w'], ['d', 't', 'n', 'l', 'z', 'c', 's'], 
 const PAIRS = new Set(['an|ang', 'ang|an', 'en|eng', 'eng|en', 'in|ing', 'ing|in', 'ian|iang', 'iang|ian', 'uan|uang', 'uang|uan', 'uen|ueng', 'ueng|uen', 'o|uo', 'uo|o', 'iong|ong', 'ong|iong']);
 const groupOf = (key: string) => GROUPS.findIndex(g => g.includes(key));   // -1 for no initial
 
-test('every pair of syllables of the dictionary scores exactly as the specification says (5, 4 or nothing)', () => {
+test('every pair of syllables of the dictionary scores exactly as the specification says (3, 2 or nothing)', () => {
   const syllables = SYLLABLES.filter(s => parseSyllable(s + '1'));
   assert.ok(syllables.length > 390);
   let pairs = 0, samePinyin = 0, similarSound = 0;
@@ -316,10 +316,10 @@ test('every pair of syllables of the dictionary scores exactly as the specificat
     const ka = initialKey(sa), kb = initialKey(sb);
     const same = ka === kb && sa.final === sb.final;
     const similar = groupOf(ka) === groupOf(kb) && (sa.final === sb.final || PAIRS.has(`${sa.final}|${sb.final}`));
-    const expected = same ? 5 : similar ? 4 : 0;
+    const expected = same ? 3 : similar ? 2 : 0;
     const got = scoreConnection(word('甲乙', `x1 ${a}1`), word('丙丁', `${b}2 x1`)).points;
     assert.equal(got, expected, `${a} → ${b}`);
-    pairs++; if (expected === 5) samePinyin++; if (expected === 4) similarSound++;
+    pairs++; if (expected === 3) samePinyin++; if (expected === 2) similarSound++;
   }
   assert.ok(pairs > 150000 && samePinyin === syllables.length && similarSound === 1796, `${pairs} ${samePinyin} ${similarSound}`);   // the four groups
 });
@@ -348,14 +348,14 @@ test('an invalid connection is rejected with no score', () => {
   assert.equal(result.totalScore, 0);
 });
 
-test('the total is the best link plus the time bonus, at every second: 6 + 2 = 8 at most without a word bonus', () => {
+test('the total is the best link, the level and the time bonus, at every second', () => {
   for (const turn of [15, 30, 60]) for (let left = 1; left <= turn; left++) {
     const time = calcTimeBonus(left, turn);
-    for (const [a, b, link] of [['中国', '国家', 6], ['森林', '临时', 5], ['森林', '您好', 4], ['森林', '您', 1]] as const) {
-      assert.equal(evaluateMove(real(a), real(b), new Set(), left, turn).totalScore, link + time, `${a} → ${b} ${left}/${turn}`);
+    for (const [a, b, link, level] of [['中国', '国家', 4, 0], ['森林', '临时', 3, 1], ['森林', '您好', 2, 0], ['森林', '您', 1, 0]] as const) {
+      assert.equal(evaluateMove(real(a), real(b), new Set(), left, turn).totalScore, link + level + time, `${a} → ${b} ${left}/${turn}`);
     }
   }
-  assert.deepEqual([30, 16, 15, 6, 5, 1].map(t => evaluateMove(real('中国'), real('国家'), new Set(), t, 30).totalScore), [8, 8, 7, 7, 6, 6]);
+  assert.deepEqual([30, 16, 15, 6, 5, 1].map(t => evaluateMove(real('中国'), real('国家'), new Set(), t, 30).totalScore), [6, 6, 5, 5, 4, 4]);
   assert.deepEqual([30, 16, 15, 6, 5, 1].map(t => evaluateMove(real('森林'), real('您'), new Set(), t, 30).totalScore), [3, 3, 2, 2, 1, 1]);
 });
 

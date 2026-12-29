@@ -2,9 +2,9 @@
 // `sound.ts` turns a plan into Web Audio. Everything is tuned to the G/D sound of the existing samples, in the pentatonic scale G A B D E.
 //
 //   link 1  a soft pluck with a rising jade bell
-//   link 4  two rising plucks followed by a brighter bell
-//   link 5  the guzheng chord (correct-chord.mp3: G/D)
-//   link 6  a bright rising arpeggio with the chord and a fine, short bianzhong bell
+//   link 2  two rising plucks followed by a brighter bell
+//   link 3  the guzheng chord (correct-chord.mp3: G/D)
+//   link 4  a bright rising arpeggio with the chord and a fine, short bianzhong bell
 //   time +1 a warmer fullness (an octave below), +2 that and a bright accent
 //   Chengyu a short, quick pipa-like run and tremolo (synthesised)
 //   9+ points in all (10 is the most): a short festive finale of bell tones
@@ -13,7 +13,7 @@
 import { CONNECTION_POINTS } from './gameRules';
 
 export interface RewardInfo {
-  /** The link points: 1 for a one-character word, 4 similar sound, 5 same pinyin, 6 same character */
+  /** The link points: 1 for a one-character word, 2 similar sound, 3 same pinyin, 4 same character */
   baseScore: number;
   /** 0, 1 or 2 points for the time */
   timeBonus: number;

@@ -21,7 +21,7 @@ new Function('exports', 'require', compiled.outputText)(worker, (name: string) =
 // The generated TSV is absent on a clean checkout. Use the same five columns
 // and real entries for the start, legal replies and a possible continuation.
 const dictionary = (JSON.parse(readFileSync('public/dictionary.json', 'utf8')) as WordEntry[])
-  .filter(w => ['今天', '天气', '甜点', '电脑', '气球', '点心', '学生', '生日'].includes(w.simplified))
+  .filter(w => ['今天', '天气', '甜点', '电脑', '气球', '点心', '学生', '生日', '天崩地裂'].includes(w.simplified))
   .map(w => [w.simplified, w.pinyin, w.english, w.isChengyu ? 1 : '', w.hskLevel ?? ''].join('\t'))
   .join('\n');
 
@@ -64,7 +64,7 @@ async function fixture(count = 2, quick = false) {
   return { room, clients, restart, state };
 }
 
-for (const [start, word, finish] of [[94, '天气', 100], [96, '天气', 102], [96, '甜点', 101]] as const) {
+for (const [start, word, finish] of [[96, '天气', 100], [98, '天气', 102], [98, '甜点', 101], [92, '天崩地裂', 100]] as const) {
   test('worker awards exactly one win at ' + start + ' → ' + finish + ', including after reconnect', async () => {
     const { room, clients, restart, state } = await fixture();
     state.players[0].score = start;
@@ -179,13 +179,14 @@ for (const seat of [0, 1]) {
     assert.deepEqual(state.quick.wins, [0, 0]);
     assert.ok(!JSON.stringify(a.last).includes('client0'));
 
-    state.players[seat].score = 92;
+    state.players[seat].score = 94;
     const play = (i: number) => room.handlePlay(clients[i], '天气', state.turnId);
     await play(seat);
     assert.equal(state.status, 'game-over');
     assert.equal(state.players[seat].score, 100);
     assert.equal(state.chain[1].timeBonus, 2);
-    assert.equal(state.chain[1].score, 8);
+    assert.equal(state.chain[1].score, 6);
+    assert.deepEqual([state.chain[1].baseScore, state.chain[1].levelBonus, state.chain[1].level], [4, 0, 'beginner']);
     await play(1 - seat);
     assert.equal(state.chain.length, 2);
     assert.equal(state.quick.wins[seat], 1);
@@ -236,10 +237,22 @@ for (const seat of [0, 1]) {
   });
 }
 
+test('the Worker scores the level of the word and sends every part of the score', async () => {
+  const { room, clients, state } = await fixture();
+  await room.handlePlay(clients[0], '天崩地裂', state.turnId);
+  room.stopTimer();
+  // an Advanced Chengyu on the same character, in the last seconds: 4 + 2 + 2 + 0
+  const move = clients[1].last.state as unknown as { chain: Record<string, unknown>[] };
+  const { baseScore, bonusScore, bonusType, levelBonus, level, timeBonus, score } = move.chain[1];
+  assert.deepEqual({ baseScore, bonusScore, bonusType, levelBonus, level, timeBonus, score },
+    { baseScore: 4, bonusScore: 2, bonusType: 'chengyu', levelBonus: 2, level: 'advanced', timeBonus: 0, score: 8 });
+  assert.equal(state.players[0].score, 8);
+});
+
 test('a private table keeps its host lobby and rotates the previous opener for a rematch', async () => {
   const {room, state, clients} = await fixture();
   const former = state.starterId;
-  state.players[0].score = 95;
+  state.players[0].score = 96;
   await room.handlePlay(clients[0], '天气', state.turnId);
   await room.handleRematch(clients[0]);
   assert.equal(state.status, 'waiting');

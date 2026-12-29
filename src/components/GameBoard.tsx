@@ -20,7 +20,7 @@ function FeedbackBanner({ result, actor, retry }: { result: MoveResult; actor: s
   if (result.valid) {
     return (
       <MoveFeedback title={`${actor}${linkTitle(result.connectionType, result.baseScore)}`} score={result.totalScore}>
-        {moveBreakdown(result.baseScore, result.timeBonus, result.totalScore, result.bonusScore, result.bonusType)}
+        {moveBreakdown(result.baseScore, result.timeBonus, result.totalScore, result.bonusScore, result.bonusType, result.levelBonus)}
       </MoveFeedback>
     );
   }
@@ -165,7 +165,7 @@ export default function GameBoard({
   const sound = lastMoveResult && !lastMoveResult.valid ? continuationHint(tile.pinyin, tile.lastChar)?.syllable : null;
   const retry = 'Start a word of two or more characters with ' + tile.lastChar + (sound ? ' or the sound ' + sound + ' in any tone.' : '.');
   const notice = currentWord.newChain && !(lastMoveResult && !lastMoveResult.valid)
-    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${linkTitle(ownMove.connectionType, ownMove.baseScore)}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.timeBonus, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType), points: ownMove.totalScore }} />
+    ? <NewChainNotice key={chain.length} reason={currentWord.newChain} scored={ownMove && { label: `${actor}${linkTitle(ownMove.connectionType, ownMove.baseScore)}`, breakdown: moveBreakdown(ownMove.baseScore, ownMove.timeBonus, ownMove.totalScore, ownMove.bonusScore, ownMove.bonusType, ownMove.levelBonus), points: ownMove.totalScore }} />
     : lastMoveResult && <FeedbackBanner key={feedbackKey} result={lastMoveResult} actor={actor} retry={retry} />;
 
   const seats = (mode === 'solo' ? [0] as const : [0, 1] as const).map(p => ({

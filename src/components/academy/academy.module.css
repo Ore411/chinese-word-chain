@@ -91,7 +91,7 @@ button.word:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offs
 .speeds { display: grid; width: min(100%, 26rem); gap: var(--tea-space-3); margin: 0 auto; padding: 0; list-style: none; }
 .speeds li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--tea-space-1) var(--tea-space-3); }
 .speeds li > :last-child { grid-column: 1 / -1; }
-.sum { width: min(100%, 26rem); margin: var(--tea-space-2) auto 0; font-variant-numeric: tabular-nums; }
+.sum { width: min(calc(100% - 2 * var(--tea-space-2)), 26rem); margin: var(--tea-space-2) auto 0; font-variant-numeric: tabular-nums; }
 .sum > div { display: flex; justify-content: space-between; gap: var(--tea-space-3); padding-block: 2px; }
 .sum dd { margin: 0; font-weight: var(--tea-weight-bold); }
 .sum .total { border-top: 2px solid var(--tea-ink); font-size: var(--tea-text-xl); font-weight: var(--tea-weight-black); }

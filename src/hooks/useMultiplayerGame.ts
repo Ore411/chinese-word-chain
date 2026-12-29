@@ -4,7 +4,8 @@ import { useState, useCallback, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
 import { playSound, playMoveReward, playCountdownTick, playTimeoutGong, ringGameStart } from '@/lib/sound';
 import { clockSnapshotOf, onlineClockCue, type ClockSnapshot, type HeardCue } from '@/lib/countdownSound';
-import { linkPoints, type ConnectionType } from '@/lib/gameRules';
+import type { DifficultyGroup } from '@/lib/difficulty';
+import { playedLinkPoints } from '@/lib/linkCategory';
 import type { QuickSeries, RematchAction } from '@/lib/quickMatch';
 import { judgeState, snapshotOf, type PendingInput, type RejectionSnapshot } from '@/lib/ownRejection';
 
@@ -29,6 +30,10 @@ export interface ChainEntry {
   /** The word bonus inside `score` (GAME-11); missing on moves of a room that began before it: 0 */
   bonusScore?: number;
   bonusType?: 'none' | 'length' | 'chengyu' | 'long';
+  /** The link points, the level bonus (both inside `score`) and the level of the word (GAME-22); missing on older moves */
+  baseScore?: number;
+  levelBonus?: number;
+  level?: DifficultyGroup | null;
   /** Only on a starting word the server chose after the first one: why the chain was replaced (a New Chain) */
   newChain?: 'dead-end' | 'all-failed';
 }
@@ -136,7 +141,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
           const added = chain.slice(prevChainLenRef.current);
           // one reward, for the newest word of ours that the table confirmed, by what the server scored it with
           const own = added.filter(e => e.playedBy !== 'start' && e.playerIndex === msg.you).at(-1);
-          if (own && own.timeBonus !== undefined) playMoveReward({ baseScore: linkPoints(own.connectionType as ConnectionType, own.word.wordLength), timeBonus: own.timeBonus, bonusType: own.bonusType, totalScore: own.score });
+          if (own && own.timeBonus !== undefined) playMoveReward({ baseScore: playedLinkPoints(own), timeBonus: own.timeBonus, bonusType: own.bonusType, totalScore: own.score });
         }
         prevChainLenRef.current = chain.length;
         // A word of ours that the server refused: the gong plays once, for the state that answers it (the refusal reaches everybody in the table state)

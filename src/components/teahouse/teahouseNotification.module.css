@@ -24,6 +24,9 @@
 .compact .title { font-size: var(--tea-text-md); }
 .compact .detail { margin-top: 0; font-size: var(--tea-text-xs); line-height: var(--tea-leading-tight); }
 
+/* Keep longer score calculations legible when a level bonus makes them wrap. */
+.compact.success .detail { text-wrap: balance; }
+
 @container game (min-width: 1100px) {
   .compact.success .detail { font-size: var(--tea-text-sm); color: var(--tea-gold-300); }
 }

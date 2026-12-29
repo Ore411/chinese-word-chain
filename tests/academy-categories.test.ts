@@ -25,17 +25,17 @@ const play = (prev: string, next: string) => evaluateMove(must(prev), must(next)
 const files = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; });
 
 test('exactly four names; the base points decide, whatever the engine calls the link inside', () => {
-  assert.deepEqual(LINK_CATEGORIES.map(c => `${c.name} +${c.points}`), ['Same Character +6', 'Same Pinyin +5', 'Similar Sound +4', 'One-character Word +1']);
+  assert.deepEqual(LINK_CATEGORIES.map(c => `${c.name} +${c.points}`), ['Same Character +4', 'Same Pinyin +3', 'Similar Sound +2', 'One-character Word +1']);
   assert.equal(LINK_CATEGORIES[1].note, "Tones don't matter.");
-  assert.equal(linkTitle('sameCharacter', 6), 'Same Character +6');
-  assert.equal(linkTitle('samePronunciation', 5), 'Same Pinyin +5');
-  assert.equal(linkTitle('differentTone', 5), 'Same Pinyin +5');
-  assert.equal(linkTitle('relatedInitial', 4), 'Similar Sound +4');
+  assert.equal(linkTitle('sameCharacter', 4), 'Same Character +4');
+  assert.equal(linkTitle('samePronunciation', 3), 'Same Pinyin +3');
+  assert.equal(linkTitle('differentTone', 3), 'Same Pinyin +3');
+  assert.equal(linkTitle('relatedInitial', 2), 'Similar Sound +2');
   for (const type of ['samePronunciation', 'differentTone', 'relatedInitial'] as ConnectionType[]) {
     assert.equal(linkTitle(type, 1), 'One-character Word +1', type);
     assert.equal(playedLinkTitle(type, 1), 'One-character Word +1', type);   // online and in the review only the type and the word are known
   }
-  assert.equal(playedLinkTitle('differentTone', 2), 'Same Pinyin +5');
+  assert.equal(playedLinkTitle('differentTone', 2), 'Same Pinyin +3');
   for (const none of ['', 'invalid', 'sameFinal', 'toString', null, undefined]) { assert.equal(linkCategory(none, 5), null); assert.equal(playedLinkTitle(none, 2), ''); }
 });
 
@@ -45,15 +45,15 @@ test('no screen has names of its own: the old labels are gone and the feedback a
     const shown = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.doesNotMatch(shown, /CONNECTION_LABELS|Same (pronunciation|character\b|group|sound(?! clue))|Different tone|Related sound|Sound link|One-character word\b/, f);
   }
-  for (const f of ['GameBoard', 'MultiplayerBoard', 'SoloClue', 'academy/GuidedMatch', 'academy/IndependentPlay', 'academy/CharacterLab', 'academy/parts']) assert.match(read(`src/components/${f}.tsx`), /linkTitle\(/, f);
-  assert.match(read('src/lib/results.ts'), /playedLinkTitle\(/);
+  for (const f of ['GameBoard', 'SoloClue', 'academy/GuidedMatch', 'academy/IndependentPlay', 'academy/CharacterLab', 'academy/parts']) assert.match(read(`src/components/${f}.tsx`), /linkTitle\(/, f);
+  for (const f of ['src/components/MultiplayerBoard.tsx', 'src/lib/results.ts']) assert.match(read(f), /playedLinkTitle\(/, f);
 });
 
 /** The words of the four cards, written out by hand: what a teacher would expect to read under them */
 const CARDS: [prev: string, prevPinyin: string, prevMeaning: string, next: string, nextPinyin: string, nextMeaning: string, title: string][] = [
-  ['今天', 'jīn tiān', 'today', '天气', 'tiān qì', 'weather', 'Same Character +6'],
-  ['今天', 'jīn tiān', 'today', '甜点', 'tián diǎn', 'dessert', 'Same Pinyin +5'],
-  ['今天', 'jīn tiān', 'today', '电脑', 'diàn nǎo', 'computer', 'Similar Sound +4'],
+  ['今天', 'jīn tiān', 'today', '天气', 'tiān qì', 'weather', 'Same Character +4'],
+  ['今天', 'jīn tiān', 'today', '甜点', 'tián diǎn', 'dessert', 'Same Pinyin +3'],
+  ['今天', 'jīn tiān', 'today', '电脑', 'diàn nǎo', 'computer', 'Similar Sound +2'],
   ['今天', 'jīn tiān', 'today', '电', 'diàn', 'electricity', 'One-character Word +1'],
 ];
 
@@ -76,7 +76,7 @@ test('the cards show names, points, pinyin, meanings and what connects', async (
   const html = renderToStaticMarkup(h(LinkCards));
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
   assert.equal((html.match(/<li[ >]/g) ?? []).length, 4);
-  assert.match(text, /\+6 Same Character .*\+5 Same Pinyin Tones don't matter\. .*\+4 Similar Sound .*\+1 One-character Word/);
+  assert.match(text, /\+4 Same Character .*\+3 Same Pinyin Tones don't matter\. .*\+2 Similar Sound .*\+1 One-character Word/);
   assert.ok(html.includes('One-character Word, 1 point. One character, 1 point.'));   // never “1 points”
   assert.equal((html.match(/class="linkTile"/g) ?? []).length, 5); // one shared start and four answers
   assert.ok(html.includes('Hear 今天, jīn tiān, today'));
@@ -154,4 +154,30 @@ test('the quiz asks for each of the four names at the beginner level and has a d
   const rule = A.QUIZ.find(q => q.kind === 'rule')!;
   assert.deepEqual(A.quizOptions(rule).map(o => [o.label, o.right]), LINK_CATEGORIES.map(c => [c.name, c.id === 'similar']));
   assert.ok(A.QUIZ.filter(q => q.level === 'detailed').length >= 4);
+});
+
+test('the two Academy calculators cover 1–10 with the same starting word', () => {
+  const examples = [...A.SCORING_MOVES, ...A.BONUS_MOVES];
+  const options = new Set(examples.map(m => m.next));
+  for (const { prev } of examples) assert.equal(prev, '今天');
+  const cases = [
+    // word, seconds left, link, word, level, time, total
+    ['电', 5, 1, 0, 0, 0, 1],
+    ['电', 6, 1, 0, 0, 1, 2],
+    ['电', 16, 1, 0, 0, 2, 3],
+    ['电脑', 30, 2, 0, 0, 2, 4],
+    ['甜点', 30, 3, 0, 0, 2, 5],
+    ['天气', 30, 4, 0, 0, 2, 6],
+    ['天才', 30, 4, 0, 1, 2, 7],
+    ['天长地久', 15, 4, 2, 1, 1, 8],
+    ['天长地久', 16, 4, 2, 1, 2, 9],
+    ['天衣无缝', 16, 4, 2, 2, 2, 10],
+    ['天气预报', 16, 4, 1, 0, 2, 7],
+  ] as const;
+  for (const [word, seconds, ...expected] of cases) {
+    assert.ok(options.has(word));
+    const { move } = A.judge(A.academyWord('今天'), word, { seconds });
+    assert.equal(move.valid, true, word);
+    assert.deepEqual([move.baseScore, move.bonusScore, move.levelBonus, move.timeBonus, move.totalScore], expected, word);
+  }
 });
