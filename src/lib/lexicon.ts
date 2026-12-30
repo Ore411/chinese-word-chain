@@ -4,7 +4,7 @@ import policy from '../../public/lexicon-policy.json';
 import { SINGLE_WORDS } from './singleWords';
 import type { WordEntry } from './gameRules';
 
-export const LEXICON_VERSION = '1.2.0';
+export const LEXICON_VERSION = '1.3.0';
 const excluded = new Set<string>(policy.excluded);
 const noStart = new Set<string>(policy.noStart);
 const noComputer = new Set<string>(policy.noComputer);

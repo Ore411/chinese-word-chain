@@ -16,7 +16,7 @@ test('the packed table gives every spelling of the lexicon exactly its LANG-13 g
     }
   }
   assert.deepEqual(wrong.slice(0, 10), [], 'stale? node --import tsx scripts/build-word-levels.ts');
-  assert.equal(checked, 119423);
+  assert.equal(checked, 119428);
   // every word that can be played has a level, so none is ever scored with an arbitrary one
   const dictionary = JSON.parse(readFileSync('public/dictionary.json', 'utf8')) as { simplified: string }[];
   assert.deepEqual(dictionary.filter(w => !known.has(w.simplified)), []);

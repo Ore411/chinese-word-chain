@@ -1,5 +1,6 @@
 import { tooLong } from '../src/lib/wordLength';
 import idioms from '../data/chengyu-lexicon.json';
+import { collectionLabels } from '../src/lib/collections';
 import { modern } from './modern';
 import additions from '../lexicon/additions.json';
 import approved from '../lexicon/approved.json';
@@ -12,11 +13,12 @@ import type { WordEntry } from '../src/lib/gameRules';
 
 const verified = new Set(idioms.entries.filter(e => e.verificationStatus === 'verified').map(e => e.hanzi));
 const metadataKeys = new Set(['category', 'alternativePinyin', 'frequency', 'difficulty', 'examples',
-  'audio', 'learningSuitable', 'computer', 'start', 'hskLevel']);
+  'traditional', 'german', 'collection', 'displayPinyin', 'usage', 'audio', 'learningSuitable', 'computer', 'start', 'hskLevel']);
 
 type RecordBase = { word: string; source: string };
 type Example = { hanzi: string; pinyin: string; english: string };
 type Metadata = RecordBase & {
+  traditional?: string; german?: string; collection?: string; displayPinyin?: string; usage?: string;
   category?: string; alternativePinyin?: string[]; frequency?: number; difficulty?: string;
   examples?: Example[]; audio?: string; learningSuitable?: boolean;
   computer?: boolean; start?: boolean; hskLevel?: number | null;
@@ -81,7 +83,12 @@ export function resolveDictionary(base: WordEntry[], src: Sources = editorial) {
       keys.add(word + ':' + k);
     }
     if (row.frequency !== undefined) check(Number.isFinite(row.frequency) && row.frequency >= 0, word);
-    for (const field of [row.audio, row.category, row.difficulty]) check(field === undefined || field.trim(), word);
+    if (row.collection !== undefined) {
+      check(words.has(word) && Object.hasOwn(collectionLabels, row.collection) && !!row.category, word);
+    }
+    if (row.usage !== undefined) check(row.usage === 'slang' || row.usage === 'modern', word);
+    if (row.traditional !== undefined) check(/^\p{Script=Han}+$/u.test(row.traditional), word);
+    for (const field of [row.audio, row.category, row.difficulty, row.german]) check(field === undefined || field.trim(), word);
     if (row.alternativePinyin) check(new Set(row.alternativePinyin).size === row.alternativePinyin.length, word);
     for (const flag of [computer, start, row.learningSuitable]) check(flag === undefined || typeof flag === 'boolean', word);
     for (const p of row.alternativePinyin ?? []) reading(word, p);

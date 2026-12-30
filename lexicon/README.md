@@ -1,6 +1,6 @@
-# MandoMino Lexicon 1.0.0
+# MandoMino Lexicon 1.3.0
 
-Alle Listen sind UTF-8-JSON-Arrays. Pro Liste ein Eintrag je vereinfachtem Schlüssel. Jeder Datensatz braucht word und source mit Entscheider, Datum und Beleg. Keine Geheimnisse oder Spielernamen. Abgeleitete Wörterbuchdaten unter CC BY-SA 4.0, siehe [Quellen](../docs/lexicon/DICTIONARY_AUDIT.md).
+Die redaktionellen Wortlisten sind UTF-8-JSON-Arrays. Pro Liste ein Eintrag je vereinfachtem Schlüssel. Jeder Datensatz braucht word und source mit Entscheider, Datum und Beleg. Keine Geheimnisse oder Spielernamen. Abgeleitete Wörterbuchdaten unter CC BY-SA 4.0, siehe [Quellen](../docs/lexicon/DICTIONARY_AUDIT.md).
 
 1. Erst den [Entscheidungsmaßstab](../docs/lexicon/VOCABULARY_ACCEPTANCE_POLICY.md) und die [Prüfliste](../docs/lexicon/EDITORIAL_REVIEW.md) lesen. Ungeklärtes mit word, source und Begründung in pending-review.json eintragen. Das ändert keine Spielregeln. Nach Freigabe die offene Zeile in die passende Liste überführen und die Prüfliste fortschreiben.
 2. Bereits enthaltenes Wort in approved.json festhalten. Fehlt ein genehmigtes Wort im Import, stattdessen additions.json verwenden, etwa `{"word":"我的","pinyin":"wo3 de5","english":"mine; my","source":"Horst 2026-12-26"}`. Kein zweiter Eintrag bei einer späteren Aufnahme in die Basis. Dann auf approved umstellen und nötige Korrekturen separat übertragen.
@@ -31,3 +31,19 @@ Nach Änderungen npm run dictionary und node --import tsx scripts/lexicon/learni
 ## Acht Sammlungen · 1.2.0
 
 Seit LANG-12 gilt die zentrale Grenze in src/lib/wordLength.ts. Für vorhandene Wörter die Zuordnung in collection-tags.json ergänzen. Neue Einträge kommen mit Beispiel in collections/<id>.psv. [Quellen und Pflege](../docs/lexicon/COLLECTIONS.md).
+
+### Freigaben aus dem Lexicon Radar
+
+Der datierte Lauf unter `radar/` dokumentiert Quellen und Entscheidungen. Es gibt keinen automatischen Import. Für jede Freigabe zuerst den aktuellen CC-CEDICT-Import samt Einzeichenliste prüfen. Anschließend `approved.json` oder `additions.json` ergänzen. In `learning-data.json` verknüpft `collection` einen freigegebenen Beispielsatz mit dem bestehenden Filter. `category` enthält die genauere Bezeichnung. Die Lesung in `displayPinyin` muss einschließlich der Töne zum Spielwörterbuch passen. Die Langzeichen und die deutsche Erklärung bleiben in den Quelldaten.
+
+Die sechs Freigaben vom 30.12.2026 haben `computer: false` und `start: false`. Ihre Lernstufe steht als Gruppe ohne einzelne HSK-Stufe mit `practice: false` in `difficulty/reviews.json`. Für einen vollständigen Neuaufbau nach dem Wörterbuch die Lernprojektion, die Einstufungen und die kompakte Tabelle in dieser Reihenfolge erzeugen.
+
+```sh
+npm run dictionary
+npm run audit:dictionary
+node --import tsx scripts/lexicon/learning.ts
+node --import tsx scripts/lexicon/classify.ts
+node --import tsx scripts/build-word-levels.ts
+node --import tsx scripts/lexicon/audit-examples.ts
+node --import tsx --test tests/radar*.test.ts
+```

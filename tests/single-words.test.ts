@@ -86,7 +86,7 @@ test('the whitelist exists once: the game reads the key set of scripts/single-wo
   const { SINGLE_WORDS } = await import('../src/lib/singleWords');
   const keys = Object.keys(JSON.parse(readFileSync('scripts/single-words.json', 'utf8')));
   assert.deepEqual([...SINGLE_WORDS].sort(), [...keys].sort());
-  assert.equal(SINGLE_WORDS.size, 1120);
+  assert.equal(SINGLE_WORDS.size, 1121);
   assert.deepEqual([...SINGLE_WORDS].sort(), words.filter(w => w.wordLength === 1).map(w => w.simplified).sort());
   assert.match(readFileSync('src/lib/singleWords.ts', 'utf8'), /from '\.\.\/\.\.\/scripts\/single-words\.json'/);
   assert.match(readFileSync('party/tsconfig.json', 'utf8'), /"resolveJsonModule": true/);

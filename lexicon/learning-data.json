@@ -10,5 +10,131 @@
       }
     ],
     "source": "Horst · MandoMino Lexicon v1.0 · 2026-12-26"
+  },
+  {
+    "word": "夯爆了",
+    "traditional": "夯爆了",
+    "german": "Absolut genial! Großartig! Unglaublich gut!",
+    "category": "Internet slang · Colloquial expression",
+    "collection": "internet",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "你刚才那个发球夯爆了！",
+        "pinyin": "Nǐ gāngcái nàge fāqiú hāng bào le!",
+        "english": "That serve of yours was incredible!",
+        "sense": "absolutely amazing"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #8 · 2026-12-30",
+    "displayPinyin": "hāng bào le",
+    "usage": "slang"
+  },
+  {
+    "word": "智能经济新形态",
+    "traditional": "智能經濟新形態",
+    "german": "Eine neue Wirtschaftsform mit künstlicher Intelligenz als zentralem Antrieb.",
+    "category": "Economics · Technology · Artificial intelligence",
+    "collection": "tech",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "报告讨论了智能经济新形态。",
+        "pinyin": "Bàogào tǎolùnle zhìnéng jīngjì xīn xíngtài.",
+        "english": "The report discussed a new form of AI-driven economic activity.",
+        "sense": "a new form of AI-driven economic activity"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #33 · 2026-12-30",
+    "displayPinyin": "zhìnéng jīngjì xīn xíngtài",
+    "usage": "modern"
+  },
+  {
+    "word": "夯",
+    "traditional": "夯",
+    "german": "Hervorragend, erstklassig, extrem gut oder angesagt.",
+    "category": "Internet slang · Colloquial adjective",
+    "collection": "internet",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "这首歌真的很夯！",
+        "pinyin": "Zhè shǒu gē zhēn de hěn hāng!",
+        "english": "This song is seriously good!",
+        "sense": "incredibly good"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #9 · 2026-12-30",
+    "displayPinyin": "hāng",
+    "usage": "slang"
+  },
+  {
+    "word": "奔县游",
+    "traditional": "奔縣遊",
+    "german": "Reisen in kleinere chinesische Kreisstädte und Landkreise, abseits der bekannten touristischen Ziele.",
+    "category": "Travel · Tourism",
+    "collection": "daily",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "这个假期，奔县游很受欢迎。",
+        "pinyin": "Zhège jiàqī, bènxiànyóu hěn shòu huānyíng.",
+        "english": "Trips to smaller county towns are popular this holiday.",
+        "sense": "travel to smaller county towns"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #25 · 2026-12-30",
+    "displayPinyin": "bènxiànyóu",
+    "usage": "modern"
+  },
+  {
+    "word": "谷子经济",
+    "traditional": "谷子經濟",
+    "german": "Der Markt rund um Fanartikel aus Anime, Comics und Videospielen.",
+    "category": "Economics · Gaming · Pop culture · Fandom",
+    "collection": "work",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "谷子经济带火了不少小店。",
+        "pinyin": "Gǔzi jīngjì dàihuǒle bù shǎo xiǎodiàn.",
+        "english": "The fan merchandise boom has made quite a few small shops popular.",
+        "sense": "the fan merchandise market (谷子 comes from “goods”)"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #26 · 2026-12-30",
+    "displayPinyin": "gǔzi jīngjì",
+    "usage": "modern"
+  },
+  {
+    "word": "韬定律",
+    "traditional": "韜定律",
+    "german": "Tau-Skalierungsgesetz (τ), ein vorgeschlagenes Prinzip zur Leistungssteigerung von Chips und elektronischen Systemen durch kürzere Signallaufzeiten.",
+    "category": "Technology · Science · Semiconductors",
+    "collection": "tech",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "今天的讲座提到了韬定律。",
+        "pinyin": "Jīntiān de jiǎngzuò tídàole Tāo dìnglǜ.",
+        "english": "Today’s lecture mentioned the Tau Scaling Law.",
+        "sense": "the Tau Scaling Law (τ)"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #32 · 2026-12-30",
+    "displayPinyin": "Tāo dìnglǜ",
+    "usage": "modern"
   }
 ]

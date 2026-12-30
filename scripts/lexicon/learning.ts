@@ -1,5 +1,7 @@
 import tags from '../../lexicon/collection-tags.json';
 import { collectionLabels, type Collection } from '../../src/lib/collections';
+import learningData from '../../lexicon/learning-data.json';
+import { toToneMarks } from '../../src/lib/pinyin';
 import { modern } from '../modern';
 import { checkSentence } from './core-check';
 import { projectCore, writeCore } from './core';
@@ -29,7 +31,7 @@ export function baseLearning(
   ].map(path => read(path).trim()).join('\n'),
 ) {
   const base = JSON.parse(read('public/hsk-levels.json'));
-  const words = new Set((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(w => w.simplified));
+  const words = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(w => [w.simplified, w]));
   const index: LearningIndex = {};
   function entry(word: string) {
     if (!words.has(word) || !isPlayableWord(word)) throw Error('Not playable: ' + word);
@@ -57,6 +59,23 @@ export function baseLearning(
         if (item.collection) throw Error('Duplicate collection tag: '+word);
         item.collection = collection;
       }
+    }
+    // Only tagged records are published. Other learning notes may still be drafts.
+    for (const {word, collection, category, examples, usage, displayPinyin} of learningData) {
+      if (!collection) continue;
+      const item = entry(word);
+      const example = examples[0];
+      const normal = (text: string) => text.toLowerCase().replaceAll(' ', '').normalize('NFC');
+      if (item.collection || item.example || !Object.hasOwn(collectionLabels, collection) ||
+          !example?.hanzi.includes(word) || !example.sense || checkSentence(example.hanzi, example.pinyin) ||
+          !displayPinyin || normal(displayPinyin) !== normal(toToneMarks(words.get(word)!.pinyin)))
+        throw Error('Check editorial example: ' + word);
+      item.collection = collection as Collection;
+      if (usage === 'modern' || usage === 'slang') item.usage = usage;
+      item.displayPinyin = displayPinyin;
+      item.category = category;
+      item.example = { sense: example.sense, topic: collection,
+        sentence: example.hanzi, pinyin: example.pinyin, english: example.english };
     }
     for (const {addition,usage,example,collection} of modern) {
       const item = entry(addition.word);

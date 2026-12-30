@@ -36,5 +36,7 @@
   {"status":"ai-reviewed","reason":"ordinary-routine-or-object","level":2,"practice":true,"words":"下飞机 交通灯 停下来 前几天 双人房 同班同学 售完 国际机场 大海 大一 写完 做完 叫车 口袋 右转 开灯 打伞 打印机 拿起 热饮 排球 教科书 一年多 一大早 住客 双腿 上下班 睡过头 甜点 运动员 飞机餐 练习本 课桌 饺子馆"},
   {"status":"ai-reviewed","reason":"familiar-service-or-expression","level":3,"practice":true,"words":"微信 便利商店 包装纸 听力 外卖员 塞车 多次 天蓝 奶牛 家庭作业 小票 小时工 带回 推拉门 查出 烤鸭 珍珠奶茶 电话卡 看得见 睡得着 美好 药店 走道 转学生 配眼镜 长椅 眼药 玻璃杯 西兰花 下半年 一句话 卖价"},
   {"status":"ai-reviewed","reason":"career-terms","level":4,"practice":true,"words":"银行家 求职信"},
-  {"status":"ai-reviewed","reason":"specific-gloss","group":"beginner","practice":false,"words":"加冰块 双脚"}
+  {"status":"ai-reviewed","reason":"specific-gloss","group":"beginner","practice":false,"words":"加冰块 双脚"},
+  {"status":"human-reviewed","reason":"LANG-14 · Radar · Horst Rieder · 2026-12-30","group":"intermediate","practice":false,"words":"夯爆了 夯 奔县游"},
+  {"status":"human-reviewed","reason":"LANG-14 · Radar · Horst Rieder · 2026-12-30","group":"advanced","practice":false,"words":"智能经济新形态 谷子经济 韬定律"}
 ]

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "selectionHash": "9ca421eab9a1ded7147f207d9e7841cc828d29aeeb36857baf740e19bffb14f9",
-  "dictionaryHash": "6d465ed20f09136fb7bd9cb1f2ebc2391107f58d370062aa459e8c40e3ee195a",
+  "dictionaryHash": "96725ed23edac4e9c4a0f256bc5eb7d20ac0671f9c772c5e3aeed4ce188397df",
   "recordsHash": "1c7aa10e1f4da549bb2574729a4affd1357e2ff14110776d88452c48803064c2",
   "attribution": "UD Chinese GSDSimp r2.17, Peng Qi and Koichi Yasuoka, Universal Dependencies. Aggregated token and UPOS counts by MandoMino.",
   "url": "https://github.com/UniversalDependencies/UD_Chinese-GSDSimp/tree/r2.17",

@@ -114,7 +114,11 @@ export default function VocabularyScreen({ store = realVocabularyStore }: { stor
       : learning?.[lexicalId(w.hanzi)]?.collection === usage))
     .filter(w => group === 'all' || difficulty(levels?.[w.hanzi])?.group === group)
     .filter(w => hsk !== 'other' || !!levels?.[w.hanzi])
-    .filter(w => !examplesOnly || learning?.[lexicalId(w.hanzi)]?.example), sort, hskOf),
+    .filter(w => !examplesOnly || learning?.[lexicalId(w.hanzi)]?.example), sort, hskOf)
+    .map(word => {
+      const pinyin = learning?.[lexicalId(word.hanzi)]?.displayPinyin;
+      return pinyin ? { ...word, pinyin } : word;
+    }),
     [words, applied, hsk, sort, hskOf, examplesOnly, learning, group, levels, usage]);
 
   // A new search, filter or sort starts at the top of the scroll

@@ -6,6 +6,7 @@ import { usageLabels, type Learning } from './learning';
 import styles from './vocabularyScreen.module.css';
 
 export function category(word:string, item?: Learning) {
+  if (item?.category) return item.category;
   if (item?.collection) return collectionLabels[item.collection];
   if (item?.usage) return usageLabels[item.usage];
   if (isVerifiedChengyu(word)) return 'Chengyu';
