@@ -1,5 +1,7 @@
 'use client';
 
+import JoinRoomDialog from '@/components/menu/JoinRoomDialog';
+import { isCompleteRoomCode, normalizeRoomCode, roomCodeProblem } from '@/lib/roomCode';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
 import Onboarding from '@/components/academy/Onboarding';
 import KeyboardTip from '@/components/KeyboardTip';
@@ -97,7 +99,7 @@ const KEEP_SAMPLE = [
 ];
 
 export default function DesignSystemPreview() {
-  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep' | 'code'>(null);
+  const [dialog, setDialog] = useState<null | 'confirm' | 'danger' | 'info' | 'sheet' | 'keep' | 'code' | 'code-busy' | 'code-error'>(null);
   const [noticeKey, setNoticeKey] = useState(0);
   const [popup, setPopup] = useState<{ points: number; n: number; chengyuMs?: number | null } | null>(null);
   const [seconds, setSeconds] = useState(30);
@@ -105,7 +107,7 @@ export default function DesignSystemPreview() {
   const [toggles, setToggles] = useState({ music: true, sound: false });
   const [submitted, setSubmitted] = useState('');
   const [typed, setTyped] = useState('');
-  const [code, setCode] = useState('cw');
+  const [code, setCode] = useState('00');
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -194,7 +196,7 @@ export default function DesignSystemPreview() {
             <TeahouseInput label="With hint" placeholder="Type a Chinese word…" hint="Switch to the Pinyin keyboard first." />
             <TeahouseInput label="Error" defaultValue="干杯干杯" error="Not found in the dictionary" />
             <TeahouseInput label="Disabled" placeholder="Waiting for Mei Lin…" disabled />
-            <TeahouseInput label="Room code" variant="code" placeholder="XXXX" maxLength={4} />
+            <TeahouseInput label="Room code" variant="code" inputMode="numeric" placeholder="0042" />
             <TeahouseInput
               label="IME test: type with a Pinyin keyboard and press Enter"
               placeholder="Type a Chinese word…"
@@ -212,10 +214,10 @@ export default function DesignSystemPreview() {
           <TeahousePanel variant="parchment" padding="md"><LinkCards /></TeahousePanel>
         </Section>
 
-        <Section title="Room code tiles" note="Four Mahjong tiles, one real field underneath. Type, paste, delete: the golden tile is where the next character goes. Join stays off until all four are filled.">
+        <Section title="Room code tiles" note="Four Mahjong tiles, one real field underneath. Type, paste, delete: the golden tile is where the next digit goes. Letters and extra digits are never cut off, the tiles turn red. Join is only on with exactly four digits.">
           <div className={styles.col}>
-            <TeahouseCodeInput label="Room code" value={code} onChange={raw => setCode(raw.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))} />
-            <TeahouseButton fullWidth disabled={code.length !== 4}>Join</TeahouseButton>
+            <TeahouseCodeInput label="Room code, 4 digits" invalid={roomCodeProblem(code) !== null} value={code} onChange={raw => setCode(normalizeRoomCode(raw))} />
+            <TeahouseButton fullWidth disabled={!isCompleteRoomCode(code)}>Join</TeahouseButton>
           </div>
         </Section>
 
@@ -294,6 +296,8 @@ export default function DesignSystemPreview() {
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('sheet')}>Bottom sheet</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('keep')}>Keep your words?</TeahouseButton>
             <TeahouseButton size="sm" variant="secondary" onClick={() => setDialog('code')}>Join Room (code tiles)</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => { setCode('0042'); setDialog('code-busy'); }}>Join Room (looking)</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => { setCode('0042'); setDialog('code-error'); }}>Join Room (not found)</TeahouseButton>
           </div>
         </Section>
 
@@ -417,14 +421,14 @@ export default function DesignSystemPreview() {
         <p className={styles.note} style={{ color: 'var(--tea-ivory)' }}>You type Chinese words with the Pinyin keyboard: type <i>zhong</i> and pick 中.</p>
         <TeahouseCheckbox>Don’t show this again</TeahouseCheckbox>
       </TeahouseDialog>
-      <TeahouseDialog open={dialog === 'sheet'} onClose={() => setDialog(null)} placement="bottom" title="Join Room" description="Enter the code from a friend."
+      <TeahouseDialog open={dialog === 'sheet'} onClose={() => setDialog(null)} placement="bottom" title="Join Room" description="Enter the 4-digit code from a friend."
         actions={<><TeahouseButton disabled fullWidth>Join</TeahouseButton><TeahouseButton variant="secondary" onClick={() => setDialog(null)} fullWidth>Back</TeahouseButton></>}>
-        <TeahouseInput label="Room code" variant="code" placeholder="XXXX" maxLength={4} />
+        <TeahouseInput label="Room code" variant="code" inputMode="numeric" placeholder="0042" />
       </TeahouseDialog>
-      <TeahouseDialog open={dialog === 'code'} corners onClose={() => setDialog(null)} title="Join Room" description="Enter the code from a friend."
-        actions={<><TeahouseButton fullWidth disabled={code.length !== 4} onClick={() => setDialog(null)}>Join</TeahouseButton><TeahouseButton variant="secondary" fullWidth onClick={() => setDialog(null)}>Back</TeahouseButton></>}>
-        <TeahouseCodeInput data-autofocus label="Room code" value={code} onChange={raw => setCode(raw.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4))} />
-      </TeahouseDialog>
+      {(dialog === 'code' || dialog === 'code-busy' || dialog === 'code-error') && (
+        <JoinRoomDialog code={code} busy={dialog === 'code-busy'} error={dialog === 'code-error' ? 'Room not found. Please check the code.' : undefined}
+          onCode={next => { setCode(next); setDialog('code'); }} onSubmit={() => setDialog(null)} onClose={() => setDialog(null)} />
+      )}
     </TeahouseScreen>
   );
 }

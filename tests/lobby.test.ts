@@ -31,8 +31,10 @@ test('an empty room still shows four empty seats', () => {
   assert.deepEqual(lobbySeats([]).map(s => s.player), [undefined, undefined, undefined, undefined]);
 });
 
-test('the room code is shown as upper-case letters and digits', () => {
+test('the lobby keeps every digit or a complete legacy code', () => {
   assert.deepEqual(roomCodeChars('k7m2'), ['K', '7', 'M', '2']);
-  assert.deepEqual(roomCodeChars('a-b c'), ['A', 'B', 'C']);
-  assert.equal(roomCodeChars('abcdefghij').length, 6);
+  assert.deepEqual(roomCodeChars('a-b c'), []);
+  assert.equal(roomCodeChars('abcdefghij').length, 0);
+  assert.equal(roomCodeChars('0042').join(''), '0042');
+  assert.equal(roomCodeChars('0000').join(''), '0000');
 });

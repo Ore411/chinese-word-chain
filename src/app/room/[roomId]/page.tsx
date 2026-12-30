@@ -2,7 +2,7 @@
 
 import ScorePopup from '@/components/ScorePopup';
 import { useState, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useMultiplayerGame } from '@/hooks/useMultiplayerGame';
 import MultiplayerBoard from '@/components/MultiplayerBoard';
@@ -17,6 +17,7 @@ import RoomEntry from '@/components/lobby/RoomEntry';
 import RoomConnecting from '@/components/lobby/RoomConnecting';
 import { QuickSearch, QuickWaiting } from '@/components/lobby/QuickSearch';
 import RoomFull from '@/components/lobby/RoomFull';
+import { GENERATION, isQuickRoom, NUMERIC_ROOM, OLD_ROOM, ROOM_MESSAGES, roomRetryDelay } from '@/lib/roomProtocol';
 import { GAME_NAME } from '@/lib/brand';
 import { useGameMusic } from '@/lib/gameMusic';
 
@@ -36,9 +37,9 @@ function GameShell({ roomId, children }: { roomId: string; children: React.React
 }
 
 // Only mounts (and connects) after the player has entered their name
-function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerName: string; onRetry: () => void }) {
+function GameSession({ roomId, playerName, onRetry, generation }: { roomId: string; generation?: string; playerName: string; onRetry: () => void }) {
   const router = useRouter();
-  const { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName);
+  const { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, unavailable, submitWord, startGame, setChainMode, rematch } = useMultiplayerGame(roomId, playerName, generation);
   useGameMusic(roomState?.status === 'playing', 'online');   // the game music plays while the table is playing, never in the lobby or on the results
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [offer, setOffer] = useState<ReviewWord[] | null>(null);   // words to keep when leaving a running game
@@ -53,6 +54,10 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
     if (roomState && roomState.status !== 'waiting') setConfirmLeaveTable(false);
   }
 
+  if (unavailable) return (
+    <RoomFull message={ROOM_MESSAGES[unavailable]} onBack={leave}
+      onRetry={roomRetryDelay(unavailable, 0) !== null ? onRetry : undefined} />
+  );
   if (roomFull) return <RoomFull onBack={leave} />;
   if (roomId.startsWith('q-') && (!roomState || roomState.status === 'waiting')) {
     return <QuickWaiting error={serverError} onRetry={() => router.replace('/room/quick')} onBack={leave} />;
@@ -129,7 +134,7 @@ function GameSession({ roomId, playerName, onRetry }: { roomId: string; playerNa
   );
 }
 
-function RoomContent({ roomId }: { roomId: string }) {
+function RoomContent({ roomId, generation }: { roomId: string; generation?: string }) {
   const router = useRouter();
   const [playerName, setPlayerName] = useState<string | null>(null);
   // Changing the attempt number remounts the session, which opens a fresh connection
@@ -152,10 +157,17 @@ function RoomContent({ roomId }: { roomId: string }) {
   if (roomId === 'quick') {
     return <QuickSearch key={attempt} onRetry={() => setAttempt(a => a + 1)} onBack={() => router.push('/')} />;
   }
-  return <GameSession key={attempt} roomId={roomId} playerName={playerName} onRetry={() => setAttempt(a => a + 1)} />;
+  return <GameSession key={attempt} roomId={roomId} generation={generation} playerName={playerName} onRetry={() => setAttempt(a => a + 1)} />;
 }
 
 export default function RoomPage({ params }: { params: Promise<{ roomId: string }> }) {
-  const { roomId } = use(params);
-  return <RoomContent roomId={roomId} />;
+  const roomId = use(params).roomId.toLowerCase();
+  const versions = useSearchParams().getAll('v');
+  const generation = versions[0];
+  const router = useRouter();
+  if ((!OLD_ROOM.test(roomId) && roomId !== 'quick' && !isQuickRoom(roomId)) ||
+      (versions.length && (versions.length !== 1 || !NUMERIC_ROOM.test(roomId) || !GENERATION.test(generation)))) {
+    return <RoomFull message={ROOM_MESSAGES.missing} onBack={() => router.push('/')} />;
+  }
+  return <RoomContent key={roomId + (generation ?? '')} roomId={roomId} generation={generation} />;
 }

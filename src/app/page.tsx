@@ -13,8 +13,12 @@ import { DEFAULT_TARGET_SCORE } from '@/lib/matchGoal';
 import PinyinNotice, { isPinyinNoticeHidden } from '@/components/PinyinNotice';
 import HowToPlayDialog from '@/components/menu/HowToPlayDialog';
 import SettingsDialog from '@/components/menu/SettingsDialog';
+import { getOrCreateClientId, PARTYKIT_HOST } from '@/hooks/useMultiplayerGame';
+import { isCompleteRoomCode } from '@/lib/roomCode';
+import { requestRoom } from '@/lib/roomRequest';
+import { invitationPath, ROOM_MESSAGES } from '@/lib/roomProtocol';
 import JoinRoomDialog from '@/components/menu/JoinRoomDialog';
-import { TeahouseButton, TeahouseIcon, TeahouseMenuSign, TeahouseTileShelf, useMenuTurn, type TileShelfItem } from '@/components/teahouse';
+import { TeahouseDialog, TeahouseButton, TeahouseIcon, TeahouseMenuSign, TeahouseTileShelf, useMenuTurn, type TileShelfItem } from '@/components/teahouse';
 import type { ChainMode } from '@/lib/gameRules';
 import { closeWelcome, isWelcomeOpen, replayWelcome, subscribeWelcome } from '@/lib/academy/newcomer';
 import { RULESET_CHOICE } from '@/lib/features';
@@ -30,11 +34,6 @@ import { SIGN_TITLES, type SignTitlePart } from '@/lib/signTitle';
 const Onboarding = dynamic(() => import('@/components/academy/Onboarding').catch(() => ({ default: () => null })), { ssr: false });
 
 type View = 'main' | 'online' | 'training' | 'computer' | 'pass';
-
-function randomRoomId() {
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
 
 // ── Pieces shared by the sub pages ────────────────────────────────────────────
 
@@ -80,6 +79,53 @@ const MAIN_PICTURES = ['/art/tile-dragon-gold.webp', '/art/tile-bamboo-panda.web
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+// A request belongs to one dialog. Cancelling it must not redirect the next one.
+function usePrivateRoom() {
+  const router = useRouter();
+  const [joining, setJoining] = useState(false);
+  const [joinCode, setJoinCode] = useState('');
+  const [roomBusy, setRoomBusy] = useState(false);
+  const [roomError, setRoomError] = useState('');
+  const pendingRoom = useRef<AbortController | null>(null);
+  useEffect(() => () => pendingRoom.current?.abort(), []);
+  const closeRoom = () => {
+    pendingRoom.current?.abort();
+    pendingRoom.current = null;
+    setJoining(false);
+    setJoinCode('');
+    setRoomBusy(false);
+    setRoomError('');
+  };
+  const openRoom = async (create: boolean) => {
+    if (pendingRoom.current || (!create && !isCompleteRoomCode(joinCode))) return;
+    playTileClick();
+    const controller = new AbortController();
+    pendingRoom.current = controller;
+    setRoomBusy(true);
+    setRoomError('');
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      const result = await requestRoom(PARTYKIT_HOST, create ? {createFor: getOrCreateClientId()} : {code: joinCode}, controller.signal);
+      if (pendingRoom.current !== controller) return;
+      if (typeof result === 'string') setRoomError(result);
+      else {
+        router.push(invitationPath(result));
+        return;
+      }
+    } catch {
+      if (pendingRoom.current !== controller) return;
+      setRoomError(create ? ROOM_MESSAGES.create : ROOM_MESSAGES.offline);
+    } finally {
+      clearTimeout(timer);
+    }
+    pendingRoom.current = null;
+    setRoomBusy(false);
+  };
+  const joinRoom = () => { if (isCompleteRoomCode(joinCode)) void openRoom(false); };
+
+  return { joining, setJoining, joinCode, setJoinCode, roomBusy, roomError, setRoomError, openRoom, closeRoom, joinRoom };
+}
+
 export default function Home() {
   const router = useRouter();
   const [trainingLevel, setTrainingLevel] = useState('');
@@ -87,8 +133,7 @@ export default function Home() {
   const [view, setView] = useState<View>('main');
   useEffect(() => { prepareGameStart(); }, []);
   const [sheet, setSheet] = useState<'howto' | 'settings' | null>(null);
-  const [joining, setJoining] = useState(false);
-  const [joinCode, setJoinCode] = useState('');
+  const { joining, setJoining, joinCode, setJoinCode, roomBusy, roomError, setRoomError, openRoom, closeRoom, joinRoom } = usePrivateRoom();
   const [chainMode, setChainMode] = useState<ChainMode>('learner');
   // Start Game tapped while the Pinyin reminder is still on: wait for the player's answer
   const [pendingHref, setPendingHref] = useState<string | null>(null);
@@ -111,10 +156,6 @@ export default function Home() {
     router.push(pendingHref);
   };
 
-  const joinRoom = () => {
-    if (joinCode.length === 4) { playTileClick(); router.push(`/room/${joinCode}`); }
-  };
-
   const mainMenu: StageMenu = {
     key: 'main', depth: 0, label: 'Main menu', title: SIGN_TITLES.main.title, parts: SIGN_TITLES.main.parts, chinese: GAME_NAME_ZH,
     tiles: [
@@ -126,7 +167,7 @@ export default function Home() {
   const onlineMenu: StageMenu = {
     key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES.online.title, parts: SIGN_TITLES.online.parts, chinese: '在线对战',
     tiles: [
-      { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => { playTileClick(); router.push(`/room/${randomRoomId()}`); } },
+      { label: 'Create Room', src: '/art/tile-lion-gold.webp', width: 700, height: 951, onSelect: () => void openRoom(true) },
       { label: 'Join Room', src: '/art/tile-ox.webp', width: 700, height: 952, onSelect: () => { playTileClick(); setJoining(true); } },
       { label: 'Quick Match', src: '/art/tile-horse.webp', width: 700, height: 932, onSelect: () => { playTileClick(); router.push('/room/quick'); } },
     ],
@@ -233,7 +274,14 @@ export default function Home() {
         </div>}
       </div>
 
-      {joining && <JoinRoomDialog code={joinCode} onCode={setJoinCode} onSubmit={joinRoom} onClose={() => setJoining(false)} />}
+      {joining && <JoinRoomDialog code={joinCode} onCode={value => { setJoinCode(value); setRoomError(''); }} onSubmit={joinRoom} onClose={closeRoom} busy={roomBusy} error={roomError} />}
+      {!joining && (roomBusy || roomError) && <TeahouseDialog open corners title="Create Room" onClose={closeRoom}
+        description={roomError || 'Finding a table…'}
+        actions={<>
+          {roomError && <TeahouseButton fullWidth onClick={() => void openRoom(true)}>Try again</TeahouseButton>}
+          <TeahouseButton fullWidth variant="secondary" onClick={closeRoom}>Back</TeahouseButton>
+        </>}
+      />}
       {pendingHref && <PinyinNotice local confirmLabel="Start Game" onConfirm={confirmStart} onCancel={() => setPendingHref(null)} />}
       {sheet === 'howto' && <HowToPlayDialog onClose={() => setSheet(null)} onReplayWelcome={() => { playTileClick(); setSheet(null); replayWelcome(); }} />}
       {welcome && !sheet && !joining && !pendingHref && <Onboarding onClose={closeWelcome} onMenu={menu => { closeWelcome(); setView(menu); }} />}

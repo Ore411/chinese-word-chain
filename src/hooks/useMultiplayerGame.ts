@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import usePartySocket from 'partysocket/react';
 import { playSound, playMoveReward, playCountdownTick, playTimeoutGong, ringGameStart } from '@/lib/sound';
 import { clockSnapshotOf, onlineClockCue, type ClockSnapshot, type HeardCue } from '@/lib/countdownSound';
+import { ROOM_MESSAGES, roomRetryDelay, type RoomIssue } from '@/lib/roomProtocol';
 import type { DifficultyGroup } from '@/lib/difficulty';
 import { playedLinkPoints } from '@/lib/linkCategory';
 import type { QuickSeries, RematchAction } from '@/lib/quickMatch';
@@ -76,7 +77,8 @@ export interface RoomState {
 
 type ServerMsg =
   | { type: 'state'; state: RoomState; you: number | null }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'unavailable'; issue?: RoomIssue; message: string };
 
 // The online server (party/). Local development uses `npm run server:dev`.
 export const PARTYKIT_HOST = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? (
@@ -94,7 +96,7 @@ export function getOrCreateClientId(): string {
   return id;
 }
 
-export function useMultiplayerGame(roomId: string, playerName: string) {
+export function useMultiplayerGame(roomId: string, playerName: string, generation?: string) {
   const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [myIndex, setMyIndex] = useState<number | null>(null);
@@ -102,6 +104,8 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const [connected, setConnected] = useState(false);
   // Set when the server refuses us because the table has no free seat
   const [roomFull, setRoomFull] = useState(false);
+  const [unavailable, setUnavailable] = useState<RoomIssue | null>(null);
+  const retryCount = useRef(0);
 
   // Sound effects: track chain growth so we only chime on our own accepted move.
   const prevChainLenRef = useRef(0);
@@ -117,6 +121,7 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     host: PARTYKIT_HOST,
     party: 'game-room',
     room: roomId,
+    query: generation ? { v: generation } : undefined,
     onOpen() {
       setConnected(true);
       pendingRef.current = null; prevSnapshotRef.current = null;   // joining or reconnecting never makes a sound for an old refusal
@@ -132,6 +137,8 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
     onMessage(e: MessageEvent) {
       const msg = JSON.parse(e.data as string) as ServerMsg;
       if (msg.type === 'state') {
+        retryCount.current = 0;
+        setUnavailable(null);
         const chain = msg.state.chain;
         // The bell rings once, for everyone, when a lobby becomes a game: never on joining or reconnecting
         if ((prevStatusRef.current === 'waiting' || prevStatusRef.current === 'game-over') && msg.state.status === 'playing' && chain.length <= 1) ringGameStart();
@@ -159,6 +166,11 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
         setRoomState(msg.state);
         setMyIndex(msg.you);
         setServerError(null);
+      } else if (msg.type === 'unavailable') {
+        const issue = msg.issue && Object.hasOwn(ROOM_MESSAGES, msg.issue) ? msg.issue :
+          (Object.keys(ROOM_MESSAGES) as RoomIssue[]).find(key => ROOM_MESSAGES[key] === msg.message) ?? 'offline';
+        if (issue === 'full') setRoomFull(true);
+        else setUnavailable(issue);
       } else if (msg.type === 'error') {
         // Server rejected our move (invalid word / connection / not your turn), or the table is full.
         if (/full/i.test(msg.message)) { setRoomFull(true); return; }
@@ -171,6 +183,22 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   });
 
   const turnId = roomState?.turnId;
+  // Keep ordinary network recovery in PartySocket. On an explicit refusal
+  // stop its immediate retries and use the server-specific delay instead.
+  useEffect(() => {
+    if (!roomFull && !unavailable) return;
+    ws.close();
+    if (!unavailable) return;
+    const delay = roomRetryDelay(unavailable, retryCount.current);
+    if (delay === null) return;
+    const timer = window.setTimeout(() => {
+      retryCount.current++;
+      setUnavailable(null);
+      ws.reconnect();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [roomFull, unavailable, ws]);
+
   const submitWord = useCallback((word: string) => {
     if (ws) pendingRef.current = { turnId, at: Date.now() };   // our word waits for its verdict, in this turn
     ws?.send(JSON.stringify({ type: 'play', word, turnId }));
@@ -193,5 +221,5 @@ export function useMultiplayerGame(roomId: string, playerName: string) {
   const isMyTurn = myIndex !== null && roomState?.currentPlayerIndex === myIndex;
   const isHost = myPlayer !== undefined && roomState?.hostId === myPlayer.id;
 
-  return { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, submitWord, startGame, setChainMode, rematch };
+  return { roomState, myIndex, isMyTurn, isHost, serverError, connected, roomFull, unavailable, submitWord, startGame, setChainMode, rematch };
 }

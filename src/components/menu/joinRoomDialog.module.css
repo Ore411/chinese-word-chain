@@ -1,6 +1,30 @@
+.layout { display: flex; flex-direction: column; gap: var(--tea-space-4); }
+/* one line for the hint and for what is wrong; room for two lines, so nothing jumps when the text changes */
+.message { display: flex; align-items: center; justify-content: center; min-height: calc(2em * var(--tea-leading-normal)); margin: 0; text-align: center; overflow-wrap: anywhere; font-size: var(--tea-text-md); line-height: var(--tea-leading-normal); color: var(--tea-ivory); }
+.error { color: var(--tea-cinnabar-300); }
 .actions { display: flex; flex-direction: column; gap: var(--tea-space-3); }
-/* a low screen (phone on its side, keyboard open): the two buttons sit side by side so code and actions stay in view */
-@media (max-height: 500px) {
+/* a low screen (phone on its side, keyboard open): the tiles and the two buttons share one row, so Join stays in view above the keyboard */
+@media (orientation: landscape) and (max-height: 500px) {
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--tea-space-1) var(--tea-space-4); }
+  .message { grid-column: 1 / -1; min-height: 0; font-size: var(--tea-text-sm); }
   .actions { flex-direction: row; gap: var(--tea-space-2); }
   .actions > * { flex: 1 1 0; min-width: 0; --tea-button-h: 46px; }
+  [role='dialog']:has(> .layout) { padding-block: var(--tea-space-2); }
+}
+
+/* The visual viewport can shrink without changing any height media query.
+   Keep both actions beside each other whenever the keyboard takes space. */
+:global([data-typing]) .layout { gap: var(--tea-space-2); }
+:global([data-typing]) .actions { flex-direction: row; gap: var(--tea-space-2); }
+:global([data-typing]) .actions > * { flex: 1 1 0; min-width: 0; padding-inline: var(--tea-space-1); --tea-button-h: 46px; }
+:global([data-typing]) .message { font-size: var(--tea-text-sm); }
+:global([data-typing]) [role='dialog']:has(> .layout) { padding-block: var(--tea-space-3); }
+:global([data-typing]) [role='dialog']:has(> .layout) > h2 { margin-bottom: var(--tea-space-1); font-size: var(--tea-text-lg); }
+@media (orientation: landscape) and (max-height: 500px) {
+  :global([data-typing]) .layout { gap: var(--tea-space-1) var(--tea-space-4); }
+  :global([data-typing]) [role='dialog']:has(> .layout) { padding-block: var(--tea-space-2); }
+  /* Keep the accessible dialog name even above a tall Pinyin candidate bar. */
+  :global([data-typing]) [role='dialog']:has(> .layout) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global([data-typing]) div:has(> [role='dialog'] > .layout) { padding-block: var(--tea-space-1); }
+  :global([data-typing]) [role='dialog']:has(> .layout) { max-height: calc(var(--app-height, 100dvh) - 2 * var(--tea-space-1)); }
 }

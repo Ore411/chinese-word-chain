@@ -214,7 +214,7 @@ test('short landscapes, the phone\'s two columns and every function are as they 
   assert.match(menuCss, /\.mainStage \{ --w-cap: 27dvh; \}/);
   assert.match(page, /onSelect: \(\) => go\('online'\)/);
   assert.match(page, /onSelect: \(\) => go\('training'\)/);
-  assert.match(page, /router\.push\(`\/room\/\$\{randomRoomId\(\)\}`\)/);
+  assert.match(page, /label: 'Create Room'[^}]*onSelect: \(\) => void openRoom\(true\)/);
   assert.match(page, /setJoining\(true\)/);
   assert.match(page, /href: VS_COMPUTER_HREF \+ preference, onLink: e => startGame\(e, VS_COMPUTER_HREF \+ preference\)/);
   assert.match(page, /useEffect\(\(\) => \{ prepareGameStart\(\); \}, \[\]\);/);

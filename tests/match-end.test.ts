@@ -261,3 +261,79 @@ test('a private table keeps its host lobby and rotates the previous opener for a
   assert.notEqual(state.starterId, former);
   assert.equal(state.players[state.currentPlayerIndex].id, state.starterId);
 });
+
+test('a private room survives restart near its first deadline, then expires without leaking a seat', async t => {
+  const { HEARTBEAT_MS, LEASE_MS, RECONNECT_MS } = await import('../party/src/roomDirectory');
+  let now = 10_000;
+  t.mock.method(Date, 'now', () => now);
+  const claim = {code: '0042', generation: crypto.randomUUID()};
+  const owner = crypto.randomUUID();
+  const saved = new Map<string, unknown>();
+  const release: string[] = [];
+  const sockets: ReturnType<typeof connection>[] = [];
+  let alarm = 0, down = false;
+  const directory = {
+    renew: () => { if (down) throw Error('offline'); return true; },
+    release: (a: typeof claim) => release.push(a.generation),
+  };
+  const restart = async () => {
+    const room = new worker.GameRoom();
+    room.name = 'p-' + claim.generation;
+    room.env = { RoomDirectory: directory, ASSETS: {fetch: async () => new Response(dictionary)} };
+    room.getConnections = () => sockets;
+    room.ctx = {waitUntil: () => {}, storage: {
+      get: async (key: string | string[]) => structuredClone(typeof key === 'string' ? saved.get(key) : saved),
+      put: async (key: string | object, value: unknown) => {
+        if (typeof key === 'string') saved.set(key, structuredClone(value));
+        else for (const [k, v] of Object.entries(key)) saved.set(k, structuredClone(v));
+      },
+      delete: async (keys: string[]) => keys.forEach(k => saved.delete(k)),
+      setAlarm: async (time: number) => { alarm = time; },
+    }};
+    await room.onStart();
+    return room;
+  };
+  let room = await restart();
+  await room.reservePrivate(claim, owner);
+  const early = {...connection(), close() { this.readyState = 3; }};
+  await room.handleJoin(early, 'Guest', crypto.randomUUID());
+  assert.equal(early.last.type, 'unavailable');
+  assert.equal(room.state.players.length, 0);
+  const host = connection();
+  sockets.push(host);
+  await room.handleJoin(host, '小明', owner);
+  const seat = room.state.hostId;
+  assert.equal(seat, room.state.players[0].id);
+  assert.ok(!JSON.stringify(host.last).includes(owner));
+  const firstDeadline = now + RECONNECT_MS;
+  assert.equal(alarm, now + HEARTBEAT_MS);
+  now = alarm;
+  await room.onAlarm();
+  assert.equal(room.access.leaseUntil, now + LEASE_MS);
+
+  sockets.length = 0; // Worker restart without an onClose
+  now = firstDeadline + 1;
+  room = await restart();
+  assert.equal(room.acceptsInvitation('0042', claim.generation), true);
+  assert.equal(room.acceptsInvitation('0042', crypto.randomUUID()), false);
+  const again = connection();
+  sockets.push(again);
+  await room.handleJoin(again, 'Changed', owner);
+  assert.equal(room.state.players[0].id, seat);
+  assert.equal(room.state.players[0].name, '小明');
+  assert.equal(room.access.expires, now + RECONNECT_MS);
+  down = true;
+  const before = room.access.leaseUntil;
+  await room.onAlarm();
+  assert.equal(room.access.leaseUntil, before);
+  assert.ok(alarm > now && alarm < before);
+  down = false;
+  sockets.length = 0;
+  await room.onClose(again);
+  now += RECONNECT_MS;
+  assert.equal(room.acceptsInvitation('0042', claim.generation), false);
+  await room.onAlarm();
+  assert.deepEqual(release, [claim.generation]);
+  assert.equal(saved.size, 0);
+  assert.equal((await restart()).acceptsInvitation('0042', claim.generation), false);
+});

@@ -10,7 +10,12 @@ import { effectiveChainMode } from '../../src/lib/features';
 import type { QuickSeries, RematchAction } from '../../src/lib/quickMatch';
 import { parseDictionary } from './dictionary';
 
+import { CodePool, HEARTBEAT_MS, LEASE_MS, RECONNECT_MS, RESERVE_MS, type Access, type Claim } from './roomDirectory';
+import { handleRooms } from './roomRoutes';
+import { isQuickRoom, NUMERIC_ROOM, OLD_ROOM, ROOM_MESSAGES, type RoomIssue } from '../../src/lib/roomProtocol';
+
 interface Env {
+  RoomDirectory: DurableObjectNamespace<RoomDirectory>;
   GameRoom: DurableObjectNamespace<GameRoom>;
   QuickQueue: DurableObjectNamespace<QuickQueue>;
   ASSETS: Fetcher;
@@ -164,6 +169,32 @@ export class QuickQueue extends Server<Env> {
   }
 }
 
+export class RoomDirectory extends Server<Env> {
+  private pool = new CodePool(this.ctx.storage.sql, fn => this.ctx.storage.transactionSync(fn));
+
+  onStart() { this.pool.init(Date.now()); }
+  claim() { return this.pool.claim(Date.now()); }
+  lookup(code: string, network: string, hasVersion: boolean) {
+    const now = Date.now();
+    const row = NUMERIC_ROOM.test(code) ? this.pool.lookup(code) : undefined;
+    const current = row?.active && row.until_ms > now ? row.generation : null;
+    if (!hasVersion && !this.pool.canLookUp(network, now, !current)) return { busy: true };
+    return { current, expired: !!row?.generation && !current, chargedAt: !hasVersion && !current ? now : null };
+  }
+  confirmLegacy(network: string, chargedAt: number) { this.pool.confirmLegacy(network, chargedAt); }
+  migrating() { return this.pool.legacyWindow(Date.now()); }
+  activate(claim: Claim) { return this.pool.activate(claim, Date.now()); }
+  renew(claim: Claim) { return this.pool.renew(claim, Date.now()); }
+  release(claim: Claim) { this.pool.release(claim, Date.now()); }
+  allow(ip: string, create: boolean) {
+    // A large class may create many rooms behind a single NAT. Budget connections
+    // separately so that an exhausted creation quota never blocks reconnects.
+    return this.pool.allow((create ? 'c:' : 'j:') + ip, Date.now(), create ? 90 : 360);
+  }
+}
+
+const directory = (env: Env) => getServerByName<Env, RoomDirectory>(env.RoomDirectory, 'private-v1');
+
 // ── Room server ──────────────────────────────────────────────────────────────
 
 export class GameRoom extends Server<Env> {
@@ -195,14 +226,95 @@ export class GameRoom extends Server<Env> {
     await this.ctx.storage.put({ reserved: ids, state: this.state });
   }
 
+  // Stored outside the public state. A fresh generation has a fresh Durable
+  // Object, so even late timers and old connections cannot address a new game.
+  private access?: Access;
+  private closed = false;
+  private legacyCandidate = false;
+
+  async reservePrivate(claim: Claim, creator: string) {
+    if (this.name !== 'p-' + claim.generation || this.access || this.closed || this.state.players.length) {
+      throw new Error('Invalid reservation');
+    }
+    this.access = { ...claim, creator, leaseUntil: Date.now() + LEASE_MS, expires: Date.now() + RESERVE_MS };
+    await this.scheduleExpiry();
+  }
+
+  async hasLegacyRoom(migrating: boolean) {
+    if (!OLD_ROOM.test(this.name) || this.closed) return false;
+    if (!this.access && migrating && this.legacyCandidate) {
+      const owner = this.state.players.find(p => p.id === this.state.hostId);
+      if (!owner) return false;
+      this.access = { code: this.name, generation: '', creator: owner.clientId, leaseUntil: null, expires: Date.now() + RECONNECT_MS };
+      await this.scheduleExpiry();
+      await this.loadWords();
+      await this.resumeTurn();
+    }
+    return !!this.access && !this.expired();
+  }
+
+  private present() {
+    return [...this.getConnections()].some(c => c.readyState === 1 && !!this.playerFor(c));
+  }
+
+  acceptsInvitation(code: string, generation: string) {
+    return this.access?.code === code && this.access.generation === generation && !this.expired();
+  }
+
+  private expired() {
+    if (this.closed || !this.access) return this.closed;
+    const { leaseUntil, expires } = this.access;
+    return (leaseUntil !== null && leaseUntil <= Date.now()) || (expires <= Date.now() && !this.present());
+  }
+
+  private async scheduleExpiry(delay = HEARTBEAT_MS) {
+    if (!this.access || this.closed) return;
+    const now = Date.now();
+    const hardStop = this.access.leaseUntil ?? Infinity;
+    // Frequent joins and exits must not push the next lease renewal back indefinitely.
+    const heartbeat = delay === HEARTBEAT_MS ? Math.max(now, hardStop - LEASE_MS + HEARTBEAT_MS) : Infinity;
+    const next = Math.min(now + delay, this.access.expires, hardStop, heartbeat);
+    await Promise.all([this.ctx.storage.put('access', this.access), this.ctx.storage.setAlarm(next)]);
+  }
+
+  async onAlarm() {
+    const access = this.access;
+    if (!access) return;
+    if (!this.expired()) {
+      if (!this.present()) return this.scheduleExpiry(RECONNECT_MS);
+      const now = Date.now();
+      access.expires = now + RECONNECT_MS;
+      if (!access.generation) return this.scheduleExpiry();
+      try {
+        // Use the time BEFORE the RPC. The room must stop before the directory
+        // may reuse its slot, even after an outage or a delayed alarm.
+        if (await (await directory(this.env)).renew(access)) {
+          access.leaseUntil = now + LEASE_MS;
+          return this.scheduleExpiry();
+        }
+      } catch {
+        return this.scheduleExpiry(60_000);
+      }
+    }
+    this.closed = true;
+    this.stopTimer();
+    for (const c of this.getConnections()) this.unavailable(c, 'expired');
+    await this.ctx.storage.delete(['access', 'state', 'usedWords']);
+    // An unreachable directory also frees this generation at the hard deadline.
+    if (access.generation) await (await directory(this.env)).release(access);
+  }
+
+  private unavailable(conn: Connection, issue: RoomIssue) {
+    conn.send(JSON.stringify({ type: 'unavailable', issue, message: ROOM_MESSAGES[issue] }));
+    conn.close(4004, issue);
+  }
+
   private words = new Map<string, WordEntry>();
   private dict: WordEntry[] = [];
   private usedWords = new Set<string>();
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
   async onStart() {
-    this.words = await getDictionary(this.env);
-    this.dict = [...this.words.values()];
     // Restore the state, its used words and any private reservations together.
     const saved = await this.ctx.storage.get<RoomState | string[]>(['state', 'usedWords', 'reserved']);
     this.reserved = saved.get('reserved') as string[] | undefined;
@@ -219,6 +331,12 @@ export class GameRoom extends Server<Env> {
       this.state.quick.offeredBy = null;
       this.state.quick.revision++;
     }
+    if (this.name && !isQuickRoom(this.name)) {
+      this.access = await this.ctx.storage.get<Access>('access');
+      this.legacyCandidate = !!savedState?.players.length && OLD_ROOM.test(this.name);
+      if (this.expired() || !this.access) return;
+    }
+    await this.loadWords();
     await this.resumeTurn();
   }
 
@@ -243,11 +361,21 @@ export class GameRoom extends Server<Env> {
     return this.applyTurnTimeout(this.state.turnId);
   }
 
-  onConnect(conn: Connection) {
-    this.sendState(conn);
+  private async loadWords() {
+    if (this.dict.length) return;
+    this.words = await getDictionary(this.env);
+    this.dict = [...this.words.values()];
+  }
+
+  async onConnect(conn: Connection) {
+    // No state is disclosed before a seat is confirmed.
+    if (!this.access && !this.reserved) return this.unavailable(conn, 'missing');
+    if (this.expired()) return this.unavailable(conn, 'expired');
+    await this.loadWords();
   }
 
   async onMessage(sender: Connection, raw: WSMessage) {
+    if (this.expired()) return this.unavailable(sender, 'expired');
     if (typeof raw !== 'string') return;
     let msg: ClientMsg;
     try { msg = JSON.parse(raw) as ClientMsg; } catch { return; }
@@ -267,6 +395,7 @@ export class GameRoom extends Server<Env> {
     const stillHere = [...this.getConnections()].some(c => c !== conn && clientIdOf(c) === player.clientId);
     if (stillHere) return;
 
+    this.touchRoom();
     if (this.state.quick || this.state.status !== 'waiting') {
       // Keep a reserved seat on disconnect. An active turn still has its deadline.
       player.connected = false;
@@ -297,7 +426,7 @@ export class GameRoom extends Server<Env> {
   }
 
   private sendState(conn: Connection) {
-    if (this.state.quick && !this.playerFor(conn)) return;
+    if (!this.playerFor(conn)) return;
     // Only public seat fields go over the wire, including when sending a saved final result.
     const players = this.state.players.map(({ id, index, name, score, connected, timeouts, lives, eliminated }) =>
       ({ id, index, name, score, connected, timeouts, lives, eliminated }));
@@ -310,8 +439,17 @@ export class GameRoom extends Server<Env> {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
+  private touchRoom() {
+    if (!this.access || this.closed) return;
+    this.access.expires = Date.now() + RECONNECT_MS;
+    this.ctx.waitUntil(this.scheduleExpiry());
+  }
+
   private async handleJoin(conn: Connection, name: string, clientId: string) {
-    if (typeof clientId !== 'string' || !clientId) return;
+    if (typeof clientId !== 'string' || !clientId || clientId.length > 100) return;
+    if (this.name && !this.access && !this.reserved) return this.unavailable(conn, 'missing');
+    if (this.expired()) return this.unavailable(conn, 'expired');
+    if (this.access && !this.state.hostId && this.access.creator !== clientId) return this.unavailable(conn, 'waiting');
 
     if ((this.state.quick && !this.reserved?.includes(clientId)) ||
         (clientIdOf(conn) && clientIdOf(conn) !== clientId)) {
@@ -323,6 +461,7 @@ export class GameRoom extends Server<Env> {
     if (this.state.players.some(p => p.clientId === clientId)) {
       conn.setState({ clientId });
       this.playerFor(conn)!.connected = true;
+      this.touchRoom();
       if (this.quickReady()) return this.beginQuick();
       this.broadcastState();
       await this.saveState();
@@ -330,11 +469,11 @@ export class GameRoom extends Server<Env> {
     }
 
     if (this.state.status !== 'waiting') {
-      this.send(conn, { type: 'error', message: 'Game already in progress' });
+      this.unavailable(conn, 'playing');
       return;
     }
     if (this.state.players.length >= MAX_PLAYERS) {
-      this.send(conn, { type: 'error', message: 'Room is full (max 10 players)' });
+      this.unavailable(conn, 'full');
       return;
     }
 
@@ -345,6 +484,7 @@ export class GameRoom extends Server<Env> {
     conn.setState({ clientId });
 
     if (!this.state.quick && !this.state.hostId) this.state.hostId = id;
+    this.touchRoom();
     if (this.quickReady()) {
       this.sendState(conn); // both seats observe waiting → playing for the start bell
       return this.beginQuick();
@@ -675,12 +815,17 @@ export class GameRoom extends Server<Env> {
 
   /** One write for the state and its used words, so a restart can never find one without the other. */
   private async saveState() {
+    if (this.closed) return;
     await this.ctx.storage.put({ state: this.state, usedWords: [...this.usedWords] });
   }
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    return (await routePartykitRequest(request, env as unknown as Record<string, unknown>)) ?? new Response('Not found', { status: 404 });
+    return handleRooms(request, {
+      directory: () => directory(env),
+      room: name => getServerByName<Env, GameRoom>(env.GameRoom, name),
+      route: req => routePartykitRequest(req, env as unknown as Record<string, unknown>),
+    });
   },
 } satisfies ExportedHandler<Env>;

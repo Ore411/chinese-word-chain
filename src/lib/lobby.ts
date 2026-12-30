@@ -1,3 +1,4 @@
+import { OLD_ROOM } from './roomProtocol';
 import type { PlayerInfo } from '@/hooks/useMultiplayerGame';
 
 export const MAX_PLAYERS = 10;
@@ -20,7 +21,7 @@ export function lobbySeats(players: PlayerInfo[], minSeats = MIN_VISIBLE_SEATS, 
   return Array.from({ length: count }, (_, i) => ({ number: i + 1, player: players[i] }));
 }
 
-/** The four-character room code as shown on the tiles: upper case, letters and digits only, at most `max` characters */
-export function roomCodeChars(roomId: string, max = 6): string[] {
-  return [...roomId.toUpperCase().replace(/[^A-Z0-9]/g, '')].slice(0, max);
+// Never turn a malformed address into a plausible code on the tiles.
+export function roomCodeChars(roomId: string): string[] {
+  return OLD_ROOM.test(roomId.toLowerCase()) ? [...roomId.toUpperCase()] : [];
 }

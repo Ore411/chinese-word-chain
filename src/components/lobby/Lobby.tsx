@@ -40,18 +40,25 @@ export default function Lobby({ roomId, roomState, myIndex, isHost, connected, o
   const [noticeDone, setNoticeDone] = useState(false);
   const noticeHidden = usePinyinNoticeHidden();
 
-  const copyCode = async () => {
+  const [copiedLink, setCopiedLink] = useState(false);
+  const copyCode = async (link = false) => {
+    setCopiedLink(link);
+    // Only the public generation travels with the code. Do not forward arbitrary parameters.
+    const url = new URL(window.location.pathname, window.location.origin);
+    const version = new URLSearchParams(window.location.search).get('v');
+    if (version) url.searchParams.set('v', version);
+    const value = link ? url.href : code;
     const done = (ok: boolean) => {
       setCopyState(ok ? 'copied' : 'failed');
       setTimeout(() => setCopyState('idle'), 2200);
     };
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(value);
       done(true);
     } catch {
       // Older browsers and plain-http pages: fall back to selecting a hidden field and copying
       const field = document.createElement('textarea');
-      field.value = code;
+      field.value = value;
       field.setAttribute('readonly', '');
       field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
       document.body.appendChild(field);
@@ -70,7 +77,8 @@ export default function Lobby({ roomId, roomState, myIndex, isHost, connected, o
           <RoomCodeTiles roomId={roomId} caption="Share this code with friends" />
           <div className={styles.codeFooter}>
             <span className={styles.count}>{players.length} / {MAX_PLAYERS} players</span>
-            <TeahouseButton size="sm" variant="secondary" onClick={copyCode}>{copyState === 'copied' ? 'Code copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => copyCode()}>{copiedLink || copyState === 'idle' ? 'Copy code' : copyState === 'copied' ? 'Code copied' : 'Copy failed'}</TeahouseButton>
+            <TeahouseButton size="sm" variant="secondary" onClick={() => copyCode(true)}>{!copiedLink || copyState === 'idle' ? 'Copy link' : copyState === 'copied' ? 'Link copied' : 'Copy failed'}</TeahouseButton>
           </div>
         </TeahousePanel>
 

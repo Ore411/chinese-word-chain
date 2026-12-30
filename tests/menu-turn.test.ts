@@ -114,7 +114,7 @@ test('while a turn runs nothing on either face can be focused, clicked or read; 
 test('Play Online uses the same sign and shelf as the main menu; Quick Match opens the search; the old Play Online grid is gone', () => {
   const page = read('src/app/page.tsx');
   assert.match(page, /key: 'online', depth: 1, label: 'Play Online', title: SIGN_TITLES\.online\.title, parts: SIGN_TITLES\.online\.parts, chinese: '在线对战',/);
-  assert.match(page, /label: 'Create Room', src: '\/art\/tile-lion-gold\.webp'[^}]*router\.push\(`\/room\/\$\{randomRoomId\(\)\}`\)/);
+  assert.match(page, /label: 'Create Room'[^}]*onSelect: \(\) => void openRoom\(true\)/);
   assert.match(page, /label: 'Join Room', src: '\/art\/tile-ox\.webp'[^}]*setJoining\(true\)/);
   assert.match(page, /label: 'Quick Match', src: '\/art\/tile-horse\.webp', width: 700, height: 932, onSelect: \(\) => \{ playTileClick\(\); router\.push\('\/room\/quick'\)/);
   assert.doesNotMatch(page, /<TileMenu label="Play Online"/);

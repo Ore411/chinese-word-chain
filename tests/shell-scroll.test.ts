@@ -170,14 +170,15 @@ test('the main menu sign: a tablet held sideways with little height gets a small
 test('Join Room with the keyboard open on a low screen: the dialog sits in the area above the keyboard, scrolls inside itself, and its buttons share a row', () => {
   const join = read('src/components/menu/JoinRoomDialog.tsx');
   assert.match(join, /open\n      corners\n      scrollContent\n/);
-  assert.match(join, /<TeahouseCodeInput\n        data-autofocus/);
+  assert.match(join, /<TeahouseCodeInput\n\s+data-autofocus/);
   const dialogCss = read('src/components/teahouse/teahouseDialog.module.css');
   // the overlay follows the visible area (--app-top, --app-height from ViewportHeight), only for dialogs that ask for scrollContent
   assert.match(dialogCss, /^\.overlay:has\(\.scrollContent\) \{ top: var\(--app-top, 0px\); bottom: auto; height: var\(--app-height, 100dvh\); \}/m);
   assert.match(dialogCss, /^\.overlay \{ position: fixed; inset: 0;/m);                      // every other dialog is as it was
   assert.match(dialogCss, /^\.dialog \{[\s\S]*?max-height: 88dvh;\s+overflow-y: auto;/m);   // what does not fit scrolls inside the dialog
   assert.match(dialogCss, /\.dialog\.scrollContent \{ max-height: calc\(var\(--app-height, 100dvh\) - 2 \* var\(--tea-space-1\)\);/);
-  assert.match(read('src/components/menu/joinRoomDialog.module.css'), /@media \(max-height: 500px\) \{\n  \.actions \{ flex-direction: row;/);
+  // sideways the tiles and the two buttons share one row under the message, so Join stays above the keyboard
+  assert.match(read('src/components/menu/joinRoomDialog.module.css'), /@media \(orientation: landscape\) and \(max-height: 500px\) \{\n  \.layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);[\s\S]*?\.message \{ grid-column: 1 \/ -1;[\s\S]*?\.actions \{ flex-direction: row;/);
   // with the keyboard up (a 245 px high visible area) the dialog is at most 213 px high and its content needs more than that stacked: it scrolls, so Join and Back are reachable
   const available = 245 - 2 * 16;
   const stacked = 30 + 44 + 90 + 2 * 56 + 12 + 40;                                      // title, text, four tiles, two buttons, gap, padding (a generous model)

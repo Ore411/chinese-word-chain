@@ -16,8 +16,8 @@
   .actions { position: static; margin-inline: 0; padding: 0; background: none; }
 }
 .codePanel { text-align: center; }
-.codeFooter { display: flex; align-items: center; justify-content: space-between; gap: var(--tea-space-3); margin-top: var(--tea-space-4); font-size: var(--tea-text-sm); color: var(--tea-muted); }
-.count { font-variant-numeric: tabular-nums; }
+.codeFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tea-space-3); margin-top: var(--tea-space-4); font-size: var(--tea-text-sm); color: var(--tea-muted); }
+.count { margin-right: auto; font-variant-numeric: tabular-nums; }
 .listHeader { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 var(--tea-space-3); }
 .listTitle { margin: 0; font-size: var(--tea-text-lg); font-weight: var(--tea-weight-black); color: var(--tea-ivory-bright); }
 .list { display: flex; flex-direction: column; gap: var(--tea-space-3); margin: 0; padding: 0; list-style: none; }

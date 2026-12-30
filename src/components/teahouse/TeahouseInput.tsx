@@ -8,7 +8,7 @@ export interface TeahouseInputProps extends InputHTMLAttributes<HTMLInputElement
   hint?: string;
   /** Error text; also turns the field cinnabar and marks it invalid for screen readers */
   error?: string;
-  /** text = normal field; code = the four-letter room code */
+  /** text = normal field; code = spaced characters for codes */
   variant?: 'text' | 'code';
   /** Called on Enter, but never while an IME is composing (so picking a Chinese candidate does not submit) */
   onEnter?: () => void;
