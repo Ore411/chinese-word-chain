@@ -42,7 +42,7 @@ export default function MatchingRules() {
       <div key="intro">
         {tabs}
         <Word word={LINK_START} mark="last" />
-        <p>The end of one word meets the start of the next. See four words that can follow <span lang="zh-CN">{LINK_START}</span>.</p>
+        <p>Look at the last character of <span lang="zh-CN">{LINK_START}</span>. It tells you how to start your next word. Here are four ways.</p>
         <SpeechNote />
       </div>,
     ] },
@@ -50,7 +50,7 @@ export default function MatchingRules() {
     ...drills,
   ];
   const detailed: Slide[] = [
-    { id: 'intro', title: 'The exact rules', parts: [<div key="intro">{tabs}<p>Only the best link counts. A word bonus and a time bonus come on top; see Scoring.</p><SpeechNote /></div>] },
+    { id: 'intro', title: 'The exact rules', parts: [<div key="intro">{tabs}<p>If your word connects in more than one way, only the best link counts. Then add bonuses for the word, its level and your speed. See Scoring.</p><SpeechNote /></div>] },
     ...MATCH_LESSONS.map(lesson => detail(lesson.kind)),
   ];
   return (
@@ -71,9 +71,9 @@ function detail(kind: MatchKind): Slide {
     parts: [
       <p key="idea">{lesson.idea}</p>,
       ...(kind === 'similar' ? [
-        <div key="key"><SoundKey /><p>The <b>initial</b> is the consonant at the start of a syllable, the <b>final</b> is everything after it. A <b>game group</b> is a set of initials that MandoMino treats as related. See the Phonetics Lab for all groups and close pairs.</p></div>,
+        <div key="key"><SoundKey /><p>Split a syllable in two: in <i>tiān</i>, <i>t</i> is the <b>initial</b> and <i>iān</i> is the <b>final</b>. Initials in the same <b>game group</b> count as similar. Find all groups and close pairs in the Phonetics Lab.</p></div>,
       ] : []),
-      ...(hint ? [<div key="stones"><p>After <span lang="zh-CN">{before.simplified}</span> the table shows these stones:</p><div className={styles.table}><ContinuationRule hint={hint} /></div></div>] : []),
+      ...(hint ? [<div key="stones"><p>After <span lang="zh-CN">{before.simplified}</span>, these stones show which sounds fit:</p><div className={styles.table}><ContinuationRule hint={hint} mode="sounds" /></div></div>] : []),
       ...lesson.moves.map(m => <MoveCard key={m.prev + m.next} prev={m.prev} next={m.next} />),
     ],
   };

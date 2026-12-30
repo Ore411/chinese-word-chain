@@ -119,14 +119,14 @@ export function explain(prev: WordEntry, { entry, move }: Judgement): string {
   }
   switch (move.reason) {
     case 'no-connection': return entry ? whyNotLinked(prev, entry) : '';
-    case 'copied-character': return `${prev.lastChar} is the last character itself. A one-character word has to be another character.`;
-    case 'single-not-allowed': return 'This character is not on the list of everyday one-character words.';
-    case 'already-used': return 'Every word can be played once per game.';
-    case 'multiple-words': return 'These are separate words, not one dictionary entry.';
-    case 'invalid-characters': return 'Only Chinese characters can be played.';
+    case 'copied-character': return `${prev.lastChar} alone repeats the last tile. Add another character to make a word.`;
+    case 'single-not-allowed': return 'You cannot play this character alone. Try it in a longer word.';
+    case 'already-used': return 'That word was already played. Try a new one.';
+    case 'multiple-words': return 'Play one word at a time.';
+    case 'invalid-characters': return 'Choose the Chinese characters before you tap Play.';
     case 'too-long': return 'This is longer than a word may be.';
     case 'blocked': return 'No word could follow it, so it is kept out of the game.';
-    default: return 'It is not an entry of the dictionary.';
+    default: return 'We could not find that word. Check the characters or try another word.';
   }
 }
 
@@ -149,9 +149,9 @@ export function explainSimply(prev: WordEntry, judged: Judgement): string {
     const erhua = connectingIndex(prev) < pinyinTokens(prev).length - 1;
     if (erhua || prev.lastChar === '么') return explain(prev, judged);
     const why = pair.same ? `${prev.lastChar} and ${entry.firstChar} are both ${pair.left}. Tones don't matter.` : `${pair.left} and ${pair.right} sound similar.`;
-    return entry.wordLength === 1 ? `${why} One character earns ${pointsText(move.baseScore)}.` : why;
+    return entry.wordLength === 1 ? `${why} A single character earns ${move.baseScore} base point.` : why;
   }
-  if (entry && move.reason === 'no-connection') return `${plain(lastSyllableToken(prev.pinyin))} and ${plain(pinyinTokens(entry)[0])} do not connect.`;
+  if (entry && move.reason === 'no-connection') return `${prev.simplified} ends in ${plain(lastSyllableToken(prev.pinyin))}. ${entry.simplified} starts with ${plain(pinyinTokens(entry)[0])}. Those sounds do not match.`;
   return explain(prev, judged);
 }
 
@@ -176,7 +176,7 @@ export function quizOptions(q: QuizQuestion): QuizOption[] {
       const entry = academyWord(q.prev);
       return [...entry.simplified].map((char, i, all) => {
         const right = i === all.length - 1;
-        return { label: char, right, feedback: right ? `The next word connects with ${char}, the last character.` : `${char} is not the last character. The chain always continues from the end: ${entry.lastChar}.` };
+        return { label: char, right, feedback: right ? `Use ${char}, the last tile, to start your next word.` : `Look at the end of ${entry.simplified}. The last tile is ${entry.lastChar}.` };
       });
     }
     case 'next':

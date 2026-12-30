@@ -4,22 +4,22 @@
   "counts": {
     "cedictRows": 122674,
     "cedict": 119093,
-    "dictionary": 108185,
+    "dictionary": 108193,
     "idioms": 4172,
     "oldGameLevels": 10366,
-    "unique": 119428
+    "unique": 119436
   },
-  "classified": 119428,
+  "classified": 119436,
   "remaining": 0,
   "groups": {
     "beginner": 4203,
-    "intermediate": 67371,
-    "advanced": 47854
+    "intermediate": 67377,
+    "advanced": 47856
   },
   "gameGroups": {
     "beginner": 4126,
-    "intermediate": 63693,
-    "advanced": 40366
+    "intermediate": 63699,
+    "advanced": 40368
   },
   "levels": {
     "1": 305,
@@ -32,43 +32,43 @@
     "8": 419,
     "9": 357,
     "7-9": 5626,
-    "groupOnly": 102141
+    "groupOnly": 102149
   },
   "status": {
     "inherited": 6055,
-    "provisional": 106123,
+    "provisional": 106122,
     "ai-reviewed": 7244,
-    "human-reviewed": 6
+    "human-reviewed": 15
   },
   "source": {
     "legacy": 1311,
     "core": 9063,
-    "semantic": 98112,
+    "semantic": 98111,
     "calibration": 3685,
-    "review": 523,
+    "review": 532,
     "semantic-review": 6734
   },
-  "reviewQueue": 106123,
+  "reviewQueue": 106122,
   "reviewDisagreements": 7,
   "chunk": 1000,
   "validatedBatches": 120,
-  "checksum": "daf9b28319f021579c5199216ab51b415f8c2e76e71d403d826d5826597a610a",
+  "checksum": "a3dccc37ce69fdf3e4dc051c9ecaad695bfd1aa51d52711958926139efccfd3f",
   "shards": [
     "df53c59650f84f42274fd9573eccf818bcae5ec25f38ee954ae37067bd361cdf",
     "c28a827ab7e5f7d0e691314538e8ac185db7a263115fa29d4201c49727c5cf71",
     "480e97a932f45a68a1fb15f1f3b677dd7c019b8d58ff9eb2a5e1182dda483bda",
     "c442186a0b0fce292cc29d5d6c2a8792a5c80a4ac116119c2fb6f3565bea1083",
-    "da79d4630d99a1f8a0b022a955fb9abed61a3ff425bf27c730fafc0c3b292c85",
+    "5056d88d423bf35f10039cd0cbe058047d899355db5bb93f18e8778be043aaab",
     "c06b861f3735d67b21c80d504d6def0f5cae241c08357a201387e9e66a6b19fa",
-    "65b8c925473f814211b4b3554a8fd417be9d9717cb3fd956de68a9458c6211a2",
+    "4f180f0c2fa33af86548ae8fda0a487ec345d6ca3826bb0fa94eea17fd06c3c9",
     "07a9426ddfb7015224b1e61fe26d01f8857af3035725b9b9e6b75d469f78231b",
-    "2fb6be232d25552ec405cf88bb28935ff630442f243392861fec3de734a434de",
+    "adb4b2c9d8ee0bc7f294186e953cf5fccb0054630dbeee4a2721d9b3ce64e862",
     "2005ea1a818eb51111435a4f0ebf60a1a88ca8c2c4e0aaafdb9513fd729b83ca",
-    "e0522db6920f4c063b33a1a56d0448426e2b165e050ea853d7f17a97aa6dd92c",
+    "ac51280519fcbc5404c70947e3c6e9ef38d67a6391edd584a0c0066c976d94a2",
     "44fda57d299a57202dfda763ec6ea869b93f269538eafb97157a87f45c6f2748",
-    "e121f57ef8f2767ea3b2161c0d34ea2003e3ef81921b56cfefdf01048774480a",
+    "e82f9afdf16ddac6025854230cfd586674e9bd790a90666e447e8041150ba0af",
     "aabb90b345b1197aca2e1f24915f7c1898e07c2e6bb5303df85f0140dc5a7731",
     "d4886147c4c979917724a2de4c2ad6c11999aadee05e01211459a7dbaefcb114",
-    "2f592c9d8a798772b16d678360efcfcdf47d41b3716c4347c30b2258becf0581"
+    "6008f6a3aab2f526fd0033dbffde5bdffc21fd4eff3e316aa37e2261985818e6"
   ]
 }

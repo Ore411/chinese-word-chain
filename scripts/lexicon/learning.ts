@@ -73,6 +73,12 @@ export function baseLearning(
       item.collection = collection as Collection;
       if (usage === 'modern' || usage === 'slang') item.usage = usage;
       item.displayPinyin = displayPinyin;
+      // A sentence may reflect tone sandhi while the headword keeps its dictionary tones.
+      if ('reading' in example && example.reading) {
+        if (checkSentence(word, example.reading) || !normal(example.pinyin).includes(normal(example.reading)))
+          throw Error('Check contextual reading: ' + word);
+        item.reading = example.reading;
+      }
       item.category = category;
       item.example = { sense: example.sense, topic: collection,
         sentence: example.hanzi, pinyin: example.pinyin, english: example.english };

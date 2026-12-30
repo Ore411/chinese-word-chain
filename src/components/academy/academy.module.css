@@ -98,6 +98,13 @@ button.word:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offs
 /* The seats and messages of the table are made for wood, so they lie on a board */
 .table { display: grid; gap: var(--tea-space-2); padding: var(--tea-space-2) var(--tea-space-3); border-radius: var(--tea-radius-lg); background: var(--tea-surface-wood); color: var(--tea-ivory); overflow-wrap: normal; }
 .table + p { margin-top: var(--tea-space-2); }
+.firstExample { display: grid; justify-items: center; gap: var(--tea-space-2); text-align: center; }
+.firstExample > p + p { margin-top: 0; }
+.firstExample .table { width: min(100%, 30rem); font-size: var(--tea-text-md); }
+@container stage (max-height: 340px) {
+  .firstExample { gap: var(--tea-space-1); }
+  .firstExample .table { font-size: var(--tea-text-sm); gap: 2px; }
+}
 /* On small pages the word lies in one line with its pinyin */
 .demoWord { display: block; }
 .demoButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tea-space-2); margin-top: var(--tea-space-2); }
@@ -194,7 +201,21 @@ button.word:focus-visible { outline: 3px solid var(--tea-jade-800); outline-offs
   .table > :is([role='status'], [role='alert']) > :first-child:has(svg) { display: none; }
   .demoWord > .word { flex-direction: row; gap: var(--tea-space-2); }
   .demoButtons { margin-top: var(--tea-space-1); gap: 6px; }
-  .sum { margin-top: 0; }
+}
+
+/* Keep the score and all four parts of it together on short screens. */
+@container stage (max-width: 300px) or (max-height: 340px) {
+  .sum { margin-top: 0; line-height: var(--tea-leading-tight); }
   .sum > div { padding-block: 0; }
   .sum .total { font-size: var(--tea-text-lg); }
+}
+@container stage (max-height: 205px) {
+  .scoreTime.scoreTime { flex-direction: row; align-items: center; gap: var(--tea-space-2); }
+  .scoreTime > span { flex-direction: column; gap: 0; white-space: nowrap; }
+  .scoreTime > input { min-width: 0; }
+  .sum { font-size: var(--tea-text-sm); }
+  .sum .total { font-size: var(--tea-text-md); }
+  .ask:has(+ .two) { font-size: var(--tea-text-sm); }
+  .ask + .two { row-gap: var(--tea-space-1); }
+  .ask + .two button { padding-block: 0; }
 }

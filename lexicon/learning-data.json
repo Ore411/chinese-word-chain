@@ -136,5 +136,212 @@
     "source": "Horst Rieder · Lexicon Radar #32 · 2026-12-30",
     "displayPinyin": "Tāo dìnglǜ",
     "usage": "modern"
+  },
+  {
+    "word": "短剧",
+    "traditional": "短劇",
+    "german": "Kurzdrama, auch eine Serie mit kurzen Folgen.",
+    "category": "Film & television",
+    "collection": "daily",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "这部短剧每集只有两分钟。",
+        "pinyin": "Zhè bù duǎnjù měi jí zhǐ yǒu liǎng fēnzhōng.",
+        "english": "Each episode of this drama is only two minutes long.",
+        "sense": "a drama with short episodes"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #4 · LANG-15 · 2026-12-30",
+    "displayPinyin": "duǎnjù",
+    "usage": "modern"
+  },
+  {
+    "word": "手搓",
+    "traditional": "手搓",
+    "german": "Von Hand reiben oder formen, umgangssprachlich auch etwas selbst entwickeln.",
+    "category": "DIY · Technology",
+    "collection": "daily",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "他手搓了一个学中文的小游戏。",
+        "pinyin": "Tā shǒucuōle yí ge xué Zhōngwén de xiǎo yóuxì.",
+        "english": "He built a little game for learning Chinese from scratch.",
+        "sense": "to make something from scratch, including software"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #1 · LANG-15 · 2026-12-30",
+    "displayPinyin": "shǒucuō",
+    "usage": "modern"
+  },
+  {
+    "word": "微短剧",
+    "traditional": "微短劇",
+    "german": "Mikrodrama, eine Serie mit besonders kurzen Folgen.",
+    "category": "Film & television · Short videos",
+    "collection": "daily",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "她在地铁上看完了一部微短剧。",
+        "pinyin": "Tā zài dìtiě shang kànwánle yí bù wēiduǎnjù.",
+        "english": "She finished watching a whole microdrama on the subway.",
+        "sense": "a series with very short episodes"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #11 · LANG-15 · 2026-12-30",
+    "displayPinyin": "wēiduǎnjù",
+    "usage": "modern"
+  },
+  {
+    "word": "吃谷",
+    "traditional": "吃穀",
+    "german": "Im Fanjargon Fanartikel kaufen oder sammeln.",
+    "category": "Fan culture · Shopping",
+    "collection": "internet",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "我每个月只花一百块吃谷。",
+        "pinyin": "Wǒ měi ge yuè zhǐ huā yìbǎi kuài chīgǔ.",
+        "english": "I only spend a hundred yuan a month on fan merchandise.",
+        "sense": "to buy fan merchandise (谷 comes from the sound of “goods”)"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #10 · LANG-15 · 2026-12-30",
+    "displayPinyin": "chīgǔ",
+    "usage": "slang"
+  },
+  {
+    "word": "漫剧",
+    "traditional": "漫劇",
+    "german": "Kurzdrama mit animierten Comicbildern und Ton.",
+    "category": "Comics · Short videos",
+    "collection": "daily",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "这部漫剧是根据小说改编的。",
+        "pinyin": "Zhè bù mànjù shì gēnjù xiǎoshuō gǎibiān de.",
+        "english": "This animated comic series is based on a novel.",
+        "sense": "a short drama in animated comic form"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #12 · LANG-15 · 2026-12-30",
+    "displayPinyin": "mànjù",
+    "usage": "modern"
+  },
+  {
+    "word": "一人公司",
+    "traditional": "一人公司",
+    "german": "Ein-Personen-Unternehmen.",
+    "category": "Business · Entrepreneurship",
+    "collection": "work",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "她毕业后开了一家一人公司。",
+        "pinyin": "Tā bìyè hòu kāile yì jiā yìrén gōngsī.",
+        "english": "After graduation, she started a one-person company.",
+        "sense": "a one-person company",
+        "reading": "yìrén gōngsī"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #19 · LANG-15 · 2026-12-30",
+    "displayPinyin": "yīrén gōngsī",
+    "usage": "modern"
+  },
+  {
+    "word": "反内卷",
+    "traditional": "反內卷",
+    "german": "Sich gegen überzogenen oder ruinösen Konkurrenzdruck wehren.",
+    "category": "Work · Competition",
+    "collection": "work",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "大家都在讨论怎么反内卷。",
+        "pinyin": "Dàjiā dōu zài tǎolùn zěnme fǎn nèijuǎn.",
+        "english": "Everyone is discussing how to push back against excessive competition.",
+        "sense": "to push back against unhealthy competition"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #24 · LANG-15 · 2026-12-30",
+    "displayPinyin": "fǎn nèijuǎn",
+    "usage": "modern"
+  },
+  {
+    "word": "词元",
+    "traditional": "詞元",
+    "german": "Token, eine Verarbeitungseinheit eines Sprachmodells, zum Beispiel ein Wortteil.",
+    "category": "AI · Language",
+    "collection": "tech",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "一个词可能被拆成几个词元。",
+        "pinyin": "Yí ge cí kěnéng bèi chāichéng jǐ ge cíyuán.",
+        "english": "A word can be split into several tokens.",
+        "sense": "a token in a language model"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #5 · LANG-15 · 2026-12-30",
+    "displayPinyin": "cíyuán",
+    "usage": "modern"
+  },
+  {
+    "word": "谷子",
+    "traditional": "穀子",
+    "german": "Hirse, im Fanjargon auch Fanartikel.",
+    "category": "Fan culture · Collecting",
+    "collection": "internet",
+    "learningSuitable": true,
+    "examples": [
+      {
+        "hanzi": "她把新买的谷子摆在书架上。",
+        "pinyin": "Tā bǎ xīn mǎi de gǔzi bǎi zài shūjià shang.",
+        "english": "She put her new fan merchandise on the bookshelf.",
+        "sense": "fan merchandise (谷子 sounds like “goods”)"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #3 · LANG-15 · 2026-12-30",
+    "displayPinyin": "gǔzi",
+    "usage": "slang"
+  },
+  {
+    "word": "烧心",
+    "traditional": "燒心",
+    "german": "Sodbrennen haben, sich sorgen oder im Netz das ungute Gefühl haben, übervorteilt worden zu sein.",
+    "category": "Feelings · Shopping",
+    "collection": "internet",
+    "learningSuitable": true,
+    "examples": [
+      {
+        "hanzi": "买完才发现还有额外费用，真烧心。",
+        "pinyin": "Mǎiwán cái fāxiàn hái yǒu éwài fèiyòng, zhēn shāoxīn.",
+        "english": "I only noticed the extra charges after paying. I feel ripped off.",
+        "sense": "to feel uneasy about being ripped off"
+      }
+    ],
+    "source": "Horst Rieder · Lexicon Radar #6 · LANG-15 · 2026-12-30",
+    "displayPinyin": "shāoxīn",
+    "usage": "slang"
   }
 ]

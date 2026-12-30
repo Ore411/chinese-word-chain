@@ -20,13 +20,13 @@ function Message({ state }: { state: DemoState }) {
   const name = (i: number) => players[i].name;
   const has = (i: number) => (name(i) === 'You' ? 'You have' : `${name(i)} has`);
   switch (event.kind) {
-    case 'start': return <TeahouseNotification title="A new game">{mode === 'solo' ? 'Try the buttons and watch your seat.' : `It is close: ${DEFAULT_TARGET_SCORE} points win. Try the buttons.`}</TeahouseNotification>;
+    case 'start': return <TeahouseNotification title="A new game">{mode === 'solo' ? 'Tap a button and see what happens.' : `The first to reach ${DEFAULT_TARGET_SCORE} points wins. Tap a button and see what happens.`}</TeahouseNotification>;
     case 'word': return (
       <TeahouseNotification tone="success" title={`${name(event.who)} played ${event.word}`} trailing={`+${event.move.totalScore}`}>
         {sum(event.move)}{event.answer && ` The computer answers with ${event.answer.word} (+${event.answer.move.totalScore}).`}
       </TeahouseNotification>
     );
-    case 'wrong': return <TeahouseNotification tone="error" title={MOVE_ERROR_TEXT[event.reason]}>Nothing is lost. It is still the same turn, and the clock keeps running.</TeahouseNotification>;
+    case 'wrong': return <TeahouseNotification tone="error" title={MOVE_ERROR_TEXT[event.reason]}>You lose nothing. Try another word before time runs out.</TeahouseNotification>;
     case 'timeout': {
       const { lives } = players[event.who];
       const lost = lives === null ? '' : `${has(event.who)} ${lives} ${lives === 1 ? 'life' : 'lives'} left${mode === 'online' ? ` and lost ${TIMEOUT_PENALTY} points` : ''}. `;
@@ -49,16 +49,16 @@ export default function MatchRules() {
   return (
     <Chapter slides={[
       { id: 'goal', title: 'How to win', parts: [
-        <div key="goal"><p className={styles.formula}><b>{GOAL_TEXT}</b></p><p>This is the goal against the computer, in Pass &amp; Play and online. You do not have to hit {DEFAULT_TARGET_SCORE} exactly: {DEFAULT_TARGET_SCORE - 2} + 4 wins too.</p></div>,
-        <p key="lives">You start with {STARTING_LIVES} lives. Out of lives means out of the game, whatever the score. The computer has unlimited lives, so against it only you can run out.</p>,
-        <p key="solo">Solo and the Academy are free practice, without a goal.</p>,
+        <div key="goal"><p className={styles.formula}><b>{GOAL_TEXT}</b></p><p>This is the goal against the computer, in Pass &amp; Play and online. You can go over {DEFAULT_TARGET_SCORE}: {DEFAULT_TARGET_SCORE - 2} + 4 wins too.</p></div>,
+        <p key="lives">You start with {STARTING_LIVES} lives. Lose them all and you are out, even with the highest score. The computer never runs out of lives.</p>,
+        <p key="solo">Solo and the Academy have no goal. Practise as long as you like.</p>,
       ] },
       ...MODE_FACTS.flatMap((facts): Slide[] => [
         { id: facts.id, title: facts.name, layout: 'top', parts: [<Demo key="demo" mode={facts.id} />] },
         { id: `${facts.id}-facts`, title: `${facts.name}: the rules`, parts: [<Facts key="facts" facts={facts} />] },
       ]),
       { id: 'new-chain', title: 'New Chain', parts: [
-        <div key="new"><p className={styles.formula}><b lang="zh-CN">新的接龙</b></p><p>When no unused word can follow, or when every player has run out of time on the same word, a fresh word starts a new chain.</p><p>A dead end costs nobody a life. Points, lives and the words already played stay.</p></div>,
+        <div key="new"><p className={styles.formula}><b lang="zh-CN">新的接龙</b></p><p>Sometimes no unused word fits, or every player runs out of time on the same word. Then you get a new starting word.</p><p>If no word fits, nobody loses a life. Everyone keeps their points and lives. You still cannot repeat words already played.</p></div>,
       ] },
     ]} />
   );

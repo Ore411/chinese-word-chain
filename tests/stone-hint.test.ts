@@ -165,7 +165,7 @@ test('the same character is an option of its own: for every word, with the chara
 
 test('the table draws the stones and the option from the engine, in every mode, and has no text list of syllables', () => {
   const table = read('src/components/TeahouseTable.tsx');
-  assert.match(table, /export function ContinuationRule\(\{ hint \}: \{ hint: ContinuationHint \}\)/);
+  assert.match(table, /export function ContinuationRule\(\{ hint, mode = 'game' \}: \{ hint: ContinuationHint; mode\?: HintMode \}\)/);
   assert.match(table, /hint\.units\.length > 0 && \(/);
   assert.match(table, /aria-label=\{describeUnits\(hint\.units\)\}/);
   assert.match(table, /<span className=\{styles\.ruleSlash\} aria-hidden="true">\/<\/span>/);
@@ -178,7 +178,7 @@ test('the table draws the stones and the option from the engine, in every mode, 
   assert.match(table, /Same Character/);
   assert.match(table, /hint\.group \?\? 'Matching final'/);
   assert.match(table, /continuationHint\(current\.pinyin, current\.lastChar\)/);
-  assert.match(table, /<ContinuationRule hint=\{hint\} \/>/);
+  assert.match(table, /<ContinuationRule hint=\{hint\} mode=\{mode\} \/>/);
   // no Also / Both / spelled lists any more
   assert.doesNotMatch(table, /Also|Both|spellings\.join|additional|alsoFinal|ruleSpellings|otherSpellings/);
   const css = read('src/components/teahouse.module.css');
@@ -187,7 +187,7 @@ test('the table draws the stones and the option from the engine, in every mode, 
 
 test('the same hint is shown above the input while the keyboard is open on a narrow phone, once for a screen reader', () => {
   const table = read('src/components/TeahouseTable.tsx');
-  assert.match(table, /\{hint && <div className=\{styles\.typingHint\}><ContinuationRule hint=\{hint\} \/><\/div>\}/);
+  assert.match(table, /\{hint && <div className=\{styles\.typingHint\}><ContinuationRule hint=\{hint\} mode=\{mode\} \/><\/div>\}/);
   const css = read('src/components/teahouse.module.css');
   // hidden by default (display: none leaves the screen reader tree), shown in the narrow keyboard layout; the copy on the mat is hidden there
   assert.match(css, /\.typingHint \{\s+display: none;/);

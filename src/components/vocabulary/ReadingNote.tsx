@@ -2,7 +2,7 @@ import { isVerifiedChengyu } from '@/lib/chengyu';
 import type { DisplayPrefs } from '@/lib/vocabularyView';
 import { collectionLabels } from '@/lib/collections';
 import { difficultyLabel } from '@/lib/difficulty';
-import { usageLabels, type Learning } from './learning';
+import { usageLabels, type Learning, type Example } from './learning';
 import styles from './vocabularyScreen.module.css';
 
 export function category(word:string, item?: Learning) {
@@ -16,17 +16,21 @@ export function category(word:string, item?: Learning) {
 export function ExampleText({ word, item, display, revealed }: {
   word:string; item: Learning; display: DisplayPrefs; revealed: boolean;
 }) {
-  const {example,reading}=item;
+  const {example,reading,alternative}=item;
   const translate = display.showTranslation || revealed;
   const pinyin = display.showPinyin || revealed;
   if (!example) return null;
-  return <>
-    {reading ? (pinyin || translate) && <p>In this example{pinyin && ' · '+reading}{translate && ' · '+example.sense}</p>
-      : translate && <p>In context · {example.sense}</p>}
-    <p lang="zh-Hans">{example.sentence.split(word).map((part,i)=>
+  const render = (entry: Example, pronunciation?: string, label = 'In this example') => <>
+    {pronunciation ? (pinyin || translate) && <p>{label}{pinyin && ' · '+pronunciation}{translate && ' · '+entry.sense}</p>
+      : translate && <p>In context · {entry.sense}</p>}
+    <p lang="zh-Hans">{entry.sentence.split(word).map((part,i)=>
       <span key={i}>{i>0 && <strong>{word}</strong>}{part}</span>)}</p>
-    {pinyin && <p lang="zh-Latn">{example.pinyin}</p>}
-    {translate && <p>{example.english}</p>}
+    {pinyin && <p lang="zh-Latn">{entry.pinyin}</p>}
+    {translate && <p>{entry.english}</p>}
+  </>;
+  return <>
+    {render(example, reading)}
+    {alternative && render(alternative.example, alternative.reading, 'Another reading')}
   </>;
 }
 

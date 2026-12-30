@@ -19,11 +19,11 @@ export type QuizQuestion = { id: string; level: Level; skill: string; ask: strin
 );
 
 export const QUIZ: readonly QuizQuestion[] = [
-  { id: 'connect-from', level: 'beginner', skill: 'The golden tile', kind: 'character', ask: 'Which character does the next word connect with?', prev: '国家' },
+  { id: 'connect-from', level: 'beginner', skill: 'The golden tile', kind: 'character', ask: 'Which tile do you use to start the next word?', prev: '国家' },
   { id: 'next-character', level: 'beginner', skill: 'Same Character', kind: 'next', ask: 'Which word can follow?', prev: '明天', options: ['天气', '今年', '你好'] },
-  { id: 'next-pinyin', level: 'beginner', skill: 'Same Pinyin', kind: 'next', ask: 'Which word starts with the same sound?', prev: '老师', options: ['朋友', '时间', '你好'] },
-  { id: 'next-similar', level: 'beginner', skill: 'Similar Sound', kind: 'next', ask: 'Which word starts with a similar sound?', prev: '今天', options: ['国家', '朋友', '电话'] },
-  { id: 'single', level: 'beginner', skill: 'One-character Word', kind: 'next', ask: 'Which one-character word can follow?', prev: '朋友', options: ['友', '有', '五'] },
+  { id: 'next-pinyin', level: 'beginner', skill: 'Same Pinyin', kind: 'next', ask: 'Which word starts with shi in any tone?', prev: '老师', options: ['朋友', '时间', '你好'] },
+  { id: 'next-similar', level: 'beginner', skill: 'Similar Sound', kind: 'next', ask: 'Which word starts with a sound like tiān?', prev: '今天', options: ['国家', '朋友', '电话'] },
+  { id: 'single', level: 'beginner', skill: 'One-character Word', kind: 'next', ask: 'Which single character can follow 朋友?', prev: '朋友', options: ['友', '有', '五'] },
   { id: 'rule', level: 'beginner', skill: 'Name the link', kind: 'rule', ask: 'How do these two words connect?', prev: '飞机', next: '汽车' },
   { id: 'score-simple', level: 'beginner', skill: 'Scoring', kind: 'score', ask: 'This Beginner word matches the last tile. How many points do you get?', prev: '中国', next: '国家', seconds: 25, options: [4, 6, 8] },
   { id: 'initials', level: 'detailed', skill: 'Game groups', kind: 'initial', ask: 'Which sound is in the same game group as l?', initial: 'l', options: ['n', 'r', 'h'] },

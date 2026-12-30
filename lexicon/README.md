@@ -47,3 +47,5 @@ node --import tsx scripts/build-word-levels.ts
 node --import tsx scripts/lexicon/audit-examples.ts
 node --import tsx --test tests/radar*.test.ts
 ```
+
+Die zweite Freigabe (LANG-15) umfasst acht neue Wörter mit demselben Auswahlfilter und die ergänzten Bedeutungen von 谷子 und 烧心. Die bestehenden Wörter behalten ihre bisherigen Stufen und Auswahlregeln. Ein optionales `reading` im Beispiel gibt die Lesung im Satz an, etwa für 一 vor 人 in 一人公司. Das Stichwort behält den Grundton. In `core/review.json` werden nur die mit `showInVocabulary` markierten alternativen Bedeutungen zusammen mit ihrem eigenen Beispiel angezeigt. Für 结果 wird jiéguǒ als Standard und jiēguǒ als Alternative gezeigt.

@@ -47,9 +47,9 @@ function StepContent({ id, onClose, onMenu }: OnboardingProps & { id: Onboarding
         <Split>
           <>
             <div className={styles.table}><TeahouseSeats seats={[{ key: 'you', name: 'You', score: DEFAULT_TARGET_SCORE - move.totalScore, targetScore: DEFAULT_TARGET_SCORE, isYou: true, lives: STARTING_LIVES }]} /></div>
-            <p>The hearts are your {STARTING_LIVES} lives. Running out of time costs one, a wrong word does not.</p>
+            <p>You have {STARTING_LIVES} hearts. You lose one if time runs out. Wrong guesses are free.</p>
           </>
-          <p>A fast answer earns up to {MAX_TIME_BONUS} extra points: <span lang="zh-CN">{ONBOARDING_SCORE.prev} → {ONBOARDING_SCORE.next}</span> with {ONBOARDING_SCORE.seconds} of 30 seconds left is <b>{moveBreakdown(move.baseScore, move.timeBonus, move.totalScore, move.bonusScore, move.bonusType, move.levelBonus)}</b></p>
+          <p>Answer quickly for up to {MAX_TIME_BONUS} extra points. <span lang="zh-CN">{ONBOARDING_SCORE.prev} → {ONBOARDING_SCORE.next}</span> with {ONBOARDING_SCORE.seconds} of 30 seconds left is <b>{moveBreakdown(move.baseScore, move.timeBonus, move.totalScore, move.bonusScore, move.bonusType, move.levelBonus)}</b></p>
         </Split>
       );
     }

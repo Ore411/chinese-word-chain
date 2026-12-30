@@ -101,6 +101,14 @@ export function projectCore(learning: LearningIndex) {
     const example = item?.example ?? null;
     const reading = (senses as Record<string,string>)[word];
     if (reading && item && example) item.reading = reading;
+    const other = review.alternateSenses[word as keyof typeof review.alternateSenses];
+    if (item && example && other && 'showInVocabulary' in other && other.showInVocabulary) {
+      const alt = parseCoreRow(other.record);
+      if (alt.word !== word || checkSentence(word, other.reading) ||
+          checkSentence(alt.example.sentence, alt.example.pinyin))
+        throw Error('Check alternative sense: ' + word);
+      item.alternative = { reading: other.reading, example: alt.example };
+    }
     const prior = (review.legacyConfidence as Record<string, 'medium' | 'low'>)[word];
     const confidence = item?.estimate?.confidence ?? authorConfidence.get(word) ?? prior ?? (level ? 'legacy-unverified' : null);
     // Surface uncertainty for legacy levels too, without changing their value.

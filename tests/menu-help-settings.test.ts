@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreConnection, CONNECTION_POINTS, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
+import { evaluateMove, scoreConnection, CONNECTION_POINTS, SINGLE_WORD_POINTS, type WordEntry } from '../src/lib/gameRules';
 import { FINAL_PAIRS_TEXT, GROUPS_TEXT, MOST_POINTS, SINGLE_TIME_POINTS, WORD_BONUS_TEXT } from '../src/lib/howToPlay';
 import { LINK_CATEGORIES } from '../src/lib/linkCategory';
 
@@ -16,11 +16,22 @@ test('the help lists the four kinds of link with exactly the points the game sco
 test('the examples in the text of the help really are that kind of link (the cards are checked in academy-categories.test.ts)', () => {
   const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
   const get = (w: string) => { const e = dictionary.get(w); assert.ok(e, w); return e; };
-  assert.deepEqual(scoreConnection(get('森林'), get('您')), { type: 'relatedInitial', points: 1 });
-  assert.equal(scoreConnection(get('您'), get('您好')).points, 4);
   assert.equal(scoreConnection(get('什么'), get('模型')).points, 2);
-  assert.ok(read('src/components/academy/RulesReference.tsx').includes('森林 → 您 → 您好'));
   assert.ok(read('src/components/academy/RulesReference.tsx').includes('什么 → 模型'));
+});
+
+test('“Can I play just one character?”: one example that works, one that copies the last character, and no row of times', () => {
+  const rules = read('src/components/academy/RulesReference.tsx');
+  const page = rules.split(/(?=\{ id: ')/).find(slide => slide.includes('Can I play just one character?'));
+  assert.ok(page, 'the page is missing');
+  const dictionary = new Map((JSON.parse(read('public/dictionary.json')) as WordEntry[]).map(e => [e.simplified, e]));
+  const play = (next: string) => evaluateMove(dictionary.get('今天')!, dictionary.get(next)!, new Set(['今天']));
+  const yes = play('电'), no = play('天');
+  assert.deepEqual([yes.valid, yes.baseScore], [true, 1]);
+  assert.deepEqual([no.valid, no.reason, no.totalScore], [false, 'copied-character', 0]);
+  // as text or as tiles (prev="今天" next="电")
+  for (const next of ['电', '天']) assert.match(page, new RegExp(`今天 → ${next}(?!\\p{Script=Han})|prev="今天" next="${next}"`, 'u'), next);
+  assert.doesNotMatch(rules, /SINGLE_TIME_POINTS|森林 → 您/);
 });
 
 test('the help text about groups, finals, time bonus and one-character words comes from the rules, so it cannot drift', () => {
@@ -43,12 +54,13 @@ test('How to play keeps the complete rules on parchment with navigation outside 
   for (const term of [
     'last character', 'Only the best matching link counts', '中国 → 国家 → 家人 → 人口', 'GOAL_TEXT',
     'Find', 'KeyboardTip', 'PinyinInstructions', 'Only the highest link counts.', 'Only the highest word bonus counts.',
-    'Points = link + word bonus + level bonus + time bonus', 'Similar Sound', 'Syllables without an initial',
-    'show every sound that connects', 'in any reading', 'The neutral', 'on the list of everyday words and connect by sound',
-    'the next third +1 (gold) and the last sixth +0 (red)', 'Without a clock there is no time bonus.', '森林 → 您 → 您好', '新的接龙', 'Nobody loses a life for a dead end',
-    'A word that is not accepted', 'Running out of time', 'STARTING_LIVES', 'TIMEOUT_PENALTY', 'MAX_TIMEOUTS',
+    'Points = link + word bonus + level bonus + time bonus', 'Similar Sound', 'Syllables without a first consonant',
+    'show every sound that connects', 'even if it sounds different there', '银行', 'yínháng', '行李', 'xíngli', 'One special case: after',
+    '+1 in the next 10 (gold) and +0 in the last 5 (red)', 'Without a clock there is no time bonus.', '新的接龙', 'Nobody loses a life for a dead end',
+    'A word that is not accepted', 'Running out of time', 'STARTING_LIVES', 'TIMEOUT_PENALTY',
   ]) assert.ok(rules.includes(term), term);
   assert.doesNotMatch(rules, /First to 50|10 Rounds/);
+  assert.doesNotMatch(rules, /MAX_TIMEOUTS|An online room opened before this goal existed|Older online rooms keep their old rules/);   // the footnote about old rooms is gone, in both versions
   assert.match(read('src/components/academy/slides.module.css'), /overscroll-behavior: contain/);
 });
 

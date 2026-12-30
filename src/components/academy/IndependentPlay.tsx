@@ -52,7 +52,7 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
       if (help) {
         const sound = continuationHint(current.pinyin,current.lastChar)?.syllable;
         if (!hint) {
-          setHint('Start a word of two or more characters with ' + current.lastChar + (sound ? ' or try the sound ' + sound + ' in any tone.' : '.'));
+          setHint('Start with ' + current.lastChar + ' and add another character.' + (sound ? ' Or use the sound ' + sound + ' in any tone.' : ''));
           return;
         }
         const easy = practiceWord(current,dict,new Set(used));
@@ -72,14 +72,14 @@ export default function IndependentPlay({ back }: { back?: () => void }) {
   }
 
   return <>
-    <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} localPinyin untimed subtitle={'On your own · ' + count + ' / ' + goal}
+    <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} localPinyin untimed hintMode="study" subtitle={'On your own · ' + count + ' / ' + goal}
       seats={[{key:'you',name:'You',active:true,isMe:true,score:chain.reduce((n,e)=>n+e.score,0)}]}
       current={current} teachingMeaning={gloss(current.simplified)?.meaning} history={buildHistory(chain,()=> 'You')} timeRemaining={15} turnSeconds={30} timerPaused
       input={input} inputRef={inputRef} inputDisabled={busy || done} placeholder="Chinese or pinyin…"
       onInput={setInput} onKey={e=>{if(e.key==='Enter') void attempt();}} onPlay={()=>void attempt()} onLeave={leave}
       notice={<div className={styles.coach} role="status">
         <b>{count ? 'Connect one more word.' : 'Connect two words without a list.'} No timer, so no time bonus.</b>
-        <p>{busy ? 'Looking up…' : feedback || 'Type Chinese and tap Play. Or type pinyin without tones, tap Find, choose the word, then Play.'}</p>
+        <p>{busy ? 'Looking up…' : feedback || 'Type pinyin without tones. Tap Find, choose a word, then tap Play. Already typed Chinese? Tap Play.'}</p>
         {hint && <p className={styles.calm}>{hint}</p>}
       </div>}
       footer={<div className={`${styles.coachRow} typing:hidden`}>

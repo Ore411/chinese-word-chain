@@ -528,6 +528,11 @@
     "孙子": {
       "reading": "sūn zi",
       "record": "孙子|4|medium|NOUN|family|grandson|奶奶带孙子去公园。|Nǎinai dài sūnzi qù gōngyuán.|Grandma takes her grandson to the park."
+    },
+    "结果": {
+      "reading": "jiē guǒ",
+      "showInVocabulary": true,
+      "record": "结果|3|medium|VERB|nature|to bear fruit|这棵树今年开始结果。|Zhè kē shù jīnnián kāishǐ jiēguǒ.|This tree started bearing fruit this year."
     }
   }
 }

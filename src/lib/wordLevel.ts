@@ -1,6 +1,6 @@
 // The learning level of a word (LANG-13: Beginner, Intermediate, Advanced), known at once and the same in the browser and in the Worker (GAME-22).
 //
-// The levels themselves live in public/difficulty/v1 (119,428 spellings, 1.7 MB), which is too much to load before a move can be scored. So
+// The levels themselves live in public/difficulty/v1 (119,436 spellings, 1.7 MB), which is too much to load before a move can be scored. So
 // scripts/build-word-levels.ts packs only the group of every spelling into 2 bits (word-levels.json, about 50 kB): the value of a word is the XOR of
 // the three slots its hash points to. That is exact for every spelling of the lexicon. The words themselves are not stored, so a text that is not in
 // the lexicon gets an arbitrary level: only ask for dictionary words. tests/word-level.test.ts compares every spelling with the source files.

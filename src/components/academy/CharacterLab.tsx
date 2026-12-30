@@ -60,7 +60,7 @@ function Follow({ pick, onPick }: { pick: string; onPick: (value: string) => voi
     <div className={styles.lab}>
       <Split>
         <>
-          <p>心情 ends with qíng. Try all four. A shared written part alone earns nothing.</p>
+          <p>心情 ends in qíng. Tap each word. Listen for qing in any tone. Sharing part of a character is not enough.</p>
           <Word word={mood.simplified} mark="last" />
         </>
         <>

@@ -65,6 +65,13 @@ test('the film teaches all four parts and both extremes of the actual score', ()
   }
 });
 
+test('the film ends by asking for the next word, in both subtitles', () => {
+  // the text of the last cue; line breaks do not matter
+  const last = (lang: string, space: string) => readFileSync(`public/academy/teahouse.${lang}.vtt`, 'utf8').trim().split(/\r?\n\s*\n/).at(-1)!.replace(/^[\s\S]*-->.*\r?\n/, '').trim().replace(/\s+/g, space);
+  assert.equal(last('en', ' '), 'Your tea is ready. Which word will you play next?');
+  assert.equal(last('zh', ''), '茶泡好了。你接下来想出哪个词？');
+});
+
 test('each recorded example has a local clip, other words use device pronunciation',()=>{
   for (const word of '今天 甜点 电脑 电 时间 有 朋友 妈妈 飞机 天气 你好 老师 高兴 可爱 好吃 家人 汽车 学习 中国 车站 上海 人口 森林 学生 生日 银行 旅行 音乐 快乐 什么 模型 明天 心情 晴天 请问 马上 麻烦 图书馆 女儿 耳机 我们 医生 太阳 国家 乐队 您好 大家'.split(' ')) {
     const path=recordingPath(word);

@@ -41,7 +41,11 @@ export interface StudyMenuProps {
   onOpen?: (value: boolean) => void;
 }
 
+type HintMode = 'game' | 'study' | 'sounds';
+
 interface Props {
+  /** Some Academy tasks practise only sound links. A normal match always uses the full hint. */
+  hintMode?: HintMode;
   ChoicePages?: ComponentType<ChoicePageProps>;
   StudyMenu?: ComponentType<StudyMenuProps>;
   onStudyMenu?: (value: boolean) => void;
@@ -98,10 +102,11 @@ function Countdown({ className, timeRemaining, turnSeconds, timeBonus, paused }:
  * Next to them stands the same character as a small option of its own: any word of two or more syllables that starts with it, in any reading (no word is named).
  * Exported for the design-system preview.
  */
-export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
+export function ContinuationRule({ hint, mode = 'game' }: { hint: ContinuationHint; mode?: HintMode }) {
   return (
     <div className={styles.rule}>
-      <span className={styles.ruleLabel}>{hint.group ?? 'Matching final'}</span>
+      {mode === 'game' && <span className={styles.ruleLabel}>{hint.group ?? 'Matching final'}</span>}
+      {mode === 'study' && hint.units.length > 0 && <span className={styles.ruleLabel}>Try these sounds</span>}
       {hint.units.length > 0 && (
         <div className={`${styles.ruleTiles} ${styles.ruleTilesPair}`} role="group" aria-label={describeUnits(hint.units)}>
           {hint.units.map((unit, u) => (
@@ -127,7 +132,13 @@ export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
           ))}
         </div>
       )}
-      {hint.sameCharacter && (
+      {mode === 'study' && hint.sameCharacter && (
+        <div className={styles.ruleSame}>
+          <MahjongTile char={hint.sameCharacter} small />
+          <span className={styles.ruleSameText}>Or start a word with <b lang="zh-CN">{hint.sameCharacter}</b></span>
+        </div>
+      )}
+      {mode === 'game' && hint.sameCharacter && (
         <div className={styles.ruleSame} role="group" aria-label={sameCharacterLabel(hint.sameCharacter)}>
           <MahjongTile char={hint.sameCharacter} small />
           <span className={styles.ruleSameText} aria-hidden="true">Same Character<span className={styles.ruleSameMore}> · 2+ syllables · any reading</span></span>
@@ -142,7 +153,7 @@ export function ContinuationRule({ hint }: { hint: ContinuationHint }) {
  * “Continue from”: the pinyin of the last syllable and the last character on a gold stone, then the hint (group, every connecting syllable as stones, the
  * same-character option). On the word mat everywhere; on a desktop (UI-15) the same block stands under the input, centred, and the copy on the mat is hidden.
  */
-function ContinueBlock({ className, hint, lastChar }: { className: string; hint: ContinuationHint | null; lastChar: string }) {
+function ContinueBlock({ className, hint, lastChar, mode }: { className: string; hint: ContinuationHint | null; lastChar: string; mode: HintMode }) {
   return (
     <div className={className}>
       <div className={styles.continueFrom}>
@@ -152,13 +163,13 @@ function ContinueBlock({ className, hint, lastChar }: { className: string; hint:
           <MahjongTile char={lastChar} small last />
         </div>
       </div>
-      {hint && <ContinuationRule hint={hint} />}
+      {hint && <ContinuationRule hint={hint} mode={mode} />}
     </div>
   );
 }
 
 export default function TeahouseTable({
-  ChoicePages, StudyMenu, onStudyMenu, subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, teachingMeaning, history,
+  ChoicePages, StudyMenu, onStudyMenu, hintMode: mode = 'game', subtitle, seats, timeRemaining, turnSeconds, timerPaused = false, current, teachingMeaning, history,
   localPinyin, untimed, input, inputRef, placeholder, inputDisabled, onInput, onKey, onPlay, onLeave, notice, footer, finish, wrong, matArt,
 }: Props) {
   // The one setting of the sound effects, shared with the settings sheet; switching it off silences what is playing at once
@@ -234,12 +245,12 @@ export default function TeahouseTable({
                 {needsTip && <p className={styles.keyboardTip}>Tip: Type v for ü.</p>}
               </div>
             </div>
-            <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} />
+            <ContinueBlock className={styles.continue} hint={hint} lastChar={current.lastChar} mode={mode} />
           </div>
         </MahjongMat>
 
         {/* With the on-screen keyboard open on a narrow phone the mat is only a strip: the same hint is shown here, above the input, and the copy on the mat is hidden */}
-        {hint && <div className={styles.typingHint}><ContinuationRule hint={hint} /></div>}
+        {hint && <div className={styles.typingHint}><ContinuationRule hint={hint} mode={mode} /></div>}
 
         {/* The middle column of the wide layouts: the seats, then the countdown and the input. In the single column it only passes its children on. */}
         <div className={styles.center}>
@@ -282,7 +293,7 @@ export default function TeahouseTable({
               <PinyinPicker ChoicePages={ChoicePages} query={input} seconds={timerPaused ? undefined : timeRemaining}
                 close={() => setPicker(null)} onPick={word => { setPicker(null); onInput(word); }} />}
             {/* A desktop (UI-15): the whole “Continue from” block, centred directly under the input. Elsewhere it is on the word mat, and this copy is hidden. */}
-            <ContinueBlock className={styles.deskContinue} hint={hint} lastChar={current.lastChar} />
+            <ContinueBlock className={styles.deskContinue} hint={hint} lastChar={current.lastChar} mode={mode} />
             {footer}
             {finish && <div className={`${styles.finishInline} typing:hidden mt-2 short:mt-1 short:[--tea-button-h-sm:44px]`}>{finish}</div>}
           </div>

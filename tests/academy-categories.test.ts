@@ -136,8 +136,8 @@ test('beginners read no technical words; the explanation is built from the move'
   assert.equal(say('学生', '生日'), '学生 ends with 生, and 生日 starts with it.');
   assert.equal(say('老师', '时间'), "师 and 时 are both shi. Tones don't matter.");
   assert.equal(say('飞机', '汽车'), 'ji and qi sound similar.');
-  assert.equal(say('朋友', '有'), "友 and 有 are both you. Tones don't matter. One character earns 1 point.");
-  assert.equal(say('中国', '朋友'), 'guo and peng do not connect.');
+  assert.equal(say('朋友', '有'), "友 and 有 are both you. Tones don't matter. A single character earns 1 base point.");
+  assert.equal(say('中国', '朋友'), '中国 ends in guo. 朋友 starts with peng. Those sounds do not match.');
   assert.match(say('什么', '模型'), /special rule/);
   assert.match(say('一下儿', '下雨'), /last full syllable/);
   assert.match(A.explain(must('快乐'), A.judge(must('快乐'), '乐队')), /reading changes from lè to yuè/);

@@ -53,13 +53,14 @@ test('rank and learning bands are independent and an outside move remains reacha
   assert.deepEqual([0,0.45,0.9].map(n=>weightedChoice(pool,()=>n).simplified),['词典','喜欢','喜欢']);
 });
 
-test('reading and sense can diverge from the saved game entry without changing its identity', () => {
+test('结果 uses the learning example’s reading in the game and keeps its identity', () => {
   const result = core.records.find(w => w.word === '结果')!;
   assert.equal(result.pinyin,'jié guǒ');
   assert.match(result.definition,/result/);
   assert.match(result.example!.pinyin,/jiéguǒ/);
   const original = (json('public/dictionary.json') as WordEntry[]).find(w => w.simplified === result.word)!;
-  assert.equal(original.pinyin,'jie1 guo3');
+  assert.equal(original.pinyin,'jie2 guo3');
+  assert.equal(original.english,result.definition);
   assert.equal(result.id,'mm:结果');
 });
 

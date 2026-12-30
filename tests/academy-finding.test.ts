@@ -45,8 +45,18 @@ test('the hints name exactly the syllables the stones allow', () => {
 
 test('Quick Start names both ways to enter a word and keeps the Chinese keyboard for online games', () => {
   const quick = readFileSync('src/components/academy/QuickStart.tsx', 'utf8');
-  assert.match(quick, /Solo, Computer, Pass &amp; Play:<\/b> you need no Chinese keyboard/);
-  assert.match(quick, /without tones and without a space: <b>guojia<\/b>/);
-  assert.match(quick, /Online:<\/b> you need a Chinese keyboard/);
+  assert.doesNotMatch(quick, /need no Chinese keyboard/i);
+  assert.match(quick, /Online, use a Chinese Pinyin keyboard.*There is no Find button/);
   assert.match(quick, /<ContinuationRule hint=\{hint\}/);   // the real help of the table, not a drawing of it
+});
+
+test('the bank and luggage example in All rules is valid even when 行 changes sound', () => {
+  const bank = byWord.get('银行')!;
+  const luggage = byWord.get('行李')!;
+  assert.equal(bank.pinyin, 'yin2 hang2');
+  assert.equal(luggage.pinyin, 'xing2 li5');
+  const move = evaluateMove(bank, luggage, new Set(['银行']));
+  assert.equal(move.connectionType, 'sameCharacter');
+  assert.equal(move.baseScore, 4);
+  assert.equal(evaluateMove(bank, byWord.get('行')!, new Set(['银行'])).valid, false);
 });

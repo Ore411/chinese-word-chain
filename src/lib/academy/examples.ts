@@ -27,10 +27,10 @@ export const LINK_EXAMPLES: Readonly<Record<LinkCategoryId, ExampleMove>> = {
 
 /** One tap for each kind of link; exactly one word fits */
 export const LINK_DRILLS: readonly { category: LinkCategoryId; ask: string; prev: string; choices: readonly string[] }[] = [
-  { category: 'character', ask: 'Find the same character.', prev: '学生', choices: ['你好', '生日', '朋友'] },
-  { category: 'pinyin', ask: 'Find the same pinyin.', prev: '飞机', choices: ['鸡蛋', '国家', '你好'] },
-  { category: 'similar', ask: 'Find a similar sound.', prev: '今天', choices: ['朋友', '国家', '电影'] },
-  { category: 'single', ask: 'Which one-character word fits?', prev: '老师', choices: ['我', '是', '你'] },
+  { category: 'character', ask: 'Which word starts with 生?', prev: '学生', choices: ['你好', '生日', '朋友'] },
+  { category: 'pinyin', ask: 'Which word starts with the sound ji?', prev: '飞机', choices: ['鸡蛋', '国家', '你好'] },
+  { category: 'similar', ask: 'Which word starts with a sound like tiān?', prev: '今天', choices: ['朋友', '国家', '电影'] },
+  { category: 'single', ask: 'Which single character sounds like shi?', prev: '老师', choices: ['我', '是', '你'] },
 ];
 
 export type MatchKind = LinkCategoryId | 'none';
@@ -58,22 +58,22 @@ export const QUICK_STEPS: readonly { prev: string; choices: readonly string[] }[
 export const MATCH_LESSONS: readonly MatchLesson[] = [
   {
     kind: 'character',
-    idea: 'The new word starts with the character the last word ended with. Some characters have two readings, and the reading may change: 乐 is lè in 快乐 and yuè in 乐队.',
+    idea: 'Start a new word with the last character. Its sound can change. In 快乐 (happy), 乐 is lè. In 乐队 (band), it is yuè.',
     moves: [{ prev: '学生', next: '生日' }, { prev: '快乐', next: '乐队' }],
   },
   {
     kind: 'pinyin',
-    idea: 'Another character with the same syllable. The tone may be the same or different, the points stay the same.',
+    idea: 'Use a different character with the same pinyin. For example, shī and shí match even though the tone changes.',
     moves: [{ prev: '老师', next: '时间' }, { prev: '天气', next: '汽车' }],
   },
   {
     kind: 'similar',
-    idea: 'The initials belong to the same game group, and the finals are the same or a close pair. After the neutral 么 (me), bo, po, mo, fo and wo fit too.',
+    idea: 'Match the first sounds within a group. The endings must match or form a close pair. After the neutral 么 (me), bo, po, mo, fo and wo fit too.',
     moves: [{ prev: '飞机', next: '汽车' }, { prev: '周末', next: '我们' }, { prev: '什么', next: '模型' }],
   },
   {
     kind: 'single',
-    idea: 'An everyday word of one character may follow by sound. It may not copy the last character, and its link earns 1 point even when the pinyin is the same.',
+    idea: 'Play a single character that is a word on its own. Match the sound, but use a different character.',
     moves: [{ prev: '朋友', next: '有' }, { prev: '森林', next: '您' }],
   },
   {
@@ -99,12 +99,12 @@ export interface WordCase {
 }
 
 export const WORD_CASES: readonly WordCase[] = [
-  { level: 'beginner', prev: '学生', typed: '生日', expects: 'valid', title: 'A word of two characters', why: 'It is in the dictionary, and it connects.' },
-  { level: 'beginner', prev: '中国', typed: '朋友', expects: 'no-connection', title: 'It does not connect', why: 'A real word, but peng sounds nothing like guo.' },
-  { level: 'beginner', prev: '朋友', typed: '有', expects: 'valid', title: 'A one-character word', why: 'Many everyday words have just one character.' },
-  { level: 'beginner', prev: '中国', typed: '国', expects: 'copied-character', title: 'Copying the last character', why: 'The last character alone is not enough. Add something: 国家.' },
+  { level: 'beginner', prev: '学生', typed: '生日', expects: 'valid', title: 'A word of two characters', why: '学生 ends with 生. 生日 starts with 生.' },
+  { level: 'beginner', prev: '中国', typed: '朋友', expects: 'no-connection', title: 'It does not connect', why: '中国 ends in guó. 朋友 starts with péng. These sounds do not match.' },
+  { level: 'beginner', prev: '朋友', typed: '有', expects: 'valid', title: 'A one-character word', why: '友 (yǒu) and 有 (yǒu) sound the same. 有 means “to have” and works on its own.' },
+  { level: 'beginner', prev: '中国', typed: '国', expects: 'copied-character', title: 'Copying the last character', why: 'Add 家 to 国 to make 国家 (guójiā, country).' },
   { level: 'beginner', prev: '爱好', typed: '很好', expects: 'multiple-words', title: 'Two words, not one', why: '很 (very) and 好 (good) are separate words.' },
-  { level: 'beginner', prev: '国家', typed: '家人', used: ['家人'], expects: 'already-used', title: 'Already played', why: 'Every word can be used once per game, whoever played it.' },
+  { level: 'beginner', prev: '国家', typed: '家人', used: ['家人'], expects: 'already-used', title: 'Already played', why: 'Someone already played 家人. Choose a new word.' },
   { level: 'detailed', prev: '时间', typed: '见面', expects: 'valid', title: 'A separable verb', why: '见面 can be split in a sentence (见了面), but the dictionary lists it as one word, so you can play it.' },
   { level: 'detailed', prev: '森林', typed: '林', expects: 'single-not-allowed', title: 'A character that is not a word by itself', why: '林 lives inside words like 森林. In modern Mandarin you would not normally use it alone.' },
   { level: 'detailed', prev: '第一', typed: '一举两得', expects: 'valid', title: 'A Chengyu', why: 'Four-character idioms are single words with their own meaning. Those on our checked list earn a bonus.' },

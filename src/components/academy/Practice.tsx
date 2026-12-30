@@ -21,7 +21,7 @@ export default function Practice() {
   const missed = questions.filter(q => !answers[q.id]?.first);
   const slides: Slide[] = [
     { id: 'intro', title: 'Short questions', parts: [
-      <div key="intro"><LevelTabs value={level} onChange={setLevel} /><p>{questions.length} questions. Your first answer counts, and every answer is explained.</p><SpeechNote /></div>,
+      <div key="intro"><LevelTabs value={level} onChange={setLevel} /><p>{questions.length} questions. Tap an answer to see why it fits or misses. Only your first try counts.</p><SpeechNote /></div>,
     ] },
     ...questions.map((q, i): Slide => ({
       id: q.id, title: q.ask, layout: 'top',
@@ -65,7 +65,7 @@ function Question({ q, count, picked, onPick }: { q: QuizQuestion; count: string
         <div role="status">
           {/* The sum of a score question is the answer itself, so it is told only after the right one */}
           {answer && <Feedback right={answer.right} title={answer.right ? 'Right' : 'Not quite, try another one'}>
-            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'This short Beginner word earns just the link and time points.' : 'Add the link, the Chengyu bonus, the Advanced bonus and the time bonus.'}
+            {answer.right || q.kind !== 'score' ? answer.feedback : q.level === 'beginner' ? 'Add the points for the matching tile and the time bonus.' : 'Add the link, the Chengyu bonus, the Advanced bonus and the time bonus.'}
           </Feedback>}
         </div>
       </>

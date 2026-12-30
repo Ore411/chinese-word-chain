@@ -55,14 +55,14 @@ test('the swap is for the three columns (sideways, 900 px and wider) and the upr
 
 test('the whole “Continue from” block stands directly under the input, centred, with every part, in the one component', () => {
   assert.match(code, /\.deskContinue \{\s+display: flex; flex-direction: column; align-items: center;/);
-  assert.match(table, /function ContinueBlock\(\{ className, hint, lastChar \}/);
-  assert.match(table, /<ContinueBlock className=\{styles\.continue\} hint=\{hint\} lastChar=\{current\.lastChar\} \/>/);
-  assert.match(table, /<ContinueBlock className=\{styles\.deskContinue\} hint=\{hint\} lastChar=\{current\.lastChar\} \/>/);
+  assert.match(table, /function ContinueBlock\(\{ className, hint, lastChar, mode \}/);
+  assert.match(table, /<ContinueBlock className=\{styles\.continue\} hint=\{hint\} lastChar=\{current\.lastChar\} mode=\{mode\} \/>/);
+  assert.match(table, /<ContinueBlock className=\{styles\.deskContinue\} hint=\{hint\} lastChar=\{current\.lastChar\} mode=\{mode\} \/>/);
   const block = table.slice(table.indexOf('function ContinueBlock'), table.indexOf('export default function TeahouseTable'));
   assert.match(block, /Continue from/);
   assert.match(block, /hint\.syllable/);
   assert.match(block, /<MahjongTile char=\{lastChar\} small last \/>/);
-  assert.match(block, /<ContinuationRule hint=\{hint\} \/>/);        // the group name, all stones, the alternatives, the notes and the same-character option
+  assert.match(block, /<ContinuationRule hint=\{hint\} mode=\{mode\} \/>/);        // the group name, all stones, the alternatives, the notes and the same-character option
   const entry = table.slice(table.indexOf('className={styles.entry}'));
   assert.ok(entry.indexOf('styles.entryRow') < entry.indexOf('styles.deskContinue') && entry.indexOf('styles.deskContinue') < entry.indexOf('{footer}'));
 });

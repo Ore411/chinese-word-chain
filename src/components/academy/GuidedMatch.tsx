@@ -151,6 +151,7 @@ export default function GuidedMatch() {
     <>
       <ScorePopup key={at} mode="solo" chain={chain} />
       <TeahouseTable StudyMenu={LessonMenu} ChoicePages={ChoicePages} onStudyMenu={setReviewing} localPinyin untimed={!lesson.clock}
+        hintMode={lesson.id === 'group' || lesson.id === 'single' ? 'sounds' : 'study'}
         subtitle={`Lesson ${at + 1} of ${LESSONS.length}`}
         seats={[{ key: 'you', name: 'You', score, isMe: true, active: true, lives: lesson.clock ? lives : undefined }]}
         timeRemaining={seconds}

@@ -267,8 +267,8 @@ test('every spelling in a hint has the final or the similar final of the word, a
 
 // ── dictionary data and the shared code of client, server and computer ─────────────────────────
 
-test('the dictionary retains 107,064 multi-character words, each once, and no second pinyin parse in the data', () => {
-  assert.equal(dict.filter(w => w.wordLength > 1).length, 107064);
+test('the dictionary retains 107,072 multi-character words, each once, and no second pinyin parse in the data', () => {
+  assert.equal(dict.filter(w => w.wordLength > 1).length, 107072);
   assert.equal(new Set(dict.map(w => w.simplified)).size, dict.length);
   for (const w of ['中意', '中欧']) assert.ok(byWord.has(w), `${w} is in the dictionary`);
   assert.deepEqual(Object.keys(dict[0]).sort(), ['english', 'firstChar', 'hskLevel', 'isChengyu', 'lastChar', 'pinyin', 'simplified', 'wordLength']);

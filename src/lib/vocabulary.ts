@@ -19,8 +19,28 @@ function canUseStorage(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 }
 
+// Refresh only exact historical game snapshots. Keep custom meanings, review data
+// and the stored text intact, even when another card is graded or deleted.
+function currentCard(stored: SavedWord): SavedWord {
+  // Older records can still use numbered syllables such as "nu:3".
+  const word = { ...stored, pinyin: toToneMarks(stored.pinyin) };
+  const { hanzi, meaning } = word;
+  const pinyin = word.pinyin.replaceAll(' ', '').normalize('NFC');
+  if (hanzi === '结果' && pinyin === 'jiēguǒ' && meaning === 'to bear fruit')
+    return { ...word, pinyin: 'jié guǒ', meaning: 'result; outcome' };
+  if (hanzi === '谷子' && pinyin === 'gǔzi' && meaning === 'millet')
+    return { ...word, meaning: 'millet; (fan slang) fan merchandise' };
+  if (hanzi === '烧心' && pinyin === 'shāoxīn' && meaning === 'to worry')
+    return { ...word, meaning: 'to have heartburn; to worry or (slang) feel cheated' };
+  return word;
+}
+
 /** Return all saved words, newest first. Never throws. */
 export function getSavedWords(): SavedWord[] {
+  return storedWords().map(currentCard);
+}
+
+function storedWords(): SavedWord[] {
   if (!canUseStorage()) return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -32,9 +52,7 @@ export function getSavedWords(): SavedWord[] {
         (w): w is SavedWord =>
           w && typeof w.hanzi === 'string' && typeof w.pinyin === 'string' &&
           typeof w.meaning === 'string' && typeof w.savedAt === 'string',
-      )
-      // Words saved before the ü fix may still hold the dictionary spelling "nu:3"; show them as "nǚ".
-      .map(w => ({ ...w, pinyin: toToneMarks(w.pinyin) }));
+      );
   } catch {
     return [];
   }
@@ -55,7 +73,7 @@ function writeAll(words: SavedWord[]): void {
  */
 export function saveWords(words: { hanzi: string; pinyin: string; meaning: string }[]): number {
   if (words.length === 0) return 0;
-  const existing = getSavedWords();
+  const existing = storedWords();
   const have = new Set(existing.map(w => w.hanzi));
   const now = new Date();
   const nowIso = now.toISOString();
@@ -84,18 +102,18 @@ export function getDueWords(now: Date = new Date()): SavedWord[] {
 
 /** Grade a word, reschedule it, and persist. Returns the updated word (or null). */
 export function gradeWord(hanzi: string, grade: Grade, now: Date = new Date()): SavedWord | null {
-  const all = getSavedWords();
+  const all = storedWords();
   const idx = all.findIndex(w => w.hanzi === hanzi);
   if (idx === -1) return null;
   const updated: SavedWord = { ...all[idx], srs: schedule(ensureSrs(all[idx]), grade, now) };
   all[idx] = updated;
   writeAll(all);
-  return updated;
+  return currentCard(updated);
 }
 
 /** Delete a saved word by its hanzi. */
 export function deleteWord(hanzi: string): void {
-  const remaining = getSavedWords().filter(w => w.hanzi !== hanzi);
+  const remaining = storedWords().filter(w => w.hanzi !== hanzi);
   writeAll(remaining);
 }
 

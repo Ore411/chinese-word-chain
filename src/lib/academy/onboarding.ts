@@ -12,12 +12,12 @@ export interface OnboardingStep {
 }
 
 export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
-  { id: 'welcome', title: 'Welcome to the teahouse', text: 'MandoMino is a word chain on Mahjong tiles. Each Chinese word picks up where the last one ended.' },
-  { id: 'connect', title: 'Connect a word', text: 'Find the golden tile: the last character. Start a new word with it. Which word fits?' },
+  { id: 'welcome', title: 'Welcome to the teahouse', text: 'Build a chain of Chinese words. See how 国 ends 中国 and starts 国家?' },
+  { id: 'connect', title: 'Connect a word', text: 'Look at the gold tile. Tap a word that starts with 国.' },
   { id: 'rules', title: 'Four ways to connect', text: '' },
   { id: 'points', title: 'How to win', text: `Be the first to reach ${DEFAULT_TARGET_SCORE} points or be the last player standing.` },
-  { id: 'keyboard', title: 'Typing ü', text: 'One letter is not on your keyboard.' },
-  { id: 'start', title: 'Take a seat', text: 'Practise in a guided match first, or go straight to the tables.' },
+  { id: 'keyboard', title: 'Typing ü', text: 'No ü key? Type v instead.' },
+  { id: 'start', title: 'Take a seat', text: 'Try a guided match, practise on your own or play online.' },
 ];
 
 /** The word on the table in step 2, and what can be tapped */
@@ -46,17 +46,17 @@ export const FINDING_WORD = '飞机';
 export const FINDING_STEPS: readonly FindingStep[] = [
   {
     id: 'look', title: 'Look: Same Character', links: ['sameCharacter'],
-    text: 'The golden tile is 机. A new word that starts with 机 earns the most points.',
+    text: 'Look at the gold tile. Find 机 at the start of a different word.',
     ask: 'Which new word starts with 机?', choices: ['飞机', '机场', '朋友'],
   },
   {
     id: 'listen', title: 'Listen: Same Pinyin', links: ['samePronunciation', 'differentTone'],
-    text: "No word with 机? Say it: ji. Tones don't matter.",
+    text: "机 sounds like jī. Look for a different character with the same pinyin. Any tone works.",
     ask: 'Which word starts with ji?', choices: ['国家', '鸡蛋', '你好'],
   },
   {
     id: 'stones', title: 'Read the stones: Similar Sound', links: ['relatedInitial'],
-    text: 'Take one stone from the left of the plus and add the golden ending.',
-    ask: 'Which word starts with one of these sounds?', choices: ['朋友', '老师', '汽车'],
+    text: 'Pick a letter and add i. For example, q + i gives you qi.',
+    ask: 'Which word starts with qi, xi or yi?', choices: ['朋友', '老师', '汽车'],
   },
 ];

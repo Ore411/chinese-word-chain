@@ -79,11 +79,11 @@ function syllableSlides(): Slide[] {
   const big = <p className={styles.big}><ColouredSyllable token={pinyinTokens(academyWord(ANATOMY_WORD))[0]} /> <SpeakButton word={ANATOMY_WORD[0]} label="Hear 国" /></p>;
   return [
     { id: 'one', title: 'One character, one syllable', parts: [
-      <div key="one"><p>Nearly every Chinese character is one syllable. A syllable has up to three parts. Take <span lang="zh-CN">国</span>, country:</p>{big}<p>The colours mean the same everywhere in the Academy.</p><SpeechNote /></div>,
+      <div key="one"><p>A syllable is one beat of speech. Most Chinese characters take one beat. Try <span lang="zh-CN">国</span> (country).</p>{big}<p>The colours mean the same everywhere in the Academy.</p><SpeechNote /></div>,
     ] },
     { id: 'parts', title: 'The three parts', parts: [
-      <div key="initial" className={`${styles.anatomy} ${styles.initial}`}><span>{p.initial}</span><p><b>Initial <span lang="zh-CN">声母</span></b> The consonant at the start. Some syllables have none.</p></div>,
-      <div key="final" className={`${styles.anatomy} ${styles.final}`}><span>{p.final}</span><p><b>Final <span lang="zh-CN">韵母</span></b> Everything after it: the vowels and a closing n or ng.</p></div>,
+      <div key="initial" className={`${styles.anatomy} ${styles.initial}`}><span>{p.initial}</span><p><b>Initial <span lang="zh-CN">声母</span></b> The starting sound, like g in guó. Some syllables start with a vowel instead.</p></div>,
+      <div key="final" className={`${styles.anatomy} ${styles.final}`}><span>{p.final}</span><p><b>Final <span lang="zh-CN">韵母</span></b> The rest of the sound, like uo in guó. Some endings include n or ng.</p></div>,
       <div key="tone" className={`${styles.anatomy} ${styles.tone}`}><span>´</span><p><b>Tone <span lang="zh-CN">声调</span></b> The melody. Here it is tone {p.tone}, which rises.</p></div>,
     ] },
   ];
@@ -91,8 +91,8 @@ function syllableSlides(): Slide[] {
 
 function toneSlides(): Slide[] {
   return [
-    { id: 'why', title: 'Same syllable, other tone, other word', parts: [
-      <div key="why"><p>Tones change the meaning, so they matter when you speak.</p><p>For a link in the game they do not: any <i>ma</i> connects with any other <i>ma</i>.</p><SpeechNote /></div>,
+    { id: 'why', title: 'How tones change meaning', parts: [
+      <div key="why"><p>Compare mā (mother) and mǎ (horse). The tone changes the meaning.</p><p>In the game, both count as <i>ma</i> when you connect words.</p><SpeechNote /></div>,
     ] },
     { id: 'tones', title: 'The tones', layout: 'grid', parts: TONE_WORDS.map(({ word, at }) => {
       const token = pinyinTokens(academyWord(word))[at];
@@ -125,7 +125,7 @@ function initialSlides(): Slide[] {
     })),
     { id: 'glides', title: 'What about y and w?', layout: 'grid', parts: GLIDES.flatMap(g => [<p key={g.letter} data-wide>{g.text}</p>, ...g.words.map(word => <Example key={word} label={g.letter} word={word} />)]) },
     { id: 'none', title: 'No initial at all', layout: 'grid', parts: [
-      <p key="text" data-wide>Some syllables start straight with the vowel. In the game they only link to each other.</p>,
+      <p key="text" data-wide>Some sounds start with a vowel. To match by sound, look for another vowel start with a matching ending.</p>,
       ...NO_INITIAL_WORDS.map(word => <Example key={word} word={word} />),
     ] },
   ];
@@ -168,7 +168,7 @@ function groupSlides(): Slide[] {
       }),
     ] },
     { id: 'similar', title: 'Similar Sound', parts: [
-      <p key="text">Two different first sounds of one group make a <b>Similar Sound</b> when the endings also fit. y and w are placed by their letter.</p>,
+      <p key="text">Try <b>tiān → diàn</b>. The t and d belong to the same group and both end in ian. That gives you a <b>Similar Sound</b>.</p>,
       <MoveCard key="yes" prev="飞机" next="汽车" />,
       <MoveCard key="no" prev="老师" next="四季" />,
     ] },

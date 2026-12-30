@@ -9,7 +9,7 @@ export default function AcademyFilm({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   if (!watch) return (
     <div className={styles.ways}>
-      <TeahouseButton size="sm" variant="secondary" onClick={() => setWatch(true)}>Watch the film · 1 min 10 s</TeahouseButton>
+      <TeahouseButton size="sm" variant="secondary" onClick={() => setWatch(true)}>Watch the film · 1 min 35 s</TeahouseButton>
       {children}
     </div>
   );

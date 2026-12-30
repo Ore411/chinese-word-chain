@@ -11,6 +11,7 @@ export type Learning = {
   estimate?: { level: number; confidence: 'medium' | 'low'; task?: string };
   reading?: string;
   example?: Example;
+  alternative?: { reading: string; example: Example };
 };
 export type LearningIndex = Record<string, Learning>;
 

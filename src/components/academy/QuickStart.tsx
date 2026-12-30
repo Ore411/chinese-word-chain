@@ -34,6 +34,10 @@ export default function QuickStart() {
   const before = academyWord(FINDING_WORD);
   const hint = continuationHint(before.pinyin, before.lastChar)!;
   const again = judge(before, FINDING_WORD).move.reason!;
+  const example = '机场';
+  const { pinyin, meaning } = gloss(example)!;
+  const reading = pinyin.replaceAll(' ', '');
+  const { baseScore } = judge(before, example).move;
 
   const build: Slide[] = chain.slice(0, -1).map((prev, i) => ({
     id: `build-${i}`, title: `Which word can follow ${prev}?`, layout: 'top',
@@ -49,7 +53,7 @@ export default function QuickStart() {
       { id: 'idea', title: 'A chain of words', parts: [
         <div key="idea">
           <Word word={QUICK_START} mark="last" />
-          <p>Take the <b>last character</b>, the golden tile. Make it the <b>first character</b> of a new word.</p>
+          <p>Look at the gold tile. Use the <b>last character</b> as the <b>first character</b> of your next word.</p>
           <SpeechNote />
         </div>,
       ] },
@@ -57,41 +61,50 @@ export default function QuickStart() {
       { id: 'built', title: 'Your first chain', parts: [
         <div key="built">
           <Chain words={chain} />
-          <p>Each word starts with the character the last one ended with. The meanings do not have to match.</p>
+          <p>Follow the arrows. The last tile of one word starts the next. The meanings can be different.</p>
           <div className={styles.buttons}><TeahouseButton size="sm" variant="secondary" onClick={() => setPicked({})}>Clear my answers</TeahouseButton></div>
         </div>,
       ] },
       { id: 'clues', title: 'Find a word of your own', parts: [
         <Split key="clues">
           <Word word={FINDING_WORD} mark="last" />
-          <><p>The table gives you three clues: the character, its sound and these stones.</p><div className={styles.table}><ContinuationRule hint={hint} /></div></>
+          <div className={styles.firstExample}>
+            <p>Start your next word with <b lang="zh-CN">{before.lastChar}</b>.</p>
+            <p>Try <b lang="zh-CN">{example}</b> (<span lang="zh-Latn-pinyin">{reading}</span>) – {meaning}.</p>
+            <b className={styles.linkPoints}>+{baseScore} base points</b>
+            <div className={styles.table}>
+              <span>Or try a sound from the tiles. <b>j + i = ji</b>.</span>
+              <ContinuationRule hint={hint} mode="sounds" />
+            </div>
+          </div>
         </Split>,
       ] },
       ...find,
-      { id: 'stuck', title: 'You do not know the word?', parts: [
-        <p key="need">You only need its <b>last character</b>.</p>,
+      { id: 'stuck', title: 'Stuck on a word?', parts: [
+        <p key="need">Look at the <b>gold tile</b> in <span lang="zh-CN">{FINDING_WORD}</span>.</p>,
         <ol key="steps" className={styles.numbers}>
-          <li>Read the pinyin under the last tile.</li>
-          <li>Think of a word with this character, then with this sound, then with the stones.</li>
-          <li>Not sure? Just try it. A refused word costs nothing, but the clock keeps running.</li>
+          <li>Try <span lang="zh-CN">机</span> as the start of a new word.</li>
+          <li>Try the sound <b>ji</b> in any tone.</li>
+          <li>For a similar sound, try <b>qi</b>, <b>xi</b> and <b>yi</b>.</li>
         </ol>,
+        <p key="cost">A wrong guess costs no points or lives. The clock keeps running.</p>,
       ] },
       { id: 'never', title: 'Two moves never work', parts: [
         <p key="same"><b>The same word again.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{FINDING_WORD}</span>. The game says: “{MOVE_ERROR_TEXT[again]}”.</p>,
-        <p key="copy"><b>Only the last character.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{before.lastChar}</span> alone. Add something to it: <span lang="zh-CN">机场</span> (jīchǎng, airport).</p>,
+        <p key="copy"><b>Only the last character.</b> After <span lang="zh-CN">{FINDING_WORD}</span> you cannot play <span lang="zh-CN">{before.lastChar}</span> alone. Add <span lang="zh-CN">场</span> to make <span lang="zh-CN">{example}</span> ({reading}, {meaning}).</p>,
       ] },
       { id: 'type', title: 'Enter your word', parts: [
-        <p key="local"><b>Solo, Computer, Pass &amp; Play:</b> you need no Chinese keyboard.</p>,
+        <p key="keyboard"><b>Play requires Chinese characters.</b> Use a Chinese Pinyin keyboard in any game.</p>,
         <ol key="steps" className={styles.numbers}>
-          <li>Type the whole word without tones and without a space: <b>guojia</b>. Tap <b>Find</b>.</li>
-          <li>Choose the word you mean: <span lang="zh-CN">国家</span> (guó jiā, country).</li>
-          <li>Tap <b>Play</b>.</li>
+          <li>Type <b>guojia</b> without spaces or tone marks.</li>
+          <li>Choose <span lang="zh-CN">国家</span> (guójiā, country) on your keyboard.</li>
+          <li>Once you see <span lang="zh-CN">国家</span> in the box, tap <b>Play</b>.</li>
         </ol>,
-        <p key="enter"><b>Use the Find button.</b> The Enter key only plays Chinese characters. It clears Latin letters and shows a short tip. You lose no points and no life.</p>,
+        <p key="local">In <b>Solo, Computer, Pass &amp; Play</b> you can also type <i>guojia</i> on your regular keyboard. When <b>Find</b> appears, tap it, choose <span lang="zh-CN">国家</span>, then tap <b>Play</b>.</p>,
       ] },
       { id: 'umlaut', title: 'How to type ü', parts: [<div key="tip" className={styles.tip}><KeyboardTip /></div>] },
       { id: 'online', title: 'Playing online', parts: [
-        <p key="need"><b>Online:</b> you need a Chinese keyboard. Type <i>guojia</i> on it, pick <span lang="zh-CN">国家</span> and tap Play. It works in the local games too.</p>,
+        <p key="need"><b>Online, use a Chinese Pinyin keyboard.</b> There is no Find button. Choose the Chinese characters on your keyboard before you tap Play.</p>,
         <div key="how"><p>This is how you switch it on:</p><PinyinInstructions className={styles.slip} /></div>,
       ] },
     ]} more={<TeahouseButton size="sm" variant="secondary" href="/academy/challenge">Try without choices</TeahouseButton>} />
@@ -138,7 +151,7 @@ function FindStep({ step, picked, onPick }: { step: FindingStep; picked: string 
     <Split>
       <>
         <p className={styles.ask}>{step.text}</p>
-        {step.id === 'stones' ? <div className={styles.table}><ContinuationRule hint={hint} /></div> : <Word word={FINDING_WORD} mark="last" />}
+        {step.id === 'stones' ? <div className={styles.table}><ContinuationRule hint={hint} mode="sounds" /></div> : <Word word={FINDING_WORD} mark="last" />}
       </>
       <>
         <p className={styles.ask}><b>{step.ask}</b></p>
