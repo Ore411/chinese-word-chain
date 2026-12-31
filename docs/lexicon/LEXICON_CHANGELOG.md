@@ -35,3 +35,9 @@ Horst hat acht weitere [Radar-Funde](../../lexicon/radar/2026-12-30/review.json)
 - 烧心 enthält „Sodbrennen haben“, „sich sorgen“ und die umgangssprachliche Bedeutung, sich übervorteilt zu fühlen. [汉典](https://www.zdic.net/hans/%E7%83%A7%E5%BF%83) · [Netzgebrauch](https://www.thepaper.cn/newsDetail_forward_34667476)
 - 结果 verwendet jetzt jiéguǒ „Ergebnis“ für Eingabe, Spiel und Karte. In der Vokabelansicht stehen die zwei CC-CEDICT-Lesungen mit eigenen Beispielen. jiēguǒ „Früchte tragen“ ist weiterhin als alternative Lesung erfasst. Alte, unveränderte Standardkarten zeigen die korrigierten Einträge beim Lesen. Der gespeicherte Lernverlauf und individuelle Texte bleiben erhalten.
 - 108.193 Wörterbucheinträge, davon 108.190 spielbar. Die drei bisherigen Sperren, 1.121 Einzelzeichen, 4.172 verifizierte Chengyu und sämtliche bisherigen Einstufungen bleiben erhalten. 119.436 Schreibweisen mit Lernstufe und 10.593 Lerneinträge. 17 offene Radar-Datensätze einschließlich des schon vorhandenen Kontrolltreffers 智能体 bleiben unverändert.
+
+## 1.5.0 · LANG-16 · 31.12.2026
+
+Horst hat 经济实力 (經濟實力, jīngjì shílì, „economic strength“, Wirtschaftskraft) als festen Ausdruck für die Stufe Advanced freigegeben. Die Einstufung ist redaktionell und hat keine HSK-Nummer. In My Vocabulary erscheint ein Beispiel unter Work & business. Wie bei den neuen Einträgen von LANG-15 können Spieler den Ausdruck selbst spielen und lernen. Die automatische Auswahl für Startwörter, Computerzüge und Übungsvorschläge bleibt aus.
+
+Bei 已经 → 经济实力 → 力量 bringt der mittlere Zug 4 Anschlusspunkte, 1 Punkt für die Länge und 2 für Advanced. Je nach Zeitbonus ergibt das 7 bis 9 Punkte. Die bisherigen Einträge 经济 und 实力 bleiben eigenständig. Das Wörterbuch umfasst 108.194 Einträge, davon 108.191 spielbar.

@@ -4,22 +4,22 @@
   "counts": {
     "cedictRows": 122674,
     "cedict": 119093,
-    "dictionary": 108193,
+    "dictionary": 108194,
     "idioms": 4172,
     "oldGameLevels": 10366,
-    "unique": 119436
+    "unique": 119437
   },
-  "classified": 119436,
+  "classified": 119437,
   "remaining": 0,
   "groups": {
     "beginner": 4203,
     "intermediate": 67377,
-    "advanced": 47856
+    "advanced": 47857
   },
   "gameGroups": {
     "beginner": 4126,
     "intermediate": 63699,
-    "advanced": 40368
+    "advanced": 40369
   },
   "levels": {
     "1": 305,
@@ -32,27 +32,27 @@
     "8": 419,
     "9": 357,
     "7-9": 5626,
-    "groupOnly": 102149
+    "groupOnly": 102150
   },
   "status": {
     "inherited": 6055,
     "provisional": 106122,
     "ai-reviewed": 7244,
-    "human-reviewed": 15
+    "human-reviewed": 16
   },
   "source": {
     "legacy": 1311,
     "core": 9063,
     "semantic": 98111,
     "calibration": 3685,
-    "review": 532,
+    "review": 533,
     "semantic-review": 6734
   },
   "reviewQueue": 106122,
   "reviewDisagreements": 7,
   "chunk": 1000,
   "validatedBatches": 120,
-  "checksum": "a3dccc37ce69fdf3e4dc051c9ecaad695bfd1aa51d52711958926139efccfd3f",
+  "checksum": "284fa5438b051fdddb94b8027eab6b62c26f392e94a193a3cefe6fdc9d4f07a9",
   "shards": [
     "df53c59650f84f42274fd9573eccf818bcae5ec25f38ee954ae37067bd361cdf",
     "c28a827ab7e5f7d0e691314538e8ac185db7a263115fa29d4201c49727c5cf71",
@@ -66,7 +66,7 @@
     "2005ea1a818eb51111435a4f0ebf60a1a88ca8c2c4e0aaafdb9513fd729b83ca",
     "ac51280519fcbc5404c70947e3c6e9ef38d67a6391edd584a0c0066c976d94a2",
     "44fda57d299a57202dfda763ec6ea869b93f269538eafb97157a87f45c6f2748",
-    "e82f9afdf16ddac6025854230cfd586674e9bd790a90666e447e8041150ba0af",
+    "f54f186ae80b2c2fd53281bb9d9bac76387123ee85689a84e4006c578f0d9207",
     "aabb90b345b1197aca2e1f24915f7c1898e07c2e6bb5303df85f0140dc5a7731",
     "d4886147c4c979917724a2de4c2ad6c11999aadee05e01211459a7dbaefcb114",
     "6008f6a3aab2f526fd0033dbffde5bdffc21fd4eff3e316aa37e2261985818e6"

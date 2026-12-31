@@ -56,7 +56,7 @@ test('First six Radar decisions retain their sources and estimated groups', () =
 });
 
 test('whole-word input recognizes marked and unmarked Radar readings without widening acceptance', () => {
-  assert.equal(dictionary.filter(w => isPlayableWord(w.simplified)).length, 108190);
+  assert.equal(dictionary.filter(w => isPlayableWord(w.simplified)).length, 108191);
   for (const word of approvals.values()) {
     const entry = game.get(word)!;
     const spelling = entry.pinyin.replaceAll('u:', 'v').replace(/[1-5 ]/g, '');

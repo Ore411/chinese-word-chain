@@ -1,4 +1,4 @@
-# MandoMino Lexicon 1.3.0
+# MandoMino Lexicon 1.5.0
 
 Die redaktionellen Wortlisten sind UTF-8-JSON-Arrays. Pro Liste ein Eintrag je vereinfachtem Schlüssel. Jeder Datensatz braucht word und source mit Entscheider, Datum und Beleg. Keine Geheimnisse oder Spielernamen. Abgeleitete Wörterbuchdaten unter CC BY-SA 4.0, siehe [Quellen](../docs/lexicon/DICTIONARY_AUDIT.md).
 

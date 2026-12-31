@@ -343,5 +343,25 @@
     "source": "Horst Rieder · Lexicon Radar #6 · LANG-15 · 2026-12-30",
     "displayPinyin": "shāoxīn",
     "usage": "slang"
+  },
+  {
+    "word": "经济实力",
+    "traditional": "經濟實力",
+    "german": "Wirtschaftskraft.",
+    "category": "Economics · Business",
+    "collection": "work",
+    "learningSuitable": true,
+    "computer": false,
+    "start": false,
+    "examples": [
+      {
+        "hanzi": "这个国家的经济实力很强。",
+        "pinyin": "Zhège guójiā de jīngjì shílì hěn qiáng.",
+        "english": "This country has great economic strength.",
+        "sense": "economic strength"
+      }
+    ],
+    "source": "Horst Rieder · LANG-16 · 2026-12-31",
+    "displayPinyin": "jīngjì shílì"
   }
 ]
